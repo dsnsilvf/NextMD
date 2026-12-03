@@ -54,7 +54,7 @@ export const EVENT_CATALOG: Readonly<Record<string, EventInfo>> = Object.freeze(
   E('ended', 'media', false, [], 'Media reached the end'),
   E('loaded', 'media', false, [], 'Media (or an image) finished loading'),
   E('error', 'media', false, [], 'Media (or an image) failed to load'),
-  E('tick', 'temporal', false, ['delta', 'time'], 'Scheduled tick: delta is in SECONDS since the previous tick (capped; lost ticks are never replayed)', true),
+  E('tick', 'temporal', false, ['delta', 'time'], 'Scheduled tick: delta is in SECONDS since the previous tick (capped; lost ticks are never replayed)'),
   E('timeout', 'temporal', false, ['time'], 'A one-shot timer elapsed'),
   E('granted', 'permission', false, ['permission'], 'The host granted a permission (document level)'),
   E('revoked', 'permission', false, ['permission'], 'A permission was revoked (document level)'),

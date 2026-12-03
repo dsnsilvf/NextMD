@@ -18,3 +18,5 @@ export { analyze, requestedOf } from './analyze';
 export type { Analysis, Requirement, DeclaredPermission, RequestedPermission } from './analyze';
 export { Dispatcher, DEFAULT_DISPATCH } from './dispatcher';
 export type { DispatchLimits, DispatchResult } from './dispatcher';
+export { Scheduler, Governor, DocMeter, realDriver, DEFAULT_GLOBAL_LIMITS, DEFAULT_DOC_LIMITS } from './scheduler';
+export type { Driver, Owner, TaskHandle, SchedulerOptions, GlobalLimits, DocLimits, Lease, Usage } from './scheduler';

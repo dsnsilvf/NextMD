@@ -18,6 +18,7 @@ interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNo
 
 export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
+const containsTimer = (ns: Node[]): boolean => ns.some((n) => (n.type === 'Element' && n.name === 'timer') || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsTimer(n.children) : n.type === 'If' ? n.branches.some((b) => containsTimer(b.children)) : false));
 const staticId = (n: Node): string | undefined => {
   if (n.type !== 'Element') return undefined;
   const a = n.args.find((x) => x.name === 'id');
@@ -52,8 +53,11 @@ export class Resolver {
   private guard: GuardedHost;
   constructor(private cx: ResolveCtx) { this.guard = new GuardedHost(cx.store, cx.gate, cx.origin); }
 
+  /** The document contains `@timer` somewhere (any branch): only then does the runtime scan rendered nodes for timers. */
+  hasTimers = false;
   setDocument(doc: Document) {
     this.doc = doc;
+    this.hasTimers = containsTimer(doc.children);
     this.components.clear();
     if (has(this.cx.caps, 'userComponents')) for (const n of doc.children) if (n.type === 'Component' && !this.components.has(n.name)) this.components.set(n.name, n);
   }

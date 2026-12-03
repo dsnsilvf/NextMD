@@ -1,7 +1,7 @@
 import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
-import { analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
+import { Governor, Scheduler, analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type DocLimits, type EmitEvent, type GlobalLimits, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities, type CatalogOptions } from './catalog';
 import { fingerprint, SecurityController, type RequestHandler, type SecurityConfig, type SecurityState, type SecurityViolation, type PermissionInfoView } from './security';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
@@ -36,6 +36,8 @@ export interface HostLimits extends Partial<Limits>, Partial<ParseLimits> {
   maxHistory?: number;
   /** Resource resolution: size, timeout, concurrency, cache and image-pixel limits. */
   resources?: Partial<ResourceLimits>;
+  /** This document's share of the governor (timers, animations, view updates per second). */
+  governor?: Partial<DocLimits>;
 }
 const PARSE_KEYS = ['maxSourceLength', 'maxDepth', 'maxNodes', 'maxLineLength'] as const;
 const parseLimitsOf = (l: HostLimits | undefined): Partial<ParseLimits> => { const o: Record<string, number> = {}; for (const k of PARSE_KEYS) if (l?.[k] !== undefined) o[k] = l[k]!; return o as Partial<ParseLimits>; };
@@ -82,7 +84,13 @@ export interface InstanceOptions {
   /** Test environments only: count DOM events that are not `isTrusted` as user gestures. */
   trustSyntheticEvents?: boolean;
 }
-export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> { registry?: Registry }
+export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> {
+  registry?: Registry;
+  /** Shared time authority for every document of this host. Default: a new Scheduler on the real clock. */
+  scheduler?: Scheduler;
+  /** Global and default per-document resource limits (timers, animations, document count, view updates). */
+  governor?: { global?: Partial<GlobalLimits>; perDocument?: Partial<DocLimits> } | Governor;
+}
 export interface ApplyResult { ok: boolean; version: number; diagnostics: Diagnostic[] }
 
 function checkSchema(payload: unknown, s: EventSchema): string | null {
@@ -129,7 +137,7 @@ export class Instance {
   private secDiags: Diagnostic[] = [];
   private requested = (): PermissionId[] => requestedOf(this.analysis).map((r) => r.permission);
 
-  constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; release?: (id: string) => void }) {
+  constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; scheduler: Scheduler; governor: Governor; release?: (id: string) => void }) {
     this.id = opts.id ?? `nmd-${++seq}`;
     this.registry = host.registry.clone();
     this.capabilities = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
@@ -153,6 +161,7 @@ export class Instance {
     });
     this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
       capabilities: capsInput(this.capabilities), mode: this.mode,
+      id: this.id, scheduler: host.scheduler, meter: host.governor.register(this.id, this.hl.governor),
       gate: this.security.gate, trustSyntheticEvents: opts.trustSyntheticEvents ?? host.trustSyntheticEvents,
       limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
@@ -367,12 +376,19 @@ export class DocumentStream {
 export class NextMD {
   readonly registry: Registry;
   private instances = new Map<string, Instance>();
-  constructor(private options: HostOptions = {}) { this.registry = options.registry ?? createDefaultRegistry(); }
+  readonly scheduler: Scheduler;
+  readonly governor: Governor;
+  constructor(private options: HostOptions = {}) {
+    this.registry = options.registry ?? createDefaultRegistry();
+    this.scheduler = options.scheduler ?? new Scheduler();
+    const g = options.governor;
+    this.governor = g instanceof Governor ? g : new Governor(g?.global, g?.perDocument);
+  }
   /** Registers an additional component (schema); pair it with a renderer in your UI layer. */
   registerComponent(spec: ComponentSpec): this { this.registry.register(spec); return this; }
   registerResolver(scheme: string, r: ResourceResolver): this { (this.options.resolvers ??= {})[scheme] = r; return this; }
   create(opts: InstanceOptions = {}): Instance {
-    const inst = new Instance(opts, { ...this.options, registry: this.registry, release: (id) => { this.instances.delete(id); } });
+    const inst = new Instance(opts, { ...this.options, registry: this.registry, scheduler: this.scheduler, governor: this.governor, release: (id) => { this.instances.delete(id); } });
     this.instances.set(inst.id, inst);
     return inst;
   }

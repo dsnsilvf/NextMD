@@ -3,6 +3,7 @@ import { DEFAULT_POLICY, OPEN_GATE, rawUiEvent, resolveCapabilities } from '@nex
 import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
 import { Dispatcher, type DispatchLimits } from './dispatcher';
+import { DocMeter, Governor, Scheduler, type Owner, type TaskHandle } from './scheduler';
 import type { PermissionDenied } from './guard';
 import { link } from './link';
 import { Resolver, type ResolveResult } from './resolve';
@@ -10,6 +11,7 @@ import { ResourceManager, type ResourceLimits, type ResourceResolver } from './r
 import { Store, type Concurrency, type EmitRequest, type Listener } from './store';
 import { validate } from './validate';
 
+let rtSeq = 0;
 const GESTURE_WINDOW_MS = 100;
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export interface RuntimeOptions {
@@ -35,9 +37,16 @@ export interface RuntimeOptions {
   trustSyntheticEvents?: boolean;
   /** Event rate limits, coalescing, depth and circuit breaker (host-controlled). */
   dispatch?: Partial<DispatchLimits>;
+  /** Shared time authority of the host (timers, action timeouts). Without one the runtime makes a private scheduler. */
+  scheduler?: Scheduler;
+  /** This document's share of the host's resource governor. */
+  meter?: DocMeter;
+  /** Identity used for scheduling fairness and accounting. */
+  id?: string;
 }
 export interface EmitEvent { name: string; payload: unknown; requestId: string; into: string | null; line: number; policy: Concurrency }
-interface Req { into: string | null; timer?: ReturnType<typeof setTimeout> }
+interface Req { into: string | null; timer?: TaskHandle }
+interface TimerRec { sig: string; handle: TaskHandle | null; tick?: (raw?: unknown) => void; timeout?: (raw?: unknown) => void; fired: boolean; denied: number }
 /** tolerant: recover and render what is valid (editing, streaming). strict: every warning is an error and a document with errors is not "ok". */
 export type ValidationMode = 'tolerant' | 'strict';
 export interface Compiled { document: Document; diagnostics: Diagnostic[]; ast: Document; mode: ValidationMode; /** no error-level diagnostics */ ok: boolean }
@@ -84,7 +93,9 @@ export class Runtime {
   setSuspended(v: boolean): void {
     if (this._suspended === v || this.destroyed) return;
     if (v) this.fireDocEvent('suspend', {}, 'lifecycle');                 // runs while still active (a suspended document starts nothing)
-    this._suspended = v; this.resources.setPaused(v); this.dispatcher.cancelPending(); this.changed(false);
+    this._suspended = v; this.resources.setPaused(v); this.dispatcher.cancelPending();
+    if (v) this.scheduler.suspendOwner(this.owner); else this.scheduler.resumeOwner(this.owner);
+    this.gateVersion++; this.changed(false);
     if (!v) this.fireDocEvent('resume', {}, 'lifecycle');
   }
   /** Document-level handlers (`@events(...)`). The origin is never `gesture`: lifecycle, permission and visibility events are automatic. */
@@ -104,6 +115,12 @@ export class Runtime {
   document: Document;
   readonly gate: Gate;
   readonly dispatcher: Dispatcher;
+  readonly scheduler: Scheduler;
+  readonly meter: DocMeter;
+  private owner: Owner;
+  private timers = new Map<string, TimerRec>();
+  private gateVersion = 0;
+  private trailing: TaskHandle | null = null;
   private explicitOrigin: Origin | null = null;
   private userStamp = -Infinity;
   private offGate: () => void = () => undefined;
@@ -127,6 +144,9 @@ export class Runtime {
     this.policy = { ...DEFAULT_POLICY, ...options.resources };
     this.caps = resolveCapabilities(options.capabilities);
     this.gate = options.gate ?? OPEN_GATE;
+    this.scheduler = options.scheduler ?? new Scheduler();
+    this.meter = options.meter ?? new Governor().register(options.id ?? 'runtime');
+    this.owner = { id: options.id ?? `rt${++rtSeq}`, suspended: () => this._suspended };
     this.dispatcher = new Dispatcher(options.dispatch, undefined, undefined, (code, message) => { if (!this.eventDiags.some((d) => d.code === code)) this.eventDiags.push({ severity: 'warning', code, message, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }); });
     this.resources = new ResourceManager(this.policy, options.resolvers, options.resourceLimits);
     this.resources.setGate(this.gate);
@@ -144,6 +164,47 @@ export class Runtime {
     this.resolver.setDocument(document);
   }
 
+  // ------------------------------------------------------------------------------------------ @timer
+  /** Cancels every running timer (revocation, lock). They are re-created by the next render if they are authorized again. */
+  private stopTimers() { for (const r of this.timers.values()) { r.handle?.cancel(); r.handle = null; r.denied = 0; } }
+  /** Reconciles the rendered `@timer` elements with the scheduler: start, retune, restart or cancel. Only rendered timers exist. */
+  private syncTimers(nodes: RNode[]) {
+    const seen = new Set<string>();
+    const walk = (list: RNode[]) => { for (const n of list) { if (n.type !== 'element') continue; if (n.name === 'timer') this.syncTimer(n, seen); if (n.children.length) walk(n.children); } };
+    walk(nodes);
+    for (const [k, r] of this.timers) if (!seen.has(k)) { r.handle?.cancel(); this.timers.delete(k); }
+  }
+  private syncTimer(n: Extract<RNode, { type: 'element' }>, seen: Set<string>) {
+    seen.add(n.key);
+    const p = n.props;
+    const oneShot = typeof p.after === 'number';
+    const ms = oneShot ? Math.min(3_600_000, Math.max(0, p.after as number)) : 1000 / Math.min(60, Math.max(1, Number(p.fps) || 30));
+    const sig = `${oneShot ? 'o' : 'i'}${Math.round(ms)}`;
+    let r = this.timers.get(n.key);
+    if (!r) { r = { sig, handle: null, fired: false, denied: -1 }; this.timers.set(n.key, r); }
+    r.tick = typeof p.tick === 'function' ? (p.tick as (raw?: unknown) => void) : undefined;       // always the latest closures
+    r.timeout = typeof p.timeout === 'function' ? (p.timeout as (raw?: unknown) => void) : undefined;
+    if (r.sig !== sig) { r.handle?.cancel(); r.handle = null; r.sig = sig; r.fired = false; }
+    if (p.enabled === false) { r.handle?.cancel(); r.handle = null; r.fired = false; return; }
+    if (r.handle?.active || (oneShot && r.fired)) return;
+    if (r.denied === this.gateVersion) return;                      // already refused under this authorization state
+    const d = this.gate.check('timer', undefined, 'scheduler');
+    if (d.effect !== 'allow') { r.denied = this.gateVersion; return; }
+    const lease = this.meter.acquire('timers');
+    if (!lease) { r.denied = this.gateVersion; this.noteOnce('timer-limit', 'Too many active timers for this document (or host); the timer was not started'); return; }
+    const rec = r;
+    const run = (delta: number, time: number) => {
+      if (this.destroyed || !this.gate.can('timer')) { rec.handle?.cancel(); rec.handle = null; return; }
+      const h = oneShot ? rec.timeout : rec.tick;
+      if (oneShot) { rec.fired = true; rec.handle = null; }
+      if (h) this.withOrigin('scheduler', () => h(rawUiEvent({ type: oneShot ? 'timeout' : 'tick', id: n.id, delta, time })));
+    };
+    r.handle = oneShot ? this.scheduler.after(this.owner, ms, run, { lease }) : this.scheduler.every(this.owner, ms, run, { lease });
+  }
+  private noteOnce(code: string, message: string) { if (!this.eventDiags.some((d) => d.code === code)) { this.eventDiags.push({ severity: 'warning', code, message, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }); } }
+  /** Timers currently running (for monitors/tests). */
+  get activeTimers(): number { let n = 0; for (const r of this.timers.values()) if (r.handle?.active) n++; return n; }
+
   /** A gated operation was refused: visible to the author/host as an info diagnostic (deduplicated), never queued, never retried. */
   private blocked(e: PermissionDenied, span: { start: { line: number; col: number }; end: { line: number; col: number } }) {
     const message = `Blocked: ${e.decision.permission} (${e.decision.reason})${e.detail ? ` — ${e.detail}` : ''}`;
@@ -154,6 +215,8 @@ export class Runtime {
   private onGate(e: GateEvent) {
     if (this.destroyed) return;
     const p = e.permission;
+    this.gateVersion++;
+    if (e.type === 'lock' || (e.type === 'revoked' && (p === 'timer' || p === 'events.local' || p === 'state.write'))) this.stopTimers();
     if (e.type === 'lock' || e.type === 'revoked') this.dispatcher.cancelPending();            // coalesced events waiting for their slot are dropped, never replayed
     if (e.type === 'lock' || (e.type === 'revoked' && (p === 'events.external' || p === 'events.local'))) {
       this.queues.clear();
@@ -165,7 +228,13 @@ export class Runtime {
     this.changed(false);
     if ((e.type === 'granted' || e.type === 'revoked') && p) this.fireDocEvent(e.type, { permission: p }, 'host');
   }
-  private changed(clear: boolean) { if (clear) this.eventDiags = []; this.last = null; this.tick++; this.listeners.forEach((l) => l()); }
+  private changed(clear: boolean) {
+    if (clear) this.eventDiags = [];
+    this.last = null; this.tick++;
+    // state is always applied immediately; notifying views is rate-limited by the governor (a timer or a flood cannot force unbounded renders)
+    if (this.meter.consumeUpdate()) { this.listeners.forEach((l) => l()); return; }
+    this.trailing ??= this.scheduler.after(this.owner, 50, () => { this.trailing = null; if (!this.destroyed) this.listeners.forEach((l) => l()); }, { internal: true });
+  }
 
   /** Replaces the document (patches, streaming). State of unchanged declarations and unchanged nodes' render work are preserved. */
   update(document: Document): void {
@@ -181,6 +250,7 @@ export class Runtime {
   render(): RenderResult {
     if (this.last) return this.last;
     const r = this.resolver.run();
+    if (this.timers.size || this.resolver.hasTimers) this.syncTimers(r.nodes);      // before the diagnostics are collected (limit notes)
     this.last = { nodes: r.nodes, theme: r.theme, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
     return this.last;
   }
@@ -208,7 +278,7 @@ export class Runtime {
     const requestId = `${++this.reqSeq}`;
     const req: Req = { into: r.into };
     const ms = r.opts?.timeout ?? this.options.actionTimeoutMs ?? 30000;
-    if (ms > 0) req.timer = setTimeout(() => this.timeout(requestId), ms);
+    if (ms > 0) req.timer = this.scheduler.after(this.owner, ms, () => this.timeout(requestId), { internal: true });
     this.reqs.set(requestId, req);
     if (r.into && this.store.hasState(r.into)) this.store.assign(r.into, [], { status: 'pending' });
     this.options.onEmit?.({ name: r.name, payload: r.payload, requestId, into: r.into, line: r.span.start.line, policy });
@@ -216,7 +286,7 @@ export class Runtime {
   private abandon(id: string, reason: 'replaced' | 'cancelled' | 'timeout' | 'destroyed'): Req | undefined {
     const q = this.reqs.get(id);
     if (!q) return undefined;
-    if (q.timer) clearTimeout(q.timer);
+    q.timer?.cancel();
     this.reqs.delete(id);
     this.options.onCancel?.(id, reason);
     return q;
@@ -239,7 +309,7 @@ export class Runtime {
   respond(requestId: string, res: { data?: unknown; error?: string }): boolean {
     const q = this.reqs.get(requestId);
     if (!q) return false;
-    if (q.timer) clearTimeout(q.timer);
+    q.timer?.cancel();
     this.reqs.delete(requestId);
     if (q.into && this.store.hasState(q.into)) this.store.assign(q.into, [], res.error !== undefined ? { status: 'error', error: res.error } : { status: 'success', data: res.data ?? null });
     this.next(q.into);
@@ -265,6 +335,8 @@ export class Runtime {
   destroy(): void {
     this.destroyed = true;
     this.dispatcher.destroy();
+    this.scheduler.dropOwner(this.owner); this.timers.clear(); this.trailing = null;
+    this.meter.dispose();
     this.offGate();
     this.listeners.clear();
     for (const id of [...this.reqs.keys()]) this.abandon(id, 'destroyed');

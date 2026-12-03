@@ -21,7 +21,7 @@ export interface DispatchLimits {
   /** Failures within `breakerWindowMs` that disable a handler for `breakerCooldownMs`. */
   breakerErrors: number; breakerWindowMs: number; breakerCooldownMs: number;
 }
-export const DEFAULT_DISPATCH: DispatchLimits = { maxPerSecond: 60, maxPerSecondDoc: 240, coalesceMs: 33, maxDepth: 4, maxPerTransaction: 100, breakerErrors: 8, breakerWindowMs: 2000, breakerCooldownMs: 5000 };
+export const DEFAULT_DISPATCH: DispatchLimits = { maxPerSecond: 90, maxPerSecondDoc: 240, coalesceMs: 33, maxDepth: 4, maxPerTransaction: 100, breakerErrors: 8, breakerWindowMs: 2000, breakerCooldownMs: 5000 };
 
 export type RunStatus = 'ok' | 'error' | 'blocked';
 export type DispatchResult = 'ran' | 'coalesced' | 'dropped-rate' | 'dropped-doc-rate' | 'dropped-reentrant' | 'dropped-depth' | 'dropped-transaction' | 'tripped';

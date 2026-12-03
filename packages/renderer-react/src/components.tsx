@@ -107,7 +107,8 @@ function TreeView({ node }: RendererProps) {
   return <ul className="m-0 list-none p-0 font-mono text-sm">{lines.map((l, i) => { const ind = l.length - l.trimStart().length; return <li key={i} style={{ paddingLeft: `${ind * 8}px` }} className="py-0.5"><span className="text-muted">{'└ '}</span>{l.trim()}</li>; })}</ul>;
 }
 export const baseRenderers: RendererMap = {
-  events: () => null,                                   // document-level handlers (@events) draw nothing
+  events: () => null,
+  timer: () => null,                                    // scheduled by the runtime, never by the renderer                                   // document-level handlers (@events) draw nothing
   grid: ({ node, children }) => <div className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
   row: ({ node, children }) => <div className="flex" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
   column: ({ node, children }) => <div className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
