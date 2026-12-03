@@ -10,7 +10,7 @@ export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; 
 type ComponentNode = Extract<Node, { type: 'Component' }>;
 interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[] }
 
-export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; stats: { hits: number; misses: number } }
+export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
 const staticId = (n: Node): string | undefined => {
   if (n.type !== 'Element') return undefined;
@@ -52,6 +52,7 @@ export class Resolver {
   }
 
   run(): ResolveResult {
+    this.ops = new Budget(this.cx.limits.maxOperations);
     this.gen++; this.diags = []; this.nodes = 0; this.iterations = 0; this.hits = 0; this.misses = 0; this.kidStack = [[]]; this.slots = []; this.noCache = 0;
     const all = this.nodesOf(this.doc.children, null, 'r', 0);
     const theme = emptyTheme();
@@ -61,7 +62,12 @@ export class Resolver {
       else nodes.push(n);
     }
     this.maybePrune();
-    return { nodes, theme, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses } };
+    const MAXD = 500;
+    if (this.diags.length > MAXD) {
+      const extra = this.diags.length - MAXD;
+      this.diags = [...this.diags.slice(0, MAXD), { severity: 'warning', code: 'diagnostics-truncated', message: `${extra} more diagnostics were omitted`, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }];
+    }
+    return { nodes, theme, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses, operations: this.ops.steps } };
   }
   dispose() { this.cache.clear(); }
 
@@ -74,7 +80,8 @@ export class Resolver {
     this.lastPrune = this.cache.size;
   }
 
-  private env(scope: Scope | null): Env { return { scope, host: this.cx.store, budget: new Budget(this.cx.limits.maxSteps), limits: this.cx.limits }; }
+  private ops = new Budget(Infinity);
+  private env(scope: Scope | null, shared: Budget = this.ops): Env { return { scope, host: this.cx.store, budget: new Budget(this.cx.limits.maxSteps, shared), limits: this.cx.limits }; }
   private warn(e: unknown, span: Span, sev: Diagnostic['severity'] = 'error') {
     if (!(e instanceof EvalError)) throw e;
     this.diags.push({ severity: sev, code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
@@ -113,7 +120,8 @@ export class Resolver {
       this.kidStack.push([]);
       const { result, deps } = store.track(() => this.resolveNode(n, scope, k, depth));
       const kids = this.kidStack.pop()!;
-      if (cacheable) {
+      // never cache a result produced after the operation budget ran out: a later render (new budget) must be able to recover
+      if (cacheable && this.ops.steps <= this.ops.max) {
         this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids });
         this.kidStack.at(-1)!.push(k);
       }
@@ -319,7 +327,7 @@ export class Resolver {
     return () => this.runAction(call, scope, c.span);
   }
   private runAction(x: Expr, scope: Scope | null, span: Span) {
-    try { execute(x, this.env(scope)); } catch (e) {
+    try { execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations))); } catch (e) {
       if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
       else throw e;
     }

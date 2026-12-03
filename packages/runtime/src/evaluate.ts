@@ -4,8 +4,10 @@ import { FnError, GLOBAL_FUNCTIONS, NAMESPACES, NativeFn } from './functions';
 
 export interface Limits {
   maxSteps: number; maxDepth: number; maxIterations: number; maxNodes: number; maxStringLength: number; maxArrayLength: number; maxComponentDepth: number;
+  /** Total interpreter work per render (or per triggered action), including the cost of built-in list/string functions. Shared by every expression in that pass. */
+  maxOperations: number;
 }
-export const DEFAULT_LIMITS: Limits = { maxSteps: 20_000, maxDepth: 64, maxIterations: 2_000, maxNodes: 20_000, maxStringLength: 100_000, maxArrayLength: 10_000, maxComponentDepth: 24 };
+export const DEFAULT_LIMITS: Limits = { maxSteps: 20_000, maxDepth: 64, maxIterations: 2_000, maxNodes: 20_000, maxStringLength: 100_000, maxArrayLength: 10_000, maxComponentDepth: 24, maxOperations: 1_000_000 };
 
 export class EvalError extends Error {
   constructor(message: string, public span?: Span, public code = 'eval-error') { super(message); }
@@ -38,7 +40,14 @@ export interface Host {
   hasState(name: string): boolean;
   emit(name: string, payload: unknown, into: string | null, span: Span, opts?: { policy?: 'drop' | 'replace' | 'parallel' | 'queue'; timeout?: number }): void;
 }
-export class Budget { steps = 0; constructor(public max: number) {} }
+/** `shared` is the pass-wide budget (render / action): exceeding either stops the evaluation with `limit-steps` / `limit-operations`. */
+export class Budget { steps = 0; constructor(public max: number, public shared?: Budget) {}
+  charge(n: number, span: Span): void {
+    this.steps += n;
+    if (this.steps > this.max) throw new EvalError('Execution limit exceeded', span, 'limit-steps');
+    if (this.shared) { this.shared.steps += n; if (this.shared.steps > this.shared.max) throw new EvalError('Operation budget exceeded for this render', span, 'limit-operations'); }
+  }
+}
 export interface Env { scope: Scope | null; host: Host; budget: Budget; limits: Limits }
 
 export function lookup(env: Env, name: string): Lookup {
@@ -70,8 +79,15 @@ function num(v: unknown, op: string, span: Span): number {
   throw new EvalError(`Operator "${op}" expects numbers, got ${v === null ? 'null' : Array.isArray(v) ? 'list' : typeof v}`, span, 'type-error');
 }
 
+/** Work performed by a built-in: proportional to the size of list/string/object arguments. */
+function callCost(args: unknown[]): number {
+  let c = 0;
+  for (const a of args) c += Array.isArray(a) ? a.length : typeof a === 'string' ? a.length >> 4 : a !== null && typeof a === 'object' ? Object.keys(a).length : 0;
+  return c;
+}
+
 export function evaluate(e: Expr, env: Env, depth = 0): unknown {
-  if (++env.budget.steps > env.budget.max) throw new EvalError('Execution limit exceeded', e.span, 'limit-steps');
+  env.budget.charge(1, e.span);
   if (depth > env.limits.maxDepth) throw new EvalError('Expression too deep', e.span, 'limit-depth');
   const ev = (x: Expr) => evaluate(x, env, depth + 1);
   switch (e.type) {
@@ -101,7 +117,9 @@ export function evaluate(e: Expr, env: Env, depth = 0): unknown {
       const f = ev(e.callee);
       if (!(f instanceof NativeFn)) throw new EvalError('Only built-in functions can be called', e.span, 'not-callable');
       if (e.args.length > 16) throw new EvalError('Too many arguments', e.span, 'limit-args');
-      try { return checkValue(f.fn(e.args.map(ev), env.limits), env, e.span); } catch (err) {
+      const argv = e.args.map(ev);
+      env.budget.charge(callCost(argv), e.span); // built-ins do O(n) work in one step: charge for it
+      try { return checkValue(f.fn(argv, env.limits), env, e.span); } catch (err) {
         if (err instanceof FnError) throw new EvalError(err.message, e.span, 'function-error');
         throw err;
       }

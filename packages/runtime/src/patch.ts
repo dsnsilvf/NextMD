@@ -36,7 +36,8 @@ const MAX_OPS = 200;
 const word = (a: Arg | undefined): string | undefined => (a?.value.type === 'Literal' ? (a.value.value === null ? undefined : String(a.value.value)) : a?.value.type === 'Identifier' ? a.value.name : undefined);
 const named = (n: ElementNode, k: string) => n.args.find((a) => a.name === k);
 
-export function parsePatch(text: string): { patches: Patch[]; diagnostics: Diagnostic[] } {
+export function parsePatch(text: string, opts: { maxOps?: number } = {}): { patches: Patch[]; diagnostics: Diagnostic[] } {
+  const MAX = opts.maxOps ?? MAX_OPS;
   const { document, diagnostics } = parse(text);
   const out: Diagnostic[] = [...diagnostics];
   const bad = (code: string, message: string, span: Span) => out.push({ severity: 'error', code, message, span, phase: 'semantic' });
@@ -72,7 +73,7 @@ export function parsePatch(text: string): { patches: Patch[]; diagnostics: Diagn
       if (kids.length) ops.push({ op: 'data', target: t, nodes: top.children, span: top.span });
       if (!ops.length) bad('empty-patch', 'Patch has no changes', top.span);
     }
-    if (ops.length > MAX_OPS) { bad('limit-ops', `Patch exceeds ${MAX_OPS} operations`, top.span); continue; }
+    if (ops.length > MAX) { bad('limit-ops', `Patch exceeds ${MAX} operations`, top.span); continue; }
     patches.push({ base: baseN, ops, span: top.span });
   }
   return { patches, diagnostics: out };

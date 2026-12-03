@@ -1,11 +1,25 @@
 import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
-import { IncrementalParser } from '@nextmd/parser';
+import { IncrementalParser, type ParseLimits } from '@nextmd/parser';
 import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities } from './catalog';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
 
 export { describeCapabilities, sanitizeData };
+
+/** Every budget the host controls. A document can never raise them. Unset values use safe defaults. */
+export interface HostLimits extends Partial<Limits>, Partial<ParseLimits> {
+  /** Max size of a patch text (chars). Default 20 000. */
+  maxPatchBytes?: number;
+  /** Max operations in one patch. Default 200. */
+  maxPatchOps?: number;
+  /** Patches accepted per second per instance. Default 10. */
+  maxPatchesPerSecond?: number;
+  /** Undo history length. Default 50. */
+  maxHistory?: number;
+}
+const PARSE_KEYS = ['maxSourceLength', 'maxDepth', 'maxNodes', 'maxLineLength'] as const;
+const parseLimitsOf = (l: HostLimits | undefined): Partial<ParseLimits> => { const o: Record<string, number> = {}; for (const k of PARSE_KEYS) if (l?.[k] !== undefined) o[k] = l[k]!; return o as Partial<ParseLimits>; };
 export type { PayloadLimits };
 
 /** What the host receives when the user triggers an external action. Always re-validate on your backend. */
@@ -30,7 +44,7 @@ export interface InstanceOptions {
   actionTimeoutMs?: number;
   resolvers?: Record<string, ResourceResolver>;
   resources?: Partial<ResourcePolicy>;
-  limits?: Partial<Limits>;
+  limits?: HostLimits;
   /** Events per second before further ones are dropped (default 20). */
   maxEventsPerSecond?: number;
   payloadLimits?: Partial<PayloadLimits>;
@@ -48,6 +62,9 @@ export class Instance {
   readonly capabilities: Capabilities;
   readonly theme: ThemeHostOptions;
   readonly mode: 'tolerant' | 'strict';
+  private hl: HostLimits;
+  readonly parseLimits: Partial<ParseLimits>;
+  private patchStamps: number[] = [];
   version = 0;
   compiled: Compiled;
   private history: { version: number; compiled: Compiled }[] = [];
@@ -62,10 +79,12 @@ export class Instance {
     this.capabilities = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
     this.theme = { ...host.theme, ...opts.theme };
     this.mode = opts.mode ?? host.mode ?? 'tolerant';
-    this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode });
+    this.hl = { ...host.limits, ...opts.limits };
+    this.parseLimits = parseLimitsOf(this.hl);
+    this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
     this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
       capabilities: capsInput(this.capabilities), mode: this.mode,
-      limits: { ...host.limits, ...opts.limits },
+      limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
       resolvers: { ...host.resolvers, ...opts.resolvers },
       onEmit: (e) => this.onEmit(e),
@@ -116,12 +135,12 @@ export class Instance {
 
   /** Replaces the whole document (state of unchanged declarations is kept). */
   update(source: string): void {
-    this.setCompiled(compile(source, this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode }));
+    this.setCompiled(compile(source, this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits }));
   }
   private setCompiled(c: Compiled, record = true) {
     if (this.destroyed) return;
     if (record) this.history.push({ version: this.version, compiled: this.compiled });
-    if (this.history.length > 50) this.history.shift();
+    if (this.history.length > (this.hl.maxHistory ?? 50)) this.history.shift();
     this.compiled = c; this.version++;
     this.runtime.update(this.shown(c));
     this.applyPending();
@@ -130,7 +149,13 @@ export class Instance {
   /** Applies a textual or structured patch atomically. `@patch(base=N)` conflicts when N ≠ current version. */
   applyPatch(patch: string | Patch): ApplyResult {
     if (!this.capabilities.features.has('patches')) return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'capability-denied', message: 'Patches are not enabled for this instance', span: ZERO, phase: 'semantic' }] };
-    const parsed = typeof patch === 'string' ? parsePatch(patch) : { patches: [patch], diagnostics: [] };
+    const tooMany = (code: string, message: string): ApplyResult => ({ ok: false, version: this.version, diagnostics: [{ severity: 'error', code, message, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }] });
+    if (typeof patch === 'string' && patch.length > (this.hl.maxPatchBytes ?? 20_000)) return tooMany('limit-patch-size', `Patch exceeds ${this.hl.maxPatchBytes ?? 20_000} characters`);
+    const now = Date.now();
+    this.patchStamps = this.patchStamps.filter((t) => now - t < 1000);
+    if (this.patchStamps.length >= (this.hl.maxPatchesPerSecond ?? 10)) return tooMany('limit-patch-rate', 'Too many patches per second');
+    this.patchStamps.push(now);
+    const parsed = typeof patch === 'string' ? parsePatch(patch, { maxOps: this.hl.maxPatchOps }) : { patches: [patch], diagnostics: [] };
     if (parsed.diagnostics.some((d) => d.severity === 'error') || !parsed.patches.length) return { ok: false, version: this.version, diagnostics: parsed.diagnostics };
     const snapshot = { compiled: this.compiled, version: this.version };
     let cur = this.compiled;
@@ -178,9 +203,9 @@ const ZERO = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
 const capsInput = (c: Capabilities): CapabilityInput => ({ allow: [...c.features] });
 
 export class DocumentStream {
-  private parser = new IncrementalParser();
+  private parser: IncrementalParser;
   private finished = false;
-  constructor(readonly instance: Instance) { instance.runtime.streaming = true; }
+  constructor(readonly instance: Instance) { this.parser = new IncrementalParser({ limits: instance.parseLimits }); instance.runtime.streaming = true; }
   /** Feed a chunk of any size/boundary. Never triggers external actions. */
   write(chunk: string): void {
     if (this.finished || this.instance.isDestroyed) return;
