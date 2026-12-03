@@ -8,7 +8,7 @@ import type { Deps, Store } from './store';
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
 export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
-interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[] }
+interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean }
 
 export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
@@ -53,7 +53,7 @@ export class Resolver {
 
   run(): ResolveResult {
     this.ops = new Budget(this.cx.limits.maxOperations);
-    this.gen++; this.diags = []; this.nodes = 0; this.iterations = 0; this.hits = 0; this.misses = 0; this.kidStack = [[]]; this.slots = []; this.noCache = 0;
+    this.gen++; this.diags = []; this.nodes = 0; this.iterations = 0; this.hits = 0; this.misses = 0; this.kidStack = [[]]; this.slots = []; this.noCache = 0; this.lock = 0;
     const all = this.nodesOf(this.doc.children, null, 'r', 0);
     const theme = emptyTheme();
     const nodes: RNode[] = [];
@@ -81,6 +81,8 @@ export class Resolver {
   }
 
   private ops = new Budget(Infinity);
+  /** >0 while resolving the descendants of a disabled @form. */
+  private lock = 0;
   private env(scope: Scope | null, shared: Budget = this.ops): Env { return { scope, host: this.cx.store, budget: new Budget(this.cx.limits.maxSteps, shared), limits: this.cx.limits }; }
   private warn(e: unknown, span: Span, sev: Diagnostic['severity'] = 'error') {
     if (!(e instanceof EvalError)) throw e;
@@ -108,7 +110,7 @@ export class Resolver {
       const sig = scopeSig(scope);
       const cacheable = this.noCache === 0;
       const hit = cacheable ? this.cache.get(k) : undefined;
-      if (hit && hit.node === n && hit.decl === store.declVersion && sigEq(hit.sig, sig) && store.depsValid(hit.deps)) {
+      if (hit && hit.node === n && hit.decl === store.declVersion && sigEq(hit.sig, sig) && hit.lock === (this.lock > 0) && store.depsValid(hit.deps)) {
         hit.gen = this.gen; this.hits++;
         store.note(hit.deps); // the enclosing node depends on whatever this cached child depends on (regression: stale children)
         out.push(...hit.out); this.diags.push(...hit.diags); this.nodes += hit.count;
@@ -122,7 +124,7 @@ export class Resolver {
       const kids = this.kidStack.pop()!;
       // never cache a result produced after the operation budget ran out: a later render (new budget) must be able to recover
       if (cacheable && this.ops.steps <= this.ops.max) {
-        this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids });
+        this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids, lock: this.lock > 0 });
         this.kidStack.at(-1)!.push(k);
       }
       out.push(...result);
@@ -243,6 +245,8 @@ export class Resolver {
     }
     // A disabled / loading / readonly control can never run its actions or write its bindings, whatever the interaction path.
     if (typoGuard && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
+    // `@form disabled` is semantic: every control below it is disabled too (and therefore inert), not just drawn differently
+    if (this.lock > 0 && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
     const inert = () => undefined; // a blocked action stays a (no-op) function so renderers still draw the control, disabled
     if (props.valid === false && typeof props.submit === 'function') props.submit = inert;
     if (props.disabled === true || props.loading === true || props.readonly === true) {
@@ -263,7 +267,10 @@ export class Resolver {
     const kidNodes = n.children.filter((c) => !(c.type === 'Element' && c.name === 'emit' && emitKids.length));
     const isData = body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config';
     const structural = body === 'nodes' ? kidNodes : isData ? [] : kidNodes.filter((c) => c.type !== 'Markdown');
-    let children = this.nodesOf(structural, scope, key, depth);
+    const locks = n.name === 'form' && props.disabled === true;
+    if (locks) this.lock++;
+    let children: RNode[];
+    try { children = this.nodesOf(structural, scope, key, depth); } finally { if (locks) this.lock--; }
     let data: DataBody | undefined;
     if (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config') {
       const text = this.dataLines(n.children, scope).join('\n');
