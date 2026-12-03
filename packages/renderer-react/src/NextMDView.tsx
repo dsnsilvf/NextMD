@@ -1,4 +1,4 @@
-import { Fragment, memo, useCallback, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { paletteColor, resolveScheme, themeVars, type Deco, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
 import type { Runtime } from '@nextmd/runtime';
 import { baseRenderers, type RenderContext, type Renderer, type RendererMap } from './components';
@@ -48,7 +48,7 @@ function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): Reac
 
 /** Memoized by node identity: unchanged subtrees (same RNode from the runtime cache) are not re-rendered. */
 const Item = memo(function Item({ node: n, map, ctx }: { node: RNode; map: RendererMap; ctx: RenderContext }) {
-  if (n.type === 'markdown') return <div className="nmd-prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(n.source, ctx.policy, ctx.resources) }} />;
+  if (n.type === 'markdown') return <MarkdownBlock source={n.source} ctx={ctx} />;
   if (n.type === 'error') return <div role="alert" className="rounded-md border border-err/40 bg-err/10 px-3 py-2 text-sm text-err">⚠ {n.message}</div>;
   const R: Renderer | undefined = Object.hasOwn(map, n.name) ? map[n.name] : undefined;
   const body = !R ? <div className="rounded-md border border-dashed border-line p-3 text-sm text-muted">No renderer for @{n.name}</div> : <R node={n} ctx={ctx}>{renderNodes(n.children, map, ctx)}</R>;
@@ -77,4 +77,32 @@ function Decorated({ deco, children }: { deco: Deco; children: ReactNode }) {
   const hidden = deco.visible === false;
   if (hidden) { style.display = 'none'; }
   return <div style={style} hidden={hidden} title={deco.tooltip} data-nmd-deco="">{children}</div>;
+}
+
+const noopSub = () => () => undefined;
+/**
+ * Markdown with images: re-renders when an asynchronously resolved image settles, releases the images it needed on unmount (pending
+ * resolutions are aborted) and rejects images whose decoded size exceeds the pixel limit. Blocks without images take the cheap path.
+ */
+function MarkdownBlock({ source, ctx }: { source: string; ctx: RenderContext }) {
+  const res = source.includes('![') ? ctx.resources : undefined;
+  useSyncExternalStore(res ? res.subscribe : noopSub, () => res?.version ?? 0, () => 0);
+  const html = renderMarkdown(source, ctx.policy, ctx.resources);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!res || !root) return;
+    const offs: (() => void)[] = [];
+    root.querySelectorAll<HTMLElement>('[data-nmd-res]').forEach((el) => offs.push(res.watch(el.getAttribute('data-nmd-res')!, 'image')));
+    const bad = (img: HTMLImageElement, why: string) => { const span = document.createElement('span'); span.className = 'nmd-blocked'; span.textContent = `[image ${why}: ${img.alt}]`; img.replaceWith(span); };
+    const max = res.limits.maxPixels;
+    const cleanups: (() => void)[] = [];
+    root.querySelectorAll('img').forEach((img) => {
+      const check = () => { if (img.naturalWidth * img.naturalHeight > max) bad(img, 'too large'); };
+      const fail = () => bad(img, 'unavailable');
+      if (img.complete && img.naturalWidth) check(); else { img.addEventListener('load', check); img.addEventListener('error', fail); cleanups.push(() => { img.removeEventListener('load', check); img.removeEventListener('error', fail); }); }
+    });
+    return () => { offs.forEach((f) => f()); cleanups.forEach((f) => f()); };
+  }, [html, res]);
+  return <div ref={ref} className="nmd-prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }

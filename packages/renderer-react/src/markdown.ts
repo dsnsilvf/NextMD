@@ -20,6 +20,7 @@ md.renderer.rules.image = (tokens, idx, _o, env) => {
   if (!check.ok) return `<span class="nmd-blocked" title="${md.utils.escapeHtml(check.reason)}">[image blocked: ${alt}]</span>`;
   // attachment:// / asset:// resolve synchronously only when the host resolver answers synchronously
   const r = e.res ? e.res.peek(check.url, 'image') : { status: 'ready' as const, url: check.url };
-  return r.status === 'ready' ? `<img src="${md.utils.escapeHtml(r.url)}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="nmd-blocked">[image ${r.status === 'pending' ? 'loading' : 'unavailable'}: ${alt}]</span>`;
+  const tag = `data-nmd-res="${md.utils.escapeHtml(check.url)}"`;
+  return r.status === 'ready' ? `<img ${tag} src="${md.utils.escapeHtml(r.url)}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="nmd-blocked" ${r.status === 'pending' ? tag : ''}>[image ${r.status === 'pending' ? 'loading' : 'unavailable'}: ${alt}]</span>`;
 };
 export function renderMarkdown(source: string, policy: ResourcePolicy, res?: ResourceManager): string { return md.render(source, { policy, res }); }

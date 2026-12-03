@@ -31,9 +31,29 @@ export function checkUrl(input: string, kind: UrlKind, policy: ResourcePolicy = 
   let host: string;
   try { host = new URL(url, 'https://placeholder.invalid').hostname.toLowerCase(); } catch { return { ok: false, reason: 'malformed URL' }; }
   if (kind === 'link') return { ok: true, url };
-  if (policy.allowExternal || policy.allowedHosts.some((h) => host === h.toLowerCase() || host.endsWith('.' + h.toLowerCase())))
-    return { ok: true, url };
+  const listed = policy.allowedHosts.some((h) => host === h.toLowerCase() || host.endsWith('.' + h.toLowerCase()));
+  // `allowExternal` means "the public internet", never the user's own machine or network (router/intranet probing via <img>): those
+  // must be allowed by name in `allowedHosts`.
+  if (listed || (policy.allowExternal && !isPrivateHost(host))) return { ok: true, url };
+  if (policy.allowExternal) return { ok: false, reason: `local/private address "${host}" blocked (list it in allowedHosts to allow)` };
   return { ok: false, reason: `external resource "${host}" blocked by policy` };
+}
+
+/** Loopback, link-local, private (RFC 1918 / ULA), CGNAT and non-public names. Hostnames are compared as the URL parser normalized them. */
+export function isPrivateHost(host: string): boolean {
+  const h = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.lan') || h.endsWith('.home.arpa') || (!h.includes('.') && !h.includes(':'))) return true;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (m) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  if (h.includes(':')) {                       // IPv6 (incl. IPv4-mapped ::ffff:a.b.c.d)
+    if (h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h)) return true;
+    const mapped = /^::ffff:(.+)$/.exec(h);
+    return mapped ? (mapped[1]!.includes('.') ? isPrivateHost(mapped[1]!) : true) : false;
+  }
+  return false;
 }
 
 const COLOR_RES = [

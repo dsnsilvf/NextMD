@@ -1,7 +1,7 @@
 import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
-import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceResolver } from '@nextmd/runtime';
+import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities } from './catalog';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
 
@@ -31,6 +31,8 @@ export interface HostLimits extends Partial<Limits>, Partial<ParseLimits> {
   maxPatchesPerSecond?: number;
   /** Undo history length. Default 50. */
   maxHistory?: number;
+  /** Resource resolution: size, timeout, concurrency, cache and image-pixel limits. */
+  resources?: Partial<ResourceLimits>;
 }
 const PARSE_KEYS = ['maxSourceLength', 'maxDepth', 'maxNodes', 'maxLineLength'] as const;
 const parseLimitsOf = (l: HostLimits | undefined): Partial<ParseLimits> => { const o: Record<string, number> = {}; for (const k of PARSE_KEYS) if (l?.[k] !== undefined) o[k] = l[k]!; return o as Partial<ParseLimits>; };
@@ -121,6 +123,7 @@ export class Instance {
       limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
       resolvers: { ...host.resolvers, ...opts.resolvers },
+      resourceLimits: this.hl.resources,
       onEmit: (e) => this.onEmit(e),
       onCancel: (id, why) => (this.opts.onCancel ?? this.host.onCancel)?.(id, why),
       actionTimeoutMs: this.opts.actionTimeoutMs ?? this.host.actionTimeoutMs,

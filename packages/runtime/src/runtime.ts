@@ -4,7 +4,7 @@ import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
 import { link } from './link';
 import { Resolver, type ResolveResult } from './resolve';
-import { ResourceManager, type ResourceResolver } from './resources';
+import { ResourceManager, type ResourceLimits, type ResourceResolver } from './resources';
 import { Store, type Concurrency, type EmitRequest, type Listener } from './store';
 import { validate } from './validate';
 
@@ -12,6 +12,8 @@ export interface RuntimeOptions {
   limits?: Partial<Limits>;
   resources?: Partial<ResourcePolicy>;
   resolvers?: Record<string, ResourceResolver>;
+  /** Concurrency, timeout, cache and size limits for resource resolution. */
+  resourceLimits?: Partial<ResourceLimits>;
   capabilities?: CapabilityInput;
   /** Carry over state values from a previous runtime when the declaration is unchanged. */
   preserve?: Runtime;
@@ -69,7 +71,7 @@ export class Runtime {
   private _suspended = false;
   /** Suspended documents (off-screen / paused by the host) never start external actions; renderers pause animations and media. */
   get suspended(): boolean { return this._suspended; }
-  setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.changed(false); }
+  setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.resources.setPaused(v); this.changed(false); }
   document: Document;
 
   constructor(document: Document, readonly registry: Registry, private options: RuntimeOptions = {}) {
@@ -77,7 +79,7 @@ export class Runtime {
     this.limits = { ...DEFAULT_LIMITS, ...options.limits };
     this.policy = { ...DEFAULT_POLICY, ...options.resources };
     this.caps = resolveCapabilities(options.capabilities);
-    this.resources = new ResourceManager(this.policy, options.resolvers);
+    this.resources = new ResourceManager(this.policy, options.resolvers, options.resourceLimits);
     this.store = new Store({ ...document, children: [] }, this.limits);
     this.store.stateAllowed = this.caps.features.has('state');
     this.store.onEmit = (r) => this.emit(r);

@@ -8,7 +8,7 @@ export { GLOBAL_FUNCTIONS, NAMESPACES, GLOBAL_NAMES, NativeFn } from './function
 export type { Gradient } from './functions';
 export { Store, exprKey } from './store';
 export { parseData } from './resolve';
-export { ResourceManager } from './resources';
-export type { ResourceResolver, ResourceState, ResolvedResource, ResourceRef, ResourceKind } from './resources';
+export { ResourceManager, DEFAULT_RESOURCE_LIMITS } from './resources';
+export type { ResourceResolver, ResourceState, ResolvedResource, ResourceRef, ResourceKind, ResourceLimits } from './resources';
 export { parsePatch, applyPatch } from './patch';
 export type { Patch, PatchOp, PatchResult, Where } from './patch';

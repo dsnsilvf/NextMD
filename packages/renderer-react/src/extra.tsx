@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import { ICONS } from '@nextmd/canvas';
@@ -19,20 +19,16 @@ const Field = ({ label, children }: { label?: unknown; children: ReactNode }) =>
 );
 const setB = (n: RElement, v: unknown) => { bind(n)?.set(v); act(n, 'change')?.(); };
 
-/** Resolves a resource reference through the host-controlled manager (never fetches by itself). */
+const noopSub = () => () => undefined;
+/**
+ * Resolves a resource reference through the host-controlled manager (never fetches by itself). Re-renders when the resource
+ * settles (async resolvers), and releases it on unmount so a still-pending resolution is aborted.
+ */
 export function useResource(res: ResourceManager | undefined, src: unknown, kind: 'image' | 'video' | 'audio'): { url?: string; error?: string; loading: boolean } {
   const ref = typeof src === 'string' ? src : undefined;
-  const initial = ref && res ? res.peek(ref, kind) : undefined;
-  const [st, setSt] = useState(initial);
-  useEffect(() => {
-    if (!ref || !res) return;
-    let alive = true;
-    const cur = res.peek(ref, kind);
-    setSt(cur);
-    if (cur.status === 'pending') res.resolve(ref, kind).then((r) => alive && setSt(r));
-    return () => { alive = false; };
-  }, [ref, res, kind]);
-  const cur = ref && res ? (st ?? res.peek(ref, kind)) : undefined;
+  useSyncExternalStore(res ? res.subscribe : noopSub, () => res?.version ?? 0, () => 0);
+  const cur = ref && res ? res.peek(ref, kind) : undefined;
+  useEffect(() => (ref && res ? res.watch(ref, kind) : undefined), [ref, res, kind]);
   if (!ref) return { loading: false, error: 'missing source' };
   if (!cur || cur.status === 'pending') return { loading: true };
   return cur.status === 'ready' ? { url: cur.url, loading: false } : { error: cur.reason, loading: false };
@@ -48,7 +44,7 @@ export function Img({ node, ctx }: RendererProps) {
     <figure className="m-0 flex flex-col gap-1.5">
       {loading ? <div className="nmd-pulse rounded-[var(--nmd-radius,8px)] bg-line" style={{ minHeight: 64, ...box }} aria-busy="true" />
         : error || failed || !url ? ph(error ? `Imagem indisponível: ${error}` : 'Falha ao carregar imagem')
-        : <img src={url} alt={s(P(node).alt)} loading={P(node).lazy === false ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="block rounded-[var(--nmd-radius,8px)]" style={{ ...box, objectFit: s(P(node).fit) as CSSProperties['objectFit'], width: box.width ?? (ratio ? '100%' : 'auto'), height: box.height ?? 'auto' }} />}
+        : <img src={url} alt={s(P(node).alt)} loading={P(node).lazy === false ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} onLoad={(e) => { const i = e.currentTarget, max = ctx.resources?.limits.maxPixels ?? 25_000_000; if (i.naturalWidth * i.naturalHeight > max) setFailed(true); }} className="block rounded-[var(--nmd-radius,8px)]" style={{ ...box, objectFit: s(P(node).fit) as CSSProperties['objectFit'], width: box.width ?? (ratio ? '100%' : 'auto'), height: box.height ?? 'auto' }} />}
       {P(node).caption ? <figcaption className="text-xs text-muted">{s(P(node).caption)}</figcaption> : null}
     </figure>
   );
