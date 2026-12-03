@@ -7,7 +7,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('async resources in the renderer', () => {
   it('a Markdown image resolved asynchronously appears without any other state change', async () => {
-    let done!: (v: unknown) => void;
+    let done!: (v: string) => void;
     const m = mountDoc('Foto: ![gato](asset://cat)', { resolvers: { asset: () => new Promise((r) => { done = r; }) } });
     expect(m.container.querySelector('img')).toBeNull();
     expect(m.container.textContent).toContain('loading');
