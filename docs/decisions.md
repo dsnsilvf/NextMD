@@ -113,3 +113,11 @@ primitives, then to a tiny virtual element tree that React renders (escaped by c
 * `replace`/`drop` apply per *state target*; two different targets are independent by design.
 * The universal-props wrapper is a `div` when box props are used, which can alter layouts that rely on direct-child selectors (`@grid` children are still fine).
 * Strict mode does not type-check expression results statically (only literals and bindings), so some mismatches are found at runtime.
+
+## Phase 2.3 decisions
+
+* **Authoritative representation after patches = the AST** (`Instance.compiled.ast`). `exportSource()` returns the original text byte-for-byte until the first patch/stream; afterwards it prints the AST canonically (`@nextmd/parser` `printDocument`). Comments, blank lines, spacing and quote style are not preserved after a patch — the parser drops them, and carrying trivia through patches was judged not worth the grammar/AST cost. `parse(print(parse(x)))` is structurally equal to `parse(x)` (round-trip tested on every example).
+* **Overlays are contained by default**; the viewport is opt-in and requires a user gesture (threat model 3.4).
+* **Static types are best-effort and certain-only**: a type is reported only when every involved type is known (`types.ts`); state initializers define a variable's type; mismatches are warnings, so a document is never rejected for a heuristic.
+* **`@form disabled`** is inherited by every descendant (pure resolver state, part of the node-cache key), so a disabled form cannot be bypassed by nesting or overlays.
+* **Tabs** select by `id`, then title, then index; **`@accordions`** groups items (single-open, or `multiple`).
