@@ -338,7 +338,7 @@ export class Resolver {
     return () => this.runAction(call, scope, c.span);
   }
   private runAction(x: Expr, scope: Scope | null, span: Span) {
-    try { execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations))); } catch (e) {
+    try { this.cx.store.batch(() => execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations)))); } catch (e) {
       if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
       else throw e;
     }

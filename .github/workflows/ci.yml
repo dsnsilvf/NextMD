@@ -1,0 +1,43 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Fast, deterministic checks on every change. Heavy fuzzing and benchmarks live in nightly.yml
+# (CI machines are noisy: nothing here asserts wall-clock timings tighter than ~10x of local numbers).
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Typecheck (strict)
+        run: npm run typecheck
+      - name: Unit, integration, DOM, security and bounded fuzz tests
+        run: npm test
+        env: { FUZZ_SEED: '20261203', FUZZ_RUNS: '150' }
+      - name: Build playground
+        run: npm run build
+      - name: Bundle size budget
+        run: npm run check:bundle
+      - name: Official examples validate (strict)
+        run: |
+          for f in examples/*.mdx2; do
+            case "$f" in examples/errors.mdx2|examples/strict-tolerant.mdx2) continue;; esac
+            npm run --silent nextmd -- check "$f" --strict
+          done
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Dependency vulnerabilities (runtime dependencies, high and above)
+        run: npm audit --omit=dev --audit-level=high

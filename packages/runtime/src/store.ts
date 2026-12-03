@@ -116,7 +116,16 @@ export class Store implements Host {
     } else this.state.set(root, setIn(this.state.get(root), path, value, this.limits));
     this.bump(root);
     this.version++;
-    this.listeners.forEach((l) => l());
+    if (this.batching > 0) this.dirty = true; else this.listeners.forEach((l) => l());
+  }
+  private batching = 0;
+  private dirty = false;
+  /** Runs `fn` (e.g. a multi-step action) and notifies subscribers ONCE afterwards instead of once per assignment. State is still written step by step. */
+  batch<T>(fn: () => T): T {
+    this.batching++;
+    try { return fn(); } finally {
+      if (--this.batching === 0 && this.dirty) { this.dirty = false; this.listeners.forEach((l) => l()); }
+    }
   }
   set(path: string, value: unknown) { if (!this.state.has(path)) throw new Error(`Unknown state "${path}"`); this.assign(path, [], value); }
 

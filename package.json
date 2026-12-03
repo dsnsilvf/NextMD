@@ -2,7 +2,7 @@
   "name": "nextmd",
   "private": true,
   "version": "0.1.0",
-  "description": "NextMD — Declarative Interface Language. Write less. Render more.",
+  "description": "NextMD \u2014 Declarative Interface Language. Write less. Render more.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -17,7 +17,12 @@
     "bench": "tsx benchmarks/run.ts",
     "bench:gc": "node --expose-gc --import tsx benchmarks/run.ts",
     "docs": "tsx scripts/gen-docs.ts",
-    "nextmd": "tsx packages/cli/src/bin.ts"
+    "nextmd": "tsx packages/cli/src/bin.ts",
+    "fuzz": "FUZZ_RUNS=2000 vitest run tests/fuzz",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "check:bundle": "tsx scripts/check-bundle.ts",
+    "bench:streaming": "tsx benchmarks/streaming.ts run",
+    "ci": "npm run typecheck && npm test && npm run build && npm run check:bundle"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

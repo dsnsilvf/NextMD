@@ -32,6 +32,20 @@ describe('parser fuzz (seeded, see tests/fuzz/gen.ts)', () => {
       expect(fin.diagnostics.filter((d) => d.severity === 'error').length).toBe(errors(full));
     }), params(80));
   });
+  it('incremental parser: EVERY intermediate snapshot equals a full streaming parse of the same prefix (nested blocks are memoized)', () => {
+    // deep, regular documents so that closed nested blocks are reused across snapshots
+    const nested = fc.array(fc.tuple(fc.nat(3), fc.constantFrom('@card(title="t")', '@row', '@badge("b")', '@if a > 0', '@else', '@for i in l', 'texto **x** {{ a }}', '', '// c', '```', '@state z = 1')), { minLength: 3, maxLength: 40 })
+      .map((xs) => { let prev = -1; return xs.map(([d, l]) => { const dd = Math.min(d, prev + 1); if (l.trim()) prev = dd; return '  '.repeat(dd) + l; }).join('\n') + '\n'; });   // regular indentation: a line is at most one level deeper than the previous one
+    fc.assert(fc.property(nested, fc.array(fc.integer({ min: 1, max: 30 }), { minLength: 1, maxLength: 40 }), (src, sizes) => {
+      const inc = new IncrementalParser();
+      let i = 0, k = 0;
+      while (i < src.length) {
+        const n = sizes[k++ % sizes.length]!;
+        const r = inc.write(src.slice(i, i + n)); i += n;
+        expect(strip(r.document), `prefix ${JSON.stringify(src.slice(0, i))}`).toEqual(strip(parse(src.slice(0, i), { streaming: true }).document));
+      }
+    }), params(120));
+  });
   it('incremental parser handles interrupted streams (cut anywhere) without throwing', () => {
     fc.assert(fc.property(docSrc, fc.nat(5000), (src, cut) => {
       const inc = new IncrementalParser();

@@ -11,6 +11,29 @@ export interface ParseOptions {
   limits?: Partial<ParseLimits>;
   /** Added to every reported line number (used by the incremental parser). */
   lineOffset?: number;
+  /** @internal Incremental parsing: reuse of already-closed blocks (see BlockMemo). */
+  memo?: BlockMemo;
+  /** @internal Pre-split lines (absolute `no`); used instead of the source text. */
+  lines?: Line[];
+  /** @internal Number of leading `lines` that are complete (a closing line must be complete for a block to be memoized). */
+  completeLines?: number;
+  /** @internal Length of the text `lines` stands for (for the source-size limit). */
+  sourceLength?: number;
+}
+interface DirEntry { text: string; count: number; node: Node; diags: Diagnostic[]; nodes: number; depth: number; blockIndent: number }
+interface MdEntry { text: string; count: number; node: Node; diags: Diagnostic[]; blockIndent: number }
+/**
+ * Memo of blocks that can no longer change, keyed by the absolute number of their first line. A block is *closed* when a complete line
+ * that cannot belong to it (same or lower indent) follows it; closed blocks are immutable, so a later parse of the same lines at the same
+ * context (depth, block indent) reuses the node (same object identity) and its diagnostics instead of parsing again.
+ * @internal
+ */
+export class BlockMemo {
+  dir = new Map<number, DirEntry>();
+  md = new Map<number, MdEntry>();
+  /** Forget everything before an absolute line number (it has been committed elsewhere). */
+  prune(before: number) { for (const k of this.dir.keys()) if (k < before) this.dir.delete(k); for (const k of this.md.keys()) if (k < before) this.md.delete(k); }
+  get size() { return this.dir.size + this.md.size; }
 }
 export interface ParseResult { document: Document; diagnostics: Diagnostic[] }
 
@@ -71,12 +94,19 @@ class Parser {
   lastLine: number;
   lim: ParseLimits;
 
+  memo?: BlockMemo;
+  completeLines: number;
+  /** A markdown run that was reused from the memo just before the current directive (it still counts as "text above" for indent warnings). */
+  private mdPrev = false;
+
   constructor(source: string, private opts: ParseOptions) {
     this.lim = { ...DEFAULT_PARSE_LIMITS, ...opts.limits };
     const off = opts.lineOffset ?? 0;
-    this.lines = source.split('\n').map((t, i) => toLine(t.endsWith('\r') ? t.slice(0, -1) : t, i + 1 + off));
+    this.lines = opts.lines ?? source.split('\n').map((t, i) => toLine(t.endsWith('\r') ? t.slice(0, -1) : t, i + 1 + off));
+    this.memo = opts.memo;
+    this.completeLines = opts.completeLines ?? 0;
     let last = 0;
-    this.lines.forEach((l) => { if (!l.blank) last = l.no; });
+    for (let i = this.lines.length - 1; i >= 0; i--) if (!this.lines[i]!.blank) { last = this.lines[i]!.no; break; }
     this.lastLine = last;
   }
 
@@ -122,12 +152,23 @@ class Parser {
     let md: Line[] = [];
     let blockIndent = -1;
     let fence: string | null = null;
+    let mdFirstIdx = -1;              // index of the first line of the current markdown run (memo bookkeeping)
     const flush = () => {
+      this.mdPrev = false;
       while (md.length && md[md.length - 1]!.blank) md.pop();
       while (md.length && md[0]!.blank) md.shift();
-      if (md.length) { nodes.push(this.markdown(md, Math.max(blockIndent, 0))); this.nodeCount++; }
-      md = [];
+      if (md.length) {
+        const d0 = this.diags.length, first = md[0]!;
+        const node = this.markdown(md, Math.max(blockIndent, 0));
+        nodes.push(node); this.nodeCount++;
+        // closed when the line that ends the run is a complete line (it is `this.idx` for a directive, which is not consumed yet)
+        if (this.memo && mdFirstIdx >= 0 && this.idx < this.completeLines) {
+          this.memo.md.set(first.no, { text: first.text, count: this.idx - mdFirstIdx, node, diags: this.diags.slice(d0), blockIndent });
+        }
+      }
+      md = []; mdFirstIdx = -1;
     };
+    const pushMd = (L: Line) => { if (!md.length) mdFirstIdx = this.idx; md.push(L); };
 
     while (this.idx < this.lines.length && !this.aborted) {
       let L = this.lines[this.idx]!;
@@ -139,18 +180,35 @@ class Parser {
         this.idx++; continue;
       }
       if (fence) { md.push(L); if (fenceCloses(L.trimmed, fence)) fence = null; this.idx++; continue; }
+      if (!md.length && this.memo && !isDirective(L) && !L.trimmed.startsWith('//')) {
+        // a markdown run that already ended (closed by a complete line) is reused as-is
+        const e = this.memo.md.get(L.no);
+        if (e && e.text === L.text && e.blockIndent === blockIndent && this.idx + e.count <= this.lines.length) {
+          this.idx += e.count; nodes.push(e.node); this.nodeCount++; this.diags.push(...e.diags); this.mdPrev = true;
+          continue;
+        }
+      }
       const f = fenceOpen(L.trimmed);
-      if (f && !isDirective(L)) { fence = f; md.push(L); this.idx++; continue; }
+      if (f && !isDirective(L)) { fence = f; pushMd(L); this.idx++; continue; }
       if (L.trimmed.startsWith('//')) { this.idx++; continue; }
-      if (!isDirective(L)) { md.push(L); this.idx++; continue; }
+      if (!isDirective(L)) { pushMd(L); this.idx++; continue; }
       if (L.indent < blockIndent) this.diag('warning', 'inconsistent-indent', 'Inconsistent indentation', this.sp(L, 0, L.indentChars), 'Use consistent indentation (2 spaces) inside a block.');
-      else if (L.indent > blockIndent && md.length) this.diag('warning', 'unexpected-indent', 'Component is indented deeper than the surrounding text', this.sp(L, 0, L.indentChars), 'Place it at the same level as the text above, or under a parent component.');
+      else if (L.indent > blockIndent && (md.length || this.mdPrev)) this.diag('warning', 'unexpected-indent', 'Component is indented deeper than the surrounding text', this.sp(L, 0, L.indentChars), 'Place it at the same level as the text above, or under a parent component.');
 
       flush();
       if (this.nodeCount >= this.lim.maxNodes) {
         this.diag('error', 'limit-nodes', `Document exceeds ${this.lim.maxNodes} nodes`, this.sp(L, 0, 1));
         this.aborted = true; break;
       }
+      const startIdx = this.idx, d0 = this.diags.length, n0 = this.nodeCount;
+      if (this.memo) {
+        const e = this.memo.dir.get(L.no);
+        if (e && e.text === L.text && e.depth === depth && e.blockIndent === blockIndent && this.nodeCount + e.nodes <= this.lim.maxNodes && startIdx + e.count <= this.lines.length) {
+          this.idx += e.count; this.nodeCount += e.nodes; this.diags.push(...e.diags); nodes.push(e.node);
+          continue;
+        }
+      }
+      const L0 = L;
       L = this.joinContinuation(L);
       this.idx++;
       let node: Node | { else: true; test: Expr | null; span: Span } | null = null;
@@ -183,6 +241,10 @@ class Parser {
           break;
       }
       nodes.push(node);
+      // Closed (a complete line that cannot belong to it follows) and not an @if (a later @else mutates it): immutable from now on.
+      if (this.memo && node.type !== 'If' && !this.aborted && this.idx < this.completeLines && !this.diags.slice(d0).some((x) => x.code.startsWith('limit-'))) {
+        this.memo.dir.set(L0.no, { text: L0.text, count: this.idx - startIdx, node, diags: this.diags.slice(d0), nodes: this.nodeCount - n0, depth, blockIndent });
+      }
     }
     flush();
     return nodes;
@@ -347,7 +409,7 @@ class Parser {
 export function parse(source: string, options: ParseOptions = {}): ParseResult {
   const lim = { ...DEFAULT_PARSE_LIMITS, ...options.limits };
   const off = options.lineOffset ?? 0;
-  if (source.length > lim.maxSourceLength) {
+  if ((options.lines ? options.sourceLength ?? 0 : source.length) > lim.maxSourceLength) {
     const sp = { start: { line: 1 + off, col: 1 }, end: { line: 1 + off, col: 2 } };
     return { document: { type: 'Document', version: SPEC_VERSION, children: [], span: sp }, diagnostics: [{ severity: 'error', code: 'limit-source', message: `Source exceeds ${lim.maxSourceLength} characters`, span: sp, phase: 'syntax' }] };
   }
