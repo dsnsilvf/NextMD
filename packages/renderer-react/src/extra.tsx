@@ -53,7 +53,9 @@ export function MediaEl({ node, ctx, kind }: RendererProps & { kind: 'video' | '
   const { url, error, loading } = useResource(ctx.resources, P(node).src, kind);
   if (loading) return <div className="nmd-pulse h-16 rounded-lg bg-line" aria-busy="true" />;
   if (!url) return <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{kind}: {error ?? 'unavailable'}</div>;
-  return kind === 'video' ? <video src={url} controls={P(node).controls !== false} className="w-full rounded-lg" /> : <audio src={url} controls className="w-full" />;
+  // Playing is an effect: the gate decides (locked / not granted → paused again at once). Only a recent user gesture may ask the host for permission.
+  const guard = (e: { currentTarget: HTMLMediaElement }) => { if (ctx.gate && ctx.gate.check('media.play', { resource: s(P(node).src) }, ctx.userGesture?.() ? 'gesture' : 'reactive').effect !== 'allow') e.currentTarget.pause(); };
+  return kind === 'video' ? <video src={url} controls={P(node).controls !== false} onPlay={guard} className="w-full rounded-lg" /> : <audio src={url} controls onPlay={guard} className="w-full" />;
 }
 
 function Carousel({ node, ctx }: RendererProps) {

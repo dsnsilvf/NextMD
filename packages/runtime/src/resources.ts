@@ -51,6 +51,8 @@ export class ResourceManager {
   private gate: Gate = OPEN_GATE;
   /** Authorization for loads. Nothing is requested from a resolver, and no URL is handed to the renderer, unless the gate allows it. */
   setGate(g: Gate) { this.gate = g; }
+  /** Tells watchers to look again (authorization changed: a denied resource may now load). */
+  refresh() { this.notify(); }
   /** Drops (aborting / revoking) every entry of the given classes, e.g. when the permission is revoked or the document is locked. */
   dropClasses(classes: ResourceClass[]) {
     this.queue = this.queue.filter((q) => !classes.includes(classOf(q.scheme)));

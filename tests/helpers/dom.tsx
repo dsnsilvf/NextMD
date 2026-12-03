@@ -8,7 +8,7 @@ export { cleanup, act };
 export function mountDoc(source: string, opts: Partial<InstanceOptions> = {}, view: Partial<NextMDViewProps> = {}) {
   const events: HostEvent[] = [];
   const nm = createNextMD();
-  const inst = nm.create({ source, onEvent: (e) => events.push(e), ...opts });
+  const inst = nm.create({ source, onEvent: (e) => events.push(e), trustSyntheticEvents: true, ...opts });
   const r = render(createElement(NextMDView, { runtime: inst.runtime, ...view }));
   return { ...r, inst, nm, events, root: r.container.querySelector('.nmd-root') as HTMLElement };
 }

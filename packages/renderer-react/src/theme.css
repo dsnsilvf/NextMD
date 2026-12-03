@@ -71,4 +71,6 @@
 .nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }
 
 /* Suspended documents (off-screen / paused by the host) stop all CSS animation and transition work. */
+.nmd-root[data-nmd-locked] :is(button, input, select, textarea, summary, a, video, audio, [role=button], [role=tab], [role=switch]) { pointer-events: none; opacity: .75; }
+.nmd-root[data-nmd-locked], .nmd-root[data-nmd-locked] * { animation-play-state: paused !important; }
 .nmd-root[data-nmd-suspended], .nmd-root[data-nmd-suspended] * { animation-play-state: paused !important; transition: none !important; }

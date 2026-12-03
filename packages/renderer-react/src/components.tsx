@@ -1,5 +1,5 @@
 import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
-import type { Binding, RElement, RNode, ResourcePolicy } from '@nextmd/core';
+import type { Binding, Gate, RElement, RNode, ResourcePolicy } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
@@ -9,7 +9,9 @@ export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNod
   /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
   overlay?: 'contained' | 'viewport';
   /** True when the user pressed/clicked/typed inside this view very recently (an overlay opened right after may use the viewport / take focus). */
-  userGesture?: () => boolean }
+  userGesture?: () => boolean;
+  /** Read-only authorization questions (media.play, overlay.viewport, animation…). Absent = everything allowed (renderer used without a host). */
+  gate?: Gate }
 export interface RendererProps { node: RElement; children: ReactNode; ctx: RenderContext }
 export type Renderer = ComponentType<RendererProps>;
 export type RendererMap = Record<string, Renderer>;

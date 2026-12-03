@@ -9,6 +9,8 @@ import { ResourceManager, type ResourceLimits, type ResourceResolver } from './r
 import { Store, type Concurrency, type EmitRequest, type Listener } from './store';
 import { validate } from './validate';
 
+const GESTURE_WINDOW_MS = 100;
+const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 export interface RuntimeOptions {
   limits?: Partial<Limits>;
   resources?: Partial<ResourcePolicy>;
@@ -79,17 +81,22 @@ export class Runtime {
   setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.resources.setPaused(v); this.changed(false); }
   document: Document;
   readonly gate: Gate;
-  private origin: Origin = 'host';
+  private explicitOrigin: Origin | null = null;
+  private userStamp = -Infinity;
   private offGate: () => void = () => undefined;
 
   /**
-   * Runs `fn` with the given action origin. Every action started inside is attributed to it. Actions started by the scheduler, lifecycle,
-   * reactive updates, host responses, streaming or patches must use their own origin: only `gesture` carries user-gesture privileges.
+   * Runs `fn` with an explicit action origin. Actions started by the scheduler, lifecycle, reactive updates, host responses, streaming or
+   * patches must use their own origin: only `gesture` carries user-gesture privileges (permission prompts, viewport overlays).
    */
-  withOrigin<T>(o: Origin, fn: () => T): T { const prev = this.origin; this.origin = o; try { return fn(); } finally { this.origin = prev; } }
-  /** Renderer entry point for DOM interaction. `trusted` is the browser's `event.isTrusted`. */
-  userAction<T>(trusted: boolean, fn: () => T): T { return this.withOrigin(trusted || this.options.trustSyntheticEvents ? 'gesture' : 'synthetic', fn); }
-  get currentOrigin(): Origin { return this.origin; }
+  withOrigin<T>(o: Origin, fn: () => T): T { const prev = this.explicitOrigin; this.explicitOrigin = o; try { return fn(); } finally { this.explicitOrigin = prev; } }
+  /**
+   * The renderer calls this from capture-phase handlers of real DOM interaction. `trusted` is the browser's `event.isTrusted`; synthetic
+   * events never count (unless `trustSyntheticEvents`, a test-environment switch). A gesture is only recognized for a very short window.
+   */
+  noteUserEvent(trusted: boolean): void { this.userStamp = trusted || this.options.trustSyntheticEvents ? nowMs() : -Infinity; }
+  /** `gesture` only while handling a trusted user event; otherwise `host` (or the explicit origin of the code that started the action). */
+  get currentOrigin(): Origin { return this.explicitOrigin ?? (nowMs() - this.userStamp < GESTURE_WINDOW_MS ? 'gesture' : 'host'); }
 
   constructor(document: Document, readonly registry: Registry, private options: RuntimeOptions = {}) {
     this.document = document;
@@ -107,7 +114,7 @@ export class Runtime {
     this.resolver = new Resolver({
       registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
       onEventError: (d) => { this.eventDiags.push(d); this.changed(false); },
-      gate: this.gate, origin: () => this.origin, onBlocked: (e, span) => this.blocked(e, span),
+      gate: this.gate, origin: () => this.currentOrigin, onBlocked: (e, span) => this.blocked(e, span),
     });
     this.offGate = this.gate.subscribe((e) => this.onGate(e));
     this.resolver.setDocument(document);
@@ -129,6 +136,7 @@ export class Runtime {
     }
     if (e.type === 'lock' || (e.type === 'revoked' && p === 'resources.external')) this.resources.dropClasses(['external']);
     if (e.type === 'revoked' && p === 'resources.attachment') this.resources.dropClasses(['attachment']);
+    if (e.type === 'granted' || e.type === 'unlock' || e.type === 'policy') this.resources.refresh();
     this.changed(false);
   }
   private changed(clear: boolean) { if (clear) this.eventDiags = []; this.last = null; this.tick++; this.listeners.forEach((l) => l()); }

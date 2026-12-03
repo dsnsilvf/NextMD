@@ -46,7 +46,7 @@ function useOverlay(open: boolean, ctx: RendererProps['ctx'], close: () => void)
   const was = useRef(false);
   const mode = useRef<'contained' | 'viewport'>('contained');
   const focus = useRef(false);
-  if (open && !was.current) { const user = !!ctx.userGesture?.(); focus.current = user; mode.current = user && ctx.overlay === 'viewport' ? 'viewport' : 'contained'; }
+  if (open && !was.current) { const user = !!ctx.userGesture?.(); focus.current = user; mode.current = user && ctx.overlay === 'viewport' && (!ctx.gate || ctx.gate.check('overlay.viewport', undefined, 'gesture').effect === 'allow') ? 'viewport' : 'contained'; }
   was.current = open;
   useEffect(() => { if (open && focus.current) ref.current?.focus(); }, [open]);
   const closeRef = useRef(close); closeRef.current = close;

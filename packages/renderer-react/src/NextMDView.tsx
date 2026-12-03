@@ -53,10 +53,13 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const { nodes, theme } = runtime.render();
   const dark = resolveScheme(theme.mode, { mode: colorScheme, lock: lockTheme, hostDark: hostDark ?? (host & 1) === 1, systemDark: (host & 2) === 2 });
   const ctx = useMemo<RenderContext>(() => {
-    const c: RenderContext = { policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
+    const c: RenderContext = { gate: runtime.gate, policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
   }, [runtime, map, dark, overlays]);
-  const mark = () => { gesture.current = Date.now(); };
+  const mark = (e?: { nativeEvent?: Event }) => { gesture.current = Date.now(); runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true); };
+  const locked = runtime.gate.locked;
+  // Locked = safe static preview. The gate already refuses every operation; this stops the UI from pretending to be interactive.
+  const block = locked ? (e: { stopPropagation(): void; preventDefault(): void }) => { e.stopPropagation(); e.preventDefault(); } : undefined;
   const suspended = runtime.suspended;
   const margin = typeof autoSuspend === 'object' ? autoSuspend.rootMargin ?? '600px' : '600px';
   useEffect(() => {
@@ -70,7 +73,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   // a suspended document (off-screen / paused by the host) stops its media; CSS animations are paused by `data-nmd-suspended`
   useEffect(() => { if (suspended) rootEl.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach((m) => m.pause()); });
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}>{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {

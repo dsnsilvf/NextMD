@@ -118,13 +118,14 @@ export class SecurityController {
     this.def = PROFILES[this.profile];
     this.frozen = this.def.frozen;
     this.now = config?.now ?? (() => Date.now());
-    const policy: Partial<Record<PermissionId, PolicyRule>> = { ...this.def.policy, ...(this.frozen ? {} : config?.permissions) };
+    // No `security` option = pre-2.4 behaviour: every available permission is allowed (documented risk; user-shared content needs a profile).
+    const policy: Partial<Record<PermissionId, PolicyRule>> = this.configured ? { ...this.def.policy, ...(this.frozen ? {} : config?.permissions) } : {};
     this.mode = this.configured ? (config!.interactionLock ?? this.def.lock) : 'unlocked';
     this.lockedFlag = this.frozen ? true : this.initialLock();
     this.manager = new PermissionManager({
       docId: env.docId,
       available: new Set(AVAILABLE_PERMISSIONS),
-      policy, defaultPolicy: config?.defaultPolicy ?? this.def.defaultPolicy,
+      policy, defaultPolicy: this.configured ? (config?.defaultPolicy ?? this.def.defaultPolicy) : 'allow',
       now: this.now, auditLimit: config?.auditLimit,
       onRequest: (r) => this.deliver(r),
       maxRequestsPerMinute: config?.requests?.maxPerMinute, denyCooldownMs: config?.requests?.denyCooldownMs, maxDenials: config?.requests?.maxDenials,
