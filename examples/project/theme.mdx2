@@ -1,0 +1,4 @@
+@theme
+  primary: #0ea5e9
+  radius: 14
+  mode: auto

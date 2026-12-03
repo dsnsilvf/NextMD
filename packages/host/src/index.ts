@@ -1,0 +1,221 @@
+import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
+import { createDefaultRegistry } from '@nextmd/components';
+import { IncrementalParser } from '@nextmd/parser';
+import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceResolver } from '@nextmd/runtime';
+import { describeCapabilities } from './catalog';
+import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
+
+export { describeCapabilities, sanitizeData };
+export type { PayloadLimits };
+
+/** What the host receives when the user triggers an external action. Always re-validate on your backend. */
+export interface HostEvent { type: 'emit'; instanceId: string; name: string; payload: unknown; requestId: string; version: number; timestamp: number }
+export interface SavedState { v: 1; id: string; version: number; state: Record<string, unknown> }
+export interface ThemeHostOptions { mode?: ThemeMode; /** ignore the document's own `mode` */ lock?: boolean }
+export interface InstanceOptions {
+  source?: string;
+  id?: string;
+  /** Values for declared `@state` variables (host data). */
+  initialData?: Record<string, unknown>;
+  restore?: SavedState;
+  capabilities?: CapabilityInput;
+  /** `tolerant` (default): render what is valid. `strict`: any warning is an error and a document with errors is NOT rendered (see `instance.rejected`). */
+  mode?: 'tolerant' | 'strict';
+  theme?: ThemeHostOptions;
+  onEvent?: (e: HostEvent) => void;
+  onChange?: () => void;
+  /** A pending external action was abandoned (replaced, cancelled, timed out, instance destroyed): abort the work if you can. */
+  onCancel?: (requestId: string, reason: 'replaced' | 'cancelled' | 'timeout' | 'destroyed') => void;
+  /** Default timeout for external actions (ms, 0 = none; default 30000). */
+  actionTimeoutMs?: number;
+  resolvers?: Record<string, ResourceResolver>;
+  resources?: Partial<ResourcePolicy>;
+  limits?: Partial<Limits>;
+  /** Events per second before further ones are dropped (default 20). */
+  maxEventsPerSecond?: number;
+  payloadLimits?: Partial<PayloadLimits>;
+}
+export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> { registry?: Registry }
+export interface ApplyResult { ok: boolean; version: number; diagnostics: Diagnostic[] }
+
+let seq = 0;
+
+/** One isolated document: own state, identity, component scope, theme, permissions and lifecycle. */
+export class Instance {
+  readonly id: string;
+  readonly runtime: Runtime;
+  readonly registry: Registry;
+  readonly capabilities: Capabilities;
+  readonly theme: ThemeHostOptions;
+  readonly mode: 'tolerant' | 'strict';
+  version = 0;
+  compiled: Compiled;
+  private history: { version: number; compiled: Compiled }[] = [];
+  private pending: Record<string, unknown> = {};
+  private streamDiags: Diagnostic[] = [];
+  private stamps: number[] = [];
+  private destroyed = false;
+
+  constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry }) {
+    this.id = opts.id ?? `nmd-${++seq}`;
+    this.registry = host.registry.clone();
+    this.capabilities = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
+    this.theme = { ...host.theme, ...opts.theme };
+    this.mode = opts.mode ?? host.mode ?? 'tolerant';
+    this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode });
+    this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
+      capabilities: capsInput(this.capabilities), mode: this.mode,
+      limits: { ...host.limits, ...opts.limits },
+      resources: { ...host.resources, ...opts.resources },
+      resolvers: { ...host.resolvers, ...opts.resolvers },
+      onEmit: (e) => this.onEmit(e),
+      onCancel: (id, why) => (this.opts.onCancel ?? this.host.onCancel)?.(id, why),
+      actionTimeoutMs: this.opts.actionTimeoutMs ?? this.host.actionTimeoutMs,
+    });
+    this.runtime.subscribe(() => opts.onChange?.());
+    this.pending = { ...(opts.restore?.state ?? {}), ...(opts.initialData ?? {}) };
+    this.applyPending();
+  }
+
+  /** In strict mode a document with errors is rejected: nothing of it is rendered (diagnostics stay available). */
+  get rejected(): boolean { return this.mode === 'strict' && !this.compiled.ok && !this.runtime.streaming; }
+  private shown(c: Compiled) { return this.mode === 'strict' && !c.ok ? { ...c.document, children: [] } : c.document; }
+  private applyPending() {
+    for (const k of Object.keys(this.pending)) {
+      if (!this.runtime.store.hasState(k)) continue;
+      try { this.runtime.store.set(k, sanitizeData(this.pending[k], { ...DEFAULT_PAYLOAD_LIMITS, ...this.opts.payloadLimits })); } catch { /* host data rejected: keep the declared initial value */ }
+      delete this.pending[k];
+    }
+  }
+
+  private onEmit(e: EmitEvent) {
+    const now = Date.now();
+    this.stamps = this.stamps.filter((t) => now - t < 1000);
+    if (this.stamps.length >= (this.opts.maxEventsPerSecond ?? 20)) return; // rate limited
+    let payload: unknown;
+    try { payload = sanitizeData(e.payload, { ...DEFAULT_PAYLOAD_LIMITS, ...this.opts.payloadLimits }); } catch { return; }
+    this.stamps.push(now);
+    const handler = this.opts.onEvent ?? this.host.onEvent;
+    handler?.({ type: 'emit', instanceId: this.id, name: e.name, payload, requestId: e.requestId, version: this.version, timestamp: now });
+  }
+
+  get diagnostics(): Diagnostic[] { return dedupeDiagnostics([...this.compiled.diagnostics, ...this.streamDiags, ...this.runtime.render().diagnostics]); }
+  render() { return this.runtime.render(); }
+  subscribe(l: () => void) { return this.runtime.subscribe(l); }
+  /** Answer an external action (loading → success/error is reflected in the `into` state variable). */
+  respond(requestId: string, res: { data?: unknown; error?: string }) { return this.runtime.respond(requestId, res); }
+  /** Abandon a pending external action; its state returns to `{status:"idle"}` and a late answer is discarded. */
+  cancel(requestId: string) { return this.runtime.cancel(requestId); }
+  setState(patch: Record<string, unknown>) { for (const [k, v] of Object.entries(patch)) if (this.runtime.store.hasState(k)) this.runtime.store.set(k, sanitizeData(v)); }
+  getState(): SavedState {
+    // A request that was pending cannot be answered after a restore: persist it as idle.
+    const state = { ...this.runtime.snapshot().state };
+    for (const [k, v] of Object.entries(state)) if (v && typeof v === 'object' && (v as { status?: unknown }).status === 'pending') state[k] = { status: 'idle' };
+    return { v: 1, id: this.id, version: this.version, state };
+  }
+
+  /** Replaces the whole document (state of unchanged declarations is kept). */
+  update(source: string): void {
+    this.setCompiled(compile(source, this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode }));
+  }
+  private setCompiled(c: Compiled, record = true) {
+    if (this.destroyed) return;
+    if (record) this.history.push({ version: this.version, compiled: this.compiled });
+    if (this.history.length > 50) this.history.shift();
+    this.compiled = c; this.version++;
+    this.runtime.update(this.shown(c));
+    this.applyPending();
+  }
+
+  /** Applies a textual or structured patch atomically. `@patch(base=N)` conflicts when N ≠ current version. */
+  applyPatch(patch: string | Patch): ApplyResult {
+    if (!this.capabilities.features.has('patches')) return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'capability-denied', message: 'Patches are not enabled for this instance', span: ZERO, phase: 'semantic' }] };
+    const parsed = typeof patch === 'string' ? parsePatch(patch) : { patches: [patch], diagnostics: [] };
+    if (parsed.diagnostics.some((d) => d.severity === 'error') || !parsed.patches.length) return { ok: false, version: this.version, diagnostics: parsed.diagnostics };
+    const snapshot = { compiled: this.compiled, version: this.version };
+    let cur = this.compiled;
+    for (const p of parsed.patches) {
+      if (p.base !== undefined && p.base !== this.version) {
+        return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'patch-conflict', message: `Patch is based on version ${p.base} but the document is at ${this.version}`, span: p.span, phase: 'semantic' }] };
+      }
+      const r = applyPatch(cur.ast, cur, p, this.registry, capsInput(this.capabilities));
+      if (!r.ok) { this.compiled = snapshot.compiled; return { ok: false, version: this.version, diagnostics: r.diagnostics }; }
+      cur = r.compiled!;
+    }
+    this.setCompiled(cur);
+    return { ok: true, version: this.version, diagnostics: [] };
+  }
+  /** Reverts the last applied patch/update. */
+  undo(): boolean {
+    const h = this.history.pop();
+    if (!h) return false;
+    this.compiled = h.compiled; this.version++;
+    this.runtime.update(this.shown(h.compiled));
+    return true;
+  }
+  get canUndo() { return this.history.length > 0; }
+
+  /** Progressive input (LLM tokens). Renders what is complete as soon as possible; the final result equals a normal parse. */
+  createStream(): DocumentStream { return new DocumentStream(this); }
+
+  /** @internal */ _setStreamed(c: Compiled, streaming: boolean) {
+    this.runtime.streaming = streaming;
+    this.compiled = c; this.runtime.update(streaming ? c.document : this.shown(c)); this.applyPending();
+    if (!streaming) { this.version++; }
+  }
+  /** @internal */ get _caps() { return this.capabilities; }
+  /** @internal */ get _registry() { return this.registry; }
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.runtime.destroy();
+    this.history = [];
+  }
+  get isDestroyed() { return this.destroyed; }
+}
+
+const ZERO = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
+const capsInput = (c: Capabilities): CapabilityInput => ({ allow: [...c.features] });
+
+export class DocumentStream {
+  private parser = new IncrementalParser();
+  private finished = false;
+  constructor(readonly instance: Instance) { instance.runtime.streaming = true; }
+  /** Feed a chunk of any size/boundary. Never triggers external actions. */
+  write(chunk: string): void {
+    if (this.finished || this.instance.isDestroyed) return;
+    const r = this.parser.write(chunk);
+    this.instance._setStreamed(compileAst(r.document, r.diagnostics, this.instance._registry, capsInput(this.instance._caps)), true);
+  }
+  finish(): Compiled {
+    if (!this.finished) {
+      this.finished = true;
+      const r = this.parser.finish();
+      this.instance._setStreamed(compileAst(r.document, r.diagnostics, this.instance._registry, capsInput(this.instance._caps), this.instance.mode), false);
+    }
+    return this.instance.compiled;
+  }
+  /** Stops receiving; keeps what was rendered. */
+  abort(): void { this.finished = true; this.instance.runtime.streaming = false; }
+}
+
+export class NextMD {
+  readonly registry: Registry;
+  private instances = new Map<string, Instance>();
+  constructor(private options: HostOptions = {}) { this.registry = options.registry ?? createDefaultRegistry(); }
+  /** Registers an additional component (schema); pair it with a renderer in your UI layer. */
+  registerComponent(spec: ComponentSpec): this { this.registry.register(spec); return this; }
+  registerResolver(scheme: string, r: ResourceResolver): this { (this.options.resolvers ??= {})[scheme] = r; return this; }
+  create(opts: InstanceOptions = {}): Instance {
+    const inst = new Instance(opts, { ...this.options, registry: this.registry });
+    this.instances.set(inst.id, inst);
+    return inst;
+  }
+  get(id: string) { return this.instances.get(id); }
+  destroy(id: string) { this.instances.get(id)?.destroy(); this.instances.delete(id); }
+  destroyAll() { this.instances.forEach((i) => i.destroy()); this.instances.clear(); }
+  get size() { return this.instances.size; }
+  /** Compact catalog of what this host supports, for the AI's system prompt. */
+  catalog(caps?: CapabilityInput): string { return describeCapabilities(this.registry, resolveCapabilities(caps ?? this.options.capabilities ?? 'full')); }
+}
+export function createNextMD(options?: HostOptions): NextMD { return new NextMD(options); }

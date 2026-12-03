@@ -1,0 +1,68 @@
+/* NextMD default theme tokens. Override on :root or any container. */
+:root, .nmd-root.nmd-light {
+  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f6fa; --nmd-border: #e3e7ee;
+  --nmd-fg: #172033; --nmd-muted: #6b7587; --nmd-accent: #5b5bf0;
+  --nmd-info: #3b82f6; --nmd-ok: #16a34a; --nmd-warn: #d97706; --nmd-err: #dc2626;
+  --nmd-c1: #5b5bf0; --nmd-c2: #14b8a6; --nmd-c3: #f59e0b; --nmd-c4: #ec4899; --nmd-c5: #3b82f6; --nmd-c6: #84cc16;
+  --nmd-node-fill: rgba(91,91,240,.12); --nmd-node-stroke: #5b5bf0;
+}
+.dark, .nmd-root.nmd-dark {
+  --nmd-bg: #0f1420; --nmd-surface: #161c2b; --nmd-surface2: #1d2436; --nmd-border: #2a3348;
+  --nmd-fg: #e6eaf2; --nmd-muted: #8d98ad; --nmd-accent: #818cf8;
+  --nmd-info: #60a5fa; --nmd-ok: #4ade80; --nmd-warn: #fbbf24; --nmd-err: #f87171;
+  --nmd-c1: #818cf8; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #60a5fa; --nmd-c6: #a3e635;
+  --nmd-node-fill: rgba(129,140,248,.16); --nmd-node-stroke: #818cf8;
+}
+.nmd-root { background: transparent; font-family: var(--nmd-font, inherit); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 15px); line-height: 1.55; }
+.nmd-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
+@media (max-width: 720px) { .nmd-grid { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
+@media (max-width: 460px) { .nmd-grid { grid-template-columns: minmax(0, 1fr); } }
+.nmd-overlay { display: grid; } .nmd-overlay > * { grid-area: 1 / 1; }
+.nmd-btn:disabled { opacity: .45; cursor: not-allowed; }
+.nmd-btn { cursor: pointer; border-radius: var(--nmd-radius, 8px); padding: .45rem .9rem; font-size: .875rem; font-weight: 500; border: 1px solid transparent; width: fit-content; transition: filter .15s, background .15s; }
+.nmd-btn:hover { filter: brightness(1.08); }
+.nmd-btn:active { transform: translateY(1px); }
+.nmd-btn { display: inline-flex; align-items: center; gap: .4rem; justify-content: center; }
+.nmd-btn-sm { padding: .25rem .6rem; font-size: .8rem; } .nmd-btn-lg { padding: .65rem 1.3rem; font-size: 1rem; }
+.nmd-btn-block { width: 100%; } .nmd-btn-icon { padding-inline: .5rem; aspect-ratio: 1; }
+.nmd-btn:focus-visible { outline: 2px solid var(--nmd-accent); outline-offset: 2px; }
+.nmd-btn-outline { background: transparent; color: var(--nmd-fg); border-color: var(--nmd-border); }
+.nmd-btn[data-color].nmd-btn-primary, .nmd-btn[data-color].nmd-btn-danger { background: var(--btn); color: #fff; border-color: transparent; }
+.nmd-btn[data-color].nmd-btn-secondary, .nmd-btn[data-color].nmd-btn-ghost, .nmd-btn[data-color].nmd-btn-outline { color: var(--btn); border-color: color-mix(in srgb, var(--btn) 40%, transparent); }
+.nmd-btn[data-pressed] { box-shadow: inset 0 0 0 2px var(--btn, var(--nmd-accent)); }
+.nmd-spin { display: inline-flex; animation: nmd-rot .8s linear infinite; } @keyframes nmd-rot { to { transform: rotate(360deg); } }
+.nmd-btn-primary { background: var(--nmd-accent); color: #fff; }
+.nmd-btn-secondary { background: var(--nmd-surface2); color: var(--nmd-fg); border-color: var(--nmd-border); }
+.nmd-btn-ghost { background: transparent; color: var(--nmd-fg); }
+.nmd-btn-danger { background: var(--nmd-err); color: #fff; }
+.nmd-prose > :first-child { margin-top: 0; } .nmd-prose > :last-child { margin-bottom: 0; }
+.nmd-prose h1 { font-size: 1.75rem; font-weight: 700; margin: 1.2rem 0 .5rem; letter-spacing: -.02em; }
+.nmd-prose h2 { font-size: 1.35rem; font-weight: 650; margin: 1.1rem 0 .4rem; }
+.nmd-prose h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 .3rem; }
+.nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-weight: 600; margin: .8rem 0 .3rem; }
+.nmd-prose p { margin: .5rem 0; }
+.nmd-prose ul, .nmd-prose ol { margin: .5rem 0; padding-left: 1.4rem; } .nmd-prose ul { list-style: disc; } .nmd-prose ol { list-style: decimal; }
+.nmd-prose a { color: var(--nmd-accent); text-decoration: underline; text-underline-offset: 2px; }
+.nmd-prose code { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: 5px; padding: .08rem .35rem; font-size: .88em; }
+.nmd-prose pre { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; }
+.nmd-prose pre code { background: none; border: 0; padding: 0; }
+.nmd-prose blockquote { border-left: 3px solid var(--nmd-accent); margin: .6rem 0; padding: .1rem 1rem; color: var(--nmd-muted); }
+.nmd-prose table { border-collapse: collapse; margin: .6rem 0; } .nmd-prose th, .nmd-prose td { border: 1px solid var(--nmd-border); padding: .35rem .7rem; }
+.nmd-prose hr { border: 0; border-top: 1px solid var(--nmd-border); margin: 1rem 0; }
+.nmd-prose img { max-width: 100%; border-radius: 8px; }
+.nmd-blocked { color: var(--nmd-warn); font-size: .85em; }
+.nmd-pulse, .nmd-anim-pulse { animation: nmd-pulse 1.6s ease-in-out infinite; }
+.nmd-anim-fade { animation: nmd-fade 1.2s ease both; }
+.nmd-anim-spin { animation: nmd-spin 3s linear infinite; transform-box: fill-box; transform-origin: center; }
+.nmd-anim-draw { stroke-dasharray: 1000; animation: nmd-draw 1.8s ease forwards; }
+@keyframes nmd-pulse { 50% { opacity: .45; } } @keyframes nmd-fade { from { opacity: 0; } }
+@keyframes nmd-spin { to { transform: rotate(360deg); } } @keyframes nmd-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .nmd-pulse, [class*='nmd-anim-'] { animation: none; } }
+/* button groups / segmented control / split button */
+.nmd-group { display: inline-flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.nmd-vertical { flex-direction: column; align-items: stretch; }
+.nmd-segmented { gap: 0; padding: 2px; border-radius: calc(var(--nmd-radius, 8px) + 2px); background: var(--nmd-surface2); border: 1px solid var(--nmd-border); }
+.nmd-segmented .nmd-btn { border-radius: var(--nmd-radius, 8px); }
+.nmd-group:not(.nmd-segmented):has(> .nmd-split-caret) { gap: 1px; flex-wrap: nowrap; }
+.nmd-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; padding-inline: .45rem; }
+.nmd-group:has(> .nmd-split-caret) > .nmd-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }

@@ -1,0 +1,35 @@
+# Estado controlável
+
+@state open = false
+@state tab = 0
+@state side = false
+@state name = ""
+
+@button("Abrir formulário", click=open = true)
+@modal("Cadastro", bind=open)
+  @input("Nome", bind=name)
+  @button("Cancelar", click=open = false)
+
+@row
+  @button("Ir para a aba B", click=tab = 1)
+  @button("Aba C", click=tab = 2)
+@tabs(bind=tab)
+  @tab("A")
+    Conteúdo A
+  @tab("B")
+    Conteúdo B
+  @tab("C")
+    Conteúdo C
+Aba ativa: **{{ tab }}**
+
+@drawer("Filtros", bind=side)
+  @trigger
+    @glyph("filter")
+    Filtros
+  Conteúdo do drawer (trigger composto).
+@popover
+  @trigger
+    @chip("info", color=blue)
+  Qualquer conteúdo aqui.
+@accordion("Detalhes")
+  Um accordion não controlado: não precisa de @state.

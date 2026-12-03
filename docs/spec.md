@@ -1,0 +1,266 @@
+# NextMD Language Specification — v0.1 (draft, with Phase 2 extensions in §8–§16 and Phase 2.2 in §17–§27)
+
+File extension: `.mdx2` · Encoding: UTF-8 · Line endings: `\n` or `\r\n`.
+
+A NextMD document is a **CommonMark document extended with directives**. Anything that is not a directive or a comment is
+Markdown and is handed to a CommonMark renderer unchanged (after `{{ }}` interpolation).
+
+## 1. Lexical structure
+
+* **Directive line**: first non-blank character is `@` immediately followed by a letter or `_`. To start a prose line with a literal `@`, write `\@` (CommonMark renders it as `@`), or use a code fence.
+* **Comment line**: first non-blank characters are `//`. Ignored (also not rendered).
+* **Indentation** defines hierarchy. Any consistent increase opens a child block (2 spaces recommended). A tab counts as 2 columns.
+  Blank lines never end a block. There are no closing tags.
+* **Code fences** (```` ``` ```` or `~~~`) are opaque: no directives, comments or interpolation inside.
+* **Interpolation**: `{{ expression }}` inside Markdown text. `\{{` yields a literal `{{`.
+
+## 2. Grammar (EBNF)
+
+```
+document     = { pragma | block-item } ;
+pragma       = "@nextmd" version ;                   (* e.g. @nextmd 0.1 *)
+block-item   = directive-line [ INDENT block DEDENT ] | markdown-lines ;
+directive-line =
+      "@state" ident "=" expr
+    | "@computed" ident "=" expr
+    | "@component" Ident [ "(" [ param { "," param } ] ")" ]
+    | "@if" expr | "@else" [ "if" expr ]
+    | "@for" ident [ "," ident ] "in" expr
+    | "@slot"
+    | "@" name [ "(" [ arg { "," arg } ] ")" ] ;     (* native or user component *)
+name         = ident { "." ident } ;
+param        = ident [ "=" expr ] ;
+arg          = [ ident "=" ] expr ;                  (* positional or named *)
+```
+
+Hierarchy rules: a directive owns every following line that is indented deeper than itself. Plain text lines never own children
+(deeper-indented plain text is part of the same Markdown block, so nested lists keep working). `@else` must directly follow
+an `@if`/`@else if` at the same indentation.
+
+### Expressions
+
+```
+expr     = assign ;
+assign   = ternary [ ("=" | "+=" | "-=" | "*=" | "/=") assign ] ;   (* only in event handlers *)
+ternary  = binary [ "?" assign ":" assign ] ;
+binary   = unary { op unary } ;     (* precedence, low→high: ?? ; || ; && ; == != ; < > <= >= ; + - ; * / % ; ** *)
+unary    = ( "!" | "-" | "+" ) unary | postfix ;
+postfix  = primary { "." ident | "?." ident | "[" expr "]" | "(" [ expr { "," expr } ] ")" } ;
+primary  = number | string | "true" | "false" | "null" | ident | "(" expr ")" | "[" … "]" | "{" key ":" expr … "}" ;
+```
+
+Strings use `'` or `"` with `\n \t \\ \uXXXX` escapes. There are no template literals and no lambdas.
+
+## 3. Semantics
+
+* **Arguments**: positional arguments fill the component's properties in declaration order; named arguments (`name=value`) set a property directly.
+* **Bare words**: in a `string`, `color`, `enum` or `url` property, an identifier that is not a known variable is the string of the same
+  name (`fill=blue` ≡ `fill="blue"`). Inside calls (e.g. `gradient(...)`) strings must be quoted.
+* **State**: `@state` (top level only) declares reactive values, evaluated in order. `@computed` values are derived lazily and cached per dependency versions (only the variables they read);
+  cycles are diagnosed statically (`circular`) and at runtime.
+* **Binding**: `bind=path` (path = state variable, optionally `a.b` / `a[0]`) gives two-way binding to form components.
+* **Events**: properties of type *action* (`click`, `change`) take an assignment (`n += 1`), an assignment list `[a = 1, b = 2]` or a
+  conditional of those. Only `@state` roots are assignable; loop variables and parameters are read-only.
+* **Conditionals / loops**: `@if/@else`, `@for item in list` (lists, objects → values, numbers → `1..n`).
+* **Components**: `@component Name(a, b=1)` defines a lexically-scoped component (body only sees its parameters, state and built-ins).
+  `@slot` renders the caller's indented children.
+* **Data bodies**: some components interpret their text body instead of child nodes: `pairs` (`label: v1, v2`), `rows` (`a | b | c`), `lines`.
+
+## 4. Canvas
+
+`@canvas(width, height)` contains shapes (`rect circle ellipse line polygon path text icon node`), containers (`group flow`) and `@connect`.
+Coordinates are local to the nearest container. Layout features:
+
+* **Relative placement** between siblings: `rightOf= leftOf= below= above=` with `gap=` and `align=start|center|end`, referencing `id=`.
+* **Auto layout**: `@flow(direction=row|column, gap=, align=)`; `@node` without coordinates auto-flows to the right of its previous sibling.
+* **Connections**: `@connect(from, to, arrow=, curve=, label=)` anchors to the closest sides of the referenced boxes (resolved after layout, works across containers).
+* **Responsive**: the SVG scales to its container; omit the size to auto-fit content.
+* **Animation hook**: `animate=fade|pulse|spin|draw` (scene items carry `style.anim`; renderers map it).
+
+## 5. Security model
+
+Documents are untrusted. Raw HTML is not supported (escaped), URLs are checked against a resource policy, colors are validated tokens,
+expressions run in an interpreter with an allow-list of functions and hard limits (steps, depth, loops, nodes, string/list size, component recursion).
+See `docs/decisions.md` (ADR-004).
+
+## 6. Diagnostics
+
+Every diagnostic has `severity`, `code`, `message`, `span` (1-based line/column) and optional `hint`. Phases: `syntax` (parser), `semantic` (validator), `runtime` (resolver/events).
+Parsing never throws; erroneous directives are dropped and the rest of the document still renders.
+In **streaming mode** errors on the last non-blank line are reported as `incomplete` info, so partially received LLM output renders what is complete.
+
+## 7. Versioning
+
+`SPEC_VERSION = "0.1"`. `@nextmd 0.1` is optional; a different major/minor produces a `spec-version` warning.
+Pre-1.0: minor versions may break syntax; each change is recorded here. 1.0 will follow semver for the language.
+
+---
+
+# Phase 2 extensions
+
+All of the following are additive: Phase-1 documents parse and render unchanged.
+
+## 8. Syntax additions
+
+* **Multi-line directive arguments.** An argument list may continue on following lines while `(`, `[` or `{` is open (max 40 lines). Newlines count as whitespace inside expressions.
+* **Paren-less shorthand.** `@theme dark`, `@use a.B`, `@export A, B`, `@render dashboard` — bare words after a directive name are its arguments.
+* **Increment/decrement.** `n++`, `n--` in action position (sugar for `n += 1` / `n -= 1`).
+* **Aliases.** `onClick` is accepted for `click`.
+* **`id`.** Every component accepts `id="literal"`. Ids are the stable address used by patches and by the resolver's node cache; keep them unique (duplicates are not diagnosed yet — the first match wins for patches).
+
+## 9. Themes and design tokens
+
+```
+@theme                       // base tokens
+  primary: "#6366f1"
+  radius: radius             // a token may be bound to @state
+@theme dark                  // overrides applied when the scheme is dark
+  background: #09090b
+```
+
+* Tokens: `mode palette primary secondary background surface text muted border success warning danger info radius density spacing font fontSize shadow`. Values are validated (colors, enums, numeric ranges) — invalid tokens are diagnosed and ignored, never injected into CSS.
+* `mode`: `light | dark | auto | inherit`. The effective scheme is `resolveScheme(mode, { hostMode, lock, hostDark, systemDark })`; a host that sets `theme.lock` ignores the document's `mode`.
+* A `@theme` placed inside a container applies **only to that subtree** (scoped via a `display: contents` wrapper with CSS variables). A document never changes the host application's theme: variables are declared on the document root, not on `:root`/`body`.
+* Tokens bound to `@state` re-theme live (see `examples/themed.mdx2`).
+
+## 10. Component composition and capabilities
+
+* Any container can hold any component unless the spec declares `allowChildren` (e.g. `tabs` → `tab`); violations yield `invalid-child`.
+* **Capability profiles** — `basic` (markdown, theme, media, charts, canvas — static, no state), `interactive` (+ state, interactive controls, forms, events, patches), `full` (+ modules, multi-file, user components, animations). A host can also pass an explicit feature list/denylist.
+* The **host** chooses the profile; a document cannot grant itself capabilities. A component outside the profile is *degraded*: it is replaced by a diagnostic (`capability-denied`) and its children are rendered inside a plain stack, so the information is not lost.
+* `host.catalog(profile)` returns a compact text catalog of what this client supports, generated from the registry, for use as an LLM system prompt.
+
+## 11. Reactivity
+
+* The store keeps a **version per variable**. Resolving a node records which variables (and computed values) it read; after a change only nodes whose recorded versions changed are re-resolved. Unchanged subtrees keep object identity so React's `memo` skips them.
+* Computed values are cached per dependency versions; cycles are diagnosed (`circular`).
+* Nodes with a literal `id` are cached under `#id` so reordering siblings does not lose their cache.
+* Components that receive slot children are not cached (their output depends on the caller's scope).
+
+## 12. Events and external actions
+
+* **Internal actions** (`click=n++`, `change=…`) only assign `@state` and run synchronously in the interpreter.
+* **External actions** go to the host: `emit("name", payload, "intoVar")` inside an action, or a child `@emit("name", payload, into=var)` of `@button`/`@form`. `into` receives `{ status: "pending" | "success" | "error", data?, error? }`; the host completes it with `instance.respond(requestId, { data } | { error })`.
+* Emission is rate-limited and payloads are sanitized (depth/size/keys) by the host. **While a document is streaming, no external action ever fires.**
+* Values computed in the document are **never trusted**: the backend must revalidate prices, permissions, quantities, etc.
+
+## 13. Virtual modules, projects and bundles
+
+```
+@module components               @main
+  @component Kpi(label, value)     @use theme
+    …                              @render dashboard
+  @export Kpi
+```
+
+* `@module name` defines a namespace inside one document; `@use name` imports it; `@use mod.Name` imports one component; `@export A, B` restricts exports (all by default); `@render mod` instantiates a module's content; `@main` is the entry. Components are referenced as `mod.Name`; module state is name-mangled (`mod__x`) so modules cannot collide. Import cycles are diagnosed.
+* **Physical projects**: `main.mdx2` ⇄ `@main`, `a/b.mdx2` ⇄ `@module a.b`. `nextmd bundle <dir>` produces one document (with a source map so diagnostics point at the original file/line); `nextmd unpack <file>` does the reverse. Round trip preserves rendering.
+
+## 14. Patches (incremental edits by id)
+
+```
+@patch("revenue", type="chart.line", title="Receita")   // shorthand: set props (+ body replaces data)
+  Jan: 12000
+  Fev: 18000
+
+@patch(base=3)                                          // block form; all ops or none
+  @set("revenue", title="T")
+  @insert(after="clients")
+    @metric("Novo", 99, id="new")
+  @move("end", before="revenue")
+  @remove("clients")
+```
+
+Ops: `set data replace insert remove move`. Patches are applied to the *pre-link AST*, addressed by `id`, **atomically**: if the result would add errors (unknown target, unknown component, bad prop, undefined variable…) nothing changes. The host adds versioning (`base=N` → `conflict` if the document moved on), history and `undo`. State and untouched nodes survive a patch.
+
+## 15. Streaming
+
+`IncrementalParser.write(chunk)` accepts chunks cut anywhere. A top-level item is *committed* (parsed once, identity kept) when the next top-level directive begins on a complete line (continuation- and fence-aware); the open tail is re-parsed per chunk. `finish()` yields exactly `parse(fullSource)` (tested with random chunking on every example). Streamed documents never run external actions.
+
+## 16. Resources
+
+URL schemes: `https://`, `attachment://id`, `asset://id`, `data:` (raster images, size-limited). `attachment://` and `asset://` are opaque ids resolved by **host resolvers** (`registerResolver(scheme, fn)`; sync or async) subject to mime/size limits and a final scheme check on the resolved URL. Unresolved or blocked media render a neutral "unavailable" placeholder.
+
+---
+
+# Phase 2.2 — universal interactivity
+
+Principles: *everything that can change should be bindable; everything reusable should be composable; everything privileged is controlled by the host.*
+
+## 17. Reactive properties and universal props
+
+Every declared property of every component is an expression evaluated reactively (this was already true of the runtime; Phase 2.2 exposes the missing properties). Besides each component's own properties, all visual components accept the **universal props** (documented once in `docs/components.md`): `visible tooltip bg border rounded pad w h opacity`. They are typed and validated (palette/semantic color tokens, enum radii, bounded numbers) — never raw CSS.
+
+* `visible=false` *hides* a component but keeps it mounted (same DOM node, internal state, typed text, focus). To remove it from the tree, use `@if`.
+* The wrapper element for universal props exists whenever one of them is *written* in the source, so toggling a value never changes the DOM shape.
+* **Interaction flags fail closed.** `disabled`, `loading`, `readonly` and `valid` use truthiness (like `@if`); if their expression errors, the control is disabled / the form blocked (and `visible` hides). A typo such as `disable=true` is an error diagnostic **and** disables the control, even in tolerant mode.
+* A disabled/loading/readonly control's actions become no-ops and its bindings stop writing at the **runtime** level, so no interaction path (mouse, keyboard, programmatic) can bypass it.
+* Semantic color tokens `primary success warning danger info muted surface border text` follow the active theme.
+
+## 18. Buttons
+
+`@button(text|label, icon, iconPosition, color, variant, size, disabled, loading, pressed, block, click, + universal)`. One primitive renders `@button`, `@toggle`, `@iconbutton`, `@split`, `@dropdown` and the option buttons of `@buttongroup`/`@segmented`.
+
+```
+@button(active ? "Desativar" : "Ativar", icon=active ? "power-off" : "power", color=active ? "danger" : "success", click=active = !active)
+@button("Comprar " + quantity, disabled=!accepted)
+```
+
+## 19. External actions: states and concurrency
+
+`emit(name, payload, "intoVar", { policy, timeout })` (or a child `@emit`). The target variable holds `{status: "idle" | "pending" | "success" | "error", data?, error?}`; `idle()` builds the initial value and `busy(x)` tests for `pending`.
+
+| policy | behavior while a request to the same target is pending |
+|---|---|
+| `drop` (default when there is a target) | the new request is ignored (diagnostic `event-dropped`) |
+| `replace` | the old request is abandoned (`onCancel` told the host); its late answer is discarded |
+| `queue` | runs after the current one, in order (max 20 queued) |
+| `parallel` (default without a target) | independent requests |
+
+Every request has its own id; `respond(id, …)` returns `false` for unknown/obsolete requests. `timeout` (default 30000 ms, `0` = none; host option `actionTimeoutMs`) turns a request into `{status:"error", error:"timeout"}` and discards a late answer. `cancel(id)` returns the target to `idle`. The protection lives in the runtime, so it applies to any component that emits. A restored document never starts `pending` (`getState()` persists it as `idle`). **Side effects still require authorization, validation and idempotency in the backend.**
+
+## 20. Component parameters: value, binding, action
+
+```
+@component Counter(value: binding, step: number = 1)
+  @row
+    @button("-", click=value -= step)
+    @heading(value)
+    @button("+", click=value += step)
+
+@component ActionButton(label, act: action, off)
+  @button(label, click=act, disabled=off)
+
+@Counter(quantity, 2)
+@ActionButton("Incrementar", count++, false)
+```
+
+Types: `value` (default), `binding`, `action`, and checked values `string number boolean list object any`. A **binding** is passed by reference: the argument must be a `@state` path (`quantity`, `user.age`, `items[i].qty`) or another binding parameter; reading evaluates it in the caller's scope and assigning writes the caller's state. An **action** is not executed when the call is evaluated; it runs when triggered, in the caller's scope, and may be a list/conditional/`emit`. Value parameters are read-only. Diagnostics: `bad-binding`, `action-as-value`, `bad-param`, `missing-arg`, `type-mismatch`. Components cannot do more than the host allows: `emit` still obeys capabilities, rate limits and policies. (`emit`'s `into` is a state *name string*, not a binding parameter.)
+
+## 21. Controllable state
+
+`@tabs(bind=tab)` (index or tab title), `@modal`/`@drawer`/`@popover(bind=open)`, `@accordion(bind=open)`, plus `change` actions. With `bind` the state lives in the document (readable, restorable, writable from buttons); without it the component keeps internal state and needs no declaration. Controlled overlays show no trigger unless `trigger=` or a child `@trigger` (any content) is given. Esc, backdrop and ✕ close overlays; tabs support arrow keys/Home/End.
+
+## 22. Interactive components
+
+`@buttongroup`, `@segmented`, `@toggle`, `@iconbutton`, `@dropdown`/`@split` (+ `@item`, `@divider`), `@combobox`, `@multiselect`, `@checkboxgroup`, `@rangeslider`, `@rating`, `@counter`; `@chip` gains `selected`, `bind`, `removable`, `remove`, `click`, `disabled`. Options are strings/numbers or `{label, value, icon?, disabled?}`; the bound value is the option value. All support keyboard navigation (see each component's a11y note).
+
+## 23. Forms
+
+Fields accept `disabled readonly required error helperText`. `error` is a reactive expression (empty/false = valid) → `aria-invalid` + message; validation is just expressions (`error=len(email) > 0 && !str.includes(email, "@") ? "Inválido" : ""`). `@form(submit, valid, loading, disabled, reset, submitText, resetText)`: submission (button or Enter) is blocked unless the form is valid and not disabled/loading. **Bindings are typed:** controls declare `bindsTo` = `scalar | boolean | list`; an incompatible variable is a `bind-type` error (static when the initializer is a literal, otherwise at runtime) and the control is inert rather than wrong.
+
+## 24. Collections (no lambdas)
+
+`list.where/filter(list, field[, op], value)`, `find`, `some`, `every`, `count`, `indexOf`, `search(list, text[, fields])`, `sortBy(list, field[, "desc"])`, `unique`, `values`, `groupBy`, `countBy`, `sumBy/avgBy/minBy/maxBy`, `pairs(object)` (→ `[{label,value}]` for charts), `keys`, and immutable CRUD helpers `update(list, field, value, {changes})`, `removeBy`, `toggle`, `push`, `remove`. Fields are *names* (`"owner.name"`), operators are strings (`== != < <= > >= contains startsWith in`); there is no way to pass code. Results are capped by the list limit; prototype keys are blocked.
+
+## 25. Iteration identity and data bodies
+
+`@for p in products key=p.id` gives each item a stable identity (DOM node, typed text, focus, render cache survive reorder/insert/remove). Duplicate keys → `duplicate-key` warning; non-scalar keys → `bad-key`. Without `key`, identity is the position. Data bodies (`pairs rows lines config`: charts, tables, lists, timelines, `@theme`) accept `@for` and `@if` that generate lines; components inside them are an `invalid-child` error.
+
+## 26. Validation modes
+
+`mode: "tolerant"` (default; editing and streaming): recovers, renders what is valid, keeps diagnostics. `mode: "strict"` (API `compile(…, {mode})` / host `create({mode})`, CLI `check --strict`, playground toggle): every warning becomes an error, `compiled.ok` is false, and the host does **not render** a document with errors (`instance.rejected`). Streaming is always tolerant until `finish()`. Patches are validated in the document's mode.
+
+## 27. Prototyping use case
+
+NextMD is also a format for AI-generated, self-contained *functional prototypes* of interfaces (data, search, filters, forms, modals, status changes, derived metrics, theming) before a real React/Vue/Laravel implementation exists. `examples/service-orders.mdx2` is the reference prototype and an integration test (`tests/prototype.test.tsx`). Nothing in it is playground-specific; the backend must still revalidate everything the document computes.

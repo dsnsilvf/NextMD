@@ -1,0 +1,35 @@
+@state primary = "#6366f1"
+@state mode = "auto"
+@state radius = 12
+@state density = "comfortable"
+
+@theme
+  primary: primary
+  mode: mode
+  radius: radius
+  density: density
+  font: Inter
+
+@theme dark
+  background: #09090b
+  surface: #18181b
+  text: #fafafa
+
+# Dashboard com tema reativo
+
+@grid(2)
+  @card("Aparência")
+    @colorpicker("Cor primária", bind=primary)
+    @select("Modo", bind=mode, options=["light", "dark", "auto"])
+    @slider("Arredondamento", bind=radius, min=0, max=24)
+    @radio("Densidade", bind=density, options=["compact", "comfortable", "spacious"])
+  @card("Prévia")
+    @metric("Receita", "R$ 24.580", trend="+12%")
+    @chart.bar
+      Jan: 12000
+      Fev: 18000
+      Mar: 24580
+    @button("Ação")
+    @row
+      @badge("Novo", color=green)
+      @chip("TypeScript", color=blue)

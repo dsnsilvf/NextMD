@@ -1,0 +1,8 @@
+// Ative "Validação: strict" na barra superior para ver este documento ser rejeitado.
+// No modo tolerante ele renderiza o que for válido e mostra os avisos.
+@state n = 0
+
+@button("Somar", click=n++, wibble=1)
+@button("Typo de segurança", disable=true, click=n += 100)
+@slider("Valor", bind=n, min="x")
+n = {{ n }}

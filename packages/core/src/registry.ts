@@ -1,0 +1,112 @@
+export type PropType = 'string' | 'number' | 'boolean' | 'color' | 'enum' | 'any' | 'array' | 'bind' | 'action' | 'url';
+export interface PropSpec {
+  name: string;
+  type: PropType;
+  doc: string;
+  required?: boolean;
+  default?: unknown;
+  values?: readonly string[];
+  /** false → can only be passed by name. Positional order = declaration order. */
+  positional?: boolean;
+  /** Shared by (almost) every component; documented once instead of per component. */
+  universal?: boolean;
+  /** For `bind` props: the kind of value the control can hold. Incompatible bindings are diagnosed, never rendered wrong. */
+  bindsTo?: 'scalar' | 'boolean' | 'list';
+}
+export type BodyKind = 'nodes' | 'pairs' | 'rows' | 'lines' | 'config' | 'none';
+export interface ComponentSpec {
+  name: string;
+  category: string;
+  doc: string;
+  props: PropSpec[];
+  /** How the indented body is interpreted. Default 'nodes'. */
+  body?: BodyKind;
+  example?: string;
+  /** Needs interactivity (actions / bindings). Degrades gracefully when the client profile is static. */
+  requires?: 'interactive' | 'full';
+  /** Feature gate other than the one implied by the category. */
+  feature?: string;
+  /** Restricts which components may be direct children (semantic constraint). Default: any. */
+  allowChildren?: string[];
+  /** Accessibility notes (roles, keyboard) — documented, not enforced. */
+  a11y?: string;
+  /** Alternative property names, e.g. `{ label: 'text' }`. */
+  aliases?: Record<string, string>;
+  /** Opt out of the universal presentation props (visible, tooltip, bg, …). */
+  noUniversal?: boolean;
+}
+
+/** Presentation/behaviour props every visual component accepts. All take reactive expressions and are typed/validated — never raw CSS. */
+export const UNIVERSAL_PROPS: PropSpec[] = [
+  { name: 'visible', type: 'boolean', positional: false, universal: true, doc: 'false hides the component but keeps it mounted (internal state and focus survive). Use @if to remove it from the tree.' },
+  { name: 'tooltip', type: 'string', positional: false, universal: true, doc: 'Hover/focus hint text.' },
+  { name: 'bg', type: 'color', positional: false, universal: true, doc: 'Background: palette name, semantic token (primary, success, warning, danger, info, muted, surface) or color.' },
+  { name: 'border', type: 'color', positional: false, universal: true, doc: 'Border color (adds a 1px border).' },
+  { name: 'rounded', type: 'enum', values: ['none', 'sm', 'md', 'lg', 'full'], positional: false, universal: true, doc: 'Corner radius.' },
+  { name: 'pad', type: 'number', positional: false, universal: true, doc: 'Padding on the spacing scale, 0–12 (×4px).' },
+  { name: 'w', type: 'any', positional: false, universal: true, doc: 'Width: pixels (0–4000) or "full".' },
+  { name: 'h', type: 'any', positional: false, universal: true, doc: 'Height: pixels (0–4000) or "full".' },
+  { name: 'opacity', type: 'number', positional: false, universal: true, doc: '0–1.' },
+];
+const NO_UNIVERSAL_CATEGORIES = new Set(['Drawing']);
+const NO_UNIVERSAL = new Set(['theme', 'emit', 'tab', 'step']);
+/** Finds the property an argument name refers to (handles `onClick` and per-component aliases). */
+export function findProp(spec: ComponentSpec, name: string): PropSpec | undefined {
+  const n = propAlias(name);
+  return spec.props.find((p) => p.name === (spec.aliases && Object.hasOwn(spec.aliases, n) ? spec.aliases[n] : n));
+}
+
+export class Registry {
+  private specs = new Map<string, ComponentSpec>();
+  constructor(specs: ComponentSpec[] = []) { specs.forEach((s) => this.register(s)); }
+  register(spec: ComponentSpec): this {
+    if (!/^[a-z][A-Za-z0-9_]*(\.[a-z][A-Za-z0-9_]*)*$/.test(spec.name)) throw new Error(`Invalid component name "${spec.name}"`);
+    const seen = new Set<string>();
+    for (const p of spec.props) {
+      if (seen.has(p.name)) throw new Error(`Duplicate prop "${p.name}" in ${spec.name}`);
+      seen.add(p.name);
+      if (p.type === 'enum' && !p.values?.length) throw new Error(`Enum prop "${p.name}" in ${spec.name} needs values`);
+    }
+    if (!seen.has('id')) spec = { ...spec, props: [...spec.props, { name: 'id', type: 'string', positional: false, doc: 'Stable identifier (patches, anchors, canvas references)' }] };
+    if (!spec.noUniversal && !NO_UNIVERSAL.has(spec.name) && !NO_UNIVERSAL_CATEGORIES.has(spec.category) && !spec.props.some((p) => p.universal)) {
+      spec = { ...spec, props: [...spec.props, ...UNIVERSAL_PROPS.filter((u) => !seen.has(u.name))] };
+    }
+    this.specs.set(spec.name, spec);
+    return this;
+  }
+  /** Independent copy (per-instance component scope). */
+  clone(): Registry { return new Registry(this.all()); }
+  get(name: string): ComponentSpec | undefined { return this.specs.get(name); }
+  has(name: string): boolean { return this.specs.has(name); }
+  all(): ComponentSpec[] { return [...this.specs.values()]; }
+  names(): string[] { return [...this.specs.keys()]; }
+  categories(): string[] { return [...new Set(this.all().map((s) => s.category))]; }
+}
+
+/** `onClick` → `click`, `onChange` → `change`. */
+export function propAlias(name: string): string {
+  return /^on[A-Z]/.test(name) ? name[2]!.toLowerCase() + name.slice(3) : name;
+}
+
+/** Positional props of a spec, in order. */
+export function positionalProps(spec: ComponentSpec): PropSpec[] {
+  return spec.props.filter((p) => p.positional !== false);
+}
+
+/** Levenshtein-based "did you mean" helper. */
+export function nearest(name: string, candidates: Iterable<string>, maxDist = 3): string | undefined {
+  let best: string | undefined, bestD = Infinity;
+  for (const c of candidates) {
+    const d = distance(name.toLowerCase(), c.toLowerCase());
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  return bestD <= Math.min(maxDist, Math.max(1, Math.floor(name.length / 2))) ? best : undefined;
+}
+function distance(a: string, b: string): number {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0]![j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i]![j] = Math.min(dp[i - 1]![j]! + 1, dp[i]![j - 1]! + 1, dp[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return dp[a.length]![b.length]!;
+}

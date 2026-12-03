@@ -1,0 +1,110 @@
+@nextmd 0.1
+// Protótipo funcional: ordens de serviço. Todo o comportamento vive neste documento (sem JS, sem lógica no playground).
+
+// ---------- dados fictícios ----------
+@state orders = [
+  { id: 1, title: "Troca de tela", customer: "Ana Souza", status: "aberta", priority: "alta", price: 450 },
+  { id: 2, title: "Formatação e backup", customer: "Bruno Lima", status: "andamento", priority: "média", price: 180 },
+  { id: 3, title: "Troca de bateria", customer: "Carla Dias", status: "concluída", priority: "baixa", price: 220 },
+  { id: 4, title: "Reparo de placa", customer: "Diego Alves", status: "aberta", priority: "alta", price: 780 },
+  { id: 5, title: "Limpeza interna", customer: "Elisa Rocha", status: "concluída", priority: "baixa", price: 90 }
+]
+
+// ---------- estado da interface ----------
+@state q = ""
+@state filter = "todas"
+@state selectedId = null
+@state mode = "auto"
+@state primary = "#6366f1"
+@state notice = ""
+@state showForm = false
+@state showConfirm = false
+@state deleteId = null
+@state editing = null
+@state fTitle = ""
+@state fCustomer = ""
+@state fPrice = 0
+@state fPriority = "média"
+
+// ---------- valores derivados ----------
+@computed found = list.search(orders, q, ["title", "customer"])
+@computed visible = list.sortBy(filter == "todas" ? found : list.where(found, "status", filter), "id", "desc")
+@computed done = list.where(orders, "status", "concluída")
+@computed revenue = list.sumBy(done, "price")
+@computed openCount = list.count(orders, "status", "aberta")
+@computed selected = selectedId == null ? null : list.find(orders, "id", selectedId)
+@computed nextId = (list.maxBy(orders, "id") ?? 0) + 1
+@computed titleError = len(fTitle) > 0 && len(str.trim(fTitle)) < 3 ? "Informe ao menos 3 caracteres" : ""
+@computed priceError = fPrice != null && fPrice < 0 ? "O valor não pode ser negativo" : ""
+@computed valid = len(str.trim(fTitle)) >= 3 && len(str.trim(fCustomer)) > 0 && fPrice != null && fPrice >= 0
+
+@theme
+  primary: primary
+  mode: mode
+  radius: 10
+
+# Ordens de serviço
+
+@if notice != ""
+  @row
+    @alert.success(notice)
+    @button("Dispensar", variant=ghost, size=sm, click=notice = "")
+
+@grid(4)
+  @metric("Total de OS", list.count(orders))
+  @metric("Abertas", openCount, trend=openCount > 1 ? "atenção" : "")
+  @metric("Concluídas", list.count(done))
+  @metric("Receita (concluídas)", format.currency(revenue, "BRL"))
+
+@grid(2)
+  @card("Por status")
+    @chart.donut(data=list.pairs(list.countBy(orders, "status")))
+  @card("Valor por prioridade")
+    @chart.bar(height=160)
+      @for p in ["alta", "média", "baixa"]
+        {{ p }}: {{ list.sumBy(list.where(orders, "priority", p), "price") }}
+
+@row
+  @input("Buscar", bind=q, placeholder="título ou cliente…")
+  @segmented("Status", bind=filter, options=["todas", "aberta", "andamento", "concluída"])
+  @button("Nova OS", icon="plus", click=[editing = null, fTitle = "", fCustomer = "", fPrice = 0, fPriority = "média", showForm = true])
+
+@if len(visible) == 0
+  @empty("Nenhuma OS encontrada", "Ajuste a busca ou o filtro.")
+
+@for o in visible key=o.id
+  @card(o.title, o.customer)
+    @row
+      @chip(o.status, color=o.status == "concluída" ? "success" : o.status == "andamento" ? "info" : "warning")
+      @chip("prioridade " + o.priority, color=o.priority == "alta" ? "danger" : "muted")
+      @badge(format.currency(o.price, "BRL"), color=blue)
+    @row
+      @button("Selecionar", icon="check", size=sm, variant=outline, pressed=selectedId == o.id, click=selectedId = selectedId == o.id ? null : o.id)
+      @dropdown("Status", size=sm)
+        @item("Aberta", click=[orders = list.update(orders, "id", o.id, { status: "aberta" }), notice = "OS " + o.id + " reaberta"])
+        @item("Em andamento", click=[orders = list.update(orders, "id", o.id, { status: "andamento" }), notice = "OS " + o.id + " em andamento"])
+        @item("Concluída", click=[orders = list.update(orders, "id", o.id, { status: "concluída" }), notice = "OS " + o.id + " concluída"])
+      @iconbutton("edit", label="Editar", click=[editing = o.id, fTitle = o.title, fCustomer = o.customer, fPrice = o.price, fPriority = o.priority, showForm = true])
+      @iconbutton("trash", label="Excluir", color=danger, click=[deleteId = o.id, showConfirm = true])
+
+@if selected != null
+  @card("Selecionada: OS " + selected.id)
+    {{ selected.title }} — **{{ selected.customer }}** ({{ selected.status }})
+
+@modal(editing == null ? "Nova OS" : "Editar OS", bind=showForm)
+  @form(valid=valid, submit=[editing == null ? orders = list.push(orders, { id: nextId, title: str.trim(fTitle), customer: str.trim(fCustomer), status: "aberta", priority: fPriority, price: fPrice }) : orders = list.update(orders, "id", editing, { title: str.trim(fTitle), customer: str.trim(fCustomer), priority: fPriority, price: fPrice }), notice = editing == null ? "OS criada" : "OS atualizada", showForm = false], submitText="Salvar", reset=[fTitle = "", fCustomer = "", fPrice = 0])
+    @input("Título", bind=fTitle, required=true, error=titleError)
+    @input("Cliente", bind=fCustomer, required=true)
+    @number("Valor (R$)", bind=fPrice, min=0, error=priceError)
+    @radio("Prioridade", bind=fPriority, options=["baixa", "média", "alta"])
+
+@modal("Excluir OS?", bind=showConfirm)
+  Esta ação remove a OS definitivamente (simulado).
+  @row
+    @button("Cancelar", variant=secondary, click=showConfirm = false)
+    @button("Excluir", variant=danger, click=[orders = list.removeBy(orders, "id", deleteId), selectedId = selectedId == deleteId ? null : selectedId, showConfirm = false, notice = "OS excluída"])
+
+@card("Aparência")
+  @row
+    @segmented("Modo", bind=mode, options=["light", "dark", "auto"])
+    @colorpicker("Cor primária", bind=primary)

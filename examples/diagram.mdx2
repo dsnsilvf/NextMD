@@ -1,0 +1,26 @@
+# Arquitetura
+
+@canvas
+  @node("Cliente", id=client, shape=pill, fill=gradient("#6366f1", "#8b5cf6", 90), stroke="#6366f1", color=white)
+  @node("API Gateway", id=api, rightOf=client, gap=70)
+  @node("Autenticado?", id=auth, rightOf=api, gap=70, shape=diamond)
+  @node("Serviço", id=svc, rightOf=auth, gap=70)
+  @node("Erro 401", id=err, below=auth, gap=50, stroke="#ef4444", fill="rgba(239,68,68,.12)")
+  @node("Banco", id=db, below=svc, gap=50, shape=circle)
+
+  @connect(client, api)
+  @connect(api, auth)
+  @connect(auth, svc, label="sim")
+  @connect(auth, err, label="não", dash=true, stroke="#ef4444")
+  @connect(svc, db, curve=true)
+
+## Formas livres
+
+@canvas(420, 160)
+  @rect(20, 30, 100, 100, fill=blue, radius=12)
+  @circle(220, 80, 45, fill=gradient("#f59e0b", "#ef4444", 45))
+  @line(120, 80, 172, 80, arrow=true)
+  @text(70, 80, "Cliente", color=white)
+  @polygon([[330,30],[390,130],[300,130]], fill=teal, opacity=0.8)
+  @icon(345, 100, "star", 28, color=white)
+  @path("M130 140 Q220 170 310 140", stroke=purple, strokeWidth=3, dash=true)

@@ -1,0 +1,23 @@
+@module theme
+  @theme
+    primary: #6366f1
+    mode: auto
+
+@module components
+  @component Kpi(label, value)
+    @card
+      @caption(label)
+      @heading(value)
+  @export Kpi
+
+@module dashboard
+  @use components.Kpi
+
+  @grid(2)
+    @Kpi("Receita", 12500)
+    @Kpi("Clientes", 248)
+
+@main
+  @use theme
+  # Documento com módulos virtuais
+  @render dashboard

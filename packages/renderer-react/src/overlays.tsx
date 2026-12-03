@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import type { Binding, RElement } from '@nextmd/core';
+import type { RendererMap, RendererProps } from './components';
+
+const P = (n: RElement) => n.props;
+const s = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+const act = (n: RElement, k: string) => (typeof n.props[k] === 'function' ? (n.props[k] as () => void) : undefined);
+
+/**
+ * Controlled when the node has a `bind` (the value lives in the document's @state — queryable, restorable, writable by buttons),
+ * uncontrolled otherwise (internal state, no declaration needed). Every change also runs the `change` action.
+ */
+export function useControlled<T>(node: RElement, initial: T): [T, (v: T) => void] {
+  const b = node.props.bind as Binding | undefined;
+  const [local, setLocal] = useState<T>(initial);
+  const value = b ? ((b.value === null || b.value === undefined ? initial : b.value) as T) : local;
+  const set = (v: T) => { if (b) b.set(v); else setLocal(v); act(node, 'change')?.(); };
+  return [value, set];
+}
+
+const isOpen = (v: unknown) => v === true || (v !== false && v !== null && v !== undefined && v !== 0 && v !== '');
+const triggerOf = (n: RElement) => n.children.find((c): c is RElement => c.type === 'element' && c.name === 'trigger');
+
+/** Trigger content: a child @trigger (any content) or a text button. Controlled overlays show no trigger unless one is given. */
+function Trigger({ node, ctx, open, toggle, fallback }: { node: RElement; ctx: RendererProps['ctx']; open: boolean; toggle: () => void; fallback: string }) {
+  const t = triggerOf(node);
+  const controlled = !!node.props.bind;
+  if (t) {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+    return <span role="button" tabIndex={0} aria-haspopup="dialog" aria-expanded={open} className="inline-flex cursor-pointer" onClick={toggle} onKeyDown={key}>{ctx.renderNodes(t.children)}</span>;
+  }
+  const text = node.props.trigger !== undefined && node.props.trigger !== null ? s(node.props.trigger) : controlled ? '' : fallback;
+  if (!text) return null;
+  return <button type="button" className="nmd-btn nmd-btn-secondary" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}>{text}</button>;
+}
+const bodyOf = (node: RElement, ctx: RendererProps['ctx']): ReactNode => ctx.renderNodes(node.children.filter((c) => !(c.type === 'element' && c.name === 'trigger')));
+
+function useEscape(open: boolean, close: () => void) {
+  const ref = useRef(close); ref.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') ref.current(); };
+    document.addEventListener('keydown', h);
+    return () => document.removeEventListener('keydown', h);
+  }, [open]);
+}
+function useFocusOnOpen(open: boolean) {
+  const ref = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
+  return ref;
+}
+
+function Modal({ node, ctx }: RendererProps) {
+  const [v, set] = useControlled<unknown>(node, false);
+  const open = isOpen(v);
+  useEscape(open, () => set(false));
+  const ref = useFocusOnOpen(open);
+  return (
+    <>
+      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
+      {open ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-nmd-backdrop onClick={() => set(false)}>
+          <div ref={(e) => { ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} className="max-h-[80vh] w-full max-w-md overflow-auto rounded-xl border border-line bg-surface p-5 text-fg shadow-xl outline-none" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
+            <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function Drawer({ node, ctx }: RendererProps) {
+  const [v, set] = useControlled<unknown>(node, false);
+  const open = isOpen(v), right = P(node).side !== 'left';
+  useEscape(open, () => set(false));
+  const ref = useFocusOnOpen(open);
+  return (
+    <>
+      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
+      {open ? (
+        <div className="fixed inset-0 z-50 bg-black/40" data-nmd-backdrop onClick={() => set(false)}>
+          <aside ref={(e) => { ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} onClick={(e) => e.stopPropagation()} className={`absolute top-0 h-full w-full max-w-sm overflow-auto border-line bg-surface p-5 text-fg shadow-xl outline-none ${right ? 'right-0 border-l' : 'left-0 border-r'}`}>
+            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
+            <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
+          </aside>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function Popover({ node, ctx }: RendererProps) {
+  const [v, set] = useControlled<unknown>(node, false);
+  const open = isOpen(v);
+  useEscape(open, () => set(false));
+  return (
+    <span className="relative inline-block">
+      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Mais" />
+      {open ? <div role="dialog" className="absolute left-0 top-full z-40 mt-2 flex w-64 flex-col gap-2 rounded-[var(--nmd-radius,12px)] border border-line bg-surface p-3 text-sm text-fg shadow-lg">{bodyOf(node, ctx)}</div> : null}
+    </span>
+  );
+}
+
+function Tabs({ node, ctx }: RendererProps) {
+  const tabs = node.children.filter((c): c is RElement => c.type === 'element' && c.name === 'tab');
+  const [v, set] = useControlled<unknown>(node, 0);
+  const byTitle = typeof v === 'string';
+  const idx = Math.max(0, Math.min(tabs.length - 1, byTitle ? tabs.findIndex((t) => s(t.props.title) === v) : Number(v) || 0));
+  const go = (i: number) => { const t = tabs[i]; if (t) set(byTitle ? s(t.props.title) : i); };
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const key = (e: KeyboardEvent, i: number) => {
+    const n = tabs.length; let to = -1;
+    if (e.key === 'ArrowRight') to = (i + 1) % n; else if (e.key === 'ArrowLeft') to = (i - 1 + n) % n; else if (e.key === 'Home') to = 0; else if (e.key === 'End') to = n - 1;
+    if (to >= 0) { e.preventDefault(); go(to); refs.current[to]?.focus(); }
+  };
+  return (
+    <div>
+      <div role="tablist" className="flex gap-1 border-b border-line">
+        {tabs.map((t, i) => (
+          <button key={t.key} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" aria-selected={i === idx} tabIndex={i === idx ? 0 : -1} onClick={() => go(i)} onKeyDown={(e) => key(e, i)}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${i === idx ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{s(t.props.title)}</button>
+        ))}
+      </div>
+      <div role="tabpanel" className="flex flex-col gap-3 pt-4">{tabs[idx] ? ctx.renderNodes(tabs[idx]!.children) : null}</div>
+    </div>
+  );
+}
+
+function Accordion({ node, children }: RendererProps) {
+  const [v, set] = useControlled<unknown>(node, P(node).open === true);
+  const open = isOpen(v);
+  return (
+    <details open={open} className="group rounded-lg border border-line bg-surface">
+      <summary onClick={(e) => { e.preventDefault(); set(!open); }} aria-expanded={open} className="cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-['+'] group-open:after:content-['−']">{s(P(node).title)}</summary>
+      <div className="flex flex-col gap-3 border-t border-line px-4 py-3">{children}</div>
+    </details>
+  );
+}
+
+export const overlayRenderers: RendererMap = {
+  modal: Modal, drawer: Drawer, popover: Popover, tabs: Tabs, accordion: Accordion,
+  trigger: ({ children }) => <>{children}</>,
+};

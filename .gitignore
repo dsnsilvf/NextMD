@@ -1,0 +1,12 @@
+node_modules
+dist
+*.log
+.claude
+.env
+.env.*
+*.pem
+*.key
+coverage
+.DS_Store
+*.tmp.*
+benchmarks/results/*.tmp

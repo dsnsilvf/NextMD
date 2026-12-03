@@ -1,0 +1,8 @@
+@use components.metric
+
+@state clientes = 248
+
+@grid(2)
+  @Kpi("Receita", format.currency(12500, "BRL"))
+  @Kpi("Clientes", clientes)
+@slider("Clientes", bind=clientes, min=0, max=500)

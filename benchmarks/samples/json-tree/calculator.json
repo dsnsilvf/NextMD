@@ -1,0 +1,43 @@
+{
+  "state": { "quantity": 5, "price": 49.9, "coupon": false },
+  "computed": {
+    "subtotal": "quantity * price",
+    "total": "coupon ? subtotal * 0.9 : subtotal"
+  },
+  "root": [
+    { "type": "heading", "level": 1, "text": "Calculadora de pedido" },
+    {
+      "type": "grid", "columns": 2,
+      "children": [
+        {
+          "type": "card", "title": "Parâmetros",
+          "children": [
+            { "type": "slider", "label": "Quantidade", "bind": "quantity", "min": 1, "max": 100 },
+            { "type": "input", "label": "Preço unitário", "bind": "price", "inputType": "number" },
+            { "type": "switch", "label": "Cupom de 10%", "bind": "coupon" },
+            {
+              "type": "row",
+              "children": [
+                { "type": "button", "label": "+10", "onClick": { "set": "quantity", "value": "quantity + 10" } },
+                { "type": "button", "label": "Zerar", "variant": "secondary", "onClick": { "set": "quantity", "value": "1" } }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "card", "title": "Resultado",
+          "children": [
+            { "type": "metric", "label": "Total", "value": "format.currency(total, 'BRL')" },
+            { "type": "progress", "value": "min(total, 500)", "max": 500, "label": "Meta de frete grátis (R$ 500)" },
+            {
+              "type": "conditional", "if": "total > 500",
+              "then": [{ "type": "alert", "kind": "success", "text": "Frete grátis!" }],
+              "else": [{ "type": "alert", "kind": "info", "text": "'Faltam ' + format.currency(500 - total, 'BRL') + ' para frete grátis.'" }]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "markdown", "text": "Você está comprando **{{ quantity }}** unidades." }
+  ]
+}

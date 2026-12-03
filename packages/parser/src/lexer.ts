@@ -1,0 +1,81 @@
+/** Hand-written tokenizer for the NextMD expression language (no regex-driven parsing). */
+export type TokKind = 'num' | 'str' | 'id' | 'op' | 'eof';
+export interface Token { kind: TokKind; value: string | number; start: number; end: number }
+
+export class ParseError extends Error {
+  constructor(message: string, public start: number, public end: number, public code = 'syntax-error') { super(message); }
+}
+
+const OPS = ['**', '++', '--', '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '+=', '-=', '*=', '/=',
+  '+', '-', '*', '/', '%', '<', '>', '!', '=', '?', ':', '.', ',', '(', ')', '[', ']', '{', '}'];
+
+const isDigit = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
+const isIdStart = (c: string | undefined) => c !== undefined && (c === '_' || /\p{L}/u.test(c));
+const isIdPart = (c: string | undefined) => c !== undefined && (c === '_' || /[\p{L}\p{N}]/u.test(c));
+export { isIdStart, isIdPart, isDigit };
+
+export class Lexer {
+  private buf: Token | null = null;
+  constructor(public text: string, public pos = 0, private limit = text.length) {}
+
+  peek(): Token { return (this.buf ??= this.read()); }
+  lastEnd = 0;
+  next(): Token { const t = this.peek(); this.buf = null; this.lastEnd = t.end; return t; }
+  /** Raw position of the next unread character (after any peeked token is discarded). */
+  get cursor(): number { return this.buf ? this.buf.start : this.pos; }
+  restIsBlank(): boolean { return this.peek().kind === 'eof'; }
+
+  private read(): Token {
+    const t = this.text;
+    while (this.pos < this.limit && (t[this.pos] === ' ' || t[this.pos] === '\t' || t[this.pos] === '\n')) this.pos++;
+    const start = this.pos;
+    if (start >= this.limit) return { kind: 'eof', value: '', start, end: start };
+    const c = t[start]!;
+    if (isDigit(c) || (c === '.' && isDigit(t[start + 1]))) return this.number(start);
+    if (c === '"' || c === "'") return this.string(start, c);
+    if (isIdStart(c)) {
+      let p = start + 1;
+      while (p < this.limit && isIdPart(t[p])) p++;
+      this.pos = p;
+      return { kind: 'id', value: t.slice(start, p), start, end: p };
+    }
+    for (const op of OPS) {
+      if (t.startsWith(op, start) && start + op.length <= this.limit) {
+        // "?." only when not followed by a digit (so `a ?.5 : 1` still works as ternary)
+        if (op === '?.' && isDigit(t[start + 2])) continue;
+        this.pos = start + op.length;
+        return { kind: 'op', value: op, start, end: this.pos };
+      }
+    }
+    throw new ParseError(`Unexpected character "${c}"`, start, start + 1, 'unexpected-char');
+  }
+
+  private number(start: number): Token {
+    const t = this.text;
+    let p = start;
+    while (p < this.limit && isDigit(t[p])) p++;
+    if (t[p] === '.' && isDigit(t[p + 1])) { p++; while (p < this.limit && isDigit(t[p])) p++; }
+    if ((t[p] === 'e' || t[p] === 'E') && (isDigit(t[p + 1]) || ((t[p + 1] === '+' || t[p + 1] === '-') && isDigit(t[p + 2])))) {
+      p += 2; while (p < this.limit && isDigit(t[p])) p++;
+    }
+    this.pos = p;
+    return { kind: 'num', value: Number(t.slice(start, p)), start, end: p };
+  }
+
+  private string(start: number, q: string): Token {
+    const t = this.text;
+    let p = start + 1, out = '';
+    while (p < this.limit) {
+      const c = t[p]!;
+      if (c === q) { this.pos = p + 1; return { kind: 'str', value: out, start, end: p + 1 }; }
+      if (c === '\\') {
+        const n = t[p + 1];
+        if (n === undefined || p + 1 >= this.limit) break;
+        if (n === 'u' && /^[0-9a-fA-F]{4}$/.test(t.slice(p + 2, p + 6))) { out += String.fromCharCode(parseInt(t.slice(p + 2, p + 6), 16)); p += 6; continue; }
+        out += n === 'n' ? '\n' : n === 't' ? '\t' : n; p += 2; continue;
+      }
+      out += c; p++;
+    }
+    throw new ParseError('Unterminated string', start, this.limit, 'unterminated-string');
+  }
+}

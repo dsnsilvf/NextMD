@@ -1,0 +1,20 @@
+# Lista dinâmica
+
+@state items = ["Estudar NextMD", "Escrever docs"]
+@state draft = ""
+
+@row
+  @input("Nova tarefa", bind=draft, placeholder="Digite e clique em adicionar")
+  @button("Adicionar", click=[items = list.push(items, draft), draft = ""])
+
+@if len(items) == 0
+  @alert.warning("Nada por aqui.")
+
+@for i, item in items
+  @row
+    @badge(i + 1)
+    @column
+      {{ item }}
+    @button("Remover", click=items = list.remove(items, i), variant=ghost)
+
+@metric("Total", len(items))

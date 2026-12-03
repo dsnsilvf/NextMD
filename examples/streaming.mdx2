@@ -1,0 +1,8 @@
+# Documento incompleto
+
+Simula uma resposta de LLM cortada no meio — o que já chegou é renderizado.
+
+@grid(2)
+  @metric("Receita", "R$ 10")
+  @card("Parcial")
+    @alert.info("Mensagem ainda sendo gera

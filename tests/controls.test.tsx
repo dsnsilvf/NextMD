@@ -1,0 +1,212 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { act, cleanup, mountDoc } from './helpers/dom';
+
+afterEach(cleanup);
+const st = (inst: any) => inst.runtime.snapshot().state;
+const errs = (inst: any) => inst.diagnostics.filter((d: any) => d.severity === 'error').map((d: any) => d.code);
+
+describe('button family', () => {
+  it('buttongroup with options is a single choice bound to state and drives a chart (audit scenario 5)', async () => {
+    const { inst, root } = mountDoc('@state range = "6m"\n@buttongroup(bind=range, options=["3m", "6m", "12m"])\n@chart.bar(data=range == "3m" ? [{label: "x", value: 3}] : range == "6m" ? [{label: "x", value: 6}, {label: "y", value: 6.5}] : [{label: "z", value: 12}])');
+    const b = (n: string) => screen.getByRole('button', { name: n });
+    expect(b('6m').getAttribute('aria-pressed')).toBe('true'); expect(b('3m').getAttribute('aria-pressed')).toBe('false');
+    expect(root.textContent).toContain('y');
+    await userEvent.click(b('12m'));
+    expect(st(inst).range).toBe('12m'); expect(b('12m').getAttribute('aria-pressed')).toBe('true'); expect(root.textContent).toContain('z'); expect(root.textContent).not.toContain('y');
+  });
+  it('buttongroup without options just groups child action buttons', async () => {
+    const { inst } = mountDoc('@state n = 0\n@buttongroup\n  @button("+", click=n++)\n  @button("-", click=n--)');
+    await userEvent.click(screen.getByRole('button', { name: '+' }));
+    expect(st(inst).n).toBe(1); expect(screen.getByRole('group')).toBeTruthy();
+  });
+  it('segmented: exclusive radio semantics with arrow-key navigation and object options', async () => {
+    const { inst } = mountDoc('@state v = "b"\n@segmented("Vista", bind=v, options=[{label: "A", value: "a"}, {label: "B", value: "b"}, {label: "C", value: "c", disabled: true}])');
+    const r = (n: string) => screen.getByRole('radio', { name: n });
+    expect(r('B').getAttribute('aria-checked')).toBe('true');
+    r('B').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(st(inst).v).toBe('a');                                   // wraps over the disabled "C"
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    expect(document.activeElement).toBe(r('A') as Element | null ?? document.activeElement);
+    await userEvent.click(r('B')); expect(st(inst).v).toBe('b');
+    await userEvent.click(r('C')); expect(st(inst).v).toBe('b');     // disabled option never selectable
+  });
+  it('toggle button is aria-pressed and bound', async () => {
+    const { inst } = mountDoc('@state fav = false\n@toggle("Favorito", icon="star", bind=fav)');
+    const b = screen.getByRole('button', { name: 'Favorito' });
+    expect(b.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(b); expect(st(inst).fav).toBe(true); expect(b.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.keyboard('{Enter}'); expect(st(inst).fav).toBe(false);
+  });
+  it('iconbutton: accessible name and action; disabled never runs', async () => {
+    const { inst } = mountDoc('@state n = 0\n@state off = true\n@iconbutton("plus", label="Somar", click=n++, disabled=off)');
+    const b = screen.getByRole('button', { name: 'Somar' }) as HTMLButtonElement;
+    expect(b.disabled).toBe(true); await userEvent.click(b); expect(st(inst).n).toBe(0);
+    act(() => inst.setState({ off: false })); await userEvent.click(b); expect(st(inst).n).toBe(1);
+  });
+  it('dropdown: opens a menu, keyboard navigation, runs the item and closes', async () => {
+    const { inst } = mountDoc('@state mode = "view"\n@dropdown("Ações")\n  @item("Editar", click=mode = "edit")\n  @divider\n  @item("Bloqueado", click=mode = "x", disabled=true)\n  @item("Excluir", click=mode = "delete", color=danger)');
+    const trigger = screen.getByRole('button', { name: /Ações/ });
+    trigger.focus(); await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Editar' }));
+    await userEvent.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('menuitem', { name: 'Excluir' }));   // skips the disabled item
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).toBeNull(); expect(document.activeElement).toBe(trigger);
+    await userEvent.click(trigger); await userEvent.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    expect(st(inst).mode).toBe('delete'); expect(screen.queryByRole('menu')).toBeNull();
+  });
+  it('split: main action and secondary menu are independent', async () => {
+    const { inst } = mountDoc('@state n = 0\n@split("Salvar", click=n++)\n  @item("Salvar e fechar", click=n += 10)');
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar' })); expect(st(inst).n).toBe(1);
+    await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Salvar e fechar' })); expect(st(inst).n).toBe(11);
+  });
+  it('disabled split / dropdown cannot open or run', async () => {
+    const { inst } = mountDoc('@state n = 0\n@split("S", click=n++, disabled=true)\n  @item("x", click=n += 5)');
+    await userEvent.click(screen.getByRole('button', { name: 'S' })); await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    expect(screen.queryByRole('menu')).toBeNull(); expect(st(inst).n).toBe(0);
+  });
+});
+
+describe('selection controls', () => {
+  const OPTS = '["Brasil", "Chile", "Peru", "Bolívia"]';
+  it('combobox: filters while typing, keyboard selection, Esc, object options', async () => {
+    const { inst } = mountDoc(`@state c = null\n@combobox("País", bind=c, options=${OPTS})`);
+    const box = screen.getByRole('combobox');
+    await userEvent.click(box); expect(screen.getAllByRole('option')).toHaveLength(4);
+    await userEvent.type(box, 'ch');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Chile']);
+    await userEvent.keyboard('{Enter}');
+    expect(st(inst).c).toBe('Chile'); expect(screen.queryByRole('listbox')).toBeNull(); expect((box as HTMLInputElement).value).toBe('Chile');
+    await userEvent.clear(box); await userEvent.type(box, 'zzz'); expect(screen.getByRole('listbox').textContent).toContain('Nenhum resultado');
+    await userEvent.keyboard('{Escape}'); expect(screen.queryByRole('listbox')).toBeNull();
+    cleanup();
+    const o = mountDoc('@state c = 2\n@combobox("x", bind=c, options=[{label: "Um", value: 1}, {label: "Dois", value: 2}])');
+    expect((screen.getByRole('combobox') as HTMLInputElement).value).toBe('Dois'); void o;
+  });
+  it('multiselect: toggles values into a list, shows removable chips, respects max, Backspace removes', async () => {
+    const { inst } = mountDoc(`@state tags = ["Brasil"]\n@multiselect("Países", bind=tags, options=${OPTS}, max=2)`);
+    expect(screen.getByRole('button', { name: 'Remover Brasil' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.click(screen.getByRole('option', { name: /Chile/ }));
+    expect(st(inst).tags).toEqual(['Brasil', 'Chile']);
+    await userEvent.click(screen.getByRole('option', { name: /Peru/ }));
+    expect(st(inst).tags).toEqual(['Brasil', 'Chile']);                          // max reached
+    await userEvent.click(screen.getByRole('option', { name: /Brasil/ }));
+    expect(st(inst).tags).toEqual(['Chile']);
+    await userEvent.click(screen.getByRole('button', { name: 'Remover Chile' }));
+    expect(st(inst).tags).toEqual([]);
+    await userEvent.click(screen.getByRole('option', { name: /Peru/ })); expect(st(inst).tags).toEqual(['Peru']);
+    screen.getByRole('combobox').focus(); await userEvent.keyboard('{Backspace}');
+    expect(st(inst).tags).toEqual([]);
+  });
+  it('checkboxgroup binds to a collection', async () => {
+    const { inst } = mountDoc('@state sel = ["a"]\n@checkboxgroup("Itens", bind=sel, options=["a", "b", "c"])');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'c' })); await userEvent.click(screen.getByRole('checkbox', { name: 'a' }));
+    expect(st(inst).sel).toEqual(['c']);
+    expect((screen.getByRole('checkbox', { name: 'c' }) as HTMLInputElement).checked).toBe(true);
+  });
+  it('rangeslider keeps min <= max and writes [lo, hi]', () => {
+    const { inst } = mountDoc('@state r = [20, 80]\n@rangeslider("Preço", bind=r, min=0, max=100)');
+    const [lo, hi] = screen.getAllByRole('slider') as HTMLInputElement[];
+    fireEvent.change(lo!, { target: { value: '90' } });
+    expect(st(inst).r).toEqual([80, 80]);                                          // cannot cross the upper handle
+    fireEvent.change(hi!, { target: { value: '95' } });
+    expect(st(inst).r).toEqual([80, 95]);
+  });
+  it('rating: click, clear, keyboard, readonly', async () => {
+    const { inst } = mountDoc('@state n = 2\n@rating("Nota", bind=n)\n@rating("Fixo", bind=n, readonly=true)');
+    const stars = () => screen.getAllByRole('radio', { name: /de 5/ }) as HTMLButtonElement[];
+    await userEvent.click(stars()[3]!); expect(st(inst).n).toBe(4);
+    await userEvent.click(stars()[3]!); expect(st(inst).n).toBe(0);                // clicking the current value clears
+    stars()[1]!.focus(); await userEvent.keyboard('{ArrowRight}'); expect(st(inst).n).toBe(3);
+    await userEvent.click(stars()[8]!); expect(st(inst).n).toBe(3);                // second (readonly) group ignores clicks
+  });
+  it('counter: buttons, limits and keyboard', async () => {
+    const { inst } = mountDoc('@state q = 1\n@counter("Qtd", bind=q, min=0, max=3)');
+    const plus = screen.getByRole('button', { name: 'Aumentar' }) as HTMLButtonElement, minus = screen.getByRole('button', { name: 'Diminuir' }) as HTMLButtonElement;
+    await userEvent.click(plus); await userEvent.click(plus); await userEvent.click(plus);
+    expect(st(inst).q).toBe(3); expect(plus.disabled).toBe(true);
+    screen.getByRole('spinbutton').focus(); await userEvent.keyboard('{ArrowDown}{ArrowDown}'); expect(st(inst).q).toBe(1);
+    await userEvent.keyboard('{Home}'); expect(st(inst).q).toBe(0); expect(minus.disabled).toBe(true);
+  });
+  it('chip: selectable (bind), removable (action), click, disabled', async () => {
+    const { inst } = mountDoc('@state on = false\n@state tags = ["a", "b"]\n@chip("Sel", bind=on)\n@for t in tags key=t\n  @chip(t, removable=true, remove=tags = list.remove(tags, 0))');
+    const sel = screen.getByRole('button', { name: 'Sel' });
+    expect(sel.getAttribute('aria-pressed')).toBe('false'); await userEvent.click(sel); expect(st(inst).on).toBe(true); expect(sel.getAttribute('aria-pressed')).toBe('true');
+    await userEvent.click(screen.getByRole('button', { name: 'Remover a' }));
+    expect(st(inst).tags).toEqual(['b']);
+  });
+});
+
+describe('forms', () => {
+  it('disabled / readonly / required / error / helperText on fields, reactive', async () => {
+    const { inst } = mountDoc('@state email = ""\n@state lock = false\n@input("E-mail", bind=email, required=true, helperText="Seu e-mail", error=len(email) > 0 && !str.includes(email, "@") ? "E-mail inválido" : "", disabled=lock)');
+    const box = screen.getByRole('textbox') as HTMLInputElement;
+    expect(box.getAttribute('aria-required')).toBe('true'); expect(screen.getByText('Seu e-mail')).toBeTruthy(); expect(box.getAttribute('aria-invalid')).toBeNull();
+    await userEvent.type(box, 'abc');
+    expect(box.getAttribute('aria-invalid')).toBe('true'); expect(screen.getByRole('alert').textContent).toBe('E-mail inválido');
+    expect(box.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+    await userEvent.type(box, '@x'); expect(screen.queryByRole('alert')).toBeNull();
+    act(() => inst.setState({ lock: true })); expect(box.disabled).toBe(true);
+    await userEvent.type(box, 'zzz'); expect(st(inst).email).toBe('abc@x');
+  });
+  it('readonly shows the value but never writes (runtime-level guard)', async () => {
+    const { inst } = mountDoc('@state v = "fixo"\n@input("x", bind=v, readonly=true)');
+    const box = screen.getByRole('textbox') as HTMLInputElement;
+    expect(box.readOnly).toBe(true); fireEvent.change(box, { target: { value: 'mudou' } });
+    expect(st(inst).v).toBe('fixo');
+  });
+  it('error=false/true values mean "no message" and never render the word', () => {
+    const { root } = mountDoc('@state a = ""\n@input("x", bind=a, error=len(a) > 0 && "ruim")');
+    expect(root.textContent).not.toContain('false');
+  });
+  it('form gates submit on `valid`, blocks Enter, supports reset and loading', async () => {
+    const { inst, events } = mountDoc('@state email = ""\n@state ok = false\n@state r = idle()\n@computed valid = str.includes(email, "@") && ok\n@form(submit=emit("signup", { email: email }, "r"), reset=[email = "", ok = false], valid=valid, loading=busy(r))\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=ok)');
+    const submit = () => screen.getByRole('button', { name: 'Enviar' }) as HTMLButtonElement;
+    expect(submit().disabled).toBe(true);
+    await userEvent.type(screen.getByRole('textbox'), 'a@b{Enter}');
+    expect(events).toHaveLength(0);                                                 // Enter on an invalid form does nothing
+    await userEvent.click(screen.getByRole('checkbox'));
+    expect(submit().disabled).toBe(false);
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}');
+    expect(events).toHaveLength(1); expect(events[0]!.payload).toEqual({ email: 'a@b' });
+    expect(submit().disabled).toBe(true);                                           // loading while pending
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}'); expect(events).toHaveLength(1);
+    act(() => { inst.respond(events[0]!.requestId, { data: 1 }); });
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar' }));
+    expect(st(inst)).toMatchObject({ email: '', ok: false });
+  });
+  it('the registration example from the spec: button disabled by a computed validity', async () => {
+    mountDoc('@state email = ""\n@state accepted = false\n@computed valid = str.includes(email, "@") && accepted\n@form\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=accepted)\n  @button("Cadastrar", disabled=!valid)');
+    const b = screen.getByRole('button', { name: 'Cadastrar' }) as HTMLButtonElement;
+    expect(b.disabled).toBe(true);
+    await userEvent.type(screen.getByRole('textbox'), 'a@b'); await userEvent.click(screen.getByRole('checkbox'));
+    expect(b.disabled).toBe(false);
+  });
+});
+
+describe('scalar vs collection bindings', () => {
+  it('incompatible bindings are diagnosed (static and runtime) instead of rendering wrong', () => {
+    const a = mountDoc('@state sel = ["a"]\n@select("x", bind=sel, options=["a"])\n@checkbox("y", bind=sel)');
+    expect(errs(a.inst).filter((c: string) => c === 'bind-type')).toHaveLength(2); cleanup();
+    const b = mountDoc('@state v = "a"\n@multiselect("x", bind=v, options=["a"])');
+    expect(errs(b.inst)).toContain('bind-type'); cleanup();
+    const c = mountDoc('@state u = { n: 1 }\n@input("x", bind=u)');
+    expect(errs(c.inst)).toContain('bind-type'); cleanup();
+    const d = mountDoc('@state u = null\n@button("fill", click=u = [1])\n@input("x", bind=u)');       // only knowable at runtime
+    act(() => d.inst.setState({ u: [1, 2] }));
+    expect(d.inst.diagnostics.some((x) => x.code === 'bind-type')).toBe(true);
+    expect(screen.queryByRole('textbox')).toBeTruthy();                                          // inert, not wrong
+  });
+  it('compatible bindings pass in strict mode', () => {
+    const { inst } = mountDoc('@state s = "a"\n@state l = ["a"]\n@state b = true\n@select("x", bind=s, options=["a"])\n@multiselect("y", bind=l, options=["a"])\n@checkbox("z", bind=b)', { mode: 'strict' });
+    expect(inst.rejected).toBe(false);
+  });
+});
+void within;

@@ -1,0 +1,17 @@
+import type { Span } from './ast';
+import type { ThemeSet } from './theme';
+
+/** Resolved ("rendered") tree produced by the runtime and consumed by any renderer. */
+export type RNode = RElement | RMarkdown | RError;
+/** Universal presentation props that were present in the source (their presence is static, so the DOM structure is stable). */
+export interface Deco { visible?: boolean; tooltip?: string; bg?: string; border?: string; rounded?: string; pad?: number; w?: number | 'full'; h?: number | 'full'; opacity?: number }
+export interface RElement { type: 'element'; key: string; name: string; props: Record<string, unknown>; children: RNode[]; data?: DataBody; id?: string; theme?: ThemeSet; degraded?: boolean; deco?: Deco }
+export interface RMarkdown { type: 'markdown'; key: string; source: string }
+export interface RError { type: 'error'; key: string; message: string; span?: Span }
+export interface PairRow { label: string; value: number | string | null; values: (number | string)[] }
+export type DataBody =
+  | { kind: 'pairs'; rows: PairRow[] }
+  | { kind: 'rows'; rows: string[][] }
+  | { kind: 'lines'; lines: string[] }
+  | { kind: 'config'; entries: Record<string, unknown> };
+export interface Binding { path: string; value: unknown; set(v: unknown): void }

@@ -1,0 +1,27 @@
+# Calculadora de pedido
+
+@state quantity = 5
+@state price = 49.90
+@state coupon = false
+
+@computed subtotal = quantity * price
+@computed total = coupon ? subtotal * 0.9 : subtotal
+
+@grid(2)
+  @card("Parâmetros")
+    @slider("Quantidade", bind=quantity, min=1, max=100)
+    @input("Preço unitário", bind=price, type="number")
+    @switch("Cupom de 10%", bind=coupon)
+    @row
+      @button("+10", click=quantity += 10)
+      @button("Zerar", click=quantity = 1, variant=secondary)
+
+  @card("Resultado")
+    @metric("Total", format.currency(total, "BRL"))
+    @progress(min(total, 500), 500, "Meta de frete grátis (R$ 500)")
+    @if total > 500
+      @alert.success("Frete grátis!")
+    @else
+      @alert.info("Faltam " + format.currency(500 - total, "BRL") + " para frete grátis.")
+
+Você está comprando **{{ quantity }}** unidades.

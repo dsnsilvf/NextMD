@@ -1,0 +1,19 @@
+# Diagnósticos
+
+Este documento contém erros de propósito. Veja o painel de problemas.
+
+@metrc("Receita", 10)
+@metric("Clientes", )
+@badge("x", colour=red)
+@progress("muito")
+@state a = 1
+@computed b = c + 1
+@computed c = b + 1
+@input("Nome", bind=inexistente)
+@if a >
+  texto
+@else
+  ok
+@else
+@card("Este continua renderizando")
+  @alert.info("Recuperação de erros: o resto do documento é renderizado.")

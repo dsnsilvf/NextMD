@@ -1,0 +1,115 @@
+# Architecture decisions
+
+**ADR-001 — Line/indent-based hand-written parser.** Hierarchy comes from indentation, directives from a leading `@`. The parser is a line
+scanner + a hand-written lexer/Pratt expression parser (no regex-driven grammar; the only regexes are character-class checks and the editor tooling).
+Gives exact line/column spans, error recovery per line, and a trivially streamable design.
+
+**ADR-002 — Markdown is delegated.** The parser never interprets Markdown; it groups plain lines into `Markdown` nodes (keeping relative indentation and
+code fences intact). The React renderer uses `markdown-it` (CommonMark + GFM tables) with `html:false`. The core/parser/runtime have no Markdown dependency, so other renderers can choose their own engine.
+
+**ADR-003 — Typed AST → resolved tree → renderer.** `parser` produces `Document` (expressions included). `runtime` resolves it against state into `RNode[]`
+(plain data: props already coerced/validated, actions as closures, bindings as `{value,set}`). Renderers only map `RNode` → output. `parser`, `runtime`, `canvas` and `core` do not touch DOM/React.
+
+**ADR-004 — Safe expression interpreter.** No `eval`/`new Function`. Only `NativeFn` instances are callable (allow-list), property reads use `hasOwn` and block
+`__proto__/constructor/prototype`, writes are copy-on-write and only reach `@state` roots. Limits: steps per evaluation, expression depth, list/string sizes, loop iterations, total nodes, component recursion.
+
+**ADR-005 — Reactivity = versioned store + re-resolve.** State changes bump a version; computed values are memoized per version; the runtime re-resolves the whole tree
+(React reconciles by stable keys). Benchmarked at ~15 ms for 4k-line documents; fine-grained dependency tracking is a future optimization behind the same API.
+
+**ADR-006 — Components are data.** `ComponentSpec` (props, types, defaults, docs, example, body kind) drives validation, coercion, autocomplete, and the generated docs.
+Registering a component = `registry.register(spec)` (+ a renderer in the renderer map); the parser never changes. Every shipped example is compiled in the test-suite.
+
+**ADR-007 — Canvas is a renderer-independent scene graph.** `@nextmd/canvas` resolves layout (relative placement, flow, connectors, arrowheads, gradients) into a scene of
+primitives, then to a tiny virtual element tree that React renders (escaped by construction) or that serializes to an SVG string (CLI). Rotation/scale on groups is not applied to connector anchoring.
+
+**ADR-008 — Security defaults.** External media blocked unless `resources.allowExternal` / `allowedHosts`; `javascript:`/`data:` (except base64 raster images) rejected; colors are validated tokens (blocks CSS injection).
+
+**Known limits (v0.1, phase 1 — superseded in part, see below).**
+
+---
+
+# Phase 2 decisions
+
+**ADR-009 — Fine-grained reactivity by recorded dependencies (supersedes ADR-005).** The `Store` keeps a version per variable; `track()` records reads while a node resolves. The `Resolver` is persistent and caches `{node, sig(scope), deps, out}` per node key (`#id` for literal ids). A state change re-resolves only nodes whose deps changed; unchanged `RNode`s keep identity and the React `Item` is `memo`'d by identity. Caveat: user components that receive slot children are not cached (output depends on caller scope).
+
+**ADR-010 — Theme isolation by CSS variables on the document root.** Tokens map to `--nmd-*` variables (Tailwind v4 `@theme inline`), set on the view root, never on `:root`. Scoped `@theme` uses a `display: contents` wrapper. `resolveScheme` makes the host's `lock` win over the document's `mode`, and `inherit` follows the host (detected from the `dark` class on `<html>` and `prefers-color-scheme`).
+
+**ADR-011 — Capabilities belong to the host.** Features are a closed set; a profile expands to features; specs declare `requires`/`feature`. Validation reports `capability-denied` and the resolver renders a degraded element (children in a stack) so content survives. Documents cannot request capabilities. The AI-facing catalog is generated from the same registry (no drift).
+
+**ADR-012 — External actions are requests, not effects.** `emit` produces a host event with a `requestId` and writes `{status}` to a state variable; the host answers through `respond`. The runtime suppresses emits while streaming; the host rate-limits and sanitizes payloads. All values remain untrusted by the backend.
+
+**ADR-013 — Modules are linked, not interpreted.** `@module/@use/@export/@render/@main` are resolved by a linker pass that qualifies component names (`mod.Name`) and mangles state (`mod__x`), producing a normal single-scope document before validation/runtime. Cheap, and keeps the runtime unaware of modules. Multi-file projects are a bundling concern (`bundleProject`/`unpackBundle`) with a line map for diagnostics.
+
+**ADR-014 — Patches target the pre-link AST by `id`, apply atomically.** Operating on the AST (not text) gives stable addressing and exact validation; a patch that would add diagnostics is rejected as a whole. Versioning/conflicts/undo live in the host `Instance`, not the language. Patches do *not* rewrite the editor's source text (the playground edits the AST-derived document only).
+
+**ADR-015 — Incremental stream parser with committed prefix.** Top-level items are closed at the next top-level directive on a complete line; closed items are never re-parsed and keep identity. Equivalence with full `parse` is property-tested with random chunking over every example. Trade-off below.
+
+**ADR-016 — Host package owns lifecycle.** `@nextmd/host` creates isolated `Instance`s (own Store/Resolver, cloned registry, capabilities, theme policy), events, `respond`, persistence (`getState/restore`), streams and the catalog. Nothing global is shared between documents (chat demo relies on this).
+
+**ADR-017 — Benchmarks are measured, not claimed.** `npm run bench` prints what it measures on the local machine and writes `benchmarks/results/latest.md`. Comparisons with other languages only use sample files placed in `benchmarks/samples/<lang>/`; the shipped non-NextMD samples are labelled hand-written approximations, and tokens are `chars/4` estimates.
+
+## Known limits (honest list)
+
+* **Streaming:** a document that is one huge top-level item (e.g. everything inside one `@grid`) is re-parsed from the start of that item on each chunk — measured 1.0× vs naive in `benchmarks/run.ts` (flat documents: ~55× on the same content). Wrapping content in a single container defeats the optimization.
+* **Patches** change the compiled document, not the author's source text; there is no text-level diff/merge.
+* **Markdown images** (`![](attachment://…)`) resolve only with synchronous resolvers; async resolution is supported for `@image`/`@gallery`.
+* **Canvas:** connectors ignore group rotation/scale for anchoring; transitions on groups use CSS transforms (no keyframe timeline).
+* **Slot components** disable the node cache inside them (correctness over speed).
+* **i18n:** `format.*` defaults to pt-BR unless a locale argument is passed.
+* **Security:** the document-side interpreter is sandboxed with hard limits, but values it computes (totals, permissions) must be revalidated by any backend that acts on them.
+* No comparison against A2UI / OpenUI Lang / mdocUI / Rho MD is shipped: no authoritative samples were available, so none are invented (drop samples in `benchmarks/samples/<lang>/`).
+
+
+---
+
+# Phase 2.2 decisions
+
+**ADR-018 — Concurrency is a runtime concern.** `Runtime.emit` implements `drop | replace | queue | parallel` per state target (default `drop` with a target, `parallel` without), request ids, obsolete-answer discarding, timeouts and `cancel`. It is not in the button, because any component can emit. The host forwards `onCancel` so real work can be aborted. Rejected alternative: a per-button `loading` guard (bypassable by forms, chips, keyboard).
+
+**ADR-019 — Interaction flags fail closed and are enforced where actions are created.** The resolver evaluates `disabled/loading/readonly/valid/visible` with truthiness; an expression error disables (or hides). Blocked actions are replaced by no-ops and bindings by write-ignoring copies, so DOM `disabled` is only a visual/accessibility mirror. Typos of safety flags are errors and also disable (even tolerant).
+
+**ADR-020 — Universal props travel as `deco`, not `props`.** One shared prop group (not copy-pasted schemas) is appended by the registry, documented once, stripped from `props`, and rendered by a wrapper whose presence is static so `visible` toggles never remount. `display: contents` is used when only `visible/tooltip` are present.
+
+**ADR-021 — By-reference parameters via scope `refs`.** `binding`/`action` parameters are stored as `{expr, scope}` references (not values). Reads evaluate in the caller scope (so dependency tracking, caching signatures and module mangling work unchanged); writes resolve through `assignPath` back to the state root; actions run with `execute` in the caller scope. No functions exist in the document language.
+
+**ADR-022 — Controlled/uncontrolled via one hook.** `useControlled` reads a `bind` if present, otherwise local state, and always runs `change`. Overlays/tabs/accordion share it; state in the document is serializable (`getState`).
+
+**ADR-023 — One button primitive.** `Btn` renders button, toggle, iconbutton, split/dropdown triggers and option buttons. New buttons are specs + thin renderers.
+
+**ADR-024 — Typed bindings.** `PropSpec.bindsTo` (`scalar|boolean|list`) is validated statically from literal initializers and at runtime from the actual value. Rationale: a list silently bound to a checkbox rendered wrong in Phase 2.
+
+**ADR-025 — Declarative collections instead of lambdas.** Field-name strings + operator strings keep the interpreter closed (no function values, no recursion, linear cost, size-capped). Ad-hoc computation remains possible with `@computed` and `@for`.
+
+**ADR-026 — Strict is escalation + rejection, tolerant stays default.** Strict turns warnings into errors at compile time (and runtime warnings in `Runtime`), and the host refuses to render a document with errors. Not applied during streaming.
+
+**ADR-027 — Data bodies are expanded text.** `dataLines` evaluates interpolation, `@if`, `@for` into lines that the existing `parseData` understands, so every data component gets reactive/generated bodies at once.
+
+## Defects found by the Phase 2.2 work (all fixed, with regression tests)
+
+* **Stale children after a partial re-render (Phase 2 regression, found while building the prototype).** A node served from the resolver cache did not report its dependencies to enclosing nodes. A parent re-resolved for an unrelated reason then cached *without* those dependencies, and later changes to the child's variables never invalidated it: an input inside a freshly opened modal kept showing its old text. Fix: `store.note(hit.deps)` on cache hits (`tests/runtime.test.ts`, `tests/prototype.test.tsx`). SSR/runtime-only tests had missed it; only real DOM interaction exposed it.
+* Duplicate sends and out-of-order answers on external actions (audit finding) → ADR-018.
+* `@for` inside data bodies silently dropped → ADR-027.
+* Index-based identity in `@for` → `key=`.
+* Unknown/typo'd props silently ignored → strict mode, fail-closed typo guard.
+* Custom components could not receive actions/bindings → ADR-021.
+* Lists bound to scalar controls rendered wrong → ADR-024.
+
+## Difficulties building the prototype (what still takes too much code)
+
+1. **No `map`/computed fields inside list items** (`list.update` needs a literal patch object): per-row derived values need `@for` + inline expressions.
+2. **Multi-step actions are verbose** (`click=[a = …, b = …, c = …]` repeated for "open form with this row"). A reusable *action* component parameter helps, but there is no named action definition.
+3. **Single-line documents have a 4000-char line limit**, so seed data larger than a few rows must be spread over lines or supplied by the host (`initialData`).
+4. **Forms hold values in separate `@state` variables**; an object-valued draft (`@state draft = {…}`) with `bind=draft.title` works, but resetting/validating needs one expression per field.
+5. **`emit`'s `into` must be a state name string**, not a binding parameter, so a reusable "save" component cannot choose its target.
+6. **`@alert` takes no children**, so a dismissible alert is a `@row` of alert + button.
+7. **No `@else if`/`switch`** — nested conditionals in expressions (`a ? x : b ? y : z`) are used for status colors.
+
+## Known limits (Phase 2.2)
+
+* `@form(disabled)` uses a native `<fieldset disabled>`: it disables the DOM controls, but bound fields inside are not runtime-guarded individually; put `disabled=` on controls that must be guarded at the runtime.
+* `@tabs` bind by index or title only; tab *ids* are not supported. `@accordion` is one item (no group/exclusive mode).
+* Combobox/multiselect are not virtualized: at most 500 options are rendered.
+* Dropdown/popover menus do not flip when near the viewport edge.
+* `replace`/`drop` apply per *state target*; two different targets are independent by design.
+* The universal-props wrapper is a `div` when box props are used, which can alter layouts that rely on direct-child selectors (`@grid` children are still fine).
+* Strict mode does not type-check expression results statically (only literals and bindings), so some mismatches are found at runtime.

@@ -1,0 +1,23 @@
+# Componentes reutilizáveis
+
+@component Product(name, price, stock=0)
+  @card
+    ### {{ name }}
+    @metric("Preço", format.currency(price, "BRL"))
+    @if stock > 0
+      @badge("Disponível", color=green)
+    @else
+      @badge("Esgotado", color=red)
+
+@component Callout(kind="info")
+  @card
+    @badge(upper(kind), color=indigo)
+    @slot
+
+@grid(3)
+  @Product("Mouse", 129.90, 12)
+  @Product("Teclado", 249.90, 5)
+  @Product("Mousepad", 49.90, 0)
+
+@Callout("dica")
+  Componentes aceitam **filhos** via `@slot`.

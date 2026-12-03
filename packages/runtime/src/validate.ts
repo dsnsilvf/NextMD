@@ -1,0 +1,273 @@
+import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
+import { bindMismatch } from './resolve';
+import { componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
+
+/** Static semantic validation: components, props, names in scope, cycles, assignment targets. */
+export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const add = (severity: Diagnostic['severity'], code: string, message: string, span: Span, hint?: string) =>
+    out.push({ severity, code, message, span, hint, phase: 'semantic' });
+
+  const stateInits = new Map<string, Expr>();
+  const states = new Set<string>(), computeds = new Map<string, Expr>(), components = new Map<string, Extract<Node, { type: 'Component' }>>();
+  for (const n of doc.children) {
+    if (n.type === 'State') { stateInits.set(n.name, n.init); if (states.has(n.name) || computeds.has(n.name)) add('error', 'duplicate-name', `"${n.name}" is already declared`, n.span); states.add(n.name); }
+    else if (n.type === 'Computed') { if (states.has(n.name) || computeds.has(n.name)) add('error', 'duplicate-name', `"${n.name}" is already declared`, n.span); computeds.set(n.name, n.expr); }
+    else if (n.type === 'Component') {
+      if (components.has(n.name)) add('error', 'duplicate-component', `Component "${n.name}" is already declared`, n.span);
+      if (registry.has(n.name)) add('warning', 'shadows-native', `Component "${n.name}" shadows a native component`, n.span);
+      components.set(n.name, n);
+    }
+  }
+  const globals = new Set([...states, ...computeds.keys()]);
+
+  // ---- expressions ----
+  const freeVars = (e: Expr, scope: Set<string>, sink: (name: string, span: Span) => void) => {
+    const w = (x: Expr): void => {
+      switch (x.type) {
+        case 'Identifier': if (!scope.has(x.name)) sink(x.name, x.span); break;
+        case 'Member': w(x.object); break;
+        case 'Index': w(x.object); w(x.index); break;
+        case 'Call': w(x.callee); x.args.forEach(w); break;
+        case 'Unary': w(x.arg); break;
+        case 'Binary': w(x.left); w(x.right); break;
+        case 'Conditional': w(x.test); w(x.then); w(x.else); break;
+        case 'Array': x.items.forEach(w); break;
+        case 'Object': x.entries.forEach((en) => w(en.value)); break;
+        case 'Assign': w(x.target); w(x.value); break;
+        case 'Literal': break;
+      }
+    };
+    w(e);
+  };
+  const checkCalls = (e: Expr, action = false) => {
+    const w = (x: Expr): void => {
+      if (x.type === 'Call') {
+        const c = x.callee;
+        const okFn = (action && c.type === 'Identifier' && c.name === 'emit') || (c.type === 'Identifier' && Object.hasOwn(GLOBAL_FUNCTIONS, c.name)) ||
+          (c.type === 'Member' && c.object.type === 'Identifier' && Object.hasOwn(NAMESPACES, c.object.name) && Object.hasOwn(NAMESPACES[c.object.name]!, c.property));
+        if (!okFn) {
+          const name = c.type === 'Identifier' ? c.name : c.type === 'Member' && c.object.type === 'Identifier' ? `${c.object.name}.${c.property}` : 'expression';
+          const all = [...Object.keys(GLOBAL_FUNCTIONS), ...Object.entries(NAMESPACES).flatMap(([n, o]) => Object.keys(o).map((k) => `${n}.${k}`))];
+          const s = nearest(name, all);
+          add('error', 'unknown-function', `Unknown function "${name}"`, x.span, s ? `Did you mean "${s}"?` : 'Only built-in functions can be called (see docs/functions).');
+        }
+      }
+      switch (x.type) {
+        case 'Member': w(x.object); break;
+        case 'Index': w(x.object); w(x.index); break;
+        case 'Call': x.args.forEach(w); if (x.callee.type === 'Member') w(x.callee.object); break;
+        case 'Unary': w(x.arg); break;
+        case 'Binary': w(x.left); w(x.right); break;
+        case 'Conditional': w(x.test); w(x.then); w(x.else); break;
+        case 'Array': x.items.forEach(w); break;
+        case 'Object': x.entries.forEach((en) => w(en.value)); break;
+        case 'Assign': w(x.target); w(x.value); break;
+        default: break;
+      }
+    };
+    w(e);
+  };
+  const undefinedVar = (name: string, span: Span, scope: Set<string>) => {
+    const s = nearest(name, [...scope, ...globals]);
+    add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : undefined);
+  };
+  // Parameters passed by reference inside the component currently being walked.
+  let refKinds = new Map<string, 'binding' | 'action'>();
+  const isPath = (x: Expr): boolean => { let r: Expr = x; while (r.type === 'Member' || r.type === 'Index') r = r.object; return r.type === 'Identifier'; };
+  const pathRoot = (x: Expr): string | undefined => { let r: Expr = x; while (r.type === 'Member' || r.type === 'Index') r = r.object; return r.type === 'Identifier' ? r.name : undefined; };
+  const checkRefs = (e: Expr, action: boolean) => {
+    const w = (x: Expr, atAction: boolean): void => {
+      switch (x.type) {
+        case 'Identifier': if (refKinds.get(x.name) === 'action' && !atAction) add('error', 'action-as-value', `"${x.name}" is an action parameter: use it only as an action (click=${x.name})`, x.span); break;
+        case 'Array': x.items.forEach((i) => w(i, atAction)); break;
+        case 'Conditional': w(x.test, false); w(x.then, atAction); w(x.else, atAction); break;
+        case 'Member': w(x.object, false); break;
+        case 'Index': w(x.object, false); w(x.index, false); break;
+        case 'Call': x.args.forEach((a) => w(a, false)); break;
+        case 'Unary': w(x.arg, false); break;
+        case 'Binary': w(x.left, false); w(x.right, false); break;
+        case 'Object': x.entries.forEach((en) => w(en.value, false)); break;
+        case 'Assign': w(x.target, true); w(x.value, false); break;
+        default: break;
+      }
+    };
+    w(e, action);
+  };
+  const checkExpr = (e: Expr, scope: Set<string>, opts: { bareOk?: boolean; action?: boolean } = {}) => {
+    checkRefs(e, !!opts.action);
+    if (opts.bareOk && e.type === 'Identifier' && !scope.has(e.name) && !GLOBAL_NAMES.has(e.name)) return;
+    freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
+    checkCalls(e, opts.action);
+    const checkAssign = (x: Expr): void => {
+      if (x.type === 'Assign') {
+        let root: Expr = x.target;
+        while (root.type === 'Member' || root.type === 'Index') root = root.object;
+        if (!opts.action) add('error', 'assign-not-allowed', 'Assignments are only allowed in event handlers (click=..., change=...)', x.span);
+        else if (root.type === 'Identifier' && refKinds.get(root.name) === 'action') add('error', 'assign-not-state', `"${root.name}" is an action parameter and cannot be assigned`, x.span);
+        else if (root.type === 'Identifier' && refKinds.get(root.name) !== 'binding' && !states.has(root.name)) add('error', 'assign-not-state', `Cannot assign to "${root.name}": only @state variables are writable`, x.span);
+      } else if (x.type === 'Array') x.items.forEach(checkAssign);
+      else if (x.type === 'Conditional') { checkAssign(x.then); checkAssign(x.else); }
+    };
+    if (opts.action) checkAssign(e);
+    else (function find(x: Expr): void {
+      if (x.type === 'Assign') checkAssign(x);
+      else if (x.type === 'Binary') { find(x.left); find(x.right); }
+      else if (x.type === 'Conditional') { find(x.test); find(x.then); find(x.else); }
+      else if (x.type === 'Array') x.items.forEach(find);
+    })(e);
+  };
+
+  // computed dependency cycles
+  const deps = new Map<string, Set<string>>();
+  for (const [name, expr] of computeds) {
+    const d = new Set<string>();
+    freeVars(expr, new Set([...GLOBAL_NAMES, ...states]), (n) => { if (computeds.has(n)) d.add(n); });
+    deps.set(name, d);
+  }
+  const reported = new Set<string>();
+  const visit = (n: string, stack: string[]) => {
+    if (stack.includes(n)) {
+      const cyc = [...stack.slice(stack.indexOf(n)), n];
+      const key = [...new Set(cyc)].sort().join();
+      if (!reported.has(key)) { reported.add(key); add('error', 'circular', `Circular reference: ${cyc.join(' → ')}`, computeds.get(n)!.span); }
+      return;
+    }
+    deps.get(n)?.forEach((m) => visit(m, [...stack, n]));
+  };
+  for (const n of computeds.keys()) visit(n, []);
+
+  // ---- tree walk ----
+  const walk = (nodes: Node[], scope: Set<string>, top: boolean, inComponent: boolean) => {
+    for (const n of nodes) {
+      switch (n.type) {
+        case 'Markdown': n.parts.forEach((p) => typeof p !== 'string' && checkExpr(p.expr, scope)); break;
+        case 'State': case 'Computed':
+          if (!has(caps, 'state')) add('warning', 'capability-denied', 'Reactive state is not supported by this client profile', n.span);
+          if (!top) add('error', 'decl-not-top-level', `@${n.type.toLowerCase()} must be declared at the top level`, n.span);
+          checkExpr(n.type === 'State' ? n.init : n.expr, n.type === 'State' ? new Set(states) : scope);
+          break;
+        case 'Component': {
+          if (!has(caps, 'userComponents')) add('warning', 'capability-denied', 'Custom components are not supported by this client profile', n.span);
+          if (!top) add('error', 'decl-not-top-level', '@component must be declared at the top level', n.span);
+          const sc = new Set(n.params.map((p) => p.name));
+          n.params.forEach((p) => p.default && checkExpr(p.default, sc, { action: p.type === 'action' }));
+          const saved = refKinds;
+          refKinds = new Map(n.params.filter((p) => p.type === 'binding' || p.type === 'action').map((p) => [p.name, p.type as 'binding' | 'action']));
+          walkLocal(n.children, new Set([...globals, ...sc]), true);
+          refKinds = saved;
+          break;
+        }
+        case 'If': n.branches.forEach((b) => { if (b.test) checkExpr(b.test, scope); walk(b.children, scope, false, inComponent); }); break;
+        case 'For': {
+          checkExpr(n.iterable, scope);
+          const inner = new Set([...scope, n.item, ...(n.index ? [n.index] : [])]);
+          if (n.key) checkExpr(n.key, inner);
+          walk(n.children, inner, false, inComponent);
+          break;
+        }
+        case 'Element': element(n, scope, inComponent); break;
+      }
+    }
+  };
+  const walkLocal = (nodes: Node[], scope: Set<string>, inComponent: boolean) => walk(nodes, scope, false, inComponent);
+
+  const element = (n: Extract<Node, { type: 'Element' }>, scope: Set<string>, inComponent: boolean) => {
+    const user = components.get(n.name);
+    if (n.name === 'slot') {
+      if (!inComponent) add('error', 'slot-outside-component', '@slot can only be used inside a @component', n.span);
+      return walk(n.children, scope, false, inComponent);
+    }
+    if (user) {
+      const pos = n.args.filter((a) => !a.name);
+      if (pos.length > user.params.length) add('error', 'too-many-args', `${n.name} takes ${user.params.length} argument(s) but got ${pos.length}`, n.span);
+      let ai = 0;
+      n.args.forEach((a) => {
+        const param = a.name ? user.params.find((p) => p.name === a.name) : user.params[ai++];
+        if (a.name && !param) add('error', 'unknown-prop', `${n.name} has no parameter "${a.name}"`, a.span, `Parameters: ${user.params.map((p) => p.name).join(', ') || '(none)'}`);
+        const t = param?.type ?? 'value';
+        if (t === 'binding') {
+          const root = pathRoot(a.value);
+          if (!isPath(a.value) || !root) add('error', 'bad-binding', `Parameter "${param!.name}" of ${n.name} is a binding: pass a @state variable or path (e.g. quantity, user.age, items[i].qty), not an expression`, a.value.span);
+          else if (refKinds.get(root) !== 'binding' && !states.has(root)) add('error', 'bad-binding', `"${root}" cannot be bound: it is not a @state variable${scope.has(root) ? ' (loop variables and value parameters are read-only; bind through the list, e.g. items[i].field)' : ''}`, a.value.span);
+          else checkExpr(a.value, scope);
+        } else if (t === 'action') checkExpr(a.value, scope, { action: true });
+        else {
+          checkExpr(a.value, scope);
+          const v = a.value;
+          if (v.type === 'Literal' && param && v.value !== null) {
+            const ok = t === 'string' ? typeof v.value === 'string' : t === 'number' ? typeof v.value === 'number' : t === 'boolean' ? typeof v.value === 'boolean' : true;
+            if (!ok) add('error', 'type-mismatch', `Parameter "${param.name}" of ${n.name} expects ${t}`, v.span);
+          }
+        }
+      });
+      user.params.forEach((p, i) => {
+        if (!p.default && !n.args.some((a) => (a.name ? a.name === p.name : pos.indexOf(a) === i))) add('warning', 'missing-arg', `Parameter "${p.name}" of ${n.name} is not provided`, n.span);
+      });
+      return walk(n.children, scope, false, inComponent);
+    }
+    const spec = registry.get(n.name);
+    if (!spec) {
+      const s = nearest(n.name, [...registry.names(), ...components.keys()]);
+      add('error', 'unknown-component', `Unknown component "@${n.name}"`, n.nameSpan, s ? `Did you mean "@${s}"?` : 'Declare it with @component or register it in the registry.');
+      n.args.forEach((a) => checkExpr(a.value, scope, { bareOk: true }));
+      return walk(n.children, scope, false, inComponent);
+    }
+    if (!componentAllowed(spec, caps)) add('warning', 'capability-denied', `@${n.name} is not supported by this client profile (${caps.profile}); only its content will be shown`, n.nameSpan);
+    const pos = positionalProps(spec);
+    let pi = 0;
+    const given = new Set<string>();
+    for (const a of n.args) {
+      const prop = a.name ? findProp(spec, a.name!) : pos[pi++];
+      if (a.name && !prop) {
+        const s = nearest(a.name, spec.props.map((p) => p.name));
+        const guardTypo = !!nearest(a.name, ['disabled', 'readonly', 'loading']);
+        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${a.name}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
+        checkExpr(a.value, scope, { bareOk: true });
+        continue;
+      }
+      if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
+      if (given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);
+      given.add(prop.name);
+      const bare = prop.type === 'string' || prop.type === 'color' || prop.type === 'enum' || prop.type === 'url';
+      if (prop.type === 'bind') {
+        let root: Expr = a.value;
+        while (root.type === 'Member' || root.type === 'Index') root = root.object;
+        if (root.type !== 'Identifier' || !states.has(root.name)) add('error', 'bind-not-state', `bind must reference a @state variable${root.type === 'Identifier' ? ` ("${root.name}" is not one)` : ''}`, a.value.span);
+        else if (prop.bindsTo && a.value.type === 'Identifier') {
+          const init = stateInits.get(root.name);
+          const lit = init && (init.type === 'Array' ? [] : init.type === 'Object' ? {} : init.type === 'Literal' ? init.value : undefined);
+          const msg = lit === undefined ? null : bindMismatch(prop.bindsTo, lit);
+          if (msg) add('error', 'bind-type', `@${n.name}: ${msg} ("${root.name}")`, a.value.span);
+        }
+        continue;
+      }
+      checkExpr(a.value, scope, { bareOk: bare, action: prop.type === 'action' });
+      const v = a.value;
+      if (v.type === 'Literal' || (v.type === 'Identifier' && bare && !scope.has(v.name))) {
+        const lit = v.type === 'Literal' ? v.value : v.name;
+        if (prop.type === 'number' && typeof lit !== 'number') add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span);
+        if (prop.type === 'boolean' && typeof lit !== 'boolean') add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span);
+        if (prop.type === 'enum' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span);
+        if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
+      }
+    }
+    for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
+    if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
+    if (spec.body === 'none' && n.children.length) add('warning', 'unexpected-body', `@${n.name} does not take an indented body`, n.span);
+    if (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config') {
+      // Data bodies are text lines; @for / @if may generate them, components may not.
+      const scan = (ns: Node[]): void => ns.forEach((c) => {
+        if (c.type === 'Element') add('error', 'invalid-child', `@${c.name} cannot be used inside the data body of @${n.name} (only text lines, @for and @if)`, c.nameSpan);
+        else if (c.type === 'For') scan(c.children);
+        else if (c.type === 'If') c.branches.forEach((b) => scan(b.children));
+      });
+      scan(n.children);
+    }
+    walk(n.children, scope, false, inComponent);
+  };
+
+  walk(doc.children, globals, true, false);
+  return out;
+}

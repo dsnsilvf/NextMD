@@ -1,0 +1,27 @@
+# Seleção
+
+@state country = null
+@state tags = ["design"]
+@state perms = ["ler"]
+@state price = [20, 80]
+@state stars = 3
+@state view = "lista"
+@state skills = ["TypeScript"]
+
+@grid(2)
+  @card("combobox (pesquisa)")
+    @combobox("País", bind=country, options=["Brasil", "Chile", "Peru", "Bolívia", "Argentina"], placeholder="Digite para filtrar…")
+    Escolhido: **{{ country ?? "nenhum" }}**
+  @card("multiselect (lista + chips)")
+    @multiselect("Tags", bind=tags, options=["design", "código", "produto", "dados"], max=3)
+    {{ tags }}
+  @card("checkboxgroup")
+    @checkboxgroup("Permissões", bind=perms, options=["ler", "escrever", "apagar"])
+  @card("rangeslider, rating, segmented")
+    @rangeslider("Preço", bind=price, min=0, max=100)
+    @rating("Nota", bind=stars)
+    @segmented("Vista", bind=view, options=["lista", "grade", "mapa"])
+  @card("chips selecionáveis e removíveis")
+    @row
+      @for s in ["TypeScript", "Rust", "Go"] key=s
+        @chip(s, color=blue, selected=list.includes(skills, s), click=skills = list.toggle(skills, s))

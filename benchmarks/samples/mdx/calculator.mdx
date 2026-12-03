@@ -1,0 +1,38 @@
+import { useState } from 'react'
+import { Card, Grid, Slider, Input, Switch, Row, Button, Metric, Progress, Alert } from './ui'
+
+# Calculadora de pedido
+
+export const Calculator = () => {
+  const [quantity, setQuantity] = useState(5)
+  const [price, setPrice] = useState(49.9)
+  const [coupon, setCoupon] = useState(false)
+  const subtotal = quantity * price
+  const total = coupon ? subtotal * 0.9 : subtotal
+  const brl = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v)
+  return (
+    <>
+      <Grid cols={2}>
+        <Card title="Parâmetros">
+          <Slider label="Quantidade" value={quantity} onChange={setQuantity} min={1} max={100} />
+          <Input label="Preço unitário" type="number" value={price} onChange={setPrice} />
+          <Switch label="Cupom de 10%" checked={coupon} onChange={setCoupon} />
+          <Row>
+            <Button onClick={() => setQuantity(quantity + 10)}>+10</Button>
+            <Button variant="secondary" onClick={() => setQuantity(1)}>Zerar</Button>
+          </Row>
+        </Card>
+        <Card title="Resultado">
+          <Metric label="Total" value={brl(total)} />
+          <Progress value={Math.min(total, 500)} max={500} label="Meta de frete grátis (R$ 500)" />
+          {total > 500
+            ? <Alert kind="success">Frete grátis!</Alert>
+            : <Alert kind="info">Faltam {brl(500 - total)} para frete grátis.</Alert>}
+        </Card>
+      </Grid>
+      Você está comprando **{quantity}** unidades.
+    </>
+  )
+}
+
+<Calculator />

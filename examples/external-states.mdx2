@@ -1,0 +1,20 @@
+# Ações externas
+
+// `r` guarda { status: "idle" | "pending" | "success" | "error", data?, error? }.
+// Política padrão para um alvo de estado: drop (cliques extras são ignorados enquanto há uma requisição pendente).
+@state r = idle()
+@state last = idle()
+@state q = idle()
+
+@card("Salvar (drop — padrão)")
+  @button(busy(r) ? "Salvando…" : r.status == "success" ? "Salvo ✓" : r.status == "error" ? "Tentar novamente" : "Salvar", icon=r.status == "success" ? "check" : "save", color=r.status == "error" ? "danger" : r.status == "success" ? "success" : "primary", loading=busy(r), click=emit("doc.save", { id: 1 }, "r"))
+  Resultado: `{{ r.status }}` — {{ r.status == "error" ? r.error : "" }}
+
+@card("Pesquisar (replace — vale a última)")
+  @button("Pesquisar", loading=busy(q), click=emit("search", { at: 1 }, "q", { policy: "replace", timeout: 5000 }))
+  Estado: `{{ q.status }}` (respostas antigas são descartadas)
+
+@card("Registrar (parallel — sem alvo de estado)")
+  @button("Registrar clique", click=emit("audit.click", { n: 1 }))
+
+Use o painel **Eventos** do playground para responder (✓ / ✕). Lembre: o backend deve revalidar tudo e ser idempotente.

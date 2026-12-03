@@ -1,0 +1,6 @@
+@use theme
+@use views.dashboard
+
+# Painel (projeto em vários arquivos)
+
+@render views.dashboard

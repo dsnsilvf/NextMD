@@ -1,0 +1,31 @@
+# Coleções declarativas
+
+@state products = [
+  { id: 1, name: "Mouse", cat: "periféricos", price: 50, stock: 12 },
+  { id: 2, name: "Teclado", cat: "periféricos", price: 150, stock: 0 },
+  { id: 3, name: "Monitor", cat: "vídeo", price: 900, stock: 4 },
+  { id: 4, name: "Webcam", cat: "vídeo", price: 300, stock: 7 }
+]
+@state q = ""
+@state onlyStock = false
+@state order = "name"
+
+@computed list1 = list.search(products, q, ["name", "cat"])
+@computed list2 = onlyStock ? list.where(list1, "stock", ">", 0) : list1
+@computed shown = list.sortBy(list2, order)
+
+@row
+  @input("Buscar", bind=q)
+  @segmented("Ordenar", bind=order, options=["name", "price"])
+  @switch("Só em estoque", bind=onlyStock)
+
+@grid(3)
+  @metric("Itens", list.count(shown))
+  @metric("Valor médio", format.currency(list.avgBy(shown, "price"), "BRL"))
+  @metric("Sem estoque", list.count(products, "stock", "==", 0))
+
+@chart.bar(title="Itens por categoria", data=list.pairs(list.countBy(shown, "cat")))
+@table
+  Nome | Categoria | Preço
+  @for p in shown
+    {{ p.name }} | {{ p.cat }} | {{ format.currency(p.price, "BRL") }}

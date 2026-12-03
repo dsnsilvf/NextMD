@@ -1,0 +1,185 @@
+import type { Capabilities, CapabilityInput, Diagnostic, Document, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
+import { DEFAULT_POLICY, resolveCapabilities } from '@nextmd/core';
+import { parse, type ParseOptions } from '@nextmd/parser';
+import { DEFAULT_LIMITS, type Limits } from './evaluate';
+import { link } from './link';
+import { Resolver, type ResolveResult } from './resolve';
+import { ResourceManager, type ResourceResolver } from './resources';
+import { Store, type Concurrency, type EmitRequest, type Listener } from './store';
+import { validate } from './validate';
+
+export interface RuntimeOptions {
+  limits?: Partial<Limits>;
+  resources?: Partial<ResourcePolicy>;
+  resolvers?: Record<string, ResourceResolver>;
+  capabilities?: CapabilityInput;
+  /** Carry over state values from a previous runtime when the declaration is unchanged. */
+  preserve?: Runtime;
+  /** Receives external actions (`emit`) requested by user interaction. Never called while rendering. */
+  onEmit?: (e: EmitEvent) => void;
+  /** Called when a pending request is abandoned (replaced, cancelled or timed out) so the host can abort the work. */
+  onCancel?: (requestId: string, reason: 'replaced' | 'cancelled' | 'timeout' | 'destroyed') => void;
+  /** Default timeout for external actions in ms (0 = none). Default 30000. */
+  actionTimeoutMs?: number;
+  /** strict: runtime warnings (bad props, unknown tokens…) are reported as errors. */
+  mode?: ValidationMode;
+}
+export interface EmitEvent { name: string; payload: unknown; requestId: string; into: string | null; line: number; policy: Concurrency }
+interface Req { into: string | null; timer?: ReturnType<typeof setTimeout> }
+/** tolerant: recover and render what is valid (editing, streaming). strict: every warning is an error and a document with errors is not "ok". */
+export type ValidationMode = 'tolerant' | 'strict';
+export interface Compiled { document: Document; diagnostics: Diagnostic[]; ast: Document; mode: ValidationMode; /** no error-level diagnostics */ ok: boolean }
+export interface CompileOptions extends ParseOptions { capabilities?: CapabilityInput; mode?: ValidationMode }
+const strictify = (ds: Diagnostic[]): Diagnostic[] => ds.map((d) => (d.severity === 'warning' ? { ...d, severity: 'error' as const, message: `${d.message} (strict)` } : d));
+
+/** Parse + link modules + semantic validation. Pure; never throws on bad input. */
+export function compile(source: string, registry: Registry, options: CompileOptions = {}): Compiled {
+  const { document: ast, diagnostics } = parse(source, options);
+  return compileAst(ast, diagnostics, registry, options.capabilities, options.mode);
+}
+/** Same pipeline starting from an already-parsed document (used by streaming and patches). */
+export function compileAst(ast: Document, syntax: Diagnostic[], registry: Registry, capabilities?: CapabilityInput, mode: ValidationMode = 'tolerant'): Compiled {
+  const caps = resolveCapabilities(capabilities);
+  const linked = link(ast, caps);
+  let diagnostics = [...syntax, ...linked.diagnostics, ...validate(linked.document, registry, caps)];
+  if (mode === 'strict') diagnostics = strictify(diagnostics);
+  return { ast, document: linked.document, diagnostics, mode, ok: !diagnostics.some((d) => d.severity === 'error') };
+}
+
+export interface RenderResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
+
+/** Reactive runtime: state, selective re-resolution, external-action bridge. One instance = one isolated document. */
+export class Runtime {
+  readonly store: Store;
+  readonly limits: Limits;
+  readonly policy: ResourcePolicy;
+  readonly caps: Capabilities;
+  readonly resources: ResourceManager;
+  private resolver: Resolver;
+  private eventDiags: Diagnostic[] = [];
+  private last: RenderResult | null = null;
+  private listeners = new Set<Listener>();
+  private tick = 0;
+  private reqs = new Map<string, Req>();
+  private queues = new Map<string, EmitRequest[]>();
+  private reqSeq = 0;
+  private destroyed = false;
+  /** While true, external actions are suppressed (document still being received). */
+  streaming = false;
+  document: Document;
+
+  constructor(document: Document, readonly registry: Registry, private options: RuntimeOptions = {}) {
+    this.document = document;
+    this.limits = { ...DEFAULT_LIMITS, ...options.limits };
+    this.policy = { ...DEFAULT_POLICY, ...options.resources };
+    this.caps = resolveCapabilities(options.capabilities);
+    this.resources = new ResourceManager(this.policy, options.resolvers);
+    this.store = new Store({ ...document, children: [] }, this.limits);
+    this.store.stateAllowed = this.caps.features.has('state');
+    this.store.onEmit = (r) => this.emit(r);
+    this.store.sync(document, options.preserve?.store.exportForPreserve());
+    this.store.subscribe(() => this.changed(true));
+    this.resolver = new Resolver({
+      registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
+      onEventError: (d) => { this.eventDiags.push(d); this.changed(false); },
+    });
+    this.resolver.setDocument(document);
+  }
+
+  private changed(clear: boolean) { if (clear) this.eventDiags = []; this.last = null; this.tick++; this.listeners.forEach((l) => l()); }
+
+  /** Replaces the document (patches, streaming). State of unchanged declarations and unchanged nodes' render work are preserved. */
+  update(document: Document): void {
+    if (this.destroyed) return;
+    this.document = document;
+    this.store.sync(document);
+    this.resolver.setDocument(document);
+    this.eventDiags = [];
+    this.last = null; this.tick++;
+    this.listeners.forEach((l) => l());
+  }
+
+  render(): RenderResult {
+    if (this.last) return this.last;
+    const r = this.resolver.run();
+    this.last = { nodes: r.nodes, theme: r.theme, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
+    return this.last;
+  }
+  subscribe(l: Listener): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }
+  getVersion(): number { return this.tick; }
+  snapshot() { return this.store.snapshot(); }
+
+  private emit(r: EmitRequest) {
+    if (this.destroyed) return;
+    if (!this.caps.features.has('events')) { this.eventDiags.push({ severity: 'warning', code: 'capability-denied', message: 'External actions are not enabled for this document', span: r.span, phase: 'runtime' }); this.changed(false); return; }
+    if (this.streaming) { this.eventDiags.push({ severity: 'info', code: 'event-suppressed', message: 'Document is still being received; action ignored', span: r.span, phase: 'runtime' }); this.changed(false); return; }
+    // Safe default: actions that write to the same state variable are `drop`ped while one is pending. Actions without a target run in `parallel`.
+    const policy: Concurrency = r.opts?.policy ?? (r.into ? 'drop' : 'parallel');
+    const key = r.into;
+    const pendingFor = key ? [...this.reqs.entries()].filter(([, q]) => q.into === key) : [];
+    if (pendingFor.length && policy !== 'parallel') {
+      if (policy === 'drop') { this.eventDiags.push({ severity: 'info', code: 'event-dropped', message: `"${r.name}" ignored: a previous request to "${key}" is still pending`, span: r.span, phase: 'runtime' }); this.changed(false); return; }
+      if (policy === 'queue') { const q = this.queues.get(key!) ?? []; if (q.length >= 20) return; q.push(r); this.queues.set(key!, q); return; }
+      for (const [id] of pendingFor) this.abandon(id, 'replaced');
+    }
+    this.dispatch(r, policy);
+  }
+  private dispatch(r: EmitRequest, policy: Concurrency) {
+    const requestId = `${++this.reqSeq}`;
+    const req: Req = { into: r.into };
+    const ms = r.opts?.timeout ?? this.options.actionTimeoutMs ?? 30000;
+    if (ms > 0) req.timer = setTimeout(() => this.timeout(requestId), ms);
+    this.reqs.set(requestId, req);
+    if (r.into && this.store.hasState(r.into)) this.store.assign(r.into, [], { status: 'pending' });
+    this.options.onEmit?.({ name: r.name, payload: r.payload, requestId, into: r.into, line: r.span.start.line, policy });
+  }
+  private abandon(id: string, reason: 'replaced' | 'cancelled' | 'timeout' | 'destroyed'): Req | undefined {
+    const q = this.reqs.get(id);
+    if (!q) return undefined;
+    if (q.timer) clearTimeout(q.timer);
+    this.reqs.delete(id);
+    this.options.onCancel?.(id, reason);
+    return q;
+  }
+  private next(into: string | null) {
+    if (!into || [...this.reqs.values()].some((q) => q.into === into)) return;
+    const n = this.queues.get(into)?.shift();
+    if (n) this.dispatch(n, 'queue');
+  }
+  private timeout(id: string) {
+    const q = this.abandon(id, 'timeout');
+    if (!q) return;
+    if (q.into && this.store.hasState(q.into)) this.store.assign(q.into, [], { status: 'error', error: 'timeout' });
+    this.next(q.into);
+  }
+  /** Host answers an external action. Returns false when the request is unknown or obsolete (replaced, cancelled, timed out): its answer is discarded. */
+  respond(requestId: string, res: { data?: unknown; error?: string }): boolean {
+    const q = this.reqs.get(requestId);
+    if (!q) return false;
+    if (q.timer) clearTimeout(q.timer);
+    this.reqs.delete(requestId);
+    if (q.into && this.store.hasState(q.into)) this.store.assign(q.into, [], res.error !== undefined ? { status: 'error', error: res.error } : { status: 'success', data: res.data ?? null });
+    this.next(q.into);
+    return true;
+  }
+  /** Abandons a pending request (the host is told through `onCancel`); the target state returns to `{status:"idle"}`. */
+  cancel(requestId: string): boolean {
+    const q = this.abandon(requestId, 'cancelled');
+    if (!q) return false;
+    if (q.into && this.store.hasState(q.into)) this.store.assign(q.into, [], { status: 'idle' });
+    this.next(q.into);
+    return true;
+  }
+  get pendingRequests(): number { return this.reqs.size; }
+
+  destroy(): void {
+    this.destroyed = true;
+    this.listeners.clear();
+    for (const id of [...this.reqs.keys()]) this.abandon(id, 'destroyed');
+    this.queues.clear();
+    this.store.dispose(); this.resolver.dispose(); this.resources.dispose();
+    this.last = null;
+  }
+}
+
+export function createRuntime(document: Document, registry: Registry, options?: RuntimeOptions): Runtime { return new Runtime(document, registry, options); }

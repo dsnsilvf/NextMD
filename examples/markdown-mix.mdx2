@@ -1,0 +1,40 @@
+@state name = "mundo"
+
+# Markdown + componentes
+
+NextMD é **100% compatível** com CommonMark: _ênfase_, `código`, [links](https://example.com),
+listas e tabelas continuam funcionando.
+
+- Item um
+- Item dois com {{ upper(name) }}
+
+> Citações também.
+
+| Coluna | Valor |
+|--------|-------|
+| A      | 1     |
+
+```
+@isto não é um componente
+{{ nem isto }}
+```
+
+@input("Seu nome", bind=name)
+@alert.info("Olá, " + name + "!")
+
+@tabs
+  @tab("Lista")
+    @list
+      Primeiro
+      Segundo
+  @tab("Árvore")
+    @tree
+      src
+        index.ts
+      README.md
+  @tab("Linha do tempo")
+    @timeline
+      2024: Ideia
+      2025: MVP
+@accordion("Mais detalhes")
+  Conteúdo escondido.

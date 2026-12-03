@@ -1,0 +1,25 @@
+# Botões reativos
+
+@state active = false
+@state quantity = 1
+@state accepted = false
+@state liked = false
+
+@card("Alternar texto, ícone e cor")
+  @button(active ? "Desativar" : "Ativar", icon=active ? "power-off" : "power", color=active ? "danger" : "success", click=active = !active)
+  O estado é **{{ active ? "ligado" : "desligado" }}**.
+
+@card("Dependente de outros componentes")
+  @slider("Quantidade", bind=quantity, min=1, max=10)
+  @checkbox("Aceito os termos", bind=accepted)
+  @button("Comprar " + quantity + (quantity == 1 ? " unidade" : " unidades"), disabled=!accepted, tooltip=accepted ? "" : "Aceite os termos primeiro", block=true)
+
+@card("Variantes, tamanhos e toggle")
+  @row
+    @button("Pequeno", size=sm, variant=outline)
+    @button("Médio", color=info)
+    @button("Grande", size=lg, variant=secondary, icon="star", iconPosition=right)
+    @iconbutton("trash", label="Excluir", color=danger)
+    @toggle("Curtir", icon="heart", bind=liked)
+  @buttongroup(options=["Dia", "Semana", "Mês"], bind=range)
+@state range = "Semana"

@@ -1,0 +1,67 @@
+/** Keys that must never be traversed or assigned (prototype pollution). */
+export const BLOCKED_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+export interface ResourcePolicy {
+  allowExternal: boolean; allowedHosts: string[];
+  /** Host-resolved reference schemes (`attachment://`, `asset://`). They are inert until a resolver is registered. */
+  schemes: string[];
+  maxDataBytes: number;
+}
+export const DEFAULT_POLICY: ResourcePolicy = { allowExternal: false, allowedHosts: [], schemes: ['attachment', 'asset'], maxDataBytes: 262_144 };
+
+export type UrlKind = 'link' | 'media';
+export type UrlCheck = { ok: true; url: string } | { ok: false; reason: string };
+
+/** Validates a URL against the resource policy. Strips control chars (scheme-smuggling like "java\nscript:"). */
+export function checkUrl(input: string, kind: UrlKind, policy: ResourcePolicy = DEFAULT_POLICY): UrlCheck {
+  let url = '';
+  for (const ch of input) if (ch.charCodeAt(0) > 32 && ch.charCodeAt(0) !== 127) url += ch;
+  if (!url) return { ok: false, reason: 'empty URL' };
+  const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(url)?.[1]?.toLowerCase();
+  if (!scheme && !url.startsWith('//')) return { ok: true, url };
+  if (scheme === 'data') {
+    if (kind !== 'media' || !/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(url)) return { ok: false, reason: 'data: URLs are only allowed for base64 raster images' };
+    return url.length * 0.75 > policy.maxDataBytes ? { ok: false, reason: `data: URL exceeds ${policy.maxDataBytes} bytes` } : { ok: true, url };
+  }
+  if (scheme && policy.schemes.includes(scheme)) {
+    return /^[a-z]+:\/\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/i.test(url) && !url.includes('..') ? { ok: true, url } : { ok: false, reason: `malformed ${scheme}:// reference` };
+  }
+  if (scheme === 'mailto' || scheme === 'tel') return kind === 'link' ? { ok: true, url } : { ok: false, reason: `${scheme}: is not a media URL` };
+  if (scheme && scheme !== 'http' && scheme !== 'https') return { ok: false, reason: `scheme "${scheme}:" is not allowed` };
+  let host: string;
+  try { host = new URL(url, 'https://placeholder.invalid').hostname.toLowerCase(); } catch { return { ok: false, reason: 'malformed URL' }; }
+  if (kind === 'link') return { ok: true, url };
+  if (policy.allowExternal || policy.allowedHosts.some((h) => host === h.toLowerCase() || host.endsWith('.' + h.toLowerCase())))
+    return { ok: true, url };
+  return { ok: false, reason: `external resource "${host}" blocked by policy` };
+}
+
+const COLOR_RES = [
+  /^#[0-9a-f]{3,8}$/i,
+  /^[a-z]{3,30}$/i,
+  /^(rgb|rgba|hsl|hsla)\(\s*[-0-9.,%\s/]+(deg)?\s*\)$/i,
+  /^var\(--[a-z0-9-]+\)$/i,
+];
+/** Returns the color if it is a safe CSS color token, otherwise null. */
+export function sanitizeColor(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  return s.length <= 64 && COLOR_RES.some((r) => r.test(s)) ? s : null;
+}
+
+/** Friendly palette: named colors map to tuned values that work in light and dark themes. */
+export const PALETTE: Readonly<Record<string, string>> = {
+  blue: '#3b82f6', indigo: '#6366f1', purple: '#8b5cf6', pink: '#ec4899', red: '#ef4444', orange: '#f97316',
+  yellow: '#eab308', green: '#22c55e', teal: '#14b8a6', cyan: '#06b6d4', gray: '#6b7280', slate: '#64748b',
+  white: '#ffffff', black: '#111827',
+};
+/** Applies the palette to a (already sanitized) color token. */
+/** Semantic tokens follow the active theme (CSS variables), so they re-theme live. */
+export const SEMANTIC: Readonly<Record<string, string>> = {
+  primary: 'var(--nmd-accent)', success: 'var(--nmd-ok)', warning: 'var(--nmd-warn)', danger: 'var(--nmd-err)', error: 'var(--nmd-err)',
+  info: 'var(--nmd-info)', muted: 'var(--nmd-muted)', surface: 'var(--nmd-surface2)', border: 'var(--nmd-border)', text: 'var(--nmd-fg)',
+};
+export function paletteColor(c: string): string {
+  const k = c.toLowerCase();
+  return Object.hasOwn(SEMANTIC, k) ? SEMANTIC[k]! : Object.hasOwn(PALETTE, k) ? PALETTE[k]! : c;
+}

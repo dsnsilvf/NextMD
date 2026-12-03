@@ -1,0 +1,4 @@
+@component Kpi(label, value)
+  @card
+    @caption(label)
+    @heading(value, 2)
