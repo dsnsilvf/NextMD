@@ -1,6 +1,6 @@
 import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
-import { IncrementalParser, type ParseLimits } from '@nextmd/parser';
+import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities } from './catalog';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
@@ -98,7 +98,9 @@ export class Instance {
   private patchStamps: number[] = [];
   version = 0;
   compiled: Compiled;
-  private history: { version: number; compiled: Compiled }[] = [];
+  private history: { version: number; compiled: Compiled; text: string | null }[] = [];
+  /** Exact source text while the document is exactly what was supplied (constructor / update); null once a patch or stream changed it. */
+  private text: string | null = null;
   private pending: Record<string, unknown> = {};
   private streamDiags: Diagnostic[] = [];
   private stamps: number[] = [];
@@ -112,6 +114,7 @@ export class Instance {
     this.mode = opts.mode ?? host.mode ?? 'tolerant';
     this.hl = { ...host.limits, ...opts.limits };
     this.parseLimits = parseLimitsOf(this.hl);
+    this.text = opts.source ?? '';
     this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
     this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
       capabilities: capsInput(this.capabilities), mode: this.mode,
@@ -184,11 +187,18 @@ export class Instance {
 
   /** Replaces the whole document (state of unchanged declarations is kept). */
   update(source: string): void {
-    this.setCompiled(compile(source, this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits }));
+    this.setCompiled(compile(source, this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits }), source);
   }
-  private setCompiled(c: Compiled, record = true) {
+  /**
+   * The document as source text. Authoritative representation: the compiled AST. While nothing but `update()`/construction touched
+   * it, this is the exact text supplied (comments and formatting intact); after a patch or a stream it is the canonical print of
+   * the AST (comments, blank lines and original formatting are not kept — see docs/spec.md "Source authority").
+   */
+  exportSource(): string { return this.text ?? printDocument(this.compiled.ast); }
+  private setCompiled(c: Compiled, text: string | null = null, record = true) {
     if (this.destroyed) return;
-    if (record) this.history.push({ version: this.version, compiled: this.compiled });
+    if (record) this.history.push({ version: this.version, compiled: this.compiled, text: this.text });
+    this.text = text;
     if (this.history.length > (this.hl.maxHistory ?? 50)) this.history.shift();
     this.compiled = c; this.version++;
     this.runtime.update(this.shown(c));
@@ -223,7 +233,7 @@ export class Instance {
   undo(): boolean {
     const h = this.history.pop();
     if (!h) return false;
-    this.compiled = h.compiled; this.version++;
+    this.compiled = h.compiled; this.text = h.text; this.version++;
     this.runtime.update(this.shown(h.compiled));
     return true;
   }
@@ -234,7 +244,7 @@ export class Instance {
 
   /** @internal */ _setStreamed(c: Compiled, streaming: boolean) {
     this.runtime.streaming = streaming;
-    this.compiled = c; this.runtime.update(streaming ? c.document : this.shown(c)); this.applyPending();
+    this.text = null; this.compiled = c; this.runtime.update(streaming ? c.document : this.shown(c)); this.applyPending();
     if (!streaming) { this.version++; }
   }
   /** @internal */ get _caps() { return this.capabilities; }

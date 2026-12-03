@@ -6,3 +6,4 @@ export { IncrementalParser, splitTopLevel } from './stream';
 export type { TopLevelBlock } from './stream';
 export { bundleProject, unpackBundle, mapLine, moduleNameOf } from './bundle';
 export type { BundleResult, BundleMap } from './bundle';
+export { printDocument, printExpr, quote } from './print';
