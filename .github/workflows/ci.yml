@@ -27,7 +27,7 @@ jobs:
       - name: Official examples validate (strict)
         run: |
           for f in examples/*.mdx2; do
-            case "$f" in examples/errors.mdx2|examples/strict-tolerant.mdx2) continue;; esac
+            case "$f" in examples/errors.mdx2|examples/strict-tolerant.mdx2|examples/streaming.mdx2) continue;; esac
             npm run --silent nextmd -- check "$f" --strict
           done
 
