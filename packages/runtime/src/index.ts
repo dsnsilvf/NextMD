@@ -16,3 +16,5 @@ export { GuardedHost, PermissionDenied } from './guard';
 export type { ResourceClass } from './resources';
 export { analyze, requestedOf } from './analyze';
 export type { Analysis, Requirement, DeclaredPermission, RequestedPermission } from './analyze';
+export { Dispatcher, DEFAULT_DISPATCH } from './dispatcher';
+export type { DispatchLimits, DispatchResult } from './dispatcher';

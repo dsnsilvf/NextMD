@@ -150,7 +150,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   const checkExpr = (e: Expr, scope: Set<string>, opts: { bareOk?: boolean; action?: boolean } = {}) => {
     checkRefs(e, !!opts.action);
     if (opts.bareOk && e.type === 'Identifier' && !scope.has(e.name) && !GLOBAL_NAMES.has(e.name)) return;
-    freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
+    freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit', 'event'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
     checkCalls(e, opts.action);
     typeCheck(e);
     const checkAssign = (x: Expr): void => {

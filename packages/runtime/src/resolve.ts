@@ -1,8 +1,9 @@
-import type { Binding, Deco, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
+import type { Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
+import { EVENT_CATALOG, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
+import type { Dispatcher, RunStatus } from './dispatcher';
 import { GuardedHost, PermissionDenied } from './guard';
 import type { Deps, Store } from './store';
 
@@ -11,7 +12,7 @@ const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
   gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
 };
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
-export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void }
+export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void; dispatcher: Dispatcher }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
 interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean }
 
@@ -239,13 +240,15 @@ export class Resolver {
     }
     for (const p of spec.props) {
       const e = exprs.get(p.name);
-      props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name)) : p.default;
+      props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
       if (p.required && props[p.name] === undefined && p.type === 'string') props[p.name] = '';
     }
     // Universal presentation props leave `props` and travel as `deco` (rendered by a stable wrapper).
     let deco: Deco | undefined;
+    let events: Record<string, EventHandler> | undefined;
     for (const u of spec.props) {
       if (!u.universal) continue;
+      if (u.type === 'action') { if (typeof props[u.name] === 'function') (events ??= {})[u.name] = props[u.name] as EventHandler; delete props[u.name]; continue; }
       if (exprs.has(u.name)) { deco ??= {}; const v = this.deco(u.name, props[u.name], exprs.get(u.name)!.span); if (v !== undefined) (deco as Record<string, unknown>)[u.name] = v; }
       delete props[u.name];
     }
@@ -253,6 +256,7 @@ export class Resolver {
     if (typoGuard && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
     // `@form disabled` is semantic: every control below it is disabled too (and therefore inert), not just drawn differently
     if (this.lock > 0 && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
+    if (events && (this.lock > 0 || props.disabled === true || props.loading === true || props.readonly === true)) events = undefined;   // inert controls (and everything inside a disabled @form) run no events at all
     const inert = () => undefined; // a blocked action stays a (no-op) function so renderers still draw the control, disabled
     if (props.valid === false && typeof props.submit === 'function') props.submit = inert;
     if (props.disabled === true || props.loading === true || props.readonly === true) {
@@ -295,7 +299,7 @@ export class Resolver {
       });
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
-    return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco }];
+    return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco, events }];
   }
 
   private config(text: string, scope: Scope | null): Record<string, unknown> {
@@ -338,19 +342,29 @@ export class Resolver {
     for (const a of c.args) { const idx = a.name ? order.indexOf(a.name) : pi++; if (idx >= 0 && idx < 3) args[idx] = a.value; }
     for (let i = 0; i < 3; i++) args[i] ??= lit();
     const call: Expr = { type: 'Call', callee: { type: 'Identifier', name: 'emit', span: c.nameSpan }, args: args[2]!.type === 'Literal' && args[2]!.value === null ? args.slice(0, 2) : args, span: c.span };
-    return () => this.runAction(call, scope, c.span);
+    return () => { this.runAction(call, scope, c.span, makeSafeEvent(undefined, 'click')); };
   }
-  private runAction(x: Expr, scope: Scope | null, span: Span) {
+  /** Runs one action. `ev` becomes the read-only `event` object inside it. Returns how it went (the dispatcher's circuit breaker counts errors, not blocks). */
+  private runAction(x: Expr, scope: Scope | null, span: Span, ev?: unknown): RunStatus {
+    let sc = scope;
+    if (ev !== undefined) { sc = new Scope(scope); sc.vars.set('event', ev); }
     try {
       this.guard.scope(() => {
         this.guard.permit('events.local', undefined, span);      // a locked / unauthorized document runs no actions at all (nothing queued)
-        this.cx.store.batch(() => execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations))));
+        this.cx.store.batch(() => execute(x, this.env(sc, new Budget(this.cx.limits.maxOperations))));
       });
+      return 'ok';
     } catch (e) {
-      if (e instanceof PermissionDenied) this.cx.onBlocked(e, span);
-      else if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
-      else throw e;
+      if (e instanceof PermissionDenied) { this.cx.onBlocked(e, span); return 'blocked'; }
+      if (e instanceof EvalError) { this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' }); return 'error'; }
+      throw e;
     }
+  }
+  /** Every component event goes through the dispatcher (rate limits, coalescing, reentrancy, depth, circuit breaker). */
+  private eventAction(x: Expr, scope: Scope | null, span: Span, name: string, key: string): (raw?: unknown) => void {
+    const high = EVENT_CATALOG[name]?.highFrequency === true;
+    const hkey = `${key}|${name}`;
+    return (raw) => { this.cx.dispatcher.dispatch(hkey, high, () => this.runAction(x, scope, span, makeSafeEvent(raw, name))); };
   }
 
   private userComponent(c: ComponentNode, n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
@@ -416,12 +430,12 @@ export class Resolver {
     return this.safeEval(x, scope);
   }
 
-  private prop(p: PropSpec, x: Expr, scope: Scope | null, comp: string): unknown {
+  private prop(p: PropSpec, x: Expr, scope: Scope | null, comp: string, key = ''): unknown {
     const span = x.span;
     const interactive = has(this.cx.caps, 'interactive');
     if (p.type === 'action') {
       if (!interactive) return undefined;
-      return () => this.runAction(x, scope, span);
+      return this.eventAction(x, scope, span, p.name, key);
     }
     if (p.type === 'bind') {
       if (!interactive) return undefined;

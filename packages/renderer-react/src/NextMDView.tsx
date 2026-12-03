@@ -1,8 +1,9 @@
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, type KeyboardEvent, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { paletteColor, resolveScheme, themeVars, type Deco, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
 import type { Runtime } from '@nextmd/runtime';
 import { baseRenderers, type RenderContext, type Renderer, type RendererMap } from './components';
 import { extraRenderers } from './extra';
+import { EventBoundary, inField, keyEv } from './events';
 import { renderMarkdown } from './markdown';
 
 export const defaultRenderers: RendererMap = { ...baseRenderers, ...extraRenderers };
@@ -53,7 +54,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const { nodes, theme } = runtime.render();
   const dark = resolveScheme(theme.mode, { mode: colorScheme, lock: lockTheme, hostDark: hostDark ?? (host & 1) === 1, systemDark: (host & 2) === 2 });
   const ctx = useMemo<RenderContext>(() => {
-    const c: RenderContext = { gate: runtime.gate, policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
+    const c: RenderContext = { gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
   }, [runtime, map, dark, overlays]);
   const mark = (e?: { nativeEvent?: Event }) => { gesture.current = Date.now(); runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true); };
@@ -72,8 +73,16 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   }, [runtime, autoSuspend, margin]);
   // a suspended document (off-screen / paused by the host) stops its media; CSS animations are paused by `data-nmd-suspended`
   useEffect(() => { if (suspended) rootEl.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach((m) => m.pause()); });
+  // document-level lifecycle: `mount` once the view is on screen, `unmount` when it goes away (automatic origins: never user gestures)
+  useEffect(() => {
+    runtime.fireDocEvent('mount', {}, 'lifecycle');
+    return () => runtime.fireDocEvent('unmount', {}, 'lifecycle');
+  }, [runtime]);
+  // keyboard: only while this document has focus (the root is focusable only when the document asked for keys); never a global listener
+  const wantsKeys = runtime.hasDocEvent('keyDown') || runtime.hasDocEvent('keyUp');
+  const onKey = (type: 'keyDown' | 'keyUp') => (e: KeyboardEvent<HTMLDivElement>) => { if (!locked && !inField(e.target)) runtime.fireDocEvent(type, keyEv(e, type)); };
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}>{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {
@@ -85,7 +94,8 @@ const Item = memo(function Item({ node: n, map, ctx }: { node: RNode; map: Rende
   if (n.type === 'markdown') return <MarkdownBlock source={n.source} ctx={ctx} />;
   if (n.type === 'error') return <div role="alert" className="rounded-md border border-err/40 bg-err/10 px-3 py-2 text-sm text-err">⚠ {n.message}</div>;
   const R: Renderer | undefined = Object.hasOwn(map, n.name) ? map[n.name] : undefined;
-  const body = !R ? <div className="rounded-md border border-dashed border-line p-3 text-sm text-muted">No renderer for @{n.name}</div> : <R node={n} ctx={ctx}>{renderNodes(n.children, map, ctx)}</R>;
+  const inner = !R ? <div className="rounded-md border border-dashed border-line p-3 text-sm text-muted">No renderer for @{n.name}</div> : <R node={n} ctx={ctx}>{renderNodes(n.children, map, ctx)}</R>;
+  const body = n.events ? <EventBoundary node={n} ctx={ctx}>{inner}</EventBoundary> : inner;
   const themed = n.theme ? <div style={{ display: 'contents', ...(themeVars(n.theme as ThemeSet, ctx.dark) as CSSProperties) }}>{body}</div> : <Fragment>{body}</Fragment>;
   return n.deco ? <Decorated deco={n.deco}>{themed}</Decorated> : themed;
 });

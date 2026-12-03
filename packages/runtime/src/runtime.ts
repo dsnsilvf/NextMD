@@ -1,7 +1,8 @@
 import type { Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
-import { DEFAULT_POLICY, OPEN_GATE, resolveCapabilities } from '@nextmd/core';
+import { DEFAULT_POLICY, OPEN_GATE, rawUiEvent, resolveCapabilities } from '@nextmd/core';
 import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
+import { Dispatcher, type DispatchLimits } from './dispatcher';
 import type { PermissionDenied } from './guard';
 import { link } from './link';
 import { Resolver, type ResolveResult } from './resolve';
@@ -32,6 +33,8 @@ export interface RuntimeOptions {
   gate?: Gate;
   /** Treat DOM events the browser did not mark `isTrusted` (synthetic) as user gestures. Test environments only. */
   trustSyntheticEvents?: boolean;
+  /** Event rate limits, coalescing, depth and circuit breaker (host-controlled). */
+  dispatch?: Partial<DispatchLimits>;
 }
 export interface EmitEvent { name: string; payload: unknown; requestId: string; into: string | null; line: number; policy: Concurrency }
 interface Req { into: string | null; timer?: ReturnType<typeof setTimeout> }
@@ -78,9 +81,29 @@ export class Runtime {
   private _suspended = false;
   /** Suspended documents (off-screen / paused by the host) never start external actions; renderers pause animations and media. */
   get suspended(): boolean { return this._suspended; }
-  setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.resources.setPaused(v); this.changed(false); }
+  setSuspended(v: boolean): void {
+    if (this._suspended === v || this.destroyed) return;
+    if (v) this.fireDocEvent('suspend', {}, 'lifecycle');                 // runs while still active (a suspended document starts nothing)
+    this._suspended = v; this.resources.setPaused(v); this.dispatcher.cancelPending(); this.changed(false);
+    if (!v) this.fireDocEvent('resume', {}, 'lifecycle');
+  }
+  /** Document-level handlers (`@events(...)`). The origin is never `gesture`: lifecycle, permission and visibility events are automatic. */
+  fireDocEvent(type: string, extra: Record<string, unknown> = {}, origin?: Origin): void {
+    if (this.destroyed) return;
+    const h = this.docHandler(type);
+    if (!h) return;
+    const raw = rawUiEvent({ type, ...extra });
+    if (origin) this.withOrigin(origin, () => h(raw)); else h(raw);        // no explicit origin: keyboard events inherit the user-gesture window of the key press
+  }
+  hasDocEvent(type: string): boolean { return !!this.docHandler(type); }
+  private docHandler(type: string): ((raw?: unknown) => void) | undefined {
+    const nodes = (this.last ?? this.render()).nodes;
+    for (const n of nodes) if (n.type === 'element' && n.name === 'events') { const f = n.props[type]; if (typeof f === 'function') return f as (raw?: unknown) => void; }
+    return undefined;
+  }
   document: Document;
   readonly gate: Gate;
+  readonly dispatcher: Dispatcher;
   private explicitOrigin: Origin | null = null;
   private userStamp = -Infinity;
   private offGate: () => void = () => undefined;
@@ -104,6 +127,7 @@ export class Runtime {
     this.policy = { ...DEFAULT_POLICY, ...options.resources };
     this.caps = resolveCapabilities(options.capabilities);
     this.gate = options.gate ?? OPEN_GATE;
+    this.dispatcher = new Dispatcher(options.dispatch, undefined, undefined, (code, message) => { if (!this.eventDiags.some((d) => d.code === code)) this.eventDiags.push({ severity: 'warning', code, message, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }); });
     this.resources = new ResourceManager(this.policy, options.resolvers, options.resourceLimits);
     this.resources.setGate(this.gate);
     this.store = new Store({ ...document, children: [] }, this.limits);
@@ -114,7 +138,7 @@ export class Runtime {
     this.resolver = new Resolver({
       registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
       onEventError: (d) => { this.eventDiags.push(d); this.changed(false); },
-      gate: this.gate, origin: () => this.currentOrigin, onBlocked: (e, span) => this.blocked(e, span),
+      gate: this.gate, dispatcher: this.dispatcher, origin: () => this.currentOrigin, onBlocked: (e, span) => this.blocked(e, span),
     });
     this.offGate = this.gate.subscribe((e) => this.onGate(e));
     this.resolver.setDocument(document);
@@ -130,6 +154,7 @@ export class Runtime {
   private onGate(e: GateEvent) {
     if (this.destroyed) return;
     const p = e.permission;
+    if (e.type === 'lock' || e.type === 'revoked') this.dispatcher.cancelPending();            // coalesced events waiting for their slot are dropped, never replayed
     if (e.type === 'lock' || (e.type === 'revoked' && (p === 'events.external' || p === 'events.local'))) {
       this.queues.clear();
       for (const id of [...this.reqs.keys()]) this.cancel(id);
@@ -138,6 +163,7 @@ export class Runtime {
     if (e.type === 'revoked' && p === 'resources.attachment') this.resources.dropClasses(['attachment']);
     if (e.type === 'granted' || e.type === 'unlock' || e.type === 'policy') this.resources.refresh();
     this.changed(false);
+    if ((e.type === 'granted' || e.type === 'revoked') && p) this.fireDocEvent(e.type, { permission: p }, 'host');
   }
   private changed(clear: boolean) { if (clear) this.eventDiags = []; this.last = null; this.tick++; this.listeners.forEach((l) => l()); }
 
@@ -238,6 +264,7 @@ export class Runtime {
 
   destroy(): void {
     this.destroyed = true;
+    this.dispatcher.destroy();
     this.offGate();
     this.listeners.clear();
     for (const id of [...this.reqs.keys()]) this.abandon(id, 'destroyed');

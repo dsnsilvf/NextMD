@@ -183,7 +183,7 @@ export class SecurityController {
     // A locked document is a static preview. Host attachments (already mediated by the host's resolver and policy) are the one exception.
     if (this.lockedFlag && p !== 'resources.attachment') return { effect: 'deny', permission: p, reason: 'locked' };
     if (lc.suspended) return { effect: 'deny', permission: p, reason: 'suspended' };
-    if (lc.streaming && (p === 'events.external' || p === 'timer')) return { effect: 'deny', permission: p, reason: 'streaming' };
+    if (lc.streaming && (p === 'events.external' || p === 'timer' || origin === 'lifecycle')) return { effect: 'deny', permission: p, reason: 'streaming' };
     // Only `gesture` carries user-gesture privileges (prompts, viewport overlays). Synthetic events (untrusted by the browser) count as automatic.
     if (p === 'overlay.viewport' && origin !== 'gesture') return { effect: 'deny', permission: p, reason: 'needs-gesture' };
     if ((origin === 'streaming' || origin === 'patch') && p !== 'state.write') return { effect: 'deny', permission: p, reason: 'blocked-origin' };

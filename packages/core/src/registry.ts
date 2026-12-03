@@ -1,3 +1,4 @@
+import { UNIVERSAL_EVENT_PROPS } from './events';
 export type PropType = 'string' | 'number' | 'boolean' | 'color' | 'enum' | 'any' | 'array' | 'bind' | 'action' | 'url';
 export interface PropSpec {
   name: string;
@@ -69,7 +70,7 @@ export class Registry {
     }
     if (!seen.has('id')) spec = { ...spec, props: [...spec.props, { name: 'id', type: 'string', positional: false, doc: 'Stable identifier (patches, anchors, canvas references)' }] };
     if (!spec.noUniversal && !NO_UNIVERSAL.has(spec.name) && !NO_UNIVERSAL_CATEGORIES.has(spec.category) && !spec.props.some((p) => p.universal)) {
-      spec = { ...spec, props: [...spec.props, ...UNIVERSAL_PROPS.filter((u) => !seen.has(u.name))] };
+      spec = { ...spec, props: [...spec.props, ...UNIVERSAL_PROPS.filter((u) => !seen.has(u.name)), ...UNIVERSAL_EVENT_PROPS.filter((u) => !seen.has(u.name))] };
     }
     this.specs.set(spec.name, spec);
     return this;

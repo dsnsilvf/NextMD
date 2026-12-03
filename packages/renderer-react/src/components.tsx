@@ -1,6 +1,6 @@
 import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
-import type { Binding, Gate, RElement, RNode, ResourcePolicy } from '@nextmd/core';
-import { paletteColor } from '@nextmd/core';
+import type { Binding, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
+import { paletteColor, rawUiEvent } from '@nextmd/core';
 import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
 import { Bar, Donut, Line, Radar, Scatter } from './charts';
@@ -11,7 +11,9 @@ export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNod
   /** True when the user pressed/clicked/typed inside this view very recently (an overlay opened right after may use the viewport / take focus). */
   userGesture?: () => boolean;
   /** Read-only authorization questions (media.play, overlay.viewport, animation…). Absent = everything allowed (renderer used without a host). */
-  gate?: Gate }
+  gate?: Gate;
+  /** Runs `fn` with an explicit action origin (lifecycle / reactive events never count as user gestures). */
+  withOrigin?: <T>(o: Origin, fn: () => T) => T }
 export interface RendererProps { node: RElement; children: ReactNode; ctx: RenderContext }
 export type Renderer = ComponentType<RendererProps>;
 export type RendererMap = Record<string, Renderer>;
@@ -24,7 +26,7 @@ const gap = (v: unknown) => `calc(${Number(v) || 0} * var(--nmd-space, 4px) * va
 const tint = (c: unknown): CSSProperties => { const col = paletteColor(String(c ?? 'blue')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };
 
 /** Maps a virtual SVG tree to React elements (React escapes everything by construction). */
-function V({ v, handlers }: { v: VEl | string; handlers?: Record<string, () => void> }): ReactNode {
+function V({ v, handlers }: { v: VEl | string; handlers?: Record<string, (raw?: unknown) => void> }): ReactNode {
   if (typeof v === 'string') return v;
   const attrs: Record<string, unknown> = {};
   for (const [k, val] of Object.entries(v.attrs)) {
@@ -33,7 +35,17 @@ function V({ v, handlers }: { v: VEl | string; handlers?: Record<string, () => v
     else attrs[k.startsWith('data-') ? k : k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = val;
   }
   const h = typeof v.attrs['data-h'] === 'string' ? handlers?.[v.attrs['data-h']] : undefined;
-  if (h) { attrs.onClick = h; attrs.role = 'button'; attrs.tabIndex = 0; attrs.onKeyDown = (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') h(); }; }
+  if (h) {
+    // canvas coordinates: pointer position mapped into the drawing's own viewBox units
+    attrs.onClick = (e: { clientX: number; clientY: number; currentTarget: Element }) => {
+      const svg = (e.currentTarget as SVGElement).ownerSVGElement ?? (e.currentTarget as unknown as SVGSVGElement);
+      const r = svg.getBoundingClientRect?.(); const vb = svg.viewBox?.baseVal;
+      const sx = r && r.width && vb && vb.width ? vb.width / r.width : 1, sy = r && r.height && vb && vb.height ? vb.height / r.height : 1;
+      h(rawUiEvent({ type: 'click', x: r ? (e.clientX - r.left) * sx + (vb?.x ?? 0) : 0, y: r ? (e.clientY - r.top) * sy + (vb?.y ?? 0) : 0, w: vb?.width ?? r?.width ?? 0, h: vb?.height ?? r?.height ?? 0 }));
+    };
+    attrs.role = 'button'; attrs.tabIndex = 0;
+    attrs.onKeyDown = (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') h(rawUiEvent({ type: 'click' })); };
+  }
   return createElement(v.tag, attrs, ...v.children.map((c, i) => <V key={i} v={c} handlers={handlers} />));
 }
 
@@ -95,6 +107,7 @@ function TreeView({ node }: RendererProps) {
   return <ul className="m-0 list-none p-0 font-mono text-sm">{lines.map((l, i) => { const ind = l.length - l.trimStart().length; return <li key={i} style={{ paddingLeft: `${ind * 8}px` }} className="py-0.5"><span className="text-muted">{'└ '}</span>{l.trim()}</li>; })}</ul>;
 }
 export const baseRenderers: RendererMap = {
+  events: () => null,                                   // document-level handlers (@events) draw nothing
   grid: ({ node, children }) => <div className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
   row: ({ node, children }) => <div className="flex" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
   column: ({ node, children }) => <div className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
