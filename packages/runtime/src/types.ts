@@ -22,10 +22,17 @@ export const NS_SIGS: Record<string, Record<string, Sig>> = { math: MATH, str: S
 export const GLOBAL_SIGS: Record<string, Sig> = { ...MATH, round: [N, N], len: [N], upper: [S], lower: [S], join: [S, L], number: [N], string: [S], busy: [B], idle: [O], sum: [N, L], avg: [N, L], range: [L], sort: [L, L], reverse: [L, L], currency: [S, N], percent: [S, N], compact: [S, N], date: [S], trim: [S], includes: [B], replace: [S], split: [L], first: [A, L], last: [A, L], slice: [A], push: [L, L], remove: [L, L], where: [L, L], filter: [L, L], find: [A, L], some: [B, L], every: [B, L], count: [N, L], indexOf: [N], sortBy: [L, L], unique: [L, L], pluck: [L, L], sumBy: [N, L], avgBy: [N, L], minBy: [N, L], maxBy: [N, L], groupBy: [O, L], countBy: [O, L], pairs: [L], keys: [L], values: [L], update: [L, L], removeBy: [L, L], toggle: [L, L] };
 delete (GLOBAL_SIGS as Record<string, unknown>).min; delete (GLOBAL_SIGS as Record<string, unknown>).max;
 
-export interface TypeEnv { get(name: string): T | undefined }
+export interface TypeEnv { get(name: string): T | undefined; /** Per-validation cache (an expression node sits at one fixed place, so its type is fixed within one validation). */ memo: WeakMap<Expr, T> }
 export const typeOfLiteral = (v: unknown): T => (v === null ? 'null' : typeof v === 'number' ? 'number' : typeof v === 'string' ? 'string' : typeof v === 'boolean' ? 'boolean' : 'any');
 
 export function inferType(e: Expr, env: TypeEnv): T {
+  const hit = env.memo.get(e);
+  if (hit !== undefined) return hit;
+  const t = infer(e, env);
+  env.memo.set(e, t);
+  return t;
+}
+function infer(e: Expr, env: TypeEnv): T {
   switch (e.type) {
     case 'Literal': return typeOfLiteral(e.value);
     case 'Identifier': return env.get(e.name) ?? 'any';

@@ -25,11 +25,12 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
 
   // ---- static types (best effort; see types.ts) ----
   const stateT = new Map<string, T>();
-  const noEnv: TypeEnv = { get: () => undefined };
+  const noEnv: TypeEnv = { get: () => undefined, memo: new WeakMap() };
   for (const [k, init] of stateInits) { const t = inferType(init, noEnv); stateT.set(k, t === 'null' ? 'any' : t); }
   const compT = new Map<string, T>();
   const resolving = new Set<string>();
-  const globalEnv: TypeEnv = { get: (n) => {
+  const memo = new WeakMap<Expr, T>();
+  const globalEnv: TypeEnv = { memo, get: (n) => {
     if (stateT.has(n)) return stateT.get(n);
     if (compT.has(n)) return compT.get(n);
     const ex = computeds.get(n);
@@ -38,10 +39,11 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   } };
   /** Names shadowed by loop variables / parameters have unknown type. */
   let shadow = new Set<string>();
-  const envFor = (_scope: Set<string>): TypeEnv => ({ get: (n) => (shadow.has(n) ? undefined : globalEnv.get(n)) });
-  const typeCheck = (e: Expr, scope: Set<string>) => {
-    const env = envFor(scope);
-    const num = (x: Expr, what: string) => { const t = inferType(x, env); if (!compatible('number', t, x) || t === 'null') add('warning', 'operator-type', `${what} expects a number but this is ${t === 'null' ? 'null' : `a ${t}`}`, x.span); };
+  const env: TypeEnv = { memo, get: (n) => (shadow.has(n) ? undefined : globalEnv.get(n)) };
+  const num = (x: Expr, what: string) => { const t = inferType(x, env); if (!compatible('number', t, x) || t === 'null') add('warning', 'operator-type', `${what} expects a number but this is ${t === 'null' ? 'null' : `a ${t}`}`, x.span); };
+  // Only expression shapes that can be wrong are walked; a bare literal/identifier (the common case) costs nothing.
+  const typeCheck = (e: Expr) => {
+    if (e.type === 'Literal' || e.type === 'Identifier') return;
     const w = (x: Expr): void => {
       switch (x.type) {
         case 'Binary':
@@ -150,7 +152,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     if (opts.bareOk && e.type === 'Identifier' && !scope.has(e.name) && !GLOBAL_NAMES.has(e.name)) return;
     freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
     checkCalls(e, opts.action);
-    typeCheck(e, scope);
+    typeCheck(e);
     const checkAssign = (x: Expr): void => {
       if (x.type === 'Assign') {
         let root: Expr = x.target;
@@ -301,8 +303,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       checkExpr(a.value, scope, { bareOk: bare, action: prop.type === 'action' });
       const v = a.value;
       if (v.type !== 'Literal' && !(v.type === 'Identifier' && bare && !scope.has(v.name))) {
-        const t = inferType(v, envFor(scope));
         const want: T = prop.type === 'number' ? 'number' : prop.type === 'array' ? 'list' : 'any';
+        const t = want === 'any' ? 'any' : inferType(v, env);
         if (want !== 'any' && t !== 'any' && t !== 'null' && !compatible(want, t, v)) add('warning', 'type-mismatch', `"${prop.name}" of @${n.name} expects ${prop.type === 'array' ? 'a list' : 'a number'} but this expression is ${t === 'list' ? 'a list' : `a ${t}`}`, v.span);
       }
       if (v.type === 'Literal' || (v.type === 'Identifier' && bare && !scope.has(v.name))) {

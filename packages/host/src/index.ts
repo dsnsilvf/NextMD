@@ -108,7 +108,7 @@ export class Instance {
   private stamps: number[] = [];
   private destroyed = false;
 
-  constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry }) {
+  constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; release?: (id: string) => void }) {
     this.id = opts.id ?? `nmd-${++seq}`;
     this.registry = host.registry.clone();
     this.capabilities = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
@@ -257,6 +257,7 @@ export class Instance {
     this.destroyed = true;
     this.runtime.destroy();
     this.history = [];
+    this.host.release?.(this.id);       // the NextMD registry must not keep a destroyed instance alive (found by the create/destroy cycle benchmark)
   }
   get isDestroyed() { return this.destroyed; }
 }
@@ -294,7 +295,7 @@ export class NextMD {
   registerComponent(spec: ComponentSpec): this { this.registry.register(spec); return this; }
   registerResolver(scheme: string, r: ResourceResolver): this { (this.options.resolvers ??= {})[scheme] = r; return this; }
   create(opts: InstanceOptions = {}): Instance {
-    const inst = new Instance(opts, { ...this.options, registry: this.registry });
+    const inst = new Instance(opts, { ...this.options, registry: this.registry, release: (id) => { this.instances.delete(id); } });
     this.instances.set(inst.id, inst);
     return inst;
   }

@@ -66,10 +66,11 @@ log(`## 2. Patch by id on a 500-card document`);
 log();
 {
   const src = make(500).replace('@grid(3)', '@badge("status", id="b0")\n@grid(3)');
-  const inst = createNextMD().create({ source: src });
+  // the benchmark applies patches back to back: lift the per-second patch limit (2.3 option; 2.2 ignores it)
+  const inst = createNextMD().create({ source: src, limits: { maxPatchesPerSecond: 1e9 } } as never);
   inst.runtime.render();
   let k = 0;
-  const s = bench(40, () => { inst.applyPatch(`@patch(b0, text="v${k++}")`); inst.runtime.render(); });
+  const s = bench(40, () => { const r = inst.applyPatch(`@patch(b0, text="v${k++}")`); if (!r.ok) throw new Error('patch rejected: ' + JSON.stringify(r.diagnostics[0])); inst.runtime.render(); });
   inst.destroy();
   table(['operation', 'apply + re-render (median / p95 / p99 ms)'], [['@patch(b0, text=…) on 500 cards', cell(s)]]);
 }

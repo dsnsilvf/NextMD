@@ -50,7 +50,7 @@ describe('actions are batched', () => {
     const reg = createDefaultRegistry();
     const rt = createRuntime(compile('@state a = 0\n@state b = 0\n@state c = 0\n@button("go", click=[a = 1, b = a + 1, c = b + 1])\n@button("bad", click=[a = 5, nope.x = 1, b = 9])', reg).document, reg);
     let calls = 0; rt.subscribe(() => { calls++; });
-    const click = (label: string) => (rt.render().nodes.find((n) => n.type === 'element' && n.props.text === label) as { props: { click: () => void } }).props.click();
+    const click = (label: string) => ((rt.render().nodes.find((n) => n.type === 'element' && n.props.text === label) as unknown) as { props: { click: () => void } }).props.click();
     click('go');
     expect(calls).toBe(1);
     expect(rt.snapshot().state).toEqual({ a: 1, b: 2, c: 3 });
@@ -58,5 +58,16 @@ describe('actions are batched', () => {
     expect(calls).toBeGreaterThanOrEqual(1); expect(calls).toBeLessThanOrEqual(2);       // the batch + the error diagnostic
     expect(rt.snapshot().state).toMatchObject({ a: 5, b: 2 });
     rt.destroy();
+  });
+});
+
+describe('lifecycle', () => {
+  it('destroying an instance releases it from the host registry (no retained references)', () => {
+    const nm = createNextMD();
+    const a = nm.create({ source: 'x' }), b = nm.create({ source: 'y' });
+    expect(nm.size).toBe(2);
+    a.destroy(); expect(nm.size).toBe(1); expect(nm.get(a.id)).toBeUndefined();
+    nm.destroy(b.id); expect(nm.size).toBe(0);
+    a.destroy();                                  // idempotent
   });
 });
