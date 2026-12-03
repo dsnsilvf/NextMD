@@ -2,6 +2,7 @@ import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } f
 import { bindMismatch } from './resolve';
 import { componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
+import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
 /** Static semantic validation: components, props, names in scope, cycles, assignment targets. */
 export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
@@ -21,6 +22,55 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     }
   }
   const globals = new Set([...states, ...computeds.keys()]);
+
+  // ---- static types (best effort; see types.ts) ----
+  const stateT = new Map<string, T>();
+  const noEnv: TypeEnv = { get: () => undefined };
+  for (const [k, init] of stateInits) { const t = inferType(init, noEnv); stateT.set(k, t === 'null' ? 'any' : t); }
+  const compT = new Map<string, T>();
+  const resolving = new Set<string>();
+  const globalEnv: TypeEnv = { get: (n) => {
+    if (stateT.has(n)) return stateT.get(n);
+    if (compT.has(n)) return compT.get(n);
+    const ex = computeds.get(n);
+    if (!ex || resolving.has(n)) return undefined;
+    resolving.add(n); const t = inferType(ex, globalEnv); resolving.delete(n); compT.set(n, t); return t;
+  } };
+  /** Names shadowed by loop variables / parameters have unknown type. */
+  let shadow = new Set<string>();
+  const envFor = (_scope: Set<string>): TypeEnv => ({ get: (n) => (shadow.has(n) ? undefined : globalEnv.get(n)) });
+  const typeCheck = (e: Expr, scope: Set<string>) => {
+    const env = envFor(scope);
+    const num = (x: Expr, what: string) => { const t = inferType(x, env); if (!compatible('number', t, x) || t === 'null') add('warning', 'operator-type', `${what} expects a number but this is ${t === 'null' ? 'null' : `a ${t}`}`, x.span); };
+    const w = (x: Expr): void => {
+      switch (x.type) {
+        case 'Binary':
+          if (x.op === '-' || x.op === '*' || x.op === '/' || x.op === '%' || x.op === '**') { num(x.left, `Operator "${x.op}"`); num(x.right, `Operator "${x.op}"`); }
+          else if (x.op === '<' || x.op === '>' || x.op === '<=' || x.op === '>=') for (const side of [x.left, x.right]) { const t = inferType(side, env); if (t === 'list' || t === 'object') add('warning', 'operator-type', `Operator "${x.op}" compares a ${t}`, side.span); }
+          w(x.left); w(x.right); break;
+        case 'Unary': if (x.op === '-' || x.op === '+') num(x.arg, `Unary "${x.op}"`); w(x.arg); break;
+        case 'Call': {
+          const sig = sigOf(x);
+          if (sig?.[1] && x.args[0]) { const t = inferType(x.args[0], env); if (!compatible(sig[1], t, x.args[0]) || (t === 'null' && sig[1] !== 'any')) add('warning', 'argument-type', `${x.callee.type === 'Identifier' ? x.callee.name : `${(x.callee as { object: { name: string } }).object.name}.${(x.callee as { property: string }).property}`}() expects a ${sig[1]} as its first argument but this is ${t === 'null' ? 'null' : `a ${t}`}`, x.args[0].span); }
+          x.args.forEach(w); if (x.callee.type === 'Member') w(x.callee.object); break;
+        }
+        case 'Member': { const t = inferType(x.object, env); if (t === 'number' || t === 'boolean') add('warning', 'member-of-primitive', `Reading ".${x.property}" of a ${t}`, x.span); w(x.object); break; }
+        case 'Index': { const t = inferType(x.object, env), it = inferType(x.index, env); if (t === 'list' && it === 'string' && x.index.type === 'Literal') add('warning', 'index-type', 'A list is indexed by number, not by a string', x.index.span); w(x.object); w(x.index); break; }
+        case 'Conditional': w(x.test); w(x.then); w(x.else); break;
+        case 'Array': x.items.forEach(w); break;
+        case 'Object': x.entries.forEach((en) => w(en.value)); break;
+        case 'Assign': {
+          const root = x.target.type === 'Identifier' ? x.target.name : undefined;
+          const want = root && !shadow.has(root) ? stateT.get(root) : undefined, got = inferType(x.value, env);
+          if (x.op !== '=') { if (x.op !== '+=' || want === 'number') num(x.value, `Operator "${x.op}"`); }
+          else if (want && want !== 'any' && got !== 'any' && got !== 'null' && want !== got) add('warning', 'state-type-drift', `"${root}" starts as a ${want} (see @state) but is assigned a ${got}`, x.value.span);
+          w(x.value); break;
+        }
+        default: break;
+      }
+    };
+    w(e);
+  };
 
   // ---- expressions ----
   const freeVars = (e: Expr, scope: Set<string>, sink: (name: string, span: Span) => void) => {
@@ -100,6 +150,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     if (opts.bareOk && e.type === 'Identifier' && !scope.has(e.name) && !GLOBAL_NAMES.has(e.name)) return;
     freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
     checkCalls(e, opts.action);
+    typeCheck(e, scope);
     const checkAssign = (x: Expr): void => {
       if (x.type === 'Assign') {
         let root: Expr = x.target;
@@ -153,18 +204,22 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
           if (!top) add('error', 'decl-not-top-level', '@component must be declared at the top level', n.span);
           const sc = new Set(n.params.map((p) => p.name));
           n.params.forEach((p) => p.default && checkExpr(p.default, sc, { action: p.type === 'action' }));
-          const saved = refKinds;
+          const saved = refKinds, savedShadow = shadow;
+          shadow = new Set(n.params.map((p) => p.name));
           refKinds = new Map(n.params.filter((p) => p.type === 'binding' || p.type === 'action').map((p) => [p.name, p.type as 'binding' | 'action']));
           walkLocal(n.children, new Set([...globals, ...sc]), true);
-          refKinds = saved;
+          refKinds = saved; shadow = savedShadow;
           break;
         }
         case 'If': n.branches.forEach((b) => { if (b.test) checkExpr(b.test, scope); walk(b.children, scope, false, inComponent); }); break;
         case 'For': {
           checkExpr(n.iterable, scope);
           const inner = new Set([...scope, n.item, ...(n.index ? [n.index] : [])]);
+          const savedShadow = shadow;
+          shadow = new Set([...shadow, n.item, ...(n.index ? [n.index] : [])]);
           if (n.key) checkExpr(n.key, inner);
           walk(n.children, inner, false, inComponent);
+          shadow = savedShadow;
           break;
         }
         case 'Element': element(n, scope, inComponent); break;
@@ -245,6 +300,11 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       }
       checkExpr(a.value, scope, { bareOk: bare, action: prop.type === 'action' });
       const v = a.value;
+      if (v.type !== 'Literal' && !(v.type === 'Identifier' && bare && !scope.has(v.name))) {
+        const t = inferType(v, envFor(scope));
+        const want: T = prop.type === 'number' ? 'number' : prop.type === 'array' ? 'list' : 'any';
+        if (want !== 'any' && t !== 'any' && t !== 'null' && !compatible(want, t, v)) add('warning', 'type-mismatch', `"${prop.name}" of @${n.name} expects ${prop.type === 'array' ? 'a list' : 'a number'} but this expression is ${t === 'list' ? 'a list' : `a ${t}`}`, v.span);
+      }
       if (v.type === 'Literal' || (v.type === 'Identifier' && bare && !scope.has(v.name))) {
         const lit = v.type === 'Literal' ? v.value : v.name;
         if (prop.type === 'number' && typeof lit !== 'number') add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span);
