@@ -12,3 +12,5 @@ export { ResourceManager, DEFAULT_RESOURCE_LIMITS } from './resources';
 export type { ResourceResolver, ResourceState, ResolvedResource, ResourceRef, ResourceKind, ResourceLimits } from './resources';
 export { parsePatch, applyPatch } from './patch';
 export type { Patch, PatchOp, PatchResult, Where } from './patch';
+export { GuardedHost, PermissionDenied } from './guard';
+export type { ResourceClass } from './resources';

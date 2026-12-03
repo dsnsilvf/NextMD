@@ -1,8 +1,9 @@
-import type { Binding, Deco, Capabilities, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
+import type { Binding, Deco, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
 import { checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
+import { GuardedHost, PermissionDenied } from './guard';
 import type { Deps, Store } from './store';
 
 /** Ranges for layout-sized numeric props (outside Drawing, where coordinates are free). */
@@ -10,7 +11,7 @@ const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
   gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
 };
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
-export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void }
+export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
 interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean }
 
@@ -47,7 +48,8 @@ export class Resolver {
   private lastPrune = 0;
   private doc!: Document;
 
-  constructor(private cx: ResolveCtx) {}
+  private guard: GuardedHost;
+  constructor(private cx: ResolveCtx) { this.guard = new GuardedHost(cx.store, cx.gate, cx.origin); }
 
   setDocument(doc: Document) {
     this.doc = doc;
@@ -87,7 +89,7 @@ export class Resolver {
   private ops = new Budget(Infinity);
   /** >0 while resolving the descendants of a disabled @form. */
   private lock = 0;
-  private env(scope: Scope | null, shared: Budget = this.ops): Env { return { scope, host: this.cx.store, budget: new Budget(this.cx.limits.maxSteps, shared), limits: this.cx.limits }; }
+  private env(scope: Scope | null, shared: Budget = this.ops): Env { return { scope, host: this.guard, budget: new Budget(this.cx.limits.maxSteps, shared), limits: this.cx.limits }; }
   private warn(e: unknown, span: Span, sev: Diagnostic['severity'] = 'error') {
     if (!(e instanceof EvalError)) throw e;
     this.diags.push({ severity: sev, code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
@@ -338,8 +340,14 @@ export class Resolver {
     return () => this.runAction(call, scope, c.span);
   }
   private runAction(x: Expr, scope: Scope | null, span: Span) {
-    try { this.cx.store.batch(() => execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations)))); } catch (e) {
-      if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
+    try {
+      this.guard.scope(() => {
+        this.guard.permit('events.local', undefined, span);      // a locked / unauthorized document runs no actions at all (nothing queued)
+        this.cx.store.batch(() => execute(x, this.env(scope, new Budget(this.cx.limits.maxOperations))));
+      });
+    } catch (e) {
+      if (e instanceof PermissionDenied) this.cx.onBlocked(e, span);
+      else if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
       else throw e;
     }
   }
@@ -428,7 +436,7 @@ export class Resolver {
         const b: Binding = {
           path: label,
           value: cur,
-          set: (v) => { try { this.cx.store.assign(root, path, v); } catch (e) { if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span, phase: 'runtime' }); else throw e; } },
+          set: (v) => { try { this.guard.scope(() => this.guard.assign(root, path, v, span)); } catch (e) { if (e instanceof PermissionDenied) this.cx.onBlocked(e, span); else if (e instanceof EvalError) this.cx.onEventError({ severity: 'error', code: e.code, message: e.message, span, phase: 'runtime' }); else throw e; } },
         };
         return b;
       } catch (e) { this.warn(e, span); return undefined; }

@@ -151,20 +151,28 @@ export class PermissionManager {
 
   // -------- policy
   policyOf(p: PermissionId): PolicyRule { return this.policy[p] ?? this.o.defaultPolicy; }
+  /** The host wrote an explicit `deny` for it (nothing overrides that). */
+  isHardDenied(p: PermissionId): boolean { return this.ruleFor(p).hard; }
   setPolicy(p: PermissionId, rule: PolicyRule): void { this.policy[p] = rule; this.log('policy', { permission: p, detail: JSON.stringify(rule) }); this.emit({ type: 'policy', permission: p }); }
   setOnRequest(f: ManagerOptions['onRequest']): void { this.o.onRequest = f; }
   setOnAudit(f: ManagerOptions['onAudit']): void { this.o.onAudit = f; }
 
-  private ruleFor(p: PermissionId, scope?: Scope): Policy {
-    const rule = this.policyOf(p);
-    if (typeof rule === 'string') return rule;
+  /**
+   * `hard` = the host wrote an explicit `deny` for this permission (or a matching scoped rule): nothing can override it, grants included.
+   * A `deny` that merely comes from `defaultPolicy` is soft: "not allowed unless the host grants it".
+   */
+  private ruleFor(p: PermissionId, scope?: Scope): { policy: Policy; hard: boolean } {
+    const explicit = this.policy[p];
+    const rule = explicit ?? this.o.defaultPolicy;
+    if (typeof rule === 'string') return { policy: rule, hard: explicit !== undefined && rule === 'deny' };
     let out: Policy = rule.default ?? this.o.defaultPolicy;
+    let hard = rule.default === 'deny';
     const hits: Policy[] = [];
     if (scope?.resource && rule.resources) for (const [pat, pol] of Object.entries(rule.resources)) if (matchPattern(pat, scope.resource)) hits.push(pol);
     if (scope?.event && rule.events) for (const [pat, pol] of Object.entries(rule.events)) if (matchPattern(pat, scope.event)) hits.push(pol);
-    if (hits.includes('deny')) return 'deny';                     // explicit deny always prevails
-    if (hits.includes('allow')) out = 'allow'; else if (hits.includes('ask')) out = 'ask';
-    return out;
+    if (hits.includes('deny')) return { policy: 'deny', hard: true };       // explicit deny always prevails
+    if (hits.includes('allow')) { out = 'allow'; hard = false; } else if (hits.includes('ask')) { out = 'ask'; hard = false; }
+    return { policy: out, hard: hard && out === 'deny' };
   }
 
   // -------- decision
@@ -174,11 +182,12 @@ export class PermissionManager {
     if (info.status === 'reserved') return { effect: 'deny', permission: p, reason: 'unavailable' };
     if (!this.o.available.has(p)) return { effect: 'deny', permission: p, reason: 'capability-missing' };
     if (p === 'render') return { effect: 'allow', permission: p, reason: 'allowed' };
-    const pol = this.ruleFor(p, scope);
-    if (pol === 'deny') return { effect: 'deny', permission: p, reason: 'denied-by-policy' };
+    const { policy: pol, hard } = this.ruleFor(p, scope);
+    if (hard) return { effect: 'deny', permission: p, reason: 'denied-by-policy' };
     const g = this.findGrant(p, scope);
     if (g) return { effect: 'allow', permission: p, reason: 'granted', grantId: g.id };
     if (pol === 'allow') return { effect: 'allow', permission: p, reason: 'policy-allow' };
+    if (pol === 'deny') return { effect: 'deny', permission: p, reason: 'not-granted' };
     return { effect: 'ask', permission: p, reason: 'not-granted' };
   }
   private findGrant(p: PermissionId, scope?: Scope): Grant | undefined {
@@ -204,7 +213,7 @@ export class PermissionManager {
   grant(p: PermissionId, o: GrantOptions = {}): Grant | null {
     if (PERMISSION_INFO[p].status === 'reserved' || !this.o.available.has(p)) { this.log('deny', { permission: p, reason: 'grant refused: permission unavailable' }); return null; }
     if (p === 'render') return null;
-    if (this.ruleFor(p) === 'deny' && !o.resources && !o.events) { this.log('deny', { permission: p, reason: 'grant refused: denied by host policy' }); return null; }
+    if (this.ruleFor(p).hard && !o.resources && !o.events) { this.log('deny', { permission: p, reason: 'grant refused: denied by host policy' }); return null; }
     const t = this.now();
     const g: Grant = { id: `g${++grantSeq}`, permission: p, at: t, resources: o.resources, events: o.events, expiresAt: o.ttlMs !== undefined ? t + o.ttlMs : undefined, uses: o.uses, session: o.session, by: o.by, revision: o.revision, basis: o.basis };
     this.grants.push(g);
@@ -318,6 +327,7 @@ export class PermissionManager {
     return req;
   }
   resetDenials(): void { this.denials.clear(); }
+  get openRequestCount(): number { return this.openRequests.size; }
 
   // -------- audit / events
   log(kind: string, e: { permission?: PermissionId; scope?: Scope; reason?: string; detail?: string } = {}): void {

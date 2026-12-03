@@ -1,7 +1,8 @@
-import type { Capabilities, CapabilityInput, Diagnostic, Document, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
-import { DEFAULT_POLICY, resolveCapabilities } from '@nextmd/core';
+import type { Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
+import { DEFAULT_POLICY, OPEN_GATE, resolveCapabilities } from '@nextmd/core';
 import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
+import type { PermissionDenied } from './guard';
 import { link } from './link';
 import { Resolver, type ResolveResult } from './resolve';
 import { ResourceManager, type ResourceLimits, type ResourceResolver } from './resources';
@@ -25,6 +26,10 @@ export interface RuntimeOptions {
   actionTimeoutMs?: number;
   /** strict: runtime warnings (bad props, unknown tokens…) are reported as errors. */
   mode?: ValidationMode;
+  /** Authorization gate (host-controlled). Without one everything is allowed: direct runtime use / tests. `createNextMD` always installs one. */
+  gate?: Gate;
+  /** Treat DOM events the browser did not mark `isTrusted` (synthetic) as user gestures. Test environments only. */
+  trustSyntheticEvents?: boolean;
 }
 export interface EmitEvent { name: string; payload: unknown; requestId: string; into: string | null; line: number; policy: Concurrency }
 interface Req { into: string | null; timer?: ReturnType<typeof setTimeout> }
@@ -73,13 +78,27 @@ export class Runtime {
   get suspended(): boolean { return this._suspended; }
   setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.resources.setPaused(v); this.changed(false); }
   document: Document;
+  readonly gate: Gate;
+  private origin: Origin = 'host';
+  private offGate: () => void = () => undefined;
+
+  /**
+   * Runs `fn` with the given action origin. Every action started inside is attributed to it. Actions started by the scheduler, lifecycle,
+   * reactive updates, host responses, streaming or patches must use their own origin: only `gesture` carries user-gesture privileges.
+   */
+  withOrigin<T>(o: Origin, fn: () => T): T { const prev = this.origin; this.origin = o; try { return fn(); } finally { this.origin = prev; } }
+  /** Renderer entry point for DOM interaction. `trusted` is the browser's `event.isTrusted`. */
+  userAction<T>(trusted: boolean, fn: () => T): T { return this.withOrigin(trusted || this.options.trustSyntheticEvents ? 'gesture' : 'synthetic', fn); }
+  get currentOrigin(): Origin { return this.origin; }
 
   constructor(document: Document, readonly registry: Registry, private options: RuntimeOptions = {}) {
     this.document = document;
     this.limits = { ...DEFAULT_LIMITS, ...options.limits };
     this.policy = { ...DEFAULT_POLICY, ...options.resources };
     this.caps = resolveCapabilities(options.capabilities);
+    this.gate = options.gate ?? OPEN_GATE;
     this.resources = new ResourceManager(this.policy, options.resolvers, options.resourceLimits);
+    this.resources.setGate(this.gate);
     this.store = new Store({ ...document, children: [] }, this.limits);
     this.store.stateAllowed = this.caps.features.has('state');
     this.store.onEmit = (r) => this.emit(r);
@@ -88,10 +107,30 @@ export class Runtime {
     this.resolver = new Resolver({
       registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
       onEventError: (d) => { this.eventDiags.push(d); this.changed(false); },
+      gate: this.gate, origin: () => this.origin, onBlocked: (e, span) => this.blocked(e, span),
     });
+    this.offGate = this.gate.subscribe((e) => this.onGate(e));
     this.resolver.setDocument(document);
   }
 
+  /** A gated operation was refused: visible to the author/host as an info diagnostic (deduplicated), never queued, never retried. */
+  private blocked(e: PermissionDenied, span: { start: { line: number; col: number }; end: { line: number; col: number } }) {
+    const message = `Blocked: ${e.decision.permission} (${e.decision.reason})${e.detail ? ` — ${e.detail}` : ''}`;
+    if (this.eventDiags.length < 20 && !this.eventDiags.some((d) => d.code === 'permission-blocked' && d.message === message)) this.eventDiags.push({ severity: 'info', code: 'permission-blocked', message, span, phase: 'runtime' });
+    this.changed(false);
+  }
+  /** Revocation and lock take effect immediately: pending external actions are abandoned, queues cleared, loaded resources dropped. */
+  private onGate(e: GateEvent) {
+    if (this.destroyed) return;
+    const p = e.permission;
+    if (e.type === 'lock' || (e.type === 'revoked' && (p === 'events.external' || p === 'events.local'))) {
+      this.queues.clear();
+      for (const id of [...this.reqs.keys()]) this.cancel(id);
+    }
+    if (e.type === 'lock' || (e.type === 'revoked' && p === 'resources.external')) this.resources.dropClasses(['external']);
+    if (e.type === 'revoked' && p === 'resources.attachment') this.resources.dropClasses(['attachment']);
+    this.changed(false);
+  }
   private changed(clear: boolean) { if (clear) this.eventDiags = []; this.last = null; this.tick++; this.listeners.forEach((l) => l()); }
 
   /** Replaces the document (patches, streaming). State of unchanged declarations and unchanged nodes' render work are preserved. */
@@ -150,8 +189,11 @@ export class Runtime {
   }
   private next(into: string | null) {
     if (!into || [...this.reqs.values()].some((q) => q.into === into)) return;
-    const n = this.queues.get(into)?.shift();
-    if (n) this.dispatch(n, 'queue');
+    for (let n = this.queues.get(into)?.shift(); n; n = this.queues.get(into)?.shift()) {
+      // authorization is checked again when a queued request finally starts (it may have been revoked or the document locked meanwhile)
+      if (this.gate.check('events.external', { event: n.name }, 'host-response').effect === 'allow') { this.dispatch(n, 'queue'); return; }
+      if (n.into && this.store.hasState(n.into)) this.store.assign(n.into, [], { status: 'error', error: 'blocked' });
+    }
   }
   private timeout(id: string) {
     const q = this.abandon(id, 'timeout');
@@ -188,6 +230,7 @@ export class Runtime {
 
   destroy(): void {
     this.destroyed = true;
+    this.offGate();
     this.listeners.clear();
     for (const id of [...this.reqs.keys()]) this.abandon(id, 'destroyed');
     this.queues.clear();

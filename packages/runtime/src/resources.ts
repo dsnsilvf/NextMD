@@ -1,4 +1,4 @@
-import { checkUrl, type ResourcePolicy } from '@nextmd/core';
+import { checkUrl, OPEN_GATE, type Gate, type ResourcePolicy } from '@nextmd/core';
 
 export type ResourceKind = 'image' | 'video' | 'audio';
 /** A resolved resource. `revoke` runs exactly once when the manager drops it (cache eviction, clear, dispose, abort): use it for `URL.revokeObjectURL`. */
@@ -27,9 +27,12 @@ export interface ResourceLimits {
 }
 export const DEFAULT_RESOURCE_LIMITS: ResourceLimits = { maxBytes: 10_000_000, timeoutMs: 15_000, maxConcurrent: 6, maxPending: 100, maxEntries: 300, maxPixels: 25_000_000 };
 
+const classOf = (scheme: string): ResourceClass => (scheme === 'http' || scheme === 'https' ? 'external' : scheme === 'attachment' || scheme === 'asset' ? 'attachment' : 'inline');
 const MIME_PREFIX: Record<ResourceKind, string> = { image: 'image/', video: 'video/', audio: 'audio/' };
 
-interface Entry { state: ResourceState; revoke?: () => void; ctl?: AbortController; timer?: ReturnType<typeof setTimeout>; refs: number }
+/** external: network URLs (resources.external). attachment: host-resolved (resources.attachment). inline: data: URIs (no access to anything outside the document). */
+export type ResourceClass = 'external' | 'attachment' | 'inline';
+interface Entry { state: ResourceState; revoke?: () => void; ctl?: AbortController; timer?: ReturnType<typeof setTimeout>; refs: number; cls?: ResourceClass }
 interface Job { k: string; url: string; scheme: string; kind: ResourceKind; resolver: ResourceResolver }
 
 /** Resolves `https://`, `attachment://`, `asset://` and `data:` references under the host's policy, with bounded concurrency, timeouts, cancellation and revocation. */
@@ -44,7 +47,17 @@ export class ResourceManager {
   private disposed = false;
   readonly limits: ResourceLimits;
   /** Counters for diagnostics/tests. */
-  readonly stats = { started: 0, aborted: 0, revoked: 0, timeouts: 0, rejected: 0 };
+  readonly stats = { started: 0, aborted: 0, revoked: 0, timeouts: 0, rejected: 0, denied: 0 };
+  private gate: Gate = OPEN_GATE;
+  /** Authorization for loads. Nothing is requested from a resolver, and no URL is handed to the renderer, unless the gate allows it. */
+  setGate(g: Gate) { this.gate = g; }
+  /** Drops (aborting / revoking) every entry of the given classes, e.g. when the permission is revoked or the document is locked. */
+  dropClasses(classes: ResourceClass[]) {
+    this.queue = this.queue.filter((q) => !classes.includes(classOf(q.scheme)));
+    for (const [k, e] of [...this.entries]) if (e.cls && classes.includes(e.cls)) this.drop(k, e);
+    this.notify();
+    this.pump();
+  }
   constructor(private policy: ResourcePolicy, private resolvers: Record<string, ResourceResolver> = {}, limits: Partial<ResourceLimits> = {}) {
     this.limits = { ...DEFAULT_RESOURCE_LIMITS, ...limits };
   }
@@ -98,14 +111,20 @@ export class ResourceManager {
     const chk = checkUrl(url, 'media', this.policy);
     if (!chk.ok) return this.set(k, { status: 'error', reason: chk.reason }).state;
     const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(chk.url)?.[1]?.toLowerCase() ?? '';
+    const cls = classOf(scheme);
+    if (cls !== 'inline') {
+      // Authorization BEFORE anything is requested: no resolver call, no queue entry, no cached error (a later grant must be able to load it).
+      const d = this.gate.check(cls === 'external' ? 'resources.external' : 'resources.attachment', { resource: chk.url }, 'reactive');
+      if (d.effect !== 'allow') { this.stats.denied++; return { status: 'error', reason: `not permitted (${d.reason})` }; }
+    }
     const resolver = this.resolvers[scheme];
     if (!resolver) {
       if (scheme === 'attachment' || scheme === 'asset') return this.set(k, { status: 'error', reason: `no resolver registered for ${scheme}://` }).state;
-      const v = this.validate(chk.url, kind); return this.set(k, v.state, v.revoke).state;
+      const v = this.validate(chk.url, kind); const e = this.set(k, v.state, v.revoke); e.cls = cls; return e.state;
     }
     if (this._paused) return { status: 'pending' };
     if (this.pendingCount >= this.limits.maxPending) { this.stats.rejected++; return { status: 'error', reason: 'too many pending resources' }; }
-    this.entries.set(k, { state: { status: 'pending' }, refs: 0 });
+    this.entries.set(k, { state: { status: 'pending' }, refs: 0, cls });
     this.queue.push({ k, url: chk.url, scheme, kind, resolver });
     this.pump();
     return this.entries.get(k)?.state ?? { status: 'pending' };

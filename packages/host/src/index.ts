@@ -1,11 +1,13 @@
-import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
+import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities, type CatalogOptions } from './catalog';
+import { fingerprint, SecurityController, type RequestHandler, type SecurityConfig, type SecurityState, type SecurityViolation, type PermissionInfoView } from './security';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
 
 export { describeCapabilities, sanitizeData };
+export * from './security';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -67,6 +69,18 @@ export interface InstanceOptions {
   /** Events per second before further ones are dropped (default 20). */
   maxEventsPerSecond?: number;
   payloadLimits?: Partial<PayloadLimits>;
+  /**
+   * Security configuration (profile, permission policy, Interaction Lock). HOST-ONLY: nothing in a document can read or change it.
+   * Without it the instance behaves as before Phase 2.4 (profile "trusted", unlocked, no events allowlist = every name allowed): fine for
+   * documents you wrote yourself, NOT for user-shared content. Hosts rendering content from other people must set `profile: "untrusted"`.
+   */
+  security?: SecurityConfig;
+  /** The host's trusted UI receives permission requests here. Without a handler requests are logged and treated as denied. */
+  onPermissionRequest?: RequestHandler;
+  /** Blocked operations (denied permission, lock, origin…) are reported here, coalesced per second. */
+  onSecurityViolation?: (v: SecurityViolation) => void;
+  /** Test environments only: count DOM events that are not `isTrusted` as user gestures. */
+  trustSyntheticEvents?: boolean;
 }
 export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> { registry?: Registry }
 export interface ApplyResult { ok: boolean; version: number; diagnostics: Diagnostic[] }
@@ -108,6 +122,9 @@ export class Instance {
   private streamDiags: Diagnostic[] = [];
   private stamps: number[] = [];
   private destroyed = false;
+  /** Host-side authority (permissions, lock, audit). Never handed to the document or the renderer: they only get `runtime.gate`. */
+  readonly security: SecurityController;
+  private requested: PermissionId[] = [];
 
   constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; release?: (id: string) => void }) {
     this.id = opts.id ?? `nmd-${++seq}`;
@@ -119,8 +136,17 @@ export class Instance {
     this.parseLimits = parseLimitsOf(this.hl);
     this.text = opts.source ?? '';
     this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
+    const sec = opts.security || host.security ? { ...host.security, ...opts.security } : undefined;
+    this.security = new SecurityController(sec, {
+      docId: this.id,
+      lifecycle: () => ({ streaming: !!this.runtime?.streaming, suspended: !!this.runtime?.suspended, destroyed: this.destroyed }),
+      version: () => this.version, fp: () => fingerprint(this.exportSource()), requested: () => this.requested,
+      onViolation: (v) => (this.opts.onSecurityViolation ?? this.host.onSecurityViolation)?.(v),
+      onRequest: (r, info) => (this.opts.onPermissionRequest ?? this.host.onPermissionRequest)?.(r, info),
+    });
     this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
       capabilities: capsInput(this.capabilities), mode: this.mode,
+      gate: this.security.gate, trustSyntheticEvents: opts.trustSyntheticEvents ?? host.trustSyntheticEvents,
       limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
       resolvers: { ...host.resolvers, ...opts.resolvers },
@@ -151,6 +177,8 @@ export class Instance {
     if (this.lifecycle !== 'active') return refuse('suspended', 'document is not active');
     const policy = this.opts.events ?? this.host.events;
     let schema: EventSchema | undefined;
+    // Deny by default: with an explicit `security` configuration, no allowlist means no external event (legacy instances keep "everything allowed").
+    if (!policy && this.security.configured) return refuse('event-not-allowed', 'no external events are allowed (the host configured no events allowlist)');
     if (policy) {
       const entry = Array.isArray(policy) ? (policy.includes(e.name) ? true : undefined) : Object.hasOwn(policy, e.name) ? policy[e.name] : undefined;
       if (entry === undefined) return refuse('event-not-allowed', `"${e.name}" is not an allowed event`);
@@ -171,6 +199,17 @@ export class Instance {
 
   /** `active`: normal. `suspended`: kept in memory but off-screen/paused — no external events, animations and media paused, no new resource loads. `destroyed`: released. (An unmounted view is a host decision: `suspend()` it, or `getState()` + `destroy()` to restore later.) */
   get lifecycle(): Lifecycle { return this.destroyed ? 'destroyed' : this.runtime.suspended ? 'suspended' : 'active'; }
+  // ---- security SDK (host-only)
+  getPermissions(): PermissionInfoView[] { return this.security.permissions(new Set(this.requested)); }
+  getRequestedPermissions(): PermissionId[] { return [...this.requested]; }
+  getSecurityState(): SecurityState { return this.security.state(); }
+  lock(): void { this.security.lock(); }
+  unlock(): boolean { return this.security.unlock(); }
+  grant(permission: PermissionId, options?: GrantOptions): Grant | null { return this.security.grant(permission, options); }
+  revoke(permission: PermissionId, options?: { deny?: boolean; reason?: string }): boolean { return this.security.revoke(permission, options); }
+  revokeAll(): void { this.security.revokeAll(); }
+  /** Opens a request for what the document needs (delivered to `onPermissionRequest`). */
+  requestPermissions(only?: PermissionId[]): PermissionRequest | null { return this.security.requestPermissions(only); }
   suspend(): void { this.runtime.setSuspended(true); }
   resume(): void { this.runtime.setSuspended(false); }
 
@@ -257,6 +296,7 @@ export class Instance {
     if (this.destroyed) return;
     this.destroyed = true;
     this.runtime.destroy();
+    this.security.dispose();
     this.history = [];
     this.host.release?.(this.id);       // the NextMD registry must not keep a destroyed instance alive (found by the create/destroy cycle benchmark)
   }
@@ -308,3 +348,5 @@ export class NextMD {
   catalog(caps?: CapabilityInput, opts?: CatalogOptions): string { return describeCapabilities(this.registry, resolveCapabilities(caps ?? this.options.capabilities ?? 'full'), opts); }
 }
 export function createNextMD(options?: HostOptions): NextMD { return new NextMD(options); }
+/** Phase 2.4 name for the SDK entry point. Same function. */
+export const createHost = createNextMD;
