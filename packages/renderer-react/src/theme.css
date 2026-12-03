@@ -13,7 +13,7 @@
   --nmd-c1: #818cf8; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #60a5fa; --nmd-c6: #a3e635;
   --nmd-node-fill: rgba(129,140,248,.16); --nmd-node-stroke: #818cf8;
 }
-.nmd-root { background: transparent; font-family: var(--nmd-font, inherit); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 15px); line-height: 1.55; }
+.nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, inherit); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 15px); line-height: 1.55; }
 .nmd-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
 @media (max-width: 720px) { .nmd-grid { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
 @media (max-width: 460px) { .nmd-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -66,3 +66,6 @@
 .nmd-group:not(.nmd-segmented):has(> .nmd-split-caret) { gap: 1px; flex-wrap: nowrap; }
 .nmd-split-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; padding-inline: .45rem; }
 .nmd-group:has(> .nmd-split-caret) > .nmd-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* A contained modal/drawer needs room inside the message: grow the view while one is open. */
+.nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }

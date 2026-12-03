@@ -15,6 +15,11 @@ export interface NextMDViewProps {
   lockTheme?: boolean;
   /** Tell the view whether the host app is dark. Default: detected from `<html class="dark">`. */
   hostDark?: boolean;
+  /**
+   * `contained` (default): modals and drawers are drawn inside this view's box and can never cover the host app.
+   * `viewport`: they cover the whole viewport, but only when opened by a user gesture inside the view (a document that opens one by itself stays contained).
+   */
+  overlays?: 'contained' | 'viewport';
 }
 
 function subscribeHost(cb: () => void) {
@@ -27,7 +32,8 @@ function subscribeHost(cb: () => void) {
 }
 const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.documentElement.classList.contains('dark') ? 1 : 0) | (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 2 : 0));
 
-export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark }: NextMDViewProps) {
+export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained' }: NextMDViewProps) {
+  const gesture = useRef(0);
   const subscribe = useCallback((l: () => void) => runtime.subscribe(l), [runtime]);
   useSyncExternalStore(subscribe, () => runtime.getVersion(), () => runtime.getVersion());
   const host = useSyncExternalStore(subscribeHost, hostSnapshot, () => 0);
@@ -35,11 +41,12 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const { nodes, theme } = runtime.render();
   const dark = resolveScheme(theme.mode, { mode: colorScheme, lock: lockTheme, hostDark: hostDark ?? (host & 1) === 1, systemDark: (host & 2) === 2 });
   const ctx = useMemo<RenderContext>(() => {
-    const c: RenderContext = { policy: runtime.policy, resources: runtime.resources, dark, renderNodes: (ns) => renderNodes(ns, map, c) };
+    const c: RenderContext = { policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
-  }, [runtime, map, dark]);
+  }, [runtime, map, dark, overlays]);
+  const mark = () => { gesture.current = Date.now(); };
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={vars} data-nmd-scheme={dark ? 'dark' : 'light'}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {

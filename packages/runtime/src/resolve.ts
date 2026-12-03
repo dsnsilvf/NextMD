@@ -5,6 +5,10 @@ import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, 
 import { GLOBAL_NAMES } from './functions';
 import type { Deps, Store } from './store';
 
+/** Ranges for layout-sized numeric props (outside Drawing, where coordinates are free). */
+const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
+  gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
+};
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
 export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
@@ -437,7 +441,17 @@ export class Resolver {
       case 'string': return typeof raw === 'object' ? show(raw) : String(raw);
       case 'number': {
         const v = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
-        return typeof v === 'number' && Number.isFinite(v) ? v : bad(`"${p.name}" expects a number`);
+        if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`"${p.name}" expects a number`);
+        // layout bombs: a document must not be able to ask for a 10-million-pixel spacer or a million grid columns
+        const spec = this.cx.registry.get(comp);
+        const range = spec && spec.category !== 'Drawing' ? LAYOUT_RANGE[p.name] : undefined;
+        const lim = range ?? [-1e9, 1e9] as const;
+        if (v < lim[0] || v > lim[1]) {
+          const c = Math.min(lim[1], Math.max(lim[0], v));
+          if (range) this.diags.push({ severity: 'info', code: 'value-clamped', message: `@${comp}: "${p.name}" limited to ${range[0]}..${range[1]}`, span, phase: 'runtime' });
+          return c;
+        }
+        return v;
       }
       case 'boolean': return typeof raw === 'boolean' ? raw : bad(`"${p.name}" expects true or false`);
       case 'array': return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list`);

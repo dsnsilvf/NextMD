@@ -5,7 +5,11 @@ import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas'
 import type { ResourceManager } from '@nextmd/runtime';
 import { Bar, Donut, Line, Radar, Scatter } from './charts';
 
-export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean }
+export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
+  /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
+  overlay?: 'contained' | 'viewport';
+  /** True when the user pressed/clicked/typed inside this view very recently (an overlay opened right after may use the viewport / take focus). */
+  userGesture?: () => boolean }
 export interface RendererProps { node: RElement; children: ReactNode; ctx: RenderContext }
 export type Renderer = ComponentType<RendererProps>;
 export type RendererMap = Record<string, Renderer>;

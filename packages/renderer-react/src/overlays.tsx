@@ -36,32 +36,36 @@ function Trigger({ node, ctx, open, toggle, fallback }: { node: RElement; ctx: R
 }
 const bodyOf = (node: RElement, ctx: RendererProps['ctx']): ReactNode => ctx.renderNodes(node.children.filter((c) => !(c.type === 'element' && c.name === 'trigger')));
 
-function useEscape(open: boolean, close: () => void) {
-  const ref = useRef(close); ref.current = close;
-  useEffect(() => {
-    if (!open) return;
-    const h = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') ref.current(); };
-    document.addEventListener('keydown', h);
-    return () => document.removeEventListener('keydown', h);
-  }, [open]);
-}
-function useFocusOnOpen(open: boolean) {
+/**
+ * Overlay placement and focus. Whether an overlay may use the viewport or take focus is decided ONCE, when it opens: only a recent user
+ * gesture inside the view qualifies. A document that opens a modal by itself (initial state, a late response, a patch) stays inside
+ * its own box and never steals focus from the host app.
+ */
+function useOverlay(open: boolean, ctx: RendererProps['ctx'], close: () => void) {
   const ref = useRef<HTMLElement | null>(null);
-  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
-  return ref;
+  const was = useRef(false);
+  const mode = useRef<'contained' | 'viewport'>('contained');
+  const focus = useRef(false);
+  if (open && !was.current) { const user = !!ctx.userGesture?.(); focus.current = user; mode.current = user && ctx.overlay === 'viewport' ? 'viewport' : 'contained'; }
+  was.current = open;
+  useEffect(() => { if (open && focus.current) ref.current?.focus(); }, [open]);
+  const closeRef = useRef(close); closeRef.current = close;
+  /** Escape closes the overlay when focus is inside it: no listener on the host's document. */
+  const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); } };
+  return { ref, mode: mode.current, onKeyDown };
 }
+const BACKDROP: Record<'contained' | 'viewport', string> = { contained: 'absolute inset-0 z-10', viewport: 'fixed inset-0 z-50' };
 
 function Modal({ node, ctx }: RendererProps) {
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v);
-  useEscape(open, () => set(false));
-  const ref = useFocusOnOpen(open);
+  const o = useOverlay(open, ctx, () => set(false));
   return (
     <>
       <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
       {open ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-nmd-backdrop onClick={() => set(false)}>
-          <div ref={(e) => { ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} className="max-h-[80vh] w-full max-w-md overflow-auto rounded-xl border border-line bg-surface p-5 text-fg shadow-xl outline-none" onClick={(e) => e.stopPropagation()}>
+        <div className={`${BACKDROP[o.mode]} flex items-center justify-center bg-black/50 p-4`} data-nmd-backdrop={o.mode} onClick={() => set(false)} onKeyDown={o.onKeyDown}>
+          <div ref={(e) => { o.ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} className="max-h-full w-full max-w-md overflow-auto rounded-xl border border-line bg-surface p-5 text-fg shadow-xl outline-none" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
             <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
           </div>
@@ -74,14 +78,13 @@ function Modal({ node, ctx }: RendererProps) {
 function Drawer({ node, ctx }: RendererProps) {
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v), right = P(node).side !== 'left';
-  useEscape(open, () => set(false));
-  const ref = useFocusOnOpen(open);
+  const o = useOverlay(open, ctx, () => set(false));
   return (
     <>
       <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
       {open ? (
-        <div className="fixed inset-0 z-50 bg-black/40" data-nmd-backdrop onClick={() => set(false)}>
-          <aside ref={(e) => { ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} onClick={(e) => e.stopPropagation()} className={`absolute top-0 h-full w-full max-w-sm overflow-auto border-line bg-surface p-5 text-fg shadow-xl outline-none ${right ? 'right-0 border-l' : 'left-0 border-r'}`}>
+        <div className={`${BACKDROP[o.mode]} bg-black/40`} data-nmd-backdrop={o.mode} onClick={() => set(false)} onKeyDown={o.onKeyDown}>
+          <aside ref={(e) => { o.ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} onClick={(e) => e.stopPropagation()} className={`absolute top-0 h-full w-full max-w-sm overflow-auto border-line bg-surface p-5 text-fg shadow-xl outline-none ${right ? 'right-0 border-l' : 'left-0 border-r'}`}>
             <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
             <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
           </aside>
@@ -94,10 +97,9 @@ function Drawer({ node, ctx }: RendererProps) {
 function Popover({ node, ctx }: RendererProps) {
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v);
-  useEscape(open, () => set(false));
   const box = useEdgeFit<HTMLDivElement>(open);
   return (
-    <span className="relative inline-block">
+    <span className="relative inline-block" onKeyDown={(e) => { if (open && e.key === 'Escape') { e.stopPropagation(); set(false); } }}>
       <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Mais" />
       {open ? <div ref={box} role="dialog" className="absolute left-0 top-full z-40 mt-2 flex w-64 flex-col gap-2 rounded-[var(--nmd-radius,12px)] border border-line bg-surface p-3 text-sm text-fg shadow-lg">{bodyOf(node, ctx)}</div> : null}
     </span>
