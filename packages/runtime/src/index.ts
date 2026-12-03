@@ -14,3 +14,5 @@ export { parsePatch, applyPatch } from './patch';
 export type { Patch, PatchOp, PatchResult, Where } from './patch';
 export { GuardedHost, PermissionDenied } from './guard';
 export type { ResourceClass } from './resources';
+export { analyze, requestedOf } from './analyze';
+export type { Analysis, Requirement, DeclaredPermission, RequestedPermission } from './analyze';

@@ -76,12 +76,18 @@ export interface Grant {
   revision?: number;
   basis?: string[];
 }
-export interface GrantOptions { resources?: string[]; events?: string[]; ttlMs?: number; uses?: number; session?: string; by?: string; revision?: number; basis?: string[] }
+export interface GrantOptions {
+  resources?: string[]; events?: string[]; ttlMs?: number; uses?: number; session?: string; by?: string;
+  /** Document revision and requirement keys the grant was made for. Hosts normally leave these to `Instance.grant`, which fills them in. */
+  revision?: number; basis?: string[];
+  /** Not bound to what the document needs: survives any patch (host decision; use for permissions that do not depend on document content). */
+  blanket?: boolean;
+}
 
 export interface AuditEntry { seq: number; t: number; kind: string; permission?: PermissionId; scope?: Scope; reason?: string; detail?: string }
 
 /** What the host's trusted UI receives. Text fields that came from the document are data, never markup, and never trusted. */
-export interface PermissionRequestItem { permission: PermissionId; risk: PermissionInfo['risk']; scope?: Scope; /** technical reason produced by the runtime */ why: string; /** justification text written by the document, UNTRUSTED */ documentNote?: string }
+export interface PermissionRequestItem { permission: PermissionId; risk: PermissionInfo['risk']; scope?: Scope; /** static scopes the analysis found (granted when approved, unless `broad`) */ events?: string[]; resources?: string[]; /** the document also does this with targets only known at runtime */ dynamic?: boolean; basis?: string[]; /** technical reason produced by the runtime */ why: string; /** justification text written by the document, UNTRUSTED */ documentNote?: string }
 export interface PermissionRequest {
   id: string;
   createdAt: number;
@@ -252,12 +258,12 @@ export class PermissionManager {
    * After a patch/update: `req` maps permission → requirement keys of the NEW document. A grant is kept only when it is verifiably
    * still equivalent (its recorded basis covers everything the new document needs for that permission); otherwise it is invalidated.
    */
-  reconcile(req: Record<string, string[]>, dynamicNow: ReadonlySet<string>, revision?: number): PermissionId[] {
+  reconcile(req: Record<string, string[]>, revision?: number): PermissionId[] {
     const dropped: PermissionId[] = [];
     this.grants = this.grants.filter((g) => {
       if (g.basis === undefined && g.revision === undefined) return true;              // host-created blanket grant without a basis: host's call
       const need = req[g.permission] ?? [];
-      const covered = g.basis ? need.every((k) => g.basis!.includes(k)) && !(dynamicNow.has(g.permission) && !g.basis.includes('*dynamic')) : true;
+      const covered = g.basis ? need.every((k) => g.basis!.includes(k)) : true;
       if (covered) return true;
       this.log('invalidate', { permission: g.permission, reason: `revision ${revision ?? '?'} needs more than the grant covered` });
       dropped.push(g.permission);
@@ -291,7 +297,8 @@ export class PermissionManager {
   }
   /** Builds (and delivers) a request for explicit items, e.g. the permissions a document declared. */
   requestNow(items: PermissionRequestItem[]): PermissionRequest | null {
-    const live = items.filter((i) => this.decide(i.permission, i.scope).effect === 'ask');
+    // everything the host's policy has not already allowed or hard-denied (a soft deny — "not unless granted" — can be requested)
+    const live = items.filter((i) => this.decide(i.permission, i.scope).effect !== 'allow' && !this.isHardDenied(i.permission));
     if (!live.length || !this.o.onRequest) return null;
     return this.makeRequest(live);
   }
@@ -309,7 +316,11 @@ export class PermissionManager {
           if (only && !only.has(it.permission)) continue;
           const o: GrantOptions = { ...opts };
           delete (o as { permissions?: unknown }).permissions; delete (o as { broad?: unknown }).broad;
-          if (!opts.broad) { if (it.scope?.resource && !o.resources) o.resources = [it.scope.resource]; if (it.scope?.event && !o.events) o.events = [it.scope.event]; }
+          if (!opts.broad) {
+            if (it.scope?.resource && !o.resources) o.resources = [it.scope.resource]; else if (it.resources?.length && !o.resources) o.resources = it.resources;
+            if (it.scope?.event && !o.events) o.events = [it.scope.event]; else if (it.events?.length && !o.events) o.events = it.events;
+          }
+          if (o.basis === undefined && !o.blanket) o.basis = it.basis;
           self.grant(it.permission, o);
         }
         self.log('approve', { detail: id });

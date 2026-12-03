@@ -93,6 +93,10 @@ export interface ControllerEnv {
   version: () => number;
   fp: () => string;
   requested: () => PermissionId[];
+  /** requirement keys the current document has for a permission (what a grant is bound to) */
+  keysFor: (p: PermissionId) => string[];
+  /** static scopes and dynamic flag found by the analysis, for requests */
+  scopesFor: (p: PermissionId) => { events: string[]; resources: string[]; dynamic: boolean; note?: string };
   onViolation?: (v: SecurityViolation) => void;
   onRequest?: RequestHandler;
 }
@@ -204,7 +208,9 @@ export class SecurityController {
   grant(p: PermissionId, o: GrantOptions = {}): Grant | null {
     if (this.frozen) { this.manager.log('deny', { permission: p, reason: 'grant refused: preview profile' }); return null; }
     const ctx = this.config?.context;
-    return this.manager.grant(p, { session: ctx?.session, by: ctx?.user, ...o });
+    // Bound to what the document needs right now: a patch that needs more invalidates it (unless the host says `blanket`).
+    const bound = o.blanket ? {} : { basis: o.basis ?? this.env.keysFor(p), revision: o.revision ?? this.env.version() };
+    return this.manager.grant(p, { session: ctx?.session, by: ctx?.user, ...bound, ...o });
   }
   revoke(p: PermissionId, o?: { deny?: boolean; reason?: string }): boolean { return this.manager.revoke(p, o); }
   revokeAll(): void { this.manager.revokeAll(); }
@@ -235,11 +241,11 @@ export class SecurityController {
   requestPermissions(only?: PermissionId[]): PermissionRequest | null {
     if (this.frozen) return null;
     const items = (only ?? this.env.requested()).filter((p) => PERMISSION_INFO[p].status === 'available' && p !== 'render')
-      .map((p) => ({ permission: p, risk: PERMISSION_INFO[p].risk, why: `The document uses "${p}": ${PERMISSION_INFO[p].doc}` }));
+      .map((p) => { const sc = this.env.scopesFor(p); return { permission: p, risk: PERMISSION_INFO[p].risk, why: `The document uses "${p}": ${PERMISSION_INFO[p].doc}`, events: sc.events, resources: sc.resources, dynamic: sc.dynamic, documentNote: sc.note?.slice(0, 200), basis: this.env.keysFor(p) }; });
     return this.manager.requestNow(items);
   }
   /** Called after the document changed: grants made for different requirements are dropped. Returns what was invalidated. */
-  reconcile(req: Record<string, string[]>, dynamic: ReadonlySet<string>): PermissionId[] { return this.manager.reconcile(req, dynamic, this.env.version()); }
+  reconcile(req: Record<string, string[]>): PermissionId[] { return this.manager.reconcile(req, this.env.version()); }
 
   // ---------------------------------------------------------------------- plumbing
   private deliver(r: PermissionRequest) {

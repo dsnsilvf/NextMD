@@ -1,7 +1,7 @@
 import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
-import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
+import { analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities, type CatalogOptions } from './catalog';
 import { fingerprint, SecurityController, type RequestHandler, type SecurityConfig, type SecurityState, type SecurityViolation, type PermissionInfoView } from './security';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
@@ -124,7 +124,10 @@ export class Instance {
   private destroyed = false;
   /** Host-side authority (permissions, lock, audit). Never handed to the document or the renderer: they only get `runtime.gate`. */
   readonly security: SecurityController;
-  private requested: PermissionId[] = [];
+  private analysis: Analysis;
+  private lastAnalysis = 0;
+  private secDiags: Diagnostic[] = [];
+  private requested = (): PermissionId[] => requestedOf(this.analysis).map((r) => r.permission);
 
   constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; release?: (id: string) => void }) {
     this.id = opts.id ?? `nmd-${++seq}`;
@@ -136,11 +139,15 @@ export class Instance {
     this.parseLimits = parseLimitsOf(this.hl);
     this.text = opts.source ?? '';
     this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
+    this.analysis = analyze(this.compiled.document, this.registry);
+    this.secDiags = secDiagsOf(this.analysis);
     const sec = opts.security || host.security ? { ...host.security, ...opts.security } : undefined;
     this.security = new SecurityController(sec, {
       docId: this.id,
       lifecycle: () => ({ streaming: !!this.runtime?.streaming, suspended: !!this.runtime?.suspended, destroyed: this.destroyed }),
-      version: () => this.version, fp: () => fingerprint(this.exportSource()), requested: () => this.requested,
+      version: () => this.version, fp: () => fingerprint(this.exportSource()), requested: () => this.requested(),
+      keysFor: (p) => this.analysis.keys[p] ?? [],
+      scopesFor: (p) => { const r = requestedOf(this.analysis).find((x) => x.permission === p); return { events: r?.events ?? [], resources: r?.resources ?? [], dynamic: !!r?.dynamic, note: r?.note }; },
       onViolation: (v) => (this.opts.onSecurityViolation ?? this.host.onSecurityViolation)?.(v),
       onRequest: (r, info) => (this.opts.onPermissionRequest ?? this.host.onPermissionRequest)?.(r, info),
     });
@@ -200,8 +207,11 @@ export class Instance {
   /** `active`: normal. `suspended`: kept in memory but off-screen/paused — no external events, animations and media paused, no new resource loads. `destroyed`: released. (An unmounted view is a host decision: `suspend()` it, or `getState()` + `destroy()` to restore later.) */
   get lifecycle(): Lifecycle { return this.destroyed ? 'destroyed' : this.runtime.suspended ? 'suspended' : 'active'; }
   // ---- security SDK (host-only)
-  getPermissions(): PermissionInfoView[] { return this.security.permissions(new Set(this.requested)); }
-  getRequestedPermissions(): PermissionId[] { return [...this.requested]; }
+  getPermissions(): PermissionInfoView[] { return this.security.permissions(new Set(this.requested())); }
+  /** What the document declared (`@permissions`) and what the static analysis found it uses, with scopes. Untrusted text (`note`) is data: show it as text only. */
+  getRequestedPermissions(): RequestedPermission[] { return requestedOf(this.analysis); }
+  /** The raw analysis (requirements with spans, undeclared/unused, dynamic operations). */
+  get capabilityAnalysis(): Analysis { return this.analysis; }
   getSecurityState(): SecurityState { return this.security.state(); }
   lock(): void { this.security.lock(); }
   unlock(): boolean { return this.security.unlock(); }
@@ -213,7 +223,7 @@ export class Instance {
   suspend(): void { this.runtime.setSuspended(true); }
   resume(): void { this.runtime.setSuspended(false); }
 
-  get diagnostics(): Diagnostic[] { return dedupeDiagnostics([...this.compiled.diagnostics, ...this.streamDiags, ...this.runtime.render().diagnostics]); }
+  get diagnostics(): Diagnostic[] { return dedupeDiagnostics([...this.compiled.diagnostics, ...this.secDiags, ...this.streamDiags, ...this.runtime.render().diagnostics]); }
   render() { return this.runtime.render(); }
   subscribe(l: () => void) { return this.runtime.subscribe(l); }
   /** Answer an external action (loading → success/error is reflected in the `into` state variable). */
@@ -226,6 +236,18 @@ export class Instance {
     const state = { ...this.runtime.snapshot().state };
     for (const [k, v] of Object.entries(state)) if (v && typeof v === 'object' && (v as { status?: unknown }).status === 'pending') state[k] = { status: 'idle' };
     return { v: 1, id: this.id, version: this.version, state };
+  }
+
+  /** Re-runs the capability analysis for a new revision and drops every grant whose basis no longer covers what the document needs. */
+  private reanalyze(c: Compiled) {
+    const before = this.analysis;
+    this.analysis = analyze(c.document, this.registry);
+    this.lastAnalysis = Date.now();
+    this.secDiags = secDiagsOf(this.analysis);
+    const dropped = this.security.reconcile(this.analysis.keys);
+    for (const p of dropped) this.security.violation(p, 'escalation', undefined, 'patch', 'escalation', 'a new revision needs more than was authorized: the grant was invalidated');
+    void before;
+    this.security.reevaluateLock();
   }
 
   /** Replaces the whole document (state of unchanged declarations is kept). */
@@ -244,6 +266,7 @@ export class Instance {
     this.text = text;
     if (this.history.length > (this.hl.maxHistory ?? 50)) this.history.shift();
     this.compiled = c; this.version++;
+    this.reanalyze(c);            // grants are re-validated BEFORE the new document can run
     this.runtime.update(this.shown(c));
     this.applyPending();
   }
@@ -269,6 +292,15 @@ export class Instance {
       if (!r.ok) { this.compiled = snapshot.compiled; return { ok: false, version: this.version, diagnostics: r.diagnostics }; }
       cur = r.compiled!;
     }
+    if (this.security.config?.patches === 'reject-escalation') {
+      const next = analyze(cur.document, this.registry);
+      const old = new Set(Object.values(this.analysis.keys).flat());
+      const added = Object.values(next.keys).flat().filter((k) => !old.has(k) && !k.startsWith('overlay.viewport:'));
+      if (added.length) {
+        this.security.violation(undefined, 'escalation', undefined, 'patch', 'escalation', `patch rejected: it adds ${added.slice(0, 5).join(', ')}`);
+        return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'patch-escalation', message: `Patch rejected: it needs capabilities the document did not have (${added.slice(0, 5).join(', ')})`, span: ZERO, phase: 'semantic' }] };
+      }
+    }
     this.setCompiled(cur);
     return { ok: true, version: this.version, diagnostics: [] };
   }
@@ -277,6 +309,7 @@ export class Instance {
     const h = this.history.pop();
     if (!h) return false;
     this.compiled = h.compiled; this.text = h.text; this.version++;
+    this.reanalyze(h.compiled);
     this.runtime.update(this.shown(h.compiled));
     return true;
   }
@@ -287,6 +320,8 @@ export class Instance {
 
   /** @internal */ _setStreamed(c: Compiled, streaming: boolean) {
     this.runtime.streaming = streaming;
+    const t = Date.now();
+    if (!streaming || t - this.lastAnalysis > 120) this.reanalyze(c);       // progressive re-evaluation while streaming (throttled), always at the end
     this.text = null; this.compiled = c; this.runtime.update(streaming ? c.document : this.shown(c)); this.applyPending();
     if (!streaming) { this.version++; }
   }
@@ -303,6 +338,7 @@ export class Instance {
   get isDestroyed() { return this.destroyed; }
 }
 
+const secDiagsOf = (a: Analysis): Diagnostic[] => a.diagnostics.map((d) => ({ severity: d.severity, code: d.code, message: d.message, span: d.span, phase: 'semantic' as const }));
 const ZERO = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
 const capsInput = (c: Capabilities): CapabilityInput => ({ allow: [...c.features] });
 

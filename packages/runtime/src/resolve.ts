@@ -282,6 +282,7 @@ export class Resolver {
       const text = this.dataLines(n.children, scope).join('\n');
       data = body === 'config' ? { kind: 'config', entries: this.config(text, scope) } : parseData(body, text);
     }
+    if (spec.name === 'permissions') return [];        // a declaration, not content: the analyzer reads it from the AST
     if (spec.name === 'theme') return [{ type: 'element', key, name: 'theme', props: {}, children: [], theme: this.themeOf(props, data, n) }];
 
     // nested @theme scopes tokens to this element's subtree

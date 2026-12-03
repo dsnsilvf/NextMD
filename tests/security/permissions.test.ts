@@ -116,7 +116,7 @@ describe('PermissionManager requests', () => {
     m.grant('events.external', { basis: ['a'], revision: 1 });
     m.grant('timer', { basis: ['x'], revision: 1 });
     m.grant('animation');   // blanket host grant: untouched
-    const dropped = m.reconcile({ 'events.external': ['a', 'b'], timer: ['x'] }, new Set(), 2);
+    const dropped = m.reconcile({ 'events.external': ['a', 'b'], timer: ['x'] }, 2);
     expect(dropped).toEqual(['events.external']);
     expect(m.decide('events.external').effect).toBe('ask');
     expect(m.decide('timer').effect).toBe('allow');
