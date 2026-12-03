@@ -256,6 +256,25 @@ Collapsible section.
   Conteúdo
 ```
 
+### `@accordions`
+
+Group of @accordion items: one open at a time by default, `multiple=true` allows several. bind= holds the open item (its id, else its title) or, with multiple, a list of them.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `multiple` *(named)* | boolean | `false` | Allow several open items |
+| `bind` *(named)* | bind |  | State variable: open item key (string) or list of keys |
+| `change` *(named)* | action |  | Runs when an item opens or closes |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@accordions
+  @accordion("A", id="a")
+    Um
+  @accordion("B", id="b")
+    Dois
+```
+
 ### `@button`
 
 Button. Every property accepts a reactive expression: label, icon, color, size, disabled, loading, pressed… A disabled or loading button never runs its action. Child `@emit(...)` sends an external action.
