@@ -1,4 +1,4 @@
-import { isValidElement, useId, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { isValidElement, useId, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import { ICONS } from '@nextmd/canvas';
@@ -75,3 +75,40 @@ export function Shell({ f, label, inline, children, group }: { f: ReturnType<typ
   );
 }
 export const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-err disabled:cursor-not-allowed';
+
+
+/**
+ * Keeps an absolutely-positioned popup (menu, popover, listbox) inside the viewport: shifts it horizontally, flips it above its
+ * anchor when there is more room there, and caps its height otherwise. Measured in the browser after layout; a no-op where
+ * layout does not exist (SSR, jsdom/happy-dom). The popup is never moved outside its own message: it only slides within the viewport.
+ */
+export function useEdgeFit<T extends HTMLElement>(open: boolean) {
+  const ref = useRef<T | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !el || typeof window === 'undefined') return;
+    const M = 8;
+    const fit = () => {
+      el.style.transform = ''; el.style.top = ''; el.style.bottom = ''; el.style.maxHeight = ''; el.style.marginBottom = '';
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;                                   // no layout available
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      let dx = 0;
+      if (r.right > vw - M) dx = vw - M - r.right;
+      if (r.left + dx < M) dx = M - r.left;
+      if (dx) el.style.transform = `translateX(${Math.round(dx)}px)`;
+      if (r.bottom > vh - M) {
+        const anchor = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+        const above = anchor ? anchor.top - M : 0, below = vh - M - r.top;
+        if (anchor && above > below) {
+          el.style.top = 'auto'; el.style.bottom = '100%'; el.style.marginTop = '0'; el.style.marginBottom = '0.25rem';
+          if (r.height > above) { el.style.maxHeight = `${Math.max(80, above)}px`; el.style.overflowY = 'auto'; }
+        } else if (r.height > below) { el.style.maxHeight = `${Math.max(80, below)}px`; el.style.overflowY = 'auto'; }
+      }
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [open]);
+  return ref;
+}

@@ -45,5 +45,5 @@ export const extraSpecs: ComponentSpec[] = [
 ];
 
 /** Existing components that need interactivity (static clients degrade them). */
-export const INTERACTIVE_COMPONENTS = ['button', 'tabs', 'tab', 'accordion', 'modal'];
+export const INTERACTIVE_COMPONENTS = ['button', 'tabs', 'tab', 'accordion', 'accordions', 'modal'];
 export const CHILD_RULES: Record<string, string[]> = { tabs: ['tab'] };

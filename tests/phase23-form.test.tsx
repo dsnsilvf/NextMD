@@ -49,3 +49,35 @@ describe('@form disabled is semantic', () => {
     expect(bs.find((b) => /out/.test(b.textContent ?? ''))!.disabled).toBe(false);
   });
 });
+
+describe('tabs / accordions', () => {
+  const click = async (el: Element) => { await act(async () => { await userEvent.setup().click(el); }); };
+  const tabBtn = (c: HTMLElement, t: string) => Array.from(c.querySelectorAll('[role=tab]')).find((b) => b.textContent === t)!;
+  it('a tab bound by id keeps its identity when tabs are reordered or inserted, and writes the id', async () => {
+    const m = mountDoc('@state cur = "b"\n@tabs(bind=cur)\n  @tab("Um", id="a")\n    A\n  @tab("Dois", id="b")\n    B');
+    expect(m.container.querySelector('[role=tabpanel]')!.textContent?.trim()).toBe('B');
+    await click(tabBtn(m.container, 'Um'));
+    expect(m.inst.runtime.snapshot().state.cur).toBe('a');
+    // title edited by a patch: the id still selects the same tab
+    const m2 = mountDoc('@state cur = "b"\n@tabs(bind=cur)\n  @tab("Novo", id="z")\n    Z\n  @tab("Renomeada", id="b")\n    B2');
+    expect(m2.container.querySelector('[role=tabpanel]')!.textContent?.trim()).toBe('B2');
+    const tab = m2.container.querySelector('[role=tab][aria-selected=true]')!;
+    expect(m2.container.querySelector('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe(tab.id);
+    expect(tab.getAttribute('aria-controls')).toBe(m2.container.querySelector('[role=tabpanel]')!.id);
+  });
+  it('@accordions: single-open by default, multiple on request, bound state, standalone accordions unaffected', async () => {
+    const one = mountDoc('@state o = null\n@accordions(bind=o)\n  @accordion("A", id="a")\n    aa\n  @accordion("B", id="b")\n    bb');
+    const sums = () => Array.from(one.container.querySelectorAll('summary')) as HTMLElement[];
+    await click(sums()[0]!); expect(one.inst.runtime.snapshot().state.o).toBe('a');
+    await click(sums()[1]!); expect(one.inst.runtime.snapshot().state.o).toBe('b');
+    expect((one.container.querySelectorAll('details')[0] as HTMLDetailsElement).open).toBe(false);
+    await click(sums()[1]!); expect(one.inst.runtime.snapshot().state.o).toBe(null);
+    const many = mountDoc('@state o = []\n@accordions(multiple=true, bind=o)\n  @accordion("A", id="a")\n    aa\n  @accordion("B", id="b")\n    bb');
+    const ms = Array.from(many.container.querySelectorAll('summary')) as HTMLElement[];
+    await click(ms[0]!); await click(ms[1]!);
+    expect(many.inst.runtime.snapshot().state.o).toEqual(['a', 'b']);
+    await click(ms[0]!); expect(many.inst.runtime.snapshot().state.o).toEqual(['b']);
+    const free = mountDoc('@accordion("Solo", open=true)\n  x');
+    expect((free.container.querySelector('details') as HTMLDetailsElement).open).toBe(true);
+  });
+});

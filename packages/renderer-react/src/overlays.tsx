@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';
+import { useEdgeFit } from './primitives';
 
 const P = (n: RElement) => n.props;
 const s = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -94,20 +95,25 @@ function Popover({ node, ctx }: RendererProps) {
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v);
   useEscape(open, () => set(false));
+  const box = useEdgeFit<HTMLDivElement>(open);
   return (
     <span className="relative inline-block">
       <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Mais" />
-      {open ? <div role="dialog" className="absolute left-0 top-full z-40 mt-2 flex w-64 flex-col gap-2 rounded-[var(--nmd-radius,12px)] border border-line bg-surface p-3 text-sm text-fg shadow-lg">{bodyOf(node, ctx)}</div> : null}
+      {open ? <div ref={box} role="dialog" className="absolute left-0 top-full z-40 mt-2 flex w-64 flex-col gap-2 rounded-[var(--nmd-radius,12px)] border border-line bg-surface p-3 text-sm text-fg shadow-lg">{bodyOf(node, ctx)}</div> : null}
     </span>
   );
 }
 
+/** A tab is identified by its `id` when it has one (stable across reordering/insertion), else by its title, else by its position. */
+const tabKey = (t: RElement) => (typeof t.props.id === 'string' && t.props.id ? t.props.id : s(t.props.title));
 function Tabs({ node, ctx }: RendererProps) {
   const tabs = node.children.filter((c): c is RElement => c.type === 'element' && c.name === 'tab');
   const [v, set] = useControlled<unknown>(node, 0);
-  const byTitle = typeof v === 'string';
-  const idx = Math.max(0, Math.min(tabs.length - 1, byTitle ? tabs.findIndex((t) => s(t.props.title) === v) : Number(v) || 0));
-  const go = (i: number) => { const t = tabs[i]; if (t) set(byTitle ? s(t.props.title) : i); };
+  const uid = useId();
+  const byName = typeof v === 'string';
+  const found = byName ? tabs.findIndex((t) => tabKey(t) === v) : -1;
+  const idx = Math.max(0, Math.min(tabs.length - 1, byName ? found : Number(v) || 0));
+  const go = (i: number) => { const t = tabs[i]; if (t) set(byName ? tabKey(t) : i); };
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const key = (e: KeyboardEvent, i: number) => {
     const n = tabs.length; let to = -1;
@@ -118,27 +124,47 @@ function Tabs({ node, ctx }: RendererProps) {
     <div>
       <div role="tablist" className="flex gap-1 border-b border-line">
         {tabs.map((t, i) => (
-          <button key={t.key} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" aria-selected={i === idx} tabIndex={i === idx ? 0 : -1} onClick={() => go(i)} onKeyDown={(e) => key(e, i)}
+          <button key={t.key} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p`} aria-selected={i === idx} tabIndex={i === idx ? 0 : -1} onClick={() => go(i)} onKeyDown={(e) => key(e, i)}
             className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${i === idx ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{s(t.props.title)}</button>
         ))}
       </div>
-      <div role="tabpanel" className="flex flex-col gap-3 pt-4">{tabs[idx] ? ctx.renderNodes(tabs[idx]!.children) : null}</div>
+      <div role="tabpanel" id={`${uid}-p`} aria-labelledby={`${uid}-t${idx}`} className="flex flex-col gap-3 pt-4">{tabs[idx] ? ctx.renderNodes(tabs[idx]!.children) : null}</div>
     </div>
   );
 }
 
+interface Group { isOpen: (k: string) => boolean; toggle: (k: string) => void }
+const GroupCtx = createContext<Group | null>(null);
+/** @accordions: single-open by default, `multiple` lets several stay open. State: `bind` (string key, or a list when multiple) or internal. */
+function Accordions({ node, children }: RendererProps) {
+  const multiple = P(node).multiple === true;
+  const [v, set] = useControlled<unknown>(node, multiple ? [] : null);
+  const keys = (): string[] => (Array.isArray(v) ? v.map(s) : v === null || v === undefined || v === '' ? [] : [s(v)]);
+  const g: Group = {
+    isOpen: (k) => keys().includes(k),
+    toggle: (k) => {
+      const cur = keys(), on = cur.includes(k);
+      if (multiple) set(on ? cur.filter((x) => x !== k) : [...cur, k]); else set(on ? null : k);
+    },
+  };
+  return <GroupCtx.Provider value={g}><div className="flex flex-col gap-2">{children}</div></GroupCtx.Provider>;
+}
+
 function Accordion({ node, children }: RendererProps) {
+  const g = useContext(GroupCtx);
   const [v, set] = useControlled<unknown>(node, P(node).open === true);
-  const open = isOpen(v);
+  const k = tabKey(node);
+  const open = g ? g.isOpen(k) : isOpen(v);
+  const toggle = () => (g ? g.toggle(k) : set(!open));
   return (
     <details open={open} className="group rounded-lg border border-line bg-surface">
-      <summary onClick={(e) => { e.preventDefault(); set(!open); }} aria-expanded={open} className="cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-['+'] group-open:after:content-['−']">{s(P(node).title)}</summary>
+      <summary onClick={(e) => { e.preventDefault(); toggle(); }} aria-expanded={open} className="cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-['+'] group-open:after:content-['−']">{s(P(node).title)}</summary>
       <div className="flex flex-col gap-3 border-t border-line px-4 py-3">{children}</div>
     </details>
   );
 }
 
 export const overlayRenderers: RendererMap = {
-  modal: Modal, drawer: Drawer, popover: Popover, tabs: Tabs, accordion: Accordion,
+  modal: Modal, drawer: Drawer, popover: Popover, tabs: Tabs, accordion: Accordion, accordions: Accordions,
   trigger: ({ children }) => <>{children}</>,
 };

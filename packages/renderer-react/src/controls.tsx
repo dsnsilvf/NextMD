@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';
-import { act, Btn, btnProps, ctl, Gly, normOpts, P, s, same, Shell, useField, type Opt } from './primitives';
+import { act, Btn, btnProps, ctl, Gly, normOpts, P, s, same, Shell, useEdgeFit, useField, type Opt } from './primitives';
 
 const bind = (n: RElement) => n.props.bind as Binding | undefined;
 /** Writes through the binding and runs `change`. (The runtime already turns both into no-ops for disabled/readonly controls.) */
@@ -131,6 +131,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  const listRef = useEdgeFit<HTMLUListElement>(open);
   const label = !multiple ? (o.find((x) => same(x.value, cur))?.label ?? (cur === null || cur === undefined ? '' : s(cur))) : '';
   const text = q ?? label;
   const shown = o.filter((x) => !q || x.label.toLowerCase().includes(q.toLowerCase()));
@@ -171,7 +172,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
             onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }} onKeyDown={key} />
         </div>
         {open ? (
-          <ul id={`${uid}-l`} role="listbox" aria-multiselectable={multiple || undefined} className="absolute z-40 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
+          <ul ref={listRef} id={`${uid}-l`} role="listbox" aria-multiselectable={multiple || undefined} className="absolute z-40 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
             {shown.length ? shown.map((x, i) => (
               <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={isOn(x)} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(x); }} onMouseEnter={() => setHi(i)}
                 className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === hi ? 'bg-surface2' : ''} ${x.disabled ? 'opacity-50' : ''}`}>
@@ -256,6 +257,7 @@ function MenuButton({ node, split }: { node: RElement; split: boolean }) {
   const entries = node.children.filter((c): c is RElement => c.type === 'element' && (c.name === 'item' || c.name === 'divider'));
   const actionable = entries.map((e, i) => (e.name === 'item' && e.props.disabled !== true ? i : -1)).filter((i) => i >= 0);
   const props = btnProps(node), off = props.disabled || props.loading;
+  const menuRef = useEdgeFit<HTMLDivElement>(open);
   const close = (refocus = true) => { setOpen(false); if (refocus) trig.current?.focus(); };
   useEffect(() => {
     if (!open) return;
@@ -283,7 +285,7 @@ function MenuButton({ node, split }: { node: RElement; split: boolean }) {
         </div>
       ) : <Btn {...props} btnRef={(el) => { trig.current = el; }} icon={props.icon} extra={{ 'aria-haspopup': 'menu', 'aria-expanded': open }} onClick={() => setOpen(!open)} onKeyDown={openKey} />}
       {open ? (
-        <div role="menu" className={`absolute top-full z-40 mt-1 flex min-w-[10rem] flex-col rounded-lg border border-line bg-surface p-1 shadow-lg ${s(P(node).align) === 'left' ? 'left-0' : 'right-0'}`}>
+        <div ref={menuRef} role="menu" className={`absolute top-full z-40 mt-1 flex min-w-[10rem] flex-col rounded-lg border border-line bg-surface p-1 shadow-lg ${s(P(node).align) === 'left' ? 'left-0' : 'right-0'}`}>
           {entries.map((it, i) => it.name === 'divider' ? <hr key={it.key} role="separator" className="my-1 border-line" /> : (
             <button key={it.key} ref={(el) => { items.current[i] = el; }} type="button" role="menuitem" disabled={it.props.disabled === true} tabIndex={-1} onKeyDown={(e) => nav(e, i)}
               onClick={() => { act(it, 'click')?.(); close(); }}
