@@ -2,10 +2,11 @@ import { dedupeDiagnostics, resolveCapabilities, type CapabilityInput, type Capa
 import { createDefaultRegistry } from '@nextmd/components';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { applyPatch, compile, compileAst, createRuntime, parsePatch, type Compiled, type EmitEvent, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
-import { describeCapabilities } from './catalog';
+import { describeCapabilities, type CatalogOptions } from './catalog';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
 
 export { describeCapabilities, sanitizeData };
+export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
 export interface EventSchema {
@@ -304,6 +305,6 @@ export class NextMD {
   destroyAll() { this.instances.forEach((i) => i.destroy()); this.instances.clear(); }
   get size() { return this.instances.size; }
   /** Compact catalog of what this host supports, for the AI's system prompt. */
-  catalog(caps?: CapabilityInput): string { return describeCapabilities(this.registry, resolveCapabilities(caps ?? this.options.capabilities ?? 'full')); }
+  catalog(caps?: CapabilityInput, opts?: CatalogOptions): string { return describeCapabilities(this.registry, resolveCapabilities(caps ?? this.options.capabilities ?? 'full'), opts); }
 }
 export function createNextMD(options?: HostOptions): NextMD { return new NextMD(options); }

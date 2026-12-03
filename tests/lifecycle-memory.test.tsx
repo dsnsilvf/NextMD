@@ -55,7 +55,6 @@ describe('everything an instance and its view acquire is released', () => {
     expect(clear).toHaveBeenCalled();                                              // the action timeout timer
     expect(inst.runtime.pendingRequests).toBe(0);
     expect(inst.respond(events[0]!, { data: 1 })).toBe(false);                     // late answer
-    inst.runtime.store.listeners?.size;
     const after = listeners.mock.calls.length;
     try { inst.runtime.store.set('n', 5); } catch { /* destroyed */ }
     expect(listeners.mock.calls.length).toBe(after);                               // no notifications after destroy

@@ -9,7 +9,11 @@ const sig = (s: ComponentSpec): string => {
 };
 
 /** Compact, copy-pasteable description of what THIS client supports — meant for an LLM system prompt. */
-export function describeCapabilities(registry: Registry, caps: Capabilities): string {
+export interface CatalogOptions {
+  /** Need-based catalog: list signatures only for these components (names without `@`); the rest are summarized as bare names on one line. */
+  components?: string[];
+}
+export function describeCapabilities(registry: Registry, caps: Capabilities, opts: CatalogOptions = {}): string {
   const lines: string[] = [];
   lines.push(`NextMD ${SPEC_VERSION} (profile: ${caps.profile}). Output a .mdx2 document: Markdown + @components. Indentation = children; no closing tags.`);
   lines.push('Args: positional in listed order or name=value; bare words are strings (color=blue). {{expr}} interpolates; // comment.');
@@ -25,7 +29,12 @@ export function describeCapabilities(registry: Registry, caps: Capabilities): st
   lines.push('Any component also takes (reactive): visible= tooltip= bg= border= rounded= pad= w= h= opacity=. disabled/loading on controls block their actions.');
   lines.push('Expressions: + - * / % ** == != < > && || ?? ?: a.b a[i] and built-ins (format.currency/number/percent, math.*, str.*, list.* incl. where/search/sortBy/find/some/every/count/groupBy/countBy/sumBy/pairs/update/removeBy/toggle (fields are NAME strings, no lambdas), len, sum, avg, min, max, round, range, gradient).');
   const byCat = new Map<string, string[]>();
-  for (const s of registry.all()) if (componentAllowed(s, caps) && s.name !== 'emit' || (s.name === 'emit' && has(caps, 'events'))) (byCat.get(s.category) ?? byCat.set(s.category, []).get(s.category)!).push(sig(s));
+  const need = opts.components ? new Set(opts.components) : null, others: string[] = [];
+  for (const s of registry.all()) if (componentAllowed(s, caps) && s.name !== 'emit' || (s.name === 'emit' && has(caps, 'events'))) {
+    if (need && !need.has(s.name)) { others.push('@' + s.name); continue; }
+    (byCat.get(s.category) ?? byCat.set(s.category, []).get(s.category)!).push(sig(s));
+  }
   for (const [cat, items] of byCat) lines.push(`${cat}: ${items.map((x) => '@' + x).join('  ')}`);
+  if (others.length) lines.push(`Also available (names only; use positional/named props as above): ${others.join(' ')}`);
   return lines.join('\n');
 }
