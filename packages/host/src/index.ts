@@ -7,6 +7,20 @@ import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sani
 
 export { describeCapabilities, sanitizeData };
 
+/** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
+export interface EventSchema {
+  /** Field → expected JSON type. */
+  fields?: Record<string, 'string' | 'number' | 'boolean' | 'object' | 'array' | 'any'>;
+  required?: string[];
+  /** Reject payloads with fields not listed in `fields`. Default true when `fields` is given. */
+  closed?: boolean;
+  /** Max serialized size for this event (≤ the global payload limit). */
+  maxBytes?: number;
+}
+/** Which external events a document may emit. A list (names) or a map (name → schema). With a policy set, anything not listed is refused. */
+export type EventPolicy = string[] | Record<string, EventSchema | true>;
+export type Lifecycle = 'active' | 'suspended' | 'destroyed';
+
 /** Every budget the host controls. A document can never raise them. Unset values use safe defaults. */
 export interface HostLimits extends Partial<Limits>, Partial<ParseLimits> {
   /** Max size of a patch text (chars). Default 20 000. */
@@ -38,6 +52,8 @@ export interface InstanceOptions {
   theme?: ThemeHostOptions;
   onEvent?: (e: HostEvent) => void;
   onChange?: () => void;
+  /** Allowlist (and optional schemas) for external events. Recommended for any untrusted document. Default: every name is allowed. */
+  events?: EventPolicy;
   /** A pending external action was abandoned (replaced, cancelled, timed out, instance destroyed): abort the work if you can. */
   onCancel?: (requestId: string, reason: 'replaced' | 'cancelled' | 'timeout' | 'destroyed') => void;
   /** Default timeout for external actions (ms, 0 = none; default 30000). */
@@ -51,6 +67,21 @@ export interface InstanceOptions {
 }
 export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> { registry?: Registry }
 export interface ApplyResult { ok: boolean; version: number; diagnostics: Diagnostic[] }
+
+function checkSchema(payload: unknown, s: EventSchema): string | null {
+  if (!s.fields && !s.required) return null;
+  if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) return 'payload must be an object';
+  const o = payload as Record<string, unknown>;
+  for (const k of s.required ?? []) if (!Object.hasOwn(o, k) || o[k] === null || o[k] === undefined) return `missing field "${k}"`;
+  const fields = s.fields ?? {};
+  for (const [k, v] of Object.entries(o)) {
+    if (!Object.hasOwn(fields, k)) { if (s.closed ?? !!s.fields) return `unexpected field "${k}"`; continue; }
+    const t = fields[k]!;
+    const ok = t === 'any' || (t === 'array' ? Array.isArray(v) : t === 'object' ? v !== null && typeof v === 'object' && !Array.isArray(v) : typeof v === t) || v === null;
+    if (!ok) return `field "${k}" must be ${t}`;
+  }
+  return null;
+}
 
 let seq = 0;
 
@@ -108,15 +139,33 @@ export class Instance {
   }
 
   private onEmit(e: EmitEvent) {
+    const refuse = (code: string, message: string) => { this.runtime.reject(e.requestId, code, message); };
+    if (this.destroyed) return;
+    if (this.lifecycle !== 'active') return refuse('suspended', 'document is not active');
+    const policy = this.opts.events ?? this.host.events;
+    let schema: EventSchema | undefined;
+    if (policy) {
+      const entry = Array.isArray(policy) ? (policy.includes(e.name) ? true : undefined) : Object.hasOwn(policy, e.name) ? policy[e.name] : undefined;
+      if (entry === undefined) return refuse('event-not-allowed', `"${e.name}" is not an allowed event`);
+      if (entry !== true) schema = entry;
+    }
     const now = Date.now();
     this.stamps = this.stamps.filter((t) => now - t < 1000);
-    if (this.stamps.length >= (this.opts.maxEventsPerSecond ?? 20)) return; // rate limited
+    if (this.stamps.length >= (this.opts.maxEventsPerSecond ?? 20)) return refuse('rate-limited', 'too many events');
     let payload: unknown;
-    try { payload = sanitizeData(e.payload, { ...DEFAULT_PAYLOAD_LIMITS, ...this.opts.payloadLimits }); } catch { return; }
+    const limits = { ...DEFAULT_PAYLOAD_LIMITS, ...this.opts.payloadLimits };
+    if (schema?.maxBytes !== undefined) limits.maxBytes = Math.min(limits.maxBytes, schema.maxBytes);
+    try { payload = sanitizeData(e.payload, limits); } catch (err) { return refuse('payload-rejected', err instanceof Error ? err.message : 'invalid payload'); }
+    if (schema) { const bad = checkSchema(payload, schema); if (bad) return refuse('payload-invalid', bad); }
     this.stamps.push(now);
     const handler = this.opts.onEvent ?? this.host.onEvent;
     handler?.({ type: 'emit', instanceId: this.id, name: e.name, payload, requestId: e.requestId, version: this.version, timestamp: now });
   }
+
+  /** `active`: normal. `suspended`: kept in memory but off-screen/paused — no external events, animations and media paused, no new resource loads. `destroyed`: released. (An unmounted view is a host decision: `suspend()` it, or `getState()` + `destroy()` to restore later.) */
+  get lifecycle(): Lifecycle { return this.destroyed ? 'destroyed' : this.runtime.suspended ? 'suspended' : 'active'; }
+  suspend(): void { this.runtime.setSuspended(true); }
+  resume(): void { this.runtime.setSuspended(false); }
 
   get diagnostics(): Diagnostic[] { return dedupeDiagnostics([...this.compiled.diagnostics, ...this.streamDiags, ...this.runtime.render().diagnostics]); }
   render() { return this.runtime.render(); }

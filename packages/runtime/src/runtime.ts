@@ -66,6 +66,10 @@ export class Runtime {
   private destroyed = false;
   /** While true, external actions are suppressed (document still being received). */
   streaming = false;
+  private _suspended = false;
+  /** Suspended documents (off-screen / paused by the host) never start external actions; renderers pause animations and media. */
+  get suspended(): boolean { return this._suspended; }
+  setSuspended(v: boolean): void { if (this._suspended === v || this.destroyed) return; this._suspended = v; this.changed(false); }
   document: Document;
 
   constructor(document: Document, readonly registry: Registry, private options: RuntimeOptions = {}) {
@@ -112,6 +116,7 @@ export class Runtime {
   private emit(r: EmitRequest) {
     if (this.destroyed) return;
     if (!this.caps.features.has('events')) { this.eventDiags.push({ severity: 'warning', code: 'capability-denied', message: 'External actions are not enabled for this document', span: r.span, phase: 'runtime' }); this.changed(false); return; }
+    if (this._suspended) { this.eventDiags.push({ severity: 'info', code: 'event-suppressed', message: 'Document is suspended; action ignored', span: r.span, phase: 'runtime' }); this.changed(false); return; }
     if (this.streaming) { this.eventDiags.push({ severity: 'info', code: 'event-suppressed', message: 'Document is still being received; action ignored', span: r.span, phase: 'runtime' }); this.changed(false); return; }
     // Safe default: actions that write to the same state variable are `drop`ped while one is pending. Actions without a target run in `parallel`.
     const policy: Concurrency = r.opts?.policy ?? (r.into ? 'drop' : 'parallel');
@@ -161,6 +166,13 @@ export class Runtime {
     if (q.into && this.store.hasState(q.into)) this.store.assign(q.into, [], res.error !== undefined ? { status: 'error', error: res.error } : { status: 'success', data: res.data ?? null });
     this.next(q.into);
     return true;
+  }
+  /** The host refuses a request it was handed (allowlist, schema, rate, size…): the target gets an error immediately instead of staying `pending`. */
+  reject(requestId: string, code: string, message: string): boolean {
+    const q = this.reqs.get(requestId);
+    if (!q) return false;
+    this.eventDiags.push({ severity: 'warning', code: 'event-rejected', message: `${code}: ${message}`, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' });
+    return this.respond(requestId, { error: code });
   }
   /** Abandons a pending request (the host is told through `onCancel`); the target state returns to `{status:"idle"}`. */
   cancel(requestId: string): boolean {
