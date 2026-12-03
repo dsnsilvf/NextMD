@@ -20,6 +20,17 @@ export interface NextMDViewProps {
    * `viewport`: they cover the whole viewport, but only when opened by a user gesture inside the view (a document that opens one by itself stays contained).
    */
   overlays?: 'contained' | 'viewport';
+  /**
+   * Conversation lists: when true, the document is suspended (`runtime.setSuspended(true)`: no external actions, media paused,
+   * animations stopped, no new resource loads) while it is far outside the viewport, and resumed when it comes back. State is kept.
+   * Needs IntersectionObserver; silently inactive without it.
+   */
+  autoSuspend?: boolean | { rootMargin?: string };
+  /**
+   * `skip`: the browser skips layout and paint of this view while it is off-screen (CSS `content-visibility: auto`). The DOM stays,
+   * so find-in-page and state keep working; no virtualization library is needed. Trade-off: `content-visibility: auto` implies paint containment, so menus/popovers that extend outside the message box are clipped. `render` (default): always laid out.
+   */
+  offscreen?: 'render' | 'skip';
 }
 
 function subscribeHost(cb: () => void) {
@@ -32,7 +43,7 @@ function subscribeHost(cb: () => void) {
 }
 const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.documentElement.classList.contains('dark') ? 1 : 0) | (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 2 : 0));
 
-export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained' }: NextMDViewProps) {
+export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
   const gesture = useRef(0);
   const rootEl = useRef<HTMLDivElement>(null);
   const subscribe = useCallback((l: () => void) => runtime.subscribe(l), [runtime]);
@@ -47,10 +58,19 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   }, [runtime, map, dark, overlays]);
   const mark = () => { gesture.current = Date.now(); };
   const suspended = runtime.suspended;
+  const margin = typeof autoSuspend === 'object' ? autoSuspend.rootMargin ?? '600px' : '600px';
+  useEffect(() => {
+    const el = rootEl.current;
+    if (!autoSuspend || !el || typeof IntersectionObserver === 'undefined') return;
+    let mine = false;                                   // only undo a suspension this observer made (the host may have suspended it too)
+    const io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) { if (!runtime.suspended) { runtime.setSuspended(true); mine = true; } } else if (mine) { runtime.setSuspended(false); mine = false; } } }, { rootMargin: margin });
+    io.observe(el);
+    return () => { io.disconnect(); if (mine) runtime.setSuspended(false); };
+  }, [runtime, autoSuspend, margin]);
   // a suspended document (off-screen / paused by the host) stops its media; CSS animations are paused by `data-nmd-suspended`
   useEffect(() => { if (suspended) rootEl.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach((m) => m.pause()); });
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {

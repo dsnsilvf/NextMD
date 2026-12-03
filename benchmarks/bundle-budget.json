@@ -1,0 +1,6 @@
+{
+  "note": "gzip bytes of the playground build; allowed growth in percent",
+  "allowedGrowthPercent": 5,
+  "js": 331502,
+  "css": 7385
+}

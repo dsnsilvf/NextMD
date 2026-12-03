@@ -2,6 +2,7 @@
 // (focus, viewport edges, stress). Not part of the product; used by Phase 2.3 verification only.
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import { createNextMD } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
 import './styles.css';
@@ -10,10 +11,11 @@ const nm = createNextMD();
 const w = window as unknown as Record<string, unknown>;
 w.__nmd = {
   nm, createNextMD,
-  mount(source: string, el: HTMLElement, opts: Record<string, unknown> = {}) {
+  mount(source: string, el: HTMLElement, opts: Record<string, unknown> = {}, view: Record<string, unknown> = {}, sync = false) {
     const inst = nm.create({ source, ...opts });
     const root = createRoot(el);
-    root.render(createElement(NextMDView, { runtime: inst.runtime }));
+    const go = () => root.render(createElement(NextMDView, { runtime: inst.runtime, ...view }));
+    if (sync) flushSync(go); else go();
     return { inst, unmount: () => { root.unmount(); inst.destroy(); } };
   },
 };
