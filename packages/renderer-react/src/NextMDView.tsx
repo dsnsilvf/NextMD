@@ -34,6 +34,7 @@ const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.docu
 
 export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained' }: NextMDViewProps) {
   const gesture = useRef(0);
+  const rootEl = useRef<HTMLDivElement>(null);
   const subscribe = useCallback((l: () => void) => runtime.subscribe(l), [runtime]);
   useSyncExternalStore(subscribe, () => runtime.getVersion(), () => runtime.getVersion());
   const host = useSyncExternalStore(subscribeHost, hostSnapshot, () => 0);
@@ -45,8 +46,11 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
     return c;
   }, [runtime, map, dark, overlays]);
   const mark = () => { gesture.current = Date.now(); };
+  const suspended = runtime.suspended;
+  // a suspended document (off-screen / paused by the host) stops its media; CSS animations are paused by `data-nmd-suspended`
+  useEffect(() => { if (suspended) rootEl.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach((m) => m.pause()); });
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={mark} onTouchStartCapture={mark}>{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {

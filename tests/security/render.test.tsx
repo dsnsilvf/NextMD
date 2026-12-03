@@ -91,3 +91,22 @@ describe('overlays cannot take over the host', () => {
     expect(spy.mock.calls.filter(([t]) => t === 'keydown')).toEqual([]);
   });
 });
+
+describe('drawing and lifecycle budgets', () => {
+  it('canvas size is clamped and only a bounded number of shapes animate', () => {
+    const m = mountDoc('@canvas(1e9, 1e9)\n  @for i in 400\n    @circle(i, 5, 3, animate="pulse")');
+    const svg = m.container.querySelector('svg')!;
+    expect(svg.getAttribute('viewBox')).toBe('0 0 10000 10000');
+    const n = m.container.querySelectorAll('[class*="nmd-anim"]').length;
+    expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(100);
+  });
+  it('a suspended document pauses its media and animations; resume restores them', async () => {
+    const m = mountDoc('@canvas(100, 100)\n  @circle(5, 5, 3, animate="pulse")');
+    const root = m.container.querySelector('.nmd-root')!;
+    expect(root.hasAttribute('data-nmd-suspended')).toBe(false);
+    act(() => { m.inst.suspend(); });
+    expect(root.hasAttribute('data-nmd-suspended')).toBe(true);
+    act(() => { m.inst.resume(); });
+    expect(root.hasAttribute('data-nmd-suspended')).toBe(false);
+  });
+});

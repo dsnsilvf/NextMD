@@ -69,3 +69,6 @@
 
 /* A contained modal/drawer needs room inside the message: grow the view while one is open. */
 .nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }
+
+/* Suspended documents (off-screen / paused by the host) stop all CSS animation and transition work. */
+.nmd-root[data-nmd-suspended], .nmd-root[data-nmd-suspended] * { animation-play-state: paused !important; transition: none !important; }

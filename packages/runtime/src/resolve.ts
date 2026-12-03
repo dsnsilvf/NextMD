@@ -444,7 +444,7 @@ export class Resolver {
         if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`"${p.name}" expects a number`);
         // layout bombs: a document must not be able to ask for a 10-million-pixel spacer or a million grid columns
         const spec = this.cx.registry.get(comp);
-        const range = spec && spec.category !== 'Drawing' ? LAYOUT_RANGE[p.name] : undefined;
+        const range = spec && (spec.category !== 'Drawing' || comp === 'canvas') ? LAYOUT_RANGE[p.name] : undefined;
         const lim = range ?? [-1e9, 1e9] as const;
         if (v < lim[0] || v > lim[1]) {
           const c = Math.min(lim[1], Math.max(lim[0], v));

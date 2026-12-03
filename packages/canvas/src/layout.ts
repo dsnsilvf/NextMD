@@ -8,7 +8,7 @@ interface Rec {
   kids?: Rec[]; content?: Box; // container: children (final, local coords) and their bbox
   autoNode?: boolean;
 }
-export interface BuildOptions { uid?: string; maxItems?: number }
+export interface BuildOptions { uid?: string; maxItems?: number; /** Shapes that may animate at once (the rest are drawn static). Default 100. */ maxAnimated?: number }
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
@@ -27,6 +27,8 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   const idBoxes = new Map<string, Box>();
   let itemCount = 0;
   const maxItems = opts.maxItems ?? 5000;
+  const maxAnimated = opts.maxAnimated ?? 100;
+  let animated = 0, animNote = false;
 
   // ---------- helpers ----------
   const color = (v: unknown, fallback?: string): string | undefined => {
@@ -46,7 +48,10 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     if (typeof p.strokeWidth === 'number' && (s.stroke || defaults.stroke)) s.strokeWidth = p.strokeWidth;
     if (typeof p.opacity === 'number' && p.opacity !== 1) s.opacity = Math.min(1, Math.max(0, p.opacity));
     if (p.dash === true) s.dash = true;
-    if (typeof p.animate === 'string' && p.animate !== 'none') s.anim = p.animate;
+    if (typeof p.animate === 'string' && p.animate !== 'none') {
+      if (animated < maxAnimated) { animated++; s.anim = p.animate; }
+      else if (!animNote) { animNote = true; diagnostics.push(`Animation limit (${maxAnimated}) exceeded: further shapes are drawn static`); }
+    }
     if (typeof p.transition === 'number' && p.transition > 0) s.transition = Math.min(p.transition, 5);
     if (typeof p.rotate === 'number' && p.rotate !== 0) s.rotate = { deg: p.rotate, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
     if (p.fill === undefined && defaults.fill === undefined && !s.stroke) s.fill = 'var(--nmd-accent, #6366f1)';
