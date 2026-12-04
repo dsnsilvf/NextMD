@@ -287,3 +287,11 @@ Full description: `docs/security/permissions.md`. Summary of the language additi
 * `@timeline(name, play, repeat, done)` with `@animate(target, prop=[from, to], duration, delay, easing)` and `@parallel`; the data-line `@timeline` still works.
 * `@timer(fps, after, tick, timeout, enabled)`: ticks expose `event.delta` in seconds; no catch-up.
 * Everything above is an *effect* and only runs when the host permits it (`animation`, `timer`, `events.external`…); blocked effects are dropped, never queued.
+
+## 30. Isolation, slots, accessibility and geometry (Phase 2.6)
+* **Render modes.** Static (`preview` profile), trusted interactive (host-chosen profile in the host realm) and isolated interactive (`createIsolatedView`, sandboxed iframe). A document never selects its mode. An unconfigured host is `untrusted`.
+* **Slots.** In a `@component`: `@slot` (default) and `@slot(name, required=true, accepts="badge,heading", max=1)` with default content as children. A call fills them with `@fill(name)` blocks; remaining children fill the default slot. Diagnostics: `missing-slot`, `unknown-slot`, `duplicate-fill`, `slot-rejects-content`, `slot-too-many`, `fill-outside-call`.
+* **Layout.** `@anchor(left, top, right, bottom)` positions inside the nearest `@layer` (clamped; cannot leave the layer).
+* **Geometry.** Shapes `star ngon triangle diamond arc sector ring arrow`; stroke `dash` (list), `cap`, `join`, `miterLimit`; `shadow=[dx,dy,blur,color]` (≤ 50 per canvas, blur ≤ 20, offset ≤ 50); `clip=id` / `mask=id`(+`maskOpacity`) by geometry shape (≤ 32); group depth ≤ 8; paths use a strict grammar (≤ 2000 commands, finite numbers ≤ 1e6); canvas side ≤ 10000. Enum props that collide with functions (`round`) need quotes: `cap="round"`.
+* **Accessibility.** `instance.accessibilityReport()` (static contrast, accessible names; not a conformance claim). Host-imposed high contrast (`NextMDView highContrast` / isolated `config.highContrast`) uses system colors and cannot be overridden by documents or themes.
+* **Introspection.** `host.schemas()`, `instance.inspect()`, `instance.inspectStyle(id)` (author view, with origin layers), `instance.inspectPrivileged(id)` (host only).

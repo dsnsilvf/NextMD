@@ -22,14 +22,66 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 
 | Property | Type | Description |
 |---|---|---|
+| `w` | any | Width: px, "50%", "full", "auto" or "fit". |
+| `h` | any | Height: px, "50%", "full", "auto" or "fit". |
+| `minw` | any | Minimum width. |
+| `maxw` | any | Maximum width. |
+| `minh` | any | Minimum height. |
+| `maxh` | any | Maximum height. |
+| `ratio` | any | Aspect ratio: 1.5 or "16/9". |
+| `m` | any | Margin on the spacing scale: one value, [vertical, horizontal] or [top, right, bottom, left]. |
+| `mt` | any | Top margin. |
+| `mr` | any | Right margin. |
+| `mb` | any | Bottom margin. |
+| `ml` | any | Left margin. |
+| `grow` | any | Flex grow (0–10). |
+| `shrink` | any | Flex shrink (0–10). |
+| `basis` | any | Flex basis. |
+| `place` | any | Alignment of this component inside its parent (flex/grid): start | center | end | stretch. |
+| `order` | any | Visual order among siblings (−20…20). Reading order is unchanged. |
+| `z` | any | Local layer (0–10) inside this message only; never above the host. |
+| `colspan` | any | Grid columns spanned (1–24). |
+| `rowspan` | any | Grid rows spanned (1–24). |
+| `bg` | any | Background: color, token, palette name or gradient (linear(...), radial(...)). `none` = transparent. |
+| `fg` | any | Text color. |
+| `border` | any | Border color (adds a 1px border unless `bw` is given). `none` removes the border. |
+| `bw` | any | Border width in px (0–16). |
+| `bstyle` | any | Border style. |
+| `bt` | any | Top border width in px. |
+| `br` | any | Right border width in px. |
+| `bb` | any | Bottom border width in px. |
+| `bl` | any | Left border width in px. |
+| `rounded` | any | Corner radius: none | sm | md | lg | full, or px (0–999), or a radius token. |
+| `shadow` | any | Shadow: none | sm | md | lg | xl | glow | inset, a shadow token, or [x, y, blur, color] / [x, y, blur, spread, color] (blur ≤ 64). |
+| `outline` | any | Outline color (does not replace the mandatory focus indicator). |
+| `pad` | any | Padding on the spacing scale (×4px): one value, [vertical, horizontal] or [top, right, bottom, left]. |
+| `pt` | any | Top padding. |
+| `pr` | any | Right padding. |
+| `pb` | any | Bottom padding. |
+| `pl` | any | Left padding. |
+| `gap` | any | Gap between children (flex/grid), spacing scale. |
+| `overflow` | any | visible | hidden | clip | auto | scroll. |
+| `flex` | any | Lays children out with flexbox: row | column. |
+| `items` | any | Cross-axis alignment of children: start | center | end | stretch | baseline. |
+| `justify` | any | Main-axis distribution: start | center | end | between | around | evenly. |
+| `wrap` | any | Wrap flex children onto several lines. |
+| `tracks` | any | Grid columns: a list like [1, 2, "200px", "auto"] (numbers are fr units, max 12). |
+| `font` | any | Font family: sans | serif | mono | system, a font token, or a family the host allows. |
+| `fs` | any | Font size in px (8–96). |
+| `weight` | any | Font weight: 100–900 or thin | light | normal | medium | semibold | bold | black. |
+| `lh` | any | Line height multiplier (0.8–3). |
+| `ls` | any | Letter spacing in px (−2…10). |
+| `ta` | any | Text alignment: left | center | right | justify. |
+| `decor` | any | Text decoration: none | underline | line-through | overline. |
+| `truncate` | any | Single line, cut with an ellipsis. |
+| `textwrap` | any | wrap | nowrap | balance | pretty. |
+| `cursor` | any | Mouse cursor (allowlisted). |
+| `style` | any | Named style(s) from @style / the design system: `style=card` or `style="a b"` (later wins). |
+| `variant` | string | Component variant from @variant / the design system (`@button(variant="neon")`). |
+| `skew` | number | Visual skew in degrees (−60…60). |
+| `origin` | center \| top \| bottom \| left \| right \| top left \| top right \| bottom left \| bottom right | Transform origin. |
 | `visible` | boolean | false hides the component but keeps it mounted (internal state and focus survive). Use @if to remove it from the tree. |
 | `tooltip` | string | Hover/focus hint text. |
-| `bg` | color | Background: palette name, semantic token (primary, success, warning, danger, info, muted, surface) or color. |
-| `border` | color | Border color (adds a 1px border). |
-| `rounded` | none \| sm \| md \| lg \| full | Corner radius. |
-| `pad` | number | Padding on the spacing scale, 0–12 (×4px). |
-| `w` | any | Width: pixels (0–4000) or "full". |
-| `h` | any | Height: pixels (0–4000) or "full". |
 | `opacity` | number | 0–1. |
 | `scale` | number | Visual scale 0–4 (1 = normal). Does not change layout. |
 | `rotate` | number | Visual rotation in degrees (−3600…3600). |
@@ -162,6 +214,224 @@ Layers its children on top of each other (first = bottom).
 @overlay(120)
   @skeleton(1)
   @badge("Sobreposto")
+```
+
+### `@shell`
+
+Application frame: an optional @sidebar next to the rest (@header, @main, @footer). Stays inside its surface; on narrow surfaces (`collapseBelow`, px) the sidebar stacks on top.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `collapseBelow` *(named)* | number | `480` | Stack the sidebar above the content when the surface is narrower than this (px) |
+| `height` *(named)* | number |  | Height in px (default: fits content, min 240) |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@shell
+  @sidebar(w=200)
+    # Menu
+  @main
+    @header
+      # Título
+    Conteúdo
+```
+
+### `@sidebar`
+
+Side region of a @shell. Can be collapsed (`open=false`) and reacts to state. Needs the sidebar capability (not available on inline surfaces).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `w` *(named)* | number | `200` | Width in px (80–400) |
+| `open` *(named)* | boolean | `true` | false collapses it to a thin rail |
+| `side` *(named)* | string | `"left"` | left | right |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@shell
+  @sidebar(w=220, open=true)
+    @navitem("Início")
+  @main
+    Olá
+```
+
+### `@main`
+
+Main region of a @shell (fills the remaining space, scrolls when taller than the shell).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@main
+  Conteúdo
+```
+
+### `@header`
+
+Header region (top of a @shell, @main or @card).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@header
+  # Título
+```
+
+### `@footer`
+
+Footer region.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@footer
+  Rodapé
+```
+
+### `@navigation`
+
+Navigation list (landmark `nav`). Holds @navitem children.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `"Navegação"` | Accessible name |
+| `direction` *(named)* | string | `"column"` | column | row |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@navigation
+  @navitem("A")
+  @navitem("B")
+```
+
+### `@navitem`
+
+Navigation entry. `active` marks the current one (aria-current). Runs `click` unless disabled or the document is locked.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `text` **\*** | string |  | Label |
+| `active` *(named)* | boolean | `false` | Current item |
+| `icon` *(named)* | string |  | Icon name |
+| `disabled` *(named)* | boolean | `false` | Not interactive |
+| `click` *(named)* | action |  | Runs on click |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@state page = "painel"
+@navitem("Painel", active=page == "painel", click=page = "painel")
+```
+
+### `@toolbar`
+
+Horizontal group of controls (role toolbar).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `"Ferramentas"` | Accessible name |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@toolbar
+  @button("A")
+  @button("B")
+```
+
+### `@breadcrumb`
+
+Path of the current page; one item per line (`Home`, `Docs`, `Atual`). The last one is the current page.
+
+Body: **lines**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@breadcrumb
+  Home
+  Docs
+  Atual
+```
+
+### `@splitpane`
+
+Two panes (the first two children) separated by a draggable, keyboard-operable divider. `size` is the first pane in percent, clamped to min/max; it can be bound.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `size` | number | `50` | First pane percent |
+| `min` *(named)* | number | `15` | Minimum percent (5–45) |
+| `max` *(named)* | number | `85` | Maximum percent (55–95) |
+| `direction` *(named)* | string | `"row"` | row | column |
+| `height` *(named)* | number | `240` | Height px (80–1200) |
+| `bind` *(named)* | bind |  | State variable receiving the size |
+| `change` *(named)* | action |  | Runs when the divider is released |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@splitpane(size=40)
+  @card
+    A
+  @card
+    B
+```
+
+### `@scrollarea`
+
+Scrolls its content inside a fixed box (keyboard focusable).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `height` | number | `200` | Max height in px (40–1200) |
+| `direction` *(named)* | string | `"y"` | y | x | both |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@scrollarea(160)
+  Texto longo
+```
+
+### `@layer`
+
+Stacks its children on top of each other inside its own box (like @overlay, with a fixed size). Nothing escapes the box.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `w` *(named)* | number |  | Width px |
+| `height` | number | `160` | Height px (16–1200) |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@layer(120)
+  @skeleton(1)
+  @badge("Sobre")
+```
+
+### `@anchor`
+
+Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %). Outside a @layer it is laid out normally. The position is clamped to the layer: it can never leave it.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `left` *(named)* | any |  | Left px or % |
+| `top` *(named)* | any |  | Top px or % |
+| `right` *(named)* | any |  | Right px or % |
+| `bottom` *(named)* | any |  | Bottom px or % |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@layer(200)
+  @anchor(left=12, top=12)
+    @badge("canto")
+  @anchor(right="10%", bottom=8)
+    @button("OK")
 ```
 
 ## Interface
@@ -910,7 +1180,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -944,7 +1221,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -979,7 +1263,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -1016,7 +1307,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -1042,7 +1340,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -1057,6 +1362,350 @@ Body: **none**
 ```
 @canvas(100, 100)
   @polygon([[50,10],[90,90],[10,90]], fill=orange)
+```
+
+### `@star`
+
+Star (points, inner radius).
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `rotation` | number | `0` | Rotation (deg) |
+| `points` | number | `5` | Number of points |
+| `inner` | number |  | Inner radius |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @star(50, 50, 30, fill=orange)
+```
+
+### `@ngon`
+
+Regular polygon.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `rotation` | number | `0` | Rotation (deg) |
+| `sides` | number | `6` | Number of sides |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @ngon(50, 50, 30, fill=orange)
+```
+
+### `@triangle`
+
+Equilateral triangle.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `rotation` | number | `0` | Rotation (deg) |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @triangle(50, 50, 30, fill=orange)
+```
+
+### `@diamond`
+
+Diamond (rotated square).
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `rotation` | number | `0` | Rotation (deg) |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @diamond(50, 50, 30, fill=orange)
+```
+
+### `@arc`
+
+Circular arc (stroke).
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `start` | number | `0` | Start angle (deg, 0 = up) |
+| `sweep` | number | `90` | Sweep (deg, ±360) |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @arc(50, 50, 30, sweep=120, fill=teal)
+```
+
+### `@sector`
+
+Pie sector.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `start` | number | `0` | Start angle (deg, 0 = up) |
+| `sweep` | number | `90` | Sweep (deg, ±360) |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @sector(50, 50, 30, sweep=120, fill=teal)
+```
+
+### `@ring`
+
+Ring segment.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `cx` | number | `0` | Center x |
+| `cy` | number | `0` | Center y |
+| `r` | number | `20` | Radius |
+| `start` | number | `0` | Start angle (deg, 0 = up) |
+| `sweep` | number | `90` | Sweep (deg, ±360) |
+| `inner` | number |  | Inner radius |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @ring(50, 50, 30, sweep=120, fill=teal)
+```
+
+### `@arrow`
+
+Arrow from (x1,y1) to (x2,y2).
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `x1` | number | `0` | Start x |
+| `y1` | number | `0` | Start y |
+| `x2` | number | `50` | End x |
+| `y2` | number | `0` | End y |
+| `width` | number | `6` | Shaft width |
+| `fill` *(named)* | color |  | Fill color or gradient(...) |
+| `stroke` *(named)* | color |  | Stroke color |
+| `strokeWidth` *(named)* | number | `1` | Stroke width |
+| `opacity` *(named)* | number | `1` | Opacity 0..1 |
+| `id` *(named)* | string |  | Identifier for connections and relative placement |
+| `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
+| `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
+| `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
+| `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
+| `z` *(named)* | number | `0` | Layer (higher = on top) |
+| `rightOf` *(named)* | string |  | Place to the right of the sibling with this id |
+| `leftOf` *(named)* | string |  | Place to the left of sibling id |
+| `below` *(named)* | string |  | Place below sibling id |
+| `above` *(named)* | string |  | Place above sibling id |
+| `gap` *(named)* | number | `24` | Distance for relative placement / stack spacing |
+| `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
+
+```
+@canvas(100, 100)
+  @arrow(10, 50, 90, 50, fill=red)
 ```
 
 ### `@path`
@@ -1074,7 +1723,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -1169,7 +1825,14 @@ Body: **none**
 | `opacity` *(named)* | number | `1` | Opacity 0..1 |
 | `id` *(named)* | string |  | Identifier for connections and relative placement |
 | `rotate` *(named)* | number | `0` | Rotation in degrees around the center |
-| `dash` *(named)* | boolean |  | Dashed stroke |
+| `dash` *(named)* | any |  | Dashed stroke: true or a list of lengths [dash, gap, …] |
+| `cap` *(named)* | butt \| round \| square | `"butt"` | Stroke line cap |
+| `join` *(named)* | miter \| round \| bevel | `"miter"` | Stroke line join |
+| `miterLimit` *(named)* | number |  | Miter limit 1..20 |
+| `shadow` *(named)* | array |  | Limited drop shadow [dx, dy, blur, color] |
+| `clip` *(named)* | string |  | Id of a geometry shape that clips this one |
+| `mask` *(named)* | string |  | Id of a geometry shape used as (restricted) mask |
+| `maskOpacity` *(named)* | number |  | Mask strength 0..1 |
 | `animate` *(named)* | none \| fade \| pulse \| spin \| draw | `"none"` | Built-in animation |
 | `click` *(named)* | action |  | Runs when the shape is clicked (e.g. selected = "a") |
 | `transition` *(named)* | number |  | Seconds of CSS transition when reactive props change |
@@ -1898,11 +2561,12 @@ Body: **none**
 
 Design tokens. Top level = whole document; nested = that component subtree. Body lines are `token: value` (values may be expressions/state).
 
-Body: **config**
+Body: **sheet**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `scheme` | light \| dark |  | Applies the tokens only to this color scheme (omit = both) |
+| `name` | string |  | Theme name. Omitted = the document's base theme. `light` / `dark` also apply their tokens to that color scheme only. Any name can be selected with @useTheme(name) or @scope(theme=name). |
+| `scheme` *(named)* | light \| dark |  | Applies the tokens only to this color scheme (omit = both) |
 | `mode` *(named)* | light \| dark \| auto \| inherit |  | Color scheme. auto = follow the system; inherit = follow the host app. |
 | `palette` *(named)* | indigo \| ocean \| forest \| sunset \| rose \| mono |  | Preset chart/accent palette. |
 | `primary` *(named)* | color |  | Accent / brand color (buttons, focus, first chart series). |
@@ -2155,6 +2819,40 @@ Body: **none**
 @pagination(95, 10, bind=page)
 ```
 
+### `@page`
+
+A named page of this document (top level). Only the page selected by @outlet is rendered; its parameters are typed values passed by the outlet.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `name` **\*** | string |  | Page name |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@page(settings)
+  # Configurações
+```
+
+### `@outlet`
+
+Renders the @page whose name equals `page` (reactive). Navigation is internal to the document: it never touches the host URL, history or router. Back/forward history is not built in: keep it in @state (a list of visited pages) if you need it.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `page` **\*** | string |  | Current page name |
+| `fallback` *(named)* | string |  | Page to show when `page` does not exist |
+| `home` *(named)* | string |  | Home page name |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@state current = "home"
+@page(home)
+  Início
+@outlet(page=current)
+```
+
 ## Overlay
 
 ### `@drawer`
@@ -2225,4 +2923,323 @@ Body: **none**
 @state q = 2
 @button("Enviar")
   @emit("budget.submit", { quantity: q })
+```
+
+## Style
+
+### `@style`
+
+Named, reusable style. Body: `property: value` lines (typed style properties only, values may be expressions over @state) and visual-state blocks (`@hover`, `@pressed`…). Use it with `style=name`. Inside a @theme it styles that component or names a style of that theme.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `name` **\*** | string |  | Style name, or a component name inside @theme (`@style(button)`) |
+| `extends` *(named)* | string |  | Other style(s) to start from (space separated) |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(action)
+  bg: primary
+  fg: white
+  rounded: 12
+  pad: [2, 4]
+  @hover
+    opacity: 0.85
+@button("Ok", style=action)
+```
+
+### `@variant`
+
+A variant of a component: `@variant(button.neon)` then `@button("Go", variant="neon")`. Same body as @style.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `name` **\*** | string |  | component.variant |
+| `extends` *(named)* | string |  | Other style(s) to start from |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@variant(button.neon)
+  bg: none
+  fg: "#22d3ee"
+  border: "#22d3ee"
+  shadow: glow
+@button("Iniciar", variant="neon")
+```
+
+### `@useTheme`
+
+Selects which named @theme of this document is active (reactive: it may be an expression over @state). Tokens and component styles of the active theme apply on top of the base theme.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `name` **\*** | string |  | Theme name |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@state mode = "dark"
+@theme(dark)
+  background: "#111827"
+@theme(light)
+  background: "#ffffff"
+@useTheme(mode)
+```
+
+### `@scope`
+
+Applies a named theme (and/or design tokens) only to its children. A document cannot affect anything outside its own view.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `theme` *(named)* | string |  | Named @theme of this document to activate for the subtree |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@scope(theme="dark")
+  @card
+    Escuro
+```
+
+### `@hover`
+
+Visual state block inside @style / @variant / @style of a @theme. Pointer over the component.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @hover
+    opacity: 0.8
+```
+
+### `@focus`
+
+Visual state block inside @style / @variant / @style of a @theme. Focus is inside the component.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @focus
+    opacity: 0.8
+```
+
+### `@focusVisible`
+
+Visual state block inside @style / @variant / @style of a @theme. Keyboard focus (the mandatory focus indicator is never removed).
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @focusVisible
+    opacity: 0.8
+```
+
+### `@active`
+
+Visual state block inside @style / @variant / @style of a @theme. Current item (current page, current step).
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @active
+    opacity: 0.8
+```
+
+### `@selected`
+
+Visual state block inside @style / @variant / @style of a @theme. Selected item (tab, list row, chip).
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @selected
+    opacity: 0.8
+```
+
+### `@checked`
+
+Visual state block inside @style / @variant / @style of a @theme. Checked checkbox / switch / radio.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @checked
+    opacity: 0.8
+```
+
+### `@expanded`
+
+Visual state block inside @style / @variant / @style of a @theme. Open accordion, menu or drawer.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @expanded
+    opacity: 0.8
+```
+
+### `@pressed`
+
+Visual state block inside @style / @variant / @style of a @theme. Pointer or key held down (or a toggle that is on).
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @pressed
+    opacity: 0.8
+```
+
+### `@invalid`
+
+Visual state block inside @style / @variant / @style of a @theme. Failed validation.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @invalid
+    opacity: 0.8
+```
+
+### `@dragging`
+
+Visual state block inside @style / @variant / @style of a @theme. Being dragged.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @dragging
+    opacity: 0.8
+```
+
+### `@loading`
+
+Visual state block inside @style / @variant / @style of a @theme. Busy.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @loading
+    opacity: 0.8
+```
+
+### `@readonly`
+
+Visual state block inside @style / @variant / @style of a @theme. Shown but not editable.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @readonly
+    opacity: 0.8
+```
+
+### `@disabled`
+
+Visual state block inside @style / @variant / @style of a @theme. Not interactive. A style cannot make a disabled component look or act enabled.
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @disabled
+    opacity: 0.8
+```
+
+### `@locked`
+
+Visual state block inside @style / @variant / @style of a @theme. The document is locked by the host (Interaction Lock).
+
+Body: **sheet**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@style(x)
+  bg: surface
+  @locked
+    opacity: 0.8
 ```
