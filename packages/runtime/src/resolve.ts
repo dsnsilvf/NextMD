@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
+import { EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -264,7 +264,8 @@ export class Resolver {
     }
 
     const props: Record<string, unknown> = {};
-    const pos = positionalProps(spec);
+    const ix = propIndex(spec);
+    const pos = ix.positional;
     let pi = 0;
     const exprs = new Map<string, Expr>();
     let typoGuard = false;
@@ -273,24 +274,26 @@ export class Resolver {
       if (p) exprs.set(p.name, a.value);
       else if (a.name && nearest(a.name, ['disabled', 'readonly', 'loading'])) typoGuard = true; // `disable=…` must never leave a control enabled
     }
-    for (const p of spec.props) {
+    // Own props first (defaults included); universal props (presentation, motion, events) only when the document wrote them.
+    for (const p of ix.own) {
       const e = exprs.get(p.name);
       props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
       if (p.required && props[p.name] === undefined && p.type === 'string') props[p.name] = '';
     }
-    // Universal presentation props leave `props` and travel as `deco` (rendered by a stable wrapper).
+    // Universal props leave `props` and travel as `deco` (rendered by a stable wrapper) or `events`.
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
-    for (const u of spec.props) {
-      if (!u.universal) continue;
-      if (u.type === 'action') { if (typeof props[u.name] === 'function') (events ??= {})[u.name] = props[u.name] as EventHandler; delete props[u.name]; continue; }
-      if (exprs.has(u.name)) { deco ??= {}; const v = this.deco(u.name, props[u.name], exprs.get(u.name)!.span); if (v !== undefined) (deco as Record<string, unknown>)[u.name] = v; }
-      delete props[u.name];
+    for (const [name, e] of exprs) {
+      const u = ix.universal.get(name);
+      if (!u || ix.byName.get(name) !== u) continue;                    // a component's own prop of the same name wins
+      const v = STATE_FLAGS.has(u.name) && u.type === 'boolean' ? this.flag(u.name, e, scope) : this.prop(u, e, scope, n.name, key);
+      if (u.type === 'action') { if (typeof v === 'function') (events ??= {})[u.name] = v as EventHandler; continue; }
+      deco ??= {}; const d = this.deco(u.name, v, e.span); if (d !== undefined) (deco as Record<string, unknown>)[u.name] = d;
     }
     // A disabled / loading / readonly control can never run its actions or write its bindings, whatever the interaction path.
-    if (typoGuard && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
+    if (typoGuard && ix.hasDisabled) props.disabled = true;
     // `@form disabled` is semantic: every control below it is disabled too (and therefore inert), not just drawn differently
-    if (this.lock > 0 && spec.props.some((q) => q.name === 'disabled')) props.disabled = true;
+    if (this.lock > 0 && ix.hasDisabled) props.disabled = true;
     if (events && (this.lock > 0 || props.disabled === true || props.loading === true || props.readonly === true)) events = undefined;   // inert controls (and everything inside a disabled @form) run no events at all
     const inert = () => undefined; // a blocked action stays a (no-op) function so renderers still draw the control, disabled
     if (props.valid === false && typeof props.submit === 'function') props.submit = inert;
@@ -301,7 +304,7 @@ export class Resolver {
 
     // `@emit(...)` children become the element's click action
     const emitKids = n.children.filter((c): c is ElementNode => c.type === 'Element' && c.name === 'emit');
-    if (emitKids.length && spec.props.some((p) => p.name === 'click' && p.type === 'action') && has(this.cx.caps, 'events')) {
+    if (emitKids.length && ix.hasClick && has(this.cx.caps, 'events')) {
       const prev = props.click as (() => void) | undefined;
       const acts = emitKids.map((c) => this.emitAction(c, scope));
       props.click = () => { prev?.(); acts.forEach((a) => a()); };

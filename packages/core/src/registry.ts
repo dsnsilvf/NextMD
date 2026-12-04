@@ -60,9 +60,27 @@ export const UNIVERSAL_PROPS: PropSpec[] = [
 const NO_UNIVERSAL_CATEGORIES = new Set(['Drawing']);
 const NO_UNIVERSAL = new Set(['theme', 'emit', 'tab', 'step']);
 /** Finds the property an argument name refers to (handles `onClick` and per-component aliases). */
+/** Per-spec lookup tables, built once: resolving an element must not scan ~60 props (own + universal) for every attribute it writes. */
+export interface PropIndex { byName: Map<string, PropSpec>; own: PropSpec[]; universal: Map<string, PropSpec>; positional: PropSpec[]; hasDisabled: boolean; hasClick: boolean }
+const propIndexes = new WeakMap<ComponentSpec, PropIndex>();
+export function propIndex(spec: ComponentSpec): PropIndex {
+  let ix = propIndexes.get(spec);
+  if (!ix) {
+    ix = { byName: new Map(), own: [], universal: new Map(), positional: [], hasDisabled: false, hasClick: false };
+    for (const p of spec.props) {
+      if (!ix.byName.has(p.name)) ix.byName.set(p.name, p);
+      if (p.universal) ix.universal.set(p.name, p); else ix.own.push(p);
+      if (p.positional !== false) ix.positional.push(p);
+      if (p.name === 'disabled') ix.hasDisabled = true;
+      if (p.name === 'click' && p.type === 'action') ix.hasClick = true;
+    }
+    propIndexes.set(spec, ix);
+  }
+  return ix;
+}
 export function findProp(spec: ComponentSpec, name: string): PropSpec | undefined {
   const n = propAlias(name);
-  return spec.props.find((p) => p.name === (spec.aliases && Object.hasOwn(spec.aliases, n) ? spec.aliases[n] : n));
+  return propIndex(spec).byName.get(spec.aliases && Object.hasOwn(spec.aliases, n) ? spec.aliases[n]! : n);
 }
 
 export class Registry {
@@ -99,7 +117,7 @@ export function propAlias(name: string): string {
 
 /** Positional props of a spec, in order. */
 export function positionalProps(spec: ComponentSpec): PropSpec[] {
-  return spec.props.filter((p) => p.positional !== false);
+  return propIndex(spec).positional;
 }
 
 /** Levenshtein-based "did you mean" helper. */
