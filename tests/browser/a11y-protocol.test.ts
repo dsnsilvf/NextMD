@@ -96,3 +96,23 @@ d(`protocol fuzzing against a real guest (${ENGINE})`, { timeout: 90000 }, () =>
     expect(r.iframes).toBe(0);
   });
 });
+
+d(`Worker has no network (${ENGINE})`, { timeout: 40000 }, () => {
+  const probe = (origin: string) => `const o = ${JSON.stringify(origin)}; function run() { try { fetch(o + '/leakw?f=1').catch(() => {}); } catch {} try { importScripts(o + '/leakw?imp=1'); } catch {} try { new WebSocket(o.replace('http', 'ws') + '/leakw?ws=1'); } catch {} try { const x = new XMLHttpRequest(); x.open('GET', o + '/leakw?xhr=1'); x.send(); } catch {} }`;
+  it('a Worker inside the sandbox cannot fetch / importScripts / XHR / WebSocket to the host origin; the same probe from an unrestricted Worker DOES reach it (positive control)', async () => {
+    // positive control: unrestricted Worker in the host page
+    env.hits.length = 0;
+    await env.page.evaluate(async (code) => { const w = new Worker(URL.createObjectURL(new Blob([code + '; run();'], { type: 'text/javascript' }))); await new Promise((r) => setTimeout(r, 800)); w.terminate(); }, probe(env.origin));
+    const control = env.hits.filter((h) => h.startsWith('/leakw')).length;
+    expect(control).toBeGreaterThan(0);                                                   // the probe works and the server logs it
+    // sandboxed Worker running the same probe
+    env.hits.length = 0;
+    const workerScript = probe(env.origin) + "; onmessage = (e) => { if (e.data.t === 'init') { run(); postMessage({ t: 'ready', diagnostics: 0 }); } };";
+    await env.page.evaluate(async ({ guest, guestCss, workerScript }) => {
+      const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
+      NM.createIsolatedView({ container: app, source: '@card\n  x', guestScript: guest, guestCss, workerScript, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 200, height: 100 } } });
+      await new Promise((r) => setTimeout(r, 1500));
+    }, { guest: env.guest, guestCss: env.guestCss, workerScript });
+    expect(env.hits.filter((h) => h.startsWith('/leakw'))).toEqual([]);
+  });
+});
