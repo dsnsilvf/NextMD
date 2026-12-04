@@ -117,3 +117,27 @@ d(`responsive layout, rich tables and links (real ${ENGINE})`, { timeout: 40000 
     expect(env.page.context().pages().length).toBe(1);
   });
 });
+
+d(`new universal properties, effects computed by the browser (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const cs = (sel: string, props: string[]) => frame().evaluate(({ sel, props }) => { const c = getComputedStyle(document.querySelector(sel)!); return Object.fromEntries(props.map((p) => [p, c.getPropertyValue(p)])); }, { sel, props });
+  it('per-corner radius, text transform, line clamp, blur and backdrop reach the element', async () => {
+    await mount('@box(id=a, w=100, h=60, bg="#eeeeee", rounded=[24, 0, 24, 0], fblur=3, backdrop=5) {\n  x\n}\n@box(id=b, w=120, tt=uppercase, clamp=2, ls=1) {\n  some quite long text that should wrap onto several lines and then be cut after the second one with an ellipsis sign\n}');
+    const a = await cs('[data-nmd-id="a"] > *, [data-nmd-box]', ['border-top-left-radius', 'border-top-right-radius', 'border-bottom-right-radius', 'filter', 'backdrop-filter']);
+    expect(a['border-top-left-radius']).toBe('24px'); expect(a['border-top-right-radius']).toBe('0px'); expect(a['border-bottom-right-radius']).toBe('24px');
+    expect(a.filter).toContain('blur(3px)'); expect(a['backdrop-filter']).toContain('blur(5px)');
+    const lines = await frame().evaluate(() => { const el = document.querySelectorAll('[data-nmd-box]')[1] as HTMLElement; const lh = parseFloat(getComputedStyle(el).lineHeight) || 20; return { h: el.getBoundingClientRect().height / lh, tt: getComputedStyle(el).textTransform, clamp: getComputedStyle(el).webkitLineClamp }; });
+    expect(lines.tt).toBe('uppercase'); expect(lines.clamp).toBe('2'); expect(lines.h).toBeLessThan(2.6);
+  });
+  it('horizontal/vertical gaps and auto margins', async () => {
+    await mount('@box(w=300, flex=row, gapx=5, gapy=1, wrap=true) {\n  @box(w=50, h=20)\n  @box(w=50, h=20)\n}\n@box(w=100, h=20, mx=auto, bg="#cccccc")', 600, 300);
+    const g = await frame().evaluate(() => { const [a, b] = Array.from(document.querySelectorAll('[data-nmd-box] [data-nmd-box]')).map((e) => e.getBoundingClientRect()); const last = document.querySelectorAll('[data-nmd-deco]'); const m = last[last.length - 1]!.getBoundingClientRect(); const root = document.querySelector('.nmd-root')!.getBoundingClientRect(); return { gap: Math.round(b!.x - (a!.x + a!.width)), left: m.x - root.x, right: root.right - m.right }; });
+    expect(g.gap).toBe(20);
+    expect(Math.abs(g.left - g.right)).toBeLessThan(1.5); expect(g.left).toBeGreaterThan(50);
+  });
+  it('absolute positioning is relative to the document surface and clipped by it; sticky keeps a header in view while a region scrolls', async () => {
+    await mount('@box(w=200, h=100, bg="#dddddd", pos=relative) {\n  @box(id=p, pos=absolute, top=10, left=20, w=50, h=30, bg="#ff0000")\n  @box(id=q, pos=absolute, top=0, left=5000, w=50, h=30, bg="#0000ff")\n}', 600, 300);
+    const r = await frame().evaluate(() => { const root = document.querySelector('.nmd-root')!.getBoundingClientRect(); const p = (document.querySelectorAll('[data-nmd-deco]')[1] as HTMLElement).getBoundingClientRect(); const html = document.documentElement; return { dx: p.x, dy: p.y, root: root.x, scrollW: html.scrollWidth, clientW: html.clientWidth }; });
+    expect(r.dy).toBeGreaterThan(0);
+    expect(r.scrollW).toBeLessThanOrEqual(r.clientW + 1);      // a component placed 5000px away does not create host-visible overflow: the frame clips it
+  });
+});

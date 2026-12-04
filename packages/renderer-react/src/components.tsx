@@ -145,15 +145,18 @@ function Avatar({ node, ctx }: RendererProps) {
     : <span className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }} title={name}>{initials || '?'}</span>;
 }
 
+/** Component default gaps, unless the document set `gapx` / `gapy` (class rules cannot beat inline styles, so the default must step aside). */
+const gaps = (node: RElement, v: unknown): CSSProperties => ({ columnGap: node.sx?.self?.columnGap !== undefined ? undefined : gap(v), rowGap: node.sx?.self?.rowGap !== undefined ? undefined : gap(v) });
+
 export const baseRenderers: RendererMap = {
   events: () => null,
   timer: () => null,
   animation: () => null, keyframe: () => null, animate: () => null, parallel: () => null,                                    // scheduled by the runtime, never by the renderer                                   // document-level handlers (@events) draw nothing
   grid: ({ node, children }) => <div data-nmd-box="" data-nmd-r={P(node).responsive === true ? '' : undefined} className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
-  box: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
-  row: ({ node, children }) => <div data-nmd-box="" className="flex" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
-  column: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
-  stack: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ gap: gap(P(node).gap) }}>{children}</div>,
+  box: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ ...gaps(node, P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
+  row: ({ node, children }) => <div data-nmd-box="" className="flex" style={{ ...gaps(node, P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
+  column: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ ...gaps(node, P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
+  stack: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ ...gaps(node, P(node).gap) }}>{children}</div>,
   spacer: ({ node }) => <div aria-hidden style={{ height: gap(P(node).size) }} />,
   divider: ({ node }) => P(node).label ? <div className="flex items-center gap-3 text-xs text-muted"><hr className="flex-1 border-line" />{s(P(node).label)}<hr className="flex-1 border-line" /></div> : <hr className="w-full border-line" />,
 

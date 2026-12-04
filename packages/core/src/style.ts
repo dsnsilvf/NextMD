@@ -67,6 +67,11 @@ function dim(v: unknown, lo: number, hi: number, allow: { full?: boolean; auto?:
   return undefined;
 }
 /** A spacing value: a number on the spacing scale (×`--nmd-space`) or an explicit `"12px"`. */
+/** Offsets of positioned components: px or percent, bounded so a document cannot place something thousands of screens away. */
+function inset(v: unknown): string | undefined {
+  if (typeof v === 'string' && /^-?\d{1,4}(\.\d+)?%$/.test(v.trim())) return v.trim();
+  const n = num(v); return n === undefined ? undefined : px(clamp(n, -2000, 4000));
+}
 function space(v: unknown, lo = 0, hi = 24, c?: StyleCtx): string | undefined {
   if (typeof v === 'string' && c?.tokenVar) { const tv = c.tokenVar(v.trim()); if (tv) return `var(${tv})`; }
   const n = num(v);
@@ -158,7 +163,12 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
     const E: Record<string, string> = { none: '0', sm: '4px', md: '8px', lg: '16px', full: '9999px' };
     if (typeof v === 'string' && Object.hasOwn(E, v)) return [['borderRadius', E[v]!]];
     if (typeof v === 'string') { const tv = c.tokenVar?.(v); if (tv) return [['borderRadius', `var(${tv})`]]; }
-    const n = num(v); return n !== undefined ? [['borderRadius', px(clamp(n, 0, 999))]] : 'must be none|sm|md|lg|full, px or a radius token';
+    if (Array.isArray(v) && v.length === 4) {     // per corner: [top-left, top-right, bottom-right, bottom-left]
+      const one = (x: unknown): string | undefined => (typeof x === 'string' && Object.hasOwn(E, x) ? E[x]! : num(x) !== undefined ? px(clamp(num(x)!, 0, 999)) : undefined);
+      const parts = v.map(one);
+      return parts.every((x) => x !== undefined) ? [['borderRadius', parts.join(' ')]] : 'each of the four corners must be none|sm|md|lg|full or px';
+    }
+    const n = num(v); return n !== undefined ? [['borderRadius', px(clamp(n, 0, 999))]] : 'must be none|sm|md|lg|full, px, a radius token or [top-left, top-right, bottom-right, bottom-left]';
   }, { aliases: ['radius'], animatable: true }),
   def('shadow', 'self', 'shadow', 'Shadow: none | sm | md | lg | xl | glow | inset, a shadow token, or [x, y, blur, color] / [x, y, blur, spread, color] (blur ≤ 64).', (v, c) => {
     if (typeof v === 'string' && Object.hasOwn(SHADOWS, v)) return [['boxShadow', SHADOWS[v]!]];
@@ -207,6 +217,19 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('decor', 'self', 'enum', 'Text decoration: none | underline | line-through | overline.', same('textDecorationLine', 'none', 'underline', 'line-through', 'overline'), { values: ['none', 'underline', 'line-through', 'overline'] }),
   def('truncate', 'self', 'bool', 'Single line, cut with an ellipsis.', (v) => (v === true ? [['overflow', 'hidden'], ['textOverflow', 'ellipsis'], ['whiteSpace', 'nowrap']] : [])),
   def('textwrap', 'self', 'enum', 'wrap | nowrap | balance | pretty.', same('textWrap', 'wrap', 'nowrap', 'balance', 'pretty'), { values: ['wrap', 'nowrap', 'balance', 'pretty'] }),
+  def('tt', 'self', 'enum', 'Text transform: none | uppercase | lowercase | capitalize.', same('textTransform', 'none', 'uppercase', 'lowercase', 'capitalize'), { values: ['none', 'uppercase', 'lowercase', 'capitalize'] }),
+  def('clamp', 'self', 'int', 'Line clamp: show at most N lines (1–12), then an ellipsis.', (v) => { const n = num(v); return n === undefined ? 'must be a whole number of lines (1–12)' : [['display', '-webkit-box'], ['WebkitBoxOrient', 'vertical'], ['WebkitLineClamp', String(Math.round(clamp(n, 1, 12)))], ['overflow', 'hidden']]; }),
+  def('fblur', 'self', 'length', 'Blur filter in px (0–24). Costly effects are bounded.', (v) => { const n = num(v); return n === undefined ? 'must be px (0–24)' : [['filter', `blur(${px(clamp(n, 0, 24))})`]]; }),
+  def('backdrop', 'self', 'length', 'Blur of what is behind the component, in px (0–16). Bounded because it is expensive.', (v) => { const n = num(v); return n === undefined ? 'must be px (0–16)' : [['backdropFilter', `blur(${px(clamp(n, 0, 16))})`]]; }),
+  def('gapx', 'self', 'spacing', 'Horizontal gap between children (spacing scale).', (v, c) => { const x = space(v, 0, 24, c); return x ? [['columnGap', x]] : 'must be a spacing number'; }),
+  def('gapy', 'self', 'spacing', 'Vertical gap between children (spacing scale).', (v, c) => { const x = space(v, 0, 24, c); return x ? [['rowGap', x]] : 'must be a spacing number'; }),
+  def('mx', 'box', 'spacing', 'Horizontal margin: spacing scale or "auto" (centres a sized component).', (v, c) => { if (v === 'auto') return [['marginLeft', 'auto'], ['marginRight', 'auto']]; const x = space(v, -12, 24, c); return x ? [['marginLeft', x], ['marginRight', x]] : 'must be "auto" or a spacing number'; }),
+  def('my', 'box', 'spacing', 'Vertical margin: spacing scale or "auto".', (v, c) => { if (v === 'auto') return [['marginTop', 'auto'], ['marginBottom', 'auto']]; const x = space(v, -12, 24, c); return x ? [['marginTop', x], ['marginBottom', x]] : 'must be "auto" or a spacing number'; }),
+  def('pos', 'box', 'enum', 'Positioning: relative | absolute | sticky. `absolute` is placed against the nearest positioned ancestor and never leaves the document surface; there is no `fixed`.', same('position', 'relative', 'absolute', 'sticky'), { values: ['relative', 'absolute', 'sticky'] }),
+  def('top', 'box', 'length', 'Offset from the top edge (px or %, −2000…4000). Use with `pos`.', (v) => { const d = inset(v); return d ? [['top', d]] : 'must be px or a percentage'; }),
+  def('right', 'box', 'length', 'Offset from the right edge (px or %). Use with `pos`.', (v) => { const d = inset(v); return d ? [['right', d]] : 'must be px or a percentage'; }),
+  def('bottom', 'box', 'length', 'Offset from the bottom edge (px or %). Use with `pos`.', (v) => { const d = inset(v); return d ? [['bottom', d]] : 'must be px or a percentage'; }),
+  def('left', 'box', 'length', 'Offset from the left edge (px or %). Use with `pos`.', (v) => { const d = inset(v); return d ? [['left', d]] : 'must be px or a percentage'; }),
   def('cursor', 'self', 'enum', 'Mouse cursor (allowlisted).', same('cursor', ...CURSORS), { values: CURSORS }),
 ];
 
@@ -217,7 +240,7 @@ export const styleProp = (name: string): StylePropDef | undefined => BY_NAME.get
 export const isStyleProp = (name: string): boolean => BY_NAME.has(name);
 export const canonicalStyleProp = (name: string): string | undefined => BY_NAME.get(name)?.name;
 
-const CSS_NAME_RE = /^[a-z]+(?:[A-Z][a-z]+)*$/;
+const CSS_NAME_RE = /^(?:Webkit|[a-z]+)(?:[A-Z][a-z]+)*$/;   // camelCase; the only vendor prefix is Webkit (line clamp)
 const CSS_VALUE_RE = /^[\w\s.,%#()/+*:-]{1,240}$/;   // no quotes except in font stacks (see FONT_VALUE_RE), no ; { } < > \ @ !
 const FONT_VALUE_RE = /^[\w\s.,"'/-]{1,240}$/;
 /** Last line of defense before a declaration reaches a stylesheet or a style attribute. */

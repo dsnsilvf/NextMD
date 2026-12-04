@@ -314,12 +314,14 @@ export class Resolver {
     }
     // Own props first (defaults included); universal props (presentation, motion, events, style) only when the document wrote them.
     let variantRef: unknown;
+    let builtinVariant: string | undefined;   // a variant the component ships with (ghost, outline…): a theme may still restyle it
     for (const p of ix.own) {
       const e = exprs.get(p.name);
       if (p.name === 'variant' && p.type === 'enum' && e) {
         // a component's built-in variants (primary, ghost…) stay as they are; any other name is a custom @variant of this component
         const raw = this.bare(e, scope);
         if (typeof raw === 'string' && !p.values!.includes(raw)) { variantRef = raw; props.variant = p.default; continue; }
+        if (typeof raw === 'string') builtinVariant = raw;
       }
       if (!e && p.default === undefined && !p.required) continue;      // absent optional prop without default: leave the key out (smaller objects; a spec growing optional props costs nothing per element)
       props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
@@ -410,7 +412,7 @@ export class Resolver {
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
     if (n.name === 'scope') { const st = scoped ? this.themeNamed(scoped) : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
-    let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef);
+    let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef, builtinVariant);
     // table parts must stay direct children of their table part in the DOM: they take no visual wrapper (so no universal visual props)
     if (TABLE_PARTS.has(spec.name) && (deco || sx)) {
       this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@${n.name} does not support visual style properties (they would break the table structure): style the content of its cells instead, e.g. @td { @box(bg=…) { … } }`, span: n.span, phase: 'runtime' });
@@ -529,10 +531,10 @@ export class Resolver {
     return { deps: [...e.deps.keys()].sort(), steps: e.steps ?? 0, nodes: e.count };
   }
   /** The cascade for one element. Returns undefined when nothing styles it (the common case costs two property reads). */
-  private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown): Sx | undefined {
+  private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown, builtinVariant?: string): Sx | undefined {
     const cfg = this.cx.styling.get();
     const src = this.sources();
-    if (!inline && styleRef === undefined && variantRef === undefined && !src.some(([, t]) => t.components[comp])) return undefined;
+    if (!inline && styleRef === undefined && variantRef === undefined && builtinVariant === undefined && !src.some(([, t]) => t.components[comp])) return undefined;
     const layers: Layer[] = [];
     let used = false;
     for (const [o, t] of src) if (t.components[comp]) { this.pushDef(layers, o, t.components[comp], src); used = o === 'document theme' || used; }
@@ -542,6 +544,11 @@ export class Resolver {
       for (const [o, t] of src) if (Object.hasOwn(t.variants, key)) { this.pushDef(layers, `variant (${o})`, t.variants[key], src); found = true; used = true; }
       if (!found) this.styleDiag('unknown-variant', `@${comp} has no variant "${variantRef}"`);
     } else if (variantRef !== undefined && cfg.allowComponentVariants === false) this.styleDiag('variants-denied', 'component variants are not allowed here');
+    if (builtinVariant !== undefined && cfg.allowComponentVariants !== false) {
+      // same lookup as a custom variant, but no diagnostic when the theme does not restyle it (built-in variants need no declaration)
+      const key = `${comp}.${builtinVariant}`;
+      for (const [o, t] of src) if (Object.hasOwn(t.variants, key)) { this.pushDef(layers, `variant (${o})`, t.variants[key], src); used = true; }
+    }
     if (typeof styleRef === 'string') {
       for (const nm of styleRef.split(/\s+/).filter(Boolean).slice(0, 8)) {
         let found = false;

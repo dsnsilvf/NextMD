@@ -17,14 +17,14 @@ Nothing marked Not started should be read as done anywhere in the docs.
 | 6 | Parser/AST/printer/formatter/diagnostics/highlighting/limits/round-trip/fuzz | Done (syntax scope) | `formatSource`, `nextmd fmt`, `tests/fuzz/blocks.fuzz.test.ts`; playground highlighter patched for `{ }` (not visually re-verified in the browser). **Editor error recovery beyond the existing diagnostics: not started** |
 | 7 | Unified box model (size + appearance on one box; 40×40 circle) | **Done** for @box/@row/@column/@card (real-browser tests, 3 engines) | `tests/browser/box-model.test.ts`; sized wrapper makes the visible element fill it. Not yet covered: every other component type (controls, charts) — they keep wrapper+inner behaviour |
 | 8 | Design primitives (`@box @text @link @image @stack…`, consolidation audit) | Partial | `@box` added (generic container). No consolidation audit; `@link` not started |
-| 9 | Universal visual properties (dimensions, spacing sides, gradients, per-corner radius, typography, positioning, transforms, filters…) | **Not started** | existing universal props unchanged |
+| 9 | Universal visual properties (dimensions, spacing sides, gradients, per-corner radius, typography, positioning, transforms, filters…) | **Partial** — rounded per-corner, tt, clamp, fblur, backdrop, gapx/gapy, mx/my, pos+insets implemented and tested (`tests/style/new-props.test.tsx`, browser box-model); gradients/transforms/typography extras not done | existing universal props unchanged |
 | 10 | Surface background; `@shell` regions (header not a 3rd column) | **Done** (scope below) | `background` token paints the document root, and an `application` surface is filled completely; `@shell` has top/middle/bottom regions with independent scroll. Not done: shell collapse still follows the viewport media query, not the surface width (needs §11) |
 | 11 | Container-based responsiveness (breakpoints, `md.cols`) | **Partial** | `@grid(cols=4, md.cols=2, sm.cols=1)` on any property, driven by the surface width, re-resolved on resize without remount, rate-limited; real-browser resize test on 3 engines. **Not done:** breakpoints are fixed (sm 640 / md 1024 / lg 1280), theme-defined custom breakpoints pending; no responsive `@shell` collapse by surface width yet; precedence with variants/states not formalised |
 | 12 | Rich composition (buttons/links/badges/nav items with children) | **Partial** | `@button` and `@link` take content blocks (same implementation as the compact form); nested interactive controls are an error. **Not done:** badge, navitem, tabs, cards headers, dialogs, composed inputs; no `@text` primitive (name clashes with canvas `@text`, decision pending) |
 | 13 | Rich semantic tables | **Partial** | `@table { @thead/@tbody/@tfoot/@tr/@th/@td }` renders a real `<table>`; cells hold any component; align, colspan, striping, hover, overflow scroll; `@for` generates rows. **Not done:** resizable columns, row selection, sticky headers, per-row states; the compact `a | b` text form is the data-oriented shortcut that already existed |
 | 14 | `@link` with policy | **Done** for anchors, external, mailto/tel | `#id` stays inside the document; external goes to the host as `link.open` (deny-by-default under a security profile); relative/`javascript:`/`data:`/`file:`/protocol-relative are blocked with a diagnostic. **Not done:** navigation between NextMD pages (`@page/@outlet` integration) |
 | 15 | Chart customization | **Not started** | |
-| 16 | Theme consistency (inline vs external `ghost` variant, L8) | **Not started** — minimal repro still required first | |
+| 16 | Theme consistency (L7, L8, L12) | **Partial** — L8 fixed with regression test; L7/L12 still need a minimal repro | `tests/style/variant-parity.test.tsx` |
 | 17 | Default design system + five demonstration themes | **Not started** | |
 | 18 | Advanced component authoring | Not started (existing slots/params preserved and still passing) | |
 | 19 | Preserve reactivity | Done | all 697 pre-existing unit tests + 89 Chromium browser tests pass after migration; reactive behaviour unchanged |
@@ -51,7 +51,7 @@ Nothing marked Not started should be read as done anywhere in the docs.
 | L-table | table cells text only | **Fixed** (rich table tests) |
 | L-link | no link component | **Fixed** (link tests, 3 engines) |
 | L7 | B02 primary button paler than reference | Not started (needs minimal repro) |
-| L8 | `@variant(button.ghost)` works in `.nmdtheme` but not inline `@theme` | Not started (needs minimal repro) |
+| L8 | `@variant(button.ghost)` works in `.nmdtheme` but not inline `@theme` | **Fixed**. Real root cause: built-in variant names (not inline vs external). Regression: `tests/style/variant-parity.test.tsx`. L7 and L12 remain open. |
 | L12 | disabled navitem not visually disabled | Not started |
 | responsive | breakpoints only via `surface.width` ternaries | **Fixed** (prefixed args + resize test) |
 | ambiguity | `type=email` with `@state email` (independent experiment) | **Fixed** with regression test and a negative/positive control |

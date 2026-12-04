@@ -75,6 +75,19 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 | `decor` | any | Text decoration: none | underline | line-through | overline. |
 | `truncate` | any | Single line, cut with an ellipsis. |
 | `textwrap` | any | wrap | nowrap | balance | pretty. |
+| `tt` | any | Text transform: none | uppercase | lowercase | capitalize. |
+| `clamp` | any | Line clamp: show at most N lines (1–12), then an ellipsis. |
+| `fblur` | any | Blur filter in px (0–24). Costly effects are bounded. |
+| `backdrop` | any | Blur of what is behind the component, in px (0–16). Bounded because it is expensive. |
+| `gapx` | any | Horizontal gap between children (spacing scale). |
+| `gapy` | any | Vertical gap between children (spacing scale). |
+| `mx` | any | Horizontal margin: spacing scale or "auto" (centres a sized component). |
+| `my` | any | Vertical margin: spacing scale or "auto". |
+| `pos` | any | Positioning: relative | absolute | sticky. `absolute` is placed against the nearest positioned ancestor and never leaves the document surface; there is no `fixed`. |
+| `top` | any | Offset from the top edge (px or %, −2000…4000). Use with `pos`. |
+| `right` | any | Offset from the right edge (px or %). Use with `pos`. |
+| `bottom` | any | Offset from the bottom edge (px or %). Use with `pos`. |
+| `left` | any | Offset from the left edge (px or %). Use with `pos`. |
 | `cursor` | any | Mouse cursor (allowlisted). |
 | `style` | any | Named style(s) from @style / the design system: `style=card` or `style="a b"` (later wins). |
 | `variant` | string | Component variant from @variant / the design system (`@button(variant="neon")`). |
