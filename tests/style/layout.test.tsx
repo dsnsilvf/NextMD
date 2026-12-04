@@ -49,7 +49,7 @@ describe('layouts and internal navigation', () => {
     const host = createHost();
     const inst = host.create({ source: '@grid(cols=surface.width < 500 ? 1 : 3)\n  a\n  b', surface: host.createSurface({ type: 'inline' }) });
     inst.runtime.setSurface({ width: 300 });
-    const cols = () => (inst.runtime.render().nodes.find((n) => n.type === 'element' && n.name === 'grid') as { props: { cols: number } }).props.cols;
+    const cols = () => (inst.runtime.render().nodes.find((n) => n.type === 'element' && n.name === 'grid') as unknown as { props: { cols: number } }).props.cols;
     expect(cols()).toBe(1);
     inst.runtime.setSurface({ width: 900 });
     expect(cols()).toBe(3);

@@ -1,3 +1,4 @@
+import { geomShape, sanitizePath, GEOM_SHAPES } from './geometry';
 import { paletteColor, sanitizeColor } from '@nextmd/core';
 import { ICONS } from './icons';
 import type { GradientDef, Scene, SceneItem, ShapeInput, Style } from './scene';
@@ -100,6 +101,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
       case 'line': rec.box = bboxOf([num(p.x1, 0), num(p.x2, 0)], [num(p.y1, 0), num(p.y2, 0)]); break;
       case 'polygon': { const pts = polyPoints(p.points); rec.box = bboxOf(pts.map((q) => q[0]), pts.map((q) => q[1])); break; }
       case 'path': { const n = pathNums(String(p.d ?? '')); rec.box = bboxOf(n.filter((_, i) => i % 2 === 0), n.filter((_, i) => i % 2 === 1)); break; }
+      case 'star': case 'ngon': case 'triangle': case 'diamond': case 'arc': case 'sector': case 'ring': case 'arrow': { const g = geomShape(node.name, p); rec.box = g ? g.box : { x: 0, y: 0, w: 0, h: 0 }; break; }
       case 'text': {
         const size = num(p.size, 14), w = textW(String(p.text ?? ''), size), h = size * 1.3, a = p.anchor ?? 'middle';
         rec.box = { x: num(p.x, 0) - (a === 'middle' ? w / 2 : a === 'end' ? w : 0), y: num(p.y, 0) - h / 2, w, h };
@@ -131,7 +133,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
 
   // ---------- placement ----------
   function layoutList(nodes: ShapeInput[], flow: ShapeInput | null): Rec[] {
-    const recs = nodes.filter((n) => ['rect', 'circle', 'ellipse', 'line', 'polygon', 'path', 'text', 'icon', 'node', 'group', 'flow'].includes(n.name) || (diagnostics.push(`@${n.name} cannot be used inside @canvas`), false)).map(measure);
+    const recs = nodes.filter((n) => ['rect', 'circle', 'ellipse', 'line', 'polygon', 'path', ...GEOM_SHAPES, 'text', 'icon', 'node', 'group', 'flow'].includes(n.name) || (diagnostics.push(`@${n.name} cannot be used inside @canvas`), false)).map(measure);
     if (itemCount += recs.length, itemCount > maxItems) { diagnostics.push(`Canvas item limit (${maxItems}) exceeded`); return recs.slice(0, 0); }
     if (flow) {
       const row = (flow.props.direction ?? 'row') === 'row', gap = num(flow.props.gap, 40), al = String(flow.props.align ?? 'center');
@@ -197,7 +199,8 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
       case 'circle': items = [{ kind: 'ellipse', cx: nat.x + nat.w / 2, cy: nat.y + nat.h / 2, rx: nat.w / 2, ry: nat.h / 2, style: st(), id }]; break;
       case 'ellipse': items = [{ kind: 'ellipse', cx: nat.x + nat.w / 2, cy: nat.y + nat.h / 2, rx: nat.w / 2, ry: nat.h / 2, style: st(), id }]; break;
       case 'polygon': items = [{ kind: 'polygon', points: polyPoints(p.points).map((q) => q.join(',')).join(' '), style: st(), id }]; break;
-      case 'path': items = [{ kind: 'path', d: String(p.d ?? '').replace(/[^MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]/g, ''), style: st({ fill: 'none', stroke: 'currentColor', strokeWidth: 2 }), id }]; break;
+      case 'star': case 'ngon': case 'triangle': case 'diamond': case 'arc': case 'sector': case 'ring': case 'arrow': { const g = geomShape(r.node.name, p); if (g) items = [g.kind === 'polygon' ? { kind: 'polygon', points: g.data, style: st(), id } : { kind: 'path', d: g.data, style: st(r.node.name === 'arc' ? { fill: 'none', stroke: 'currentColor', strokeWidth: 2 } : {}), id }]; break; }
+      case 'path': items = [{ kind: 'path', d: sanitizePath(String(p.d ?? '')) ?? (diagnostics.push('Invalid @path data ignored'), ''), style: st({ fill: 'none', stroke: 'currentColor', strokeWidth: 2 }), id }]; break;
       case 'line': items = lineItems(num(p.x1, 0), num(p.y1, 0), num(p.x2, 0), num(p.y2, 0), p, id); break;
       case 'text': items = [{ kind: 'text', x: nat.x + (p.anchor === 'start' ? 0 : p.anchor === 'end' ? nat.w : nat.w / 2), y: nat.y + nat.h / 2, text: String(p.text ?? ''), size: num(p.size, 14), anchor: (p.anchor as 'start' | 'middle' | 'end') ?? 'middle', color: color(p.color), bold: p.bold === true, style: { ...(typeof p.opacity === 'number' && p.opacity !== 1 ? { opacity: p.opacity } : {}), ...(typeof p.rotate === 'number' && p.rotate ? { rotate: { deg: p.rotate, cx: nat.x + nat.w / 2, cy: nat.y + nat.h / 2 } } : {}) } }]; break;
       case 'icon': {
