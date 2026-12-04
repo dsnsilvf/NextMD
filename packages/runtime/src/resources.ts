@@ -27,7 +27,8 @@ export interface ResourceLimits {
 }
 export const DEFAULT_RESOURCE_LIMITS: ResourceLimits = { maxBytes: 10_000_000, timeoutMs: 15_000, maxConcurrent: 6, maxPending: 100, maxEntries: 300, maxPixels: 25_000_000 };
 
-const classOf = (scheme: string): ResourceClass => (scheme === 'http' || scheme === 'https' ? 'external' : scheme === 'attachment' || scheme === 'asset' ? 'attachment' : 'inline');
+/** A scheme-less reference (`/api/x`, `logo.png`) is resolved by the browser against the HOST application's origin, with its cookies: it is network access, not inline data. */
+const classOf = (scheme: string): ResourceClass => (scheme === '' || scheme === 'http' || scheme === 'https' ? 'external' : scheme === 'attachment' || scheme === 'asset' ? 'attachment' : 'inline');
 const MIME_PREFIX: Record<ResourceKind, string> = { image: 'image/', video: 'video/', audio: 'audio/' };
 
 /** external: network URLs (resources.external). attachment: host-resolved (resources.attachment). inline: data: URIs (no access to anything outside the document). */

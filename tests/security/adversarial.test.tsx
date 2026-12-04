@@ -42,6 +42,19 @@ describe('VULN-1: every network-loading component goes through the ResourceManag
   });
 });
 
+describe('VULN-3: scheme-less references are network access to the HOST origin, not inline data', () => {
+  it('@image("/api/logout") / @avatar(src="x.png") / ![](/a.png) need resources.external; locked or un-granted documents never put them in the DOM', () => {
+    const doc = '@image("/api/logout")\n@avatar("A", src="logo.png")\n![m](/steal.png)\n@video("/v.mp4")';
+    for (const cfg of [{ profile: 'untrusted', interactionLock: 'unlocked' }, { profile: 'trusted', interactionLock: 'locked' }, { profile: 'preview' }] as const) {
+      const m = mountDoc(doc, { security: cfg as never, resources: EXT });
+      expect(m.container.querySelectorAll('img,video,audio,source').length, JSON.stringify(cfg)).toBe(0);
+      cleanup();
+    }
+    const ok = mountDoc('@image("/logo.png")', { security: { profile: 'trusted' }, resources: EXT });
+    expect(ok.container.querySelectorAll('img').length).toBe(1);        // the host that trusts the document keeps working documents working
+  });
+});
+
 describe('VULN-2: names looked up in plain objects cannot reach Object.prototype', () => {
   it('animate=constructor / easing="constructor" never become a definition or a CSS/WAAPI value', async () => {
     (Element.prototype as any).animate = function (_f: unknown, o: any) { expect(typeof o.easing).toBe('string'); return { finished: Promise.resolve(), cancel() {} }; };
