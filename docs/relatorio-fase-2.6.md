@@ -1,6 +1,6 @@
 # Relatório final — NextMD Fase 2.6 (Runtime Isolation, Security Architecture & Specification Completion)
 
-**Classificação final: INCOMPLETE (BLOCKED em R24 por decisão de orçamento; R12, R17, R23 parciais). Todo o restante tecnicamente realizável foi implementado e verificado.**
+**Classificação final (aceite final): COMPLETE para o escopo de engenharia verificável, com uma exceção declarada: R23 permanece PARCIAL por limitações externas (memória não comprovadamente limitada no Firefox/WebKit; contagem oficial de tokens exige chave de API).** Verificação com tecnologias assistivas: PENDENTE (externa). Auditoria independente: NÃO realizada (release gate).
 
 Não há afirmação de segurança absoluta. O NextMD reduz e controla superfícies conhecidas, com evidência reproduzível; a fronteira real é a do navegador. Detalhes: `docs/security/isolation.md`, `docs/security/threat-model-2.6.md`, `docs/phase-2.6/adversarial-review.md` (revisão interna, **não** auditoria independente), `docs/phase-2.6/traceability.md`.
 
@@ -57,3 +57,34 @@ R12 (auditoria por componente das props universais), R17 (consumo de orçamento 
 
 ## 13. Git
 Branch `phase-2.6-isolation`; commits pequenos por mudança coerente; nada publicado, nada mesclado; Fase 3.0 não iniciada. Worktree temporário da 2.5 usado só para comparação (fora do repositório).
+
+
+---
+# Aceite final (Phase 2.6 — Final Acceptance and Release Gates)
+
+## A. Classificação da implementação
+COMPLETE no escopo de engenharia verificável; R23 PARCIAL (ver D/G). Matriz: `docs/phase-2.6/traceability.md`.
+
+## B. Resultado do CI (após a última alteração) — `docs/phase-2.6/ci-final.md`
+typecheck OK; vitest 64 arquivos / 692 testes OK; build OK; **check:bundle OK com os novos orçamentos**; audit OK; fuzzers (5 sementes × 1500) OK; mutação 7/7; navegadores na máquina de desenvolvimento e **na imagem oficial Playwright (Ubuntu 24.04)**: Chromium 89/89, Firefox 88+1 ignorado, WebKit 88+1 ignorado. Não executado a partir daqui: workflow GitHub `browsers`.
+
+## C. Prontidão para produção — `docs/phase-2.6/release-readiness.md`
+Implementação: completa. Verificação automatizada: aprovada. Compatibilidade: 3 motores em Linux oficial (sem macOS/Windows/dispositivos). **Experimentação controlada: PRONTO.** **Produção com conteúdo de terceiros: NÃO PRONTO** (auditoria independente, AT manual, soak em Firefox/WebKit nativos, decisão sobre risco do renderer).
+
+## D. Riscos residuais
+Renderer na thread principal pode travar o host no Firefox/WebKit (limites reduzem, não eliminam; o watchdog **não** interrompe thread bloqueada); retenção de memória após destruir iframes no Firefox/WebKit (≈2 MiB/doc no WebKit sem explicação); WebKit local usou bibliotecas de outra distribuição (substituição **real**, não stubs vazios: ICU 74.2 e libxml2 2.9.14 do Ubuntu; ver `browser-verification.md`); contraste do tema escuro não auditado; engano visual dentro da caixa; SSRF em resolvers do host; payload de eventos é dado não confiável.
+
+## E. Verificações externas ainda necessárias
+Auditoria de segurança independente; validação manual com leitores de tela (`a11y-manual-protocol.md`); execução do workflow `browsers` em runners do GitHub e testes em macOS/Windows/iOS/Android; soak de horas em WebKit/Firefox nativos; `benchmarks/tokens-official.ts` com chave autorizada.
+
+## F. Orçamentos de bundle (aprovados e aplicados; ADR-2.6-14)
+host 230,4/240; isolated 13,6/15; guest 170,9/180; worker 87,2/92; agregado não confiável 271,8/285 (= isolated+guest+worker; o host in-realm **não** é carregado); agregado confiável 238,4/248 (host + CSS do renderer); playground JS 645,8/690, CSS 8,1/9 KiB gzip. Os 527 KiB da soma dos tetos individuais não são um cenário (host e guest/Worker são mutuamente exclusivos; página mista informativa = 499,8). Metodologia (frio/quente/cache/sob demanda/dev×produção): `bundle-analysis.md`. Valores históricos preservados no JSON.
+
+## G. Evidências R12, R17, R23, R24
+* **R12:** `tests/universal-props-audit.test.tsx` (componentes × props universais × valores hostis; controle: todas as combinações executadas).
+* **R17:** `inspectStyle().reactive` (dependências reativas + passos/nós consumidos vs limites); `tests/introspect-reactive.test.tsx`.
+* **R23:** `docs/phase-2.6/memory.md` + `benchmarks/results/memory-*.md` (PSS por árvore de processos = direto no total/indireto por documento; CDP no Chromium; controles; ruído); criação/destruição repetidas, suspensão/retomada, múltiplas instâncias, crescimento residual, contagem de iframes/workers. **Pendente:** limite de memória no Firefox/WebKit e tokens oficiais (condições em `memory.md`).
+* **R24:** `benchmarks/bundle-budget.json` (schema 2 + histórico), `scripts/check-bundle.ts`, ADR-2.6-14.
+
+## H. Itens adicionais entregues
+Limites e backpressure do renderer (`docs/security/renderer-limits.md`, ADR-2.6-15); stress de 5000 itens em Node e 3 motores (`benchmarks/results/geometry-stress-*`, compartilhamento de definições de clip); auditoria de acessibilidade automatizada (corrigiu paleta/tokens AA, nomes de formas interativas, anel de foco do combobox/select, exemplos) e protocolo manual; achado do WebKit nativo (indicador de foco em `<select>`) só detectado na imagem oficial.
