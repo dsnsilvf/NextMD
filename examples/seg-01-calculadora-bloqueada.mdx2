@@ -1,0 +1,26 @@
+@permissions
+  state.write -- guarda os números digitados
+  events.local -- executa os botões da calculadora
+
+# Calculadora (bloqueada até autorizar)
+
+Este documento começa **bloqueado**: aparece como prévia estática e nenhum botão faz nada até o host liberar a interação.
+
+@state display = "0"
+@state acc = 0
+@state op = ""
+@state fresh = true
+
+@card
+  @metric("Visor", display)
+  @grid(4)
+    @for d in ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "-", "0", "C", "=", "+"]
+      @button(d, click=[
+        d == "C" ? [display = "0", acc = 0, op = "", fresh = true] : null,
+        d == "0" || d == "1" || d == "2" || d == "3" || d == "4" || d == "5" || d == "6" || d == "7" || d == "8" || d == "9"
+          ? [display = fresh || display == "0" ? d : display + d, fresh = false] : null,
+        d == "+" || d == "-" || d == "×" || d == "÷"
+          ? [acc = number(display), op = d, fresh = true] : null,
+        d == "="
+          ? [display = op == "+" ? acc + number(display) : op == "-" ? acc - number(display) : op == "×" ? acc * number(display) : op == "÷" && number(display) != 0 ? acc / number(display) : display, op = "", fresh = true] : null
+      ], variant=d == "=" ? "primary" : "secondary")

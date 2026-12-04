@@ -1,0 +1,12 @@
+@permissions
+  state.write
+  events.local
+
+# Documento que pode receber um patch
+
+Este documento só usa estado local. Um patch recebido depois pode tentar acrescentar uma capacidade (por exemplo, `emit("pay.now")`). O host reanalisa o patch, invalida autorizações que não cobrem o novo conteúdo e pode rejeitá-lo (`security.patches = "reject-escalation"`).
+
+@state n = 0
+@card(id="box")
+  Contador: **{{ n }}**
+  @button("+1", id="inc", click=n++)

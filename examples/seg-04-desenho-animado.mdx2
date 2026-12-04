@@ -1,0 +1,21 @@
+@permissions
+  animation -- movimenta o desenho
+
+@animation(orbit, duration=3000, repeat=infinite, easing="linear")
+  @keyframe(0%, rotate=0)
+  @keyframe(100%, rotate=360)
+
+@animation(breathe, duration=1600, repeat=infinite, direction=alternate, easing="ease-in-out")
+  @keyframe(0%, scale=0.9, opacity=0.7)
+  @keyframe(100%, scale=1.1, opacity=1)
+
+# Desenho vetorial com keyframes
+
+@row
+  @card(animate=orbit, w=160, h=160)
+    @canvas(160, 160)
+      @circle(80, 80, 60, stroke=gray, fill=none)
+      @circle(140, 80, 10, fill=orange)
+  @card(animate=breathe, w=160, h=160)
+    @canvas(160, 160)
+      @circle(80, 80, 40, fill=gradient("#6366f1", "#ec4899", 45))

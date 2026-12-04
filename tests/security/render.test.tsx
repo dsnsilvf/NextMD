@@ -12,7 +12,13 @@ function assertSafeDom(root: HTMLElement, label = '') {
   const bad: string[] = [];
   root.querySelectorAll('*').forEach((el) => {
     const tag = el.tagName.toLowerCase();
-    if (['script', 'iframe', 'object', 'embed', 'base', 'meta', 'link', 'style', 'frame', 'applet'].includes(tag)) bad.push(`<${tag}>`);
+    if (['script', 'iframe', 'object', 'embed', 'base', 'meta', 'link', 'frame', 'applet'].includes(tag)) bad.push(`<${tag}>`);
+    // The ONLY <style> NextMD ever draws: generated @keyframes (typed numbers, keywords, palette colors) with the renderer's own marker.
+    if (tag === 'style') {
+      const css = el.textContent ?? '';
+      const ok = el.hasAttribute('data-nmd-keyframes') && /^(@keyframes nmd-[\w-]+\{(\d+(\.\d+)?%\{[a-z-]+:[^;{}<>]*(;[a-z-]+:[^;{}<>]*)*\})+\})+$/.test(css) && !/(url\(|@import|expression\(|javascript:|behavior:|-moz-binding|<)/i.test(css);
+      if (!ok) bad.push('<style>');
+    }
     for (const a of Array.from(el.attributes)) {
       const n = a.name.toLowerCase(), v = a.value.trim().toLowerCase().replace(/[\s\u0000-\u001f]/g, '');
       if (n.startsWith('on')) bad.push(`${tag}[${n}]`);

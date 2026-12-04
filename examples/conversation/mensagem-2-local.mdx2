@@ -1,0 +1,6 @@
+@permissions
+  state.write
+# Mensagem 2 — interação local
+@state n = 0
+@button("+1", click=n++)
+Contador: **{{ n }}**

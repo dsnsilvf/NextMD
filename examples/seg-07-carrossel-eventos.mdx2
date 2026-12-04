@@ -1,0 +1,28 @@
+@permissions
+  state.write
+  events.local
+  animation
+
+# Carrossel com gestos e teclado
+
+Deslize para os lados (ou use as setas com o foco aqui) para trocar de slide.
+
+@state idx = 0
+@state total = 3
+
+@card(swipe=idx = event.direction == "left" ? min(idx + 1, total - 1) : event.direction == "right" ? max(idx - 1, 0) : idx, keyDown=idx = event.key == "ArrowRight" ? min(idx + 1, total - 1) : event.key == "ArrowLeft" ? max(idx - 1, 0) : idx)
+  @if idx == 0
+    @card(animate=fade, bg="blue", pad=6)
+      **Slide 1** — Boas-vindas
+  @if idx == 1
+    @card(animate=fade, bg="green", pad=6)
+      **Slide 2** — Recursos
+  @if idx == 2
+    @card(animate=fade, bg="purple", pad=6)
+      **Slide 3** — Fim
+
+@row
+  @button("‹", click=idx = max(idx - 1, 0), disabled=idx == 0)
+  @for i in [0, 1, 2]
+    @button("●", click=idx = i, variant=idx == i ? "primary" : "ghost")
+  @button("›", click=idx = min(idx + 1, total - 1), disabled=idx == total - 1)

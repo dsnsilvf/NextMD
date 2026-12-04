@@ -1,0 +1,21 @@
+@permissions
+  timer -- atualiza o movimento 30 vezes por segundo
+  state.write
+  events.local
+
+@state angle = 0
+@state running = true
+@state speed = 90
+
+# Simulador de movimento (agendador compartilhado)
+
+@timer(fps=30, tick=angle = (angle + speed * event.delta) % 360, enabled=running)
+
+@canvas(260, 180, bg="rgba(120,120,120,.08)")
+  @group(rotate=angle, origin=[130, 90])
+    @rect(80, 60, 100, 60, fill=gradient("#6366f1", "#8b5cf6", 45), radius=10)
+    @text(130, 90, "{{ round(angle) }}°", color=white)
+
+@row
+  @button(running ? "Pausar" : "Retomar", click=running = !running)
+  @slider("Velocidade (°/s)", bind=speed, min=0, max=360)

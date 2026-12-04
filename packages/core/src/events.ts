@@ -81,7 +81,7 @@ export interface SafeEvent {
 /** Keys a document may observe. Letters/digits are reported only when focus is NOT inside a text field (see the renderer). */
 const NAMED_KEYS = new Set(['Enter', 'Escape', 'Tab', 'Backspace', 'Delete', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', ' ', 'Space']);
 const DIRECTIONS = new Set(['left', 'right', 'up', 'down']);
-const num = (v: unknown, lim = 1_000_000): number => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.max(-lim, Math.min(lim, v)) * 100) / 100 : 0);
+const num = (v: unknown, lim = 1_000_000, scale = 100): number => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.max(-lim, Math.min(lim, v)) * scale) / scale : 0);
 const bool = (v: unknown): boolean => v === true;
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
 export function authorizedKey(k: unknown): string {
@@ -108,7 +108,7 @@ export function makeSafeEvent(raw: unknown, fallbackType = 'unknown'): SafeEvent
     value, key: authorizedKey(r.key), repeat: bool(r.repeat),
     shift: bool(r.shift), ctrl: bool(r.ctrl), alt: bool(r.alt), meta: bool(r.meta),
     direction: typeof r.direction === 'string' && DIRECTIONS.has(r.direction) ? r.direction : '',
-    delta: num(r.delta, 60), time: num(r.time, 1e12),
+    delta: num(r.delta, 60, 1e5), time: num(r.time, 1e12),
     animation: str(r.animation, 64).replace(/[^\w.-]/g, ''), permission: str(r.permission, 32).replace(/[^\w.]/g, ''),
   });
 }

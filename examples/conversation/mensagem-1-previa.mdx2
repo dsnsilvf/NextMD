@@ -1,0 +1,4 @@
+# Mensagem 1 — somente prévia
+Documento de um desconhecido: aparece estático, sem interação.
+@state n = 0
+@button("não faz nada", click=n++)

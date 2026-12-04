@@ -4,6 +4,7 @@ import { bundleProject, mapLine, unpackBundle } from '@nextmd/parser';
 import { createNextMD, type HostEvent, type Instance } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
 import { Chat } from './Chat';
+import { DEFAULT_SEC, SecurityLab, type PendingRequest, type SecConfig } from './Security';
 import { Editor } from './Editor';
 import { examples } from './examples';
 import { AstView, Problems, StateInspector } from './Panels';
@@ -11,8 +12,8 @@ import { CapsPanel, EventMonitor, Explorer, PatchPanel, ThemePanel } from './Too
 import { listModules } from './util';
 import type { Symbols } from './language';
 
-type Tab = 'preview' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps';
-const TABS: [Tab, string][] = [['preview', 'Preview'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['patch', 'Patch'], ['caps', 'Capacidades']];
+type Tab = 'preview' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security';
+const TABS: [Tab, string][] = [['preview', 'Preview'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['patch', 'Patch'], ['caps', 'Capacidades']];
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 
@@ -34,6 +35,8 @@ export function App() {
   const [events, setEvents] = useState<HostEvent[]>([]);
   const [autoReply, setAutoReply] = useState(false);
   const autoRef = useRef(autoReply); autoRef.current = autoReply;
+  const [sec, setSec] = useState<SecConfig>(DEFAULT_SEC);
+  const [requests, setRequests] = useState<PendingRequest[]>([]);
 
   useEffect(() => { document.documentElement.classList.toggle('dark', dark); save('nextmd-theme', dark ? 'dark' : 'light'); }, [dark]);
   useEffect(() => { if (!project) save('nextmd-source', source); }, [source, project]);
@@ -49,13 +52,17 @@ export function App() {
   const lastSrc = useRef('');
   const inst = useMemo(() => {
     lastSrc.current = deferred;
+    const events = sec.allowEvents.split(',').map((x) => x.trim()).filter(Boolean);
     const i: Instance = nm.create({
       source: deferred, capabilities: caps, mode: strict ? 'strict' : 'tolerant', restore: prev.current?.getState(),
+      security: sec.profile === 'legacy' ? undefined : { profile: sec.profile, patches: sec.patches, ...(sec.lock !== 'default' ? { interactionLock: sec.lock } : {}) },
+      ...(sec.profile === 'legacy' && !events.length ? {} : { events }),
+      onPermissionRequest: (req, info) => setRequests((x) => [...x, { req, info, at: Date.now() }]),
       onEvent: (e) => { setEvents((x) => [...x.slice(-49), e]); if (autoRef.current) setTimeout(() => i.respond(e.requestId, { data: { ok: true } }), 800); },
     });
     return i;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nm, caps, strict]);
+  }, [nm, caps, strict, sec]);
   useEffect(() => { prev.current = inst; return () => nm.destroy(inst.id); }, [inst, nm]);
   useEffect(() => { if (streamPos === null && lastSrc.current !== deferred) { lastSrc.current = deferred; inst.update(deferred); } }, [inst, deferred, streamPos]);
 
@@ -164,6 +171,7 @@ export function App() {
               {tab === 'theme' ? <ThemePanel inst={shown} source={editorValue} setSource={setEditorValue} /> : null}
               {tab === 'explorer' ? <Explorer registry={nm.registry} onInsert={insert} /> : null}
               {tab === 'events' ? <EventMonitor events={events} inst={shown} clear={() => setEvents([])} autoReply={autoReply} setAutoReply={setAutoReply} /> : null}
+              {tab === 'security' ? <SecurityLab nm={nm} inst={shown} sec={sec} setSec={setSec} requests={requests.filter((r) => r.req.open)} resolve={(r) => setRequests((x) => x.filter((y) => y !== r))} preview={<NextMDView runtime={shown.runtime} />} /> : null}
               {tab === 'patch' ? <PatchPanel inst={inst} source={fullText} /> : null}
               {tab === 'caps' ? <CapsPanel nm={nm} caps={resolved} setCaps={setCapsX} /> : null}
             </div>

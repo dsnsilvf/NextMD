@@ -1,0 +1,6 @@
+@permissions
+  events.external: "poll.vote" -- registra seu voto
+# Mensagem 3 — enquete (autor confiável)
+@state vote = idle()
+@button("Votar sim", click=emit("poll.vote", { choice: "sim" }, "vote"))
+@caption("Voto: " + vote.status)
