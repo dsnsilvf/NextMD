@@ -145,3 +145,46 @@ export function registerDefaultCapabilities(broker: CapabilityBroker, resources:
     handler: (ctx, p, signal) => resources.get(ctx.instanceId, p.url, p.kind, signal),
   });
 }
+
+/** Host-wide budget of simultaneously LIVE isolated documents. The least recently visible one is evicted (terminated, back to its static preview) when the budget is exceeded. */
+export class LiveBudget {
+  private live = new Map<object, { evict: () => void; at: number; visible: () => boolean }>();
+  constructor(readonly max = 8) {}
+  get size() { return this.live.size; }
+  acquire(key: object, h: { evict: () => void; visible: () => boolean }) {
+    this.live.set(key, { ...h, at: Date.now() });
+    while (this.live.size > this.max) {
+      const victims = [...this.live.entries()].filter(([k]) => k !== key).sort((a, b) => Number(a[1].visible()) - Number(b[1].visible()) || a[1].at - b[1].at);
+      const v = victims[0]; if (!v) break; this.live.delete(v[0]); v[1].evict();
+    }
+  }
+  touch(key: object) { const e = this.live.get(key); if (e) e.at = Date.now(); }
+  release(key: object) { this.live.delete(key); }
+}
+export interface LazyOptions extends IsolatedOptions { budget?: LiveBudget; rootMargin?: string; /** Static text shown while the document is not live. */ preview?: string; autoSuspend?: boolean }
+export interface LazyView { readonly state: 'preview' | 'live' | 'suspended' | 'destroyed'; readonly view: IsolatedView | undefined; destroy(): void }
+/** Mounts the sandbox only when the placeholder approaches the viewport; suspends it when it leaves; destroys the iframe on eviction or destroy(). */
+export function createLazyIsolatedView(o: LazyOptions): LazyView {
+  const holder = document.createElement('div');
+  Object.assign(holder.style, { width: `${o.config.surface.width}px`, maxWidth: '100%', minHeight: `${Math.min(o.config.surface.height, 120)}px`, contain: 'content' });
+  holder.setAttribute('data-nmd-preview', '');
+  holder.textContent = o.preview ?? '';
+  o.container.appendChild(holder);
+  let state: LazyView['state'] = 'preview', view: IsolatedView | undefined, visible = false;
+  const key = {};
+  const mount = () => {
+    if (state === 'destroyed' || view) return;
+    holder.textContent = '';
+    view = createIsolatedView({ ...o, container: holder, onTerminated: (r) => { view = undefined; o.budget?.release(key); if (state !== 'destroyed') { state = 'preview'; holder.textContent = o.preview ?? ''; } o.onTerminated?.(r); } });
+    state = 'live'; o.budget?.acquire(key, { evict: () => view?.terminate('evicted'), visible: () => visible });
+  };
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => {
+    for (const e of es) {
+      visible = e.isIntersecting;
+      if (visible) { if (!view) mount(); else if (view.state === 'suspended') { view.resume(); state = 'live'; } o.budget?.touch(key); }
+      else if (view && o.autoSuspend !== false && (view.state === 'active' || view.state === 'locked')) { view.suspend(); state = 'suspended'; }
+    }
+  }, { rootMargin: o.rootMargin ?? '200px' }) : undefined;
+  if (io) io.observe(holder); else mount();
+  return { get state() { return state; }, get view() { return view; }, destroy() { if (state === 'destroyed') return; const v = view; state = 'destroyed'; io?.disconnect(); o.budget?.release(key); v?.terminate('destroyed'); holder.remove(); } };
+}

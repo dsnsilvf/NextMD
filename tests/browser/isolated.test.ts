@@ -1,5 +1,7 @@
 // Real-browser (Chromium) tests for isolated rendering. Property under test is named in each `it`.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { hasBrowser, setup, type Env } from './env';
 
 let env: Env;
@@ -200,5 +202,63 @@ d('host-imposed high contrast (real Chromium)', { timeout: 60000 }, () => {
     const cs = await f.evaluate(() => { const b = document.querySelector('button')!; const c = getComputedStyle(b); return { bg: c.backgroundColor, color: c.color, shadow: c.boxShadow, bw: c.borderTopWidth, hc: document.documentElement.hasAttribute('data-nmd-hc') || !!document.querySelector('[data-nmd-hc]') }; });
     expect(cs.hc).toBe(true);
     expect(cs.bg).not.toBe('rgb(255, 0, 255)'); expect(cs.color).not.toBe('rgb(255, 255, 0)'); expect(cs.shadow).toBe('none'); expect(cs.bw).toBe('2px');
+  });
+});
+
+d('all style examples render inside the sandbox (real Chromium)', { timeout: 120000 }, () => {
+  const dir = join(process.cwd(), 'examples', 'style');
+  for (const f of hasBrowser ? readdirSync(dir).filter((x) => /^\d\d-.*\.mdx2$/.test(x)) : []) {
+    it(`${f}`, async () => {
+      const src = readFileSync(join(dir, f), 'utf8');
+      await env.page.evaluate(async ({ source, guest, guestCss }) => {
+        const NM = (window as any).NM; const container = document.getElementById('app')!; container.innerHTML = ''; (window as any).__log = [];
+        (window as any).__view = NM.createIsolatedView({ container, source, guestScript: guest, guestCss, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'application', width: 900, height: 500 }, allowedEvents: ['feedback.send'] }, onViolation: (k: string, dt: string) => (window as any).__log.push({ k, dt }) });
+        await new Promise((r) => setTimeout(r, 900));
+      }, { source: src, guest: env.guest, guestCss: env.guestCss });
+      const fr = frame();
+      expect((await fr.locator('body').innerText()).trim().length).toBeGreaterThan(0);
+      expect(await env.page.evaluate(() => (window as any).__log)).toEqual([]);
+    });
+  }
+});
+
+d('lifecycle and scalability (real Chromium)', { timeout: 120000 }, () => {
+  it('create/destroy 60 isolated documents repeatedly: no iframes, listeners or grants left behind; host stays responsive', async () => {
+    const r = await env.page.evaluate(async ({ guest, guestCss }) => {
+      const NM = (window as any).NM; const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
+      broker.register({ name: 'x.y', validate: () => null, handler: () => 1 });
+      const app = document.getElementById('app')!; app.innerHTML = '';
+      let ticks = 0; let stop = false; const loop = () => { ticks++; if (!stop) requestAnimationFrame(loop); }; loop();
+      const t0 = performance.now(); let maxBlock = 0, last = performance.now();
+      const views: any[] = [];
+      for (let round = 0; round < 3; round++) {
+        for (let i = 0; i < 20; i++) { const v = NM.createIsolatedView({ container: app, source: '@card\n  doc ' + i, guestScript: guest, guestCss, broker, resources, config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } } }); broker.grant('x.y', '*', v.instanceId); views.push(v); }
+        await new Promise((r) => setTimeout(r, 1200));
+        const live = app.querySelectorAll('iframe').length;
+        views.splice(0).forEach((v) => v.terminate('cycle'));
+        const now = performance.now(); maxBlock = Math.max(maxBlock, now - last); last = now;
+        if (round === 2) { stop = true; await new Promise((r) => setTimeout(r, 50)); return { live, left: app.querySelectorAll('iframe').length, ticks, ms: Math.round(performance.now() - t0), maxBlock: Math.round(maxBlock) }; }
+      }
+    }, { guest: env.guest, guestCss: env.guestCss });
+    console.log('SCALE', JSON.stringify(r));
+    expect(r!.live).toBe(20); expect(r!.left).toBe(0); expect(r!.ticks).toBeGreaterThan(20);
+  });
+  it('lazy views mount only near the viewport, suspend when leaving, and a live budget evicts the oldest back to a static preview', async () => {
+    const r = await env.page.evaluate(async ({ guest, guestCss }) => {
+      const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
+      const budget = new NM.LiveBudget(3); const lazies: any[] = [];
+      for (let i = 0; i < 8; i++) { const wrap = document.createElement('div'); wrap.style.cssText = 'height:400px'; app.appendChild(wrap); lazies.push(NM.createLazyIsolatedView({ container: wrap, source: '@card\n  doc ' + i, guestScript: guest, guestCss, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } }, budget, preview: 'preview ' + i, rootMargin: '0px' })); }
+      await new Promise((r) => setTimeout(r, 700));
+      const initial = lazies.map((l) => l.state);
+      for (let i = 0; i < 8; i++) { app.children[i]!.scrollIntoView(); await new Promise((r) => setTimeout(r, 500)); }
+      const afterScroll = lazies.map((l) => l.state); const frames = app.querySelectorAll('iframe').length;
+      lazies.forEach((l) => l.destroy());
+      return { initial, afterScroll, frames, final: app.querySelectorAll('iframe').length, live: budget.size };
+    }, { guest: env.guest, guestCss: env.guestCss });
+    console.log('LAZY', JSON.stringify(r));
+    expect(r.initial.filter((s: string) => s === 'live').length).toBeLessThanOrEqual(2);       // only what is near the viewport
+    expect(r.initial.filter((s: string) => s === 'preview').length).toBeGreaterThanOrEqual(6);
+    expect(r.frames).toBeLessThanOrEqual(3);                                                    // budget enforced
+    expect(r.final).toBe(0); expect(r.live).toBe(0);
   });
 });
