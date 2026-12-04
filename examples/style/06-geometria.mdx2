@@ -1,0 +1,7 @@
+@state raio = 30
+@canvas(300, 120)
+  @star(50, 60, raio, points=5, fill=gold)
+  @ngon(130, 60, 28, sides=6, fill=teal)
+  @sector(210, 60, 30, sweep=240, fill=crimson)
+  @ring(270, 60, 28, inner=14, sweep=300, fill=indigo)
+@slider(raio, min=10, max=40)

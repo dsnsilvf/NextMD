@@ -1,0 +1,14 @@
+@state tela = "inicio"
+@shell
+  @header
+    # Meu app
+  @sidebar
+    @navigation
+      @navitem("Início", onClick=tela = "inicio")
+      @navitem("Sobre", onClick=tela = "sobre")
+  @main
+    @outlet(tela)
+      @page(inicio)
+        Bem-vindo
+      @page(sobre)
+        Sobre o app

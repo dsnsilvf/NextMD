@@ -1,0 +1,10 @@
+@style(alerta)
+  bg = #fee2e2
+  color = #991b1b
+  radius = 8
+  padding = 12
+  @hover
+    bg = #fecaca
+
+@card(style=alerta)
+  Algo precisa de atenção
