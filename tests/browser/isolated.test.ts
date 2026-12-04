@@ -267,4 +267,27 @@ d(`lifecycle and scalability (real ${ENGINE})`, { timeout: 120000 }, () => {
     expect(r.frames).toBeLessThanOrEqual(3);                                                    // budget enforced
     expect(r.final).toBe(0); expect(r.live).toBe(0);
   });
+  it('reference messaging integration: host chrome is outside the iframe; events are denied until the host button unlocks; only allowlisted names reach the app', async () => {
+    const doc = '@permissions\n  events.external: "order.create", "evil.other"\n@button("Buy", onClick=emit("order.create", {n: 1}))\n@button("Evil", onClick=emit("evil.other", {n: 2}))\n';
+    await env.page.evaluate(async ({ doc, guest, guestCss, worker }) => {
+      const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = ''; (window as any).__actions = [];
+      (window as any).__surface = NM.createMessagingSurface({ container: app, assets: { guestScript: guest, guestCss, workerScript: worker }, allowedEvents: ['order.create'], onAction: (a: any) => (window as any).__actions.push(a), onReport: () => {} });
+      (window as any).__surface.add({ id: 'm1', author: 'alice', time: '12:00', source: doc, width: 300, height: 120 });
+      await new Promise((r) => setTimeout(r, 1500));
+    }, { doc, guest: env.guest, guestCss: env.guestCss, worker: env.worker });
+    // host chrome lives in the host document, not inside the iframe
+    expect(await env.page.locator('article[data-message=m1] > header strong').innerText()).toBe('alice');
+    expect(await env.page.locator('article[data-message=m1] iframe header, article[data-message=m1] iframe strong').count()).toBe(0);
+    const f = frame(); await f.locator('button', { hasText: 'Buy' }).click({ force: true, timeout: 3000 });
+    await new Promise((r) => setTimeout(r, 400));
+    expect(await env.page.evaluate(() => (window as any).__actions.length)).toBe(0);            // negative control: locked => nothing reaches the app
+    await env.page.locator('[data-host-unlock]').click();                                       // trusted user gesture on HOST UI
+    await f.locator('button', { hasText: 'Buy' }).click(); await f.locator('button', { hasText: 'Evil' }).click();
+    await new Promise((r) => setTimeout(r, 600));
+    const acts = await env.page.evaluate(() => (window as any).__actions);
+    expect(acts.map((a: any) => a.name)).toEqual(['order.create']);                              // positive control + allowlist: Evil never arrives
+    expect(acts[0].messageId).toBe('m1');
+    await env.page.evaluate(() => (window as any).__surface.destroy());
+    expect(await env.page.locator('iframe').count()).toBe(0);
+  });
 });
