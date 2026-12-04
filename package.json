@@ -20,7 +20,7 @@
     "nextmd": "tsx packages/cli/src/bin.ts",
     "fuzz": "FUZZ_RUNS=2000 vitest run tests/fuzz",
     "audit:deps": "npm audit --omit=dev --audit-level=high",
-    "check:bundle": "tsx scripts/check-bundle.ts",
+    "check:bundle": "tsx scripts/check-bundle.ts --write",
     "bench:streaming": "tsx benchmarks/streaming.ts run",
     "ci": "npm run typecheck && npm test && npm run build && npm run check:bundle",
     "build:guest": "tsx scripts/build-guest.ts apps/playground/src/guest.generated.js",

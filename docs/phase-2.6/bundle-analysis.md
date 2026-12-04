@@ -44,3 +44,27 @@ O orçamento antigo (361 411 B JS) media o playground de 2.5, que só tinha o mo
 | Playground completo (todos os modos + app) | 690 JS / 9 CSS | 658 / 8,3 |
 
 Margem ≈ 5 % sobre o medido, igual à política atual. `npm run check:bundle` contra o orçamento **antigo** falha (+82 % JS) por motivo conhecido e documentado acima; a decisão de adotar os novos orçamentos é do mantenedor.
+
+---
+# Approved budgets and measurement methodology (final)
+
+Enforced by `npm run check:bundle` (`scripts/check-bundle.ts`, hard limits, no growth tolerance). Latest measurement: `benchmarks/results/bundle-budget-check.md`. Historical values are kept in `benchmarks/bundle-budget.json` → `history`.
+
+## How aggregates are computed (why 527 ≠ 285)
+Unit = gzip, KiB = 1024 B. The four module limits (240 + 15 + 180 + 92 = **527**) are *ceilings per module*, not a scenario. A page never loads all four for one scenario:
+
+| Scenario | Loaded | Not loaded | Measured | Aggregate limit |
+|---|---|---|---:|---:|
+| Untrusted third-party (isolated) | isolated entrypoint (host side) + guest (JS+CSS, lazy, once) + Worker (lazy, once, created inside the iframe) | **host in-realm bundle** (parser/runtime/renderer run only inside the sandbox) | 269.8 | **285** = 15 + 180 + 92 − 2 (aggregate is a slightly tighter cap than the sum of its parts) |
+| Trusted / static (in-realm) | host (+ compiled renderer CSS) | isolated, guest, Worker | 237.8 | **248** = 240 + ~8 CSS |
+| Mixed page (both modes) | all four | — | 499.8 | not budgeted (informational; < 527) |
+
+**Mutually exclusive:** host in-realm ⟷ {guest, Worker} for a given document. **Shared dependencies:** none can be shared across the isolation boundary (guest and Worker run in an opaque origin with no network, `connect-src 'none'`), so React/renderer/markdown-it exist in host and guest, and parser/runtime/core/components in host and Worker; this duplication is the price of the boundary and is *only* paid by pages that use both modes. The Worker is an inline blob created by the guest, so it costs no extra request.
+
+## Cold, warm, cache, initial vs on-demand
+* **Cold load (empty cache):** untrusted page = isolated entrypoint (13.2 initial) + on first document guest 169.7 + Worker 86.9 (on demand). Trusted page = host 237.8 initial.
+* **Warm load (cached):** guest and Worker are static assets delivered as strings to the host (`guestScript`, `workerScript`); a host serving them with long-lived cache headers pays 0 transfer, but **each new iframe still parses the guest and spawns a Worker** (CPU/memory per instance, measured in `benchmarks/results/isolated-modes-*`, not a transfer cost). Transfer sizes with brotli are 11–15 % smaller than gzip (reported by check-bundle).
+* **Effective aggregate cost** for N documents on one page: 1 × (isolated + guest + Worker) bytes; the per-document cost is runtime, not bytes.
+* **Dev-only vs shipped:** shipped library units = host, isolated, guest, worker. **Playground-only** (never distributed): App/Editor/Labs/Security/Chat/Panels, the example catalogue, Monaco-like editor glue, and the guest+Worker embedded a second time as `?raw` strings (≈ 255 KiB gz of the 643 KiB playground JS), plus the dev-only `dist-lab`. Tests, benchmarks and `__testRawPost` are not in any shipped unit.
+
+Budget file updated with the approved limits (ADR-2.6-14). Measured values: host 229.9, isolated 13.2, guest 169.7, worker 86.9, untrusted 269.8, trusted 237.8, playground JS 643.4 / CSS 8.1 — all within limits.
