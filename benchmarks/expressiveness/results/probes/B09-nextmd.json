@@ -1,0 +1,80 @@
+{
+ "desktop": {
+  "text": "Theme light dark Warm paper A deliberately non-default identity Everything here comes from tokens and named styles. Primary Ghost Disabled",
+  "elements": 23,
+  "interactive": 5,
+  "svgs": 0,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:rgb(217, 119, 6)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(254, 243, 199)",
+   "rgb(255, 251, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(69, 26, 3)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/500",
+   "14px/600",
+   "14px/700",
+   "15px/400"
+  ],
+  "loadMs": 1548,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Theme light dark Warm paper A deliberately non-default identity Everything here comes from tokens and named styles. Primary Ghost Disabled",
+  "elements": 23,
+  "interactive": 5,
+  "svgs": 0,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:rgb(217, 119, 6)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(254, 243, 199)",
+   "rgb(255, 251, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(69, 26, 3)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/500",
+   "14px/600",
+   "14px/700",
+   "15px/400"
+  ],
+  "loadMs": 1543,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Theme light dark Warm paper A deliberately non-default identity Everything here comes from tokens and named styles. Primary Ghost Disabled",
+  "elements": 23,
+  "interactive": 5,
+  "svgs": 0,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:rgb(217, 119, 6)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(254, 243, 199)",
+   "rgb(255, 251, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(69, 26, 3)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/500",
+   "14px/600",
+   "14px/700",
+   "15px/400"
+  ],
+  "loadMs": 1561,
+  "diagnostics": "[[]]"
+ }
+}

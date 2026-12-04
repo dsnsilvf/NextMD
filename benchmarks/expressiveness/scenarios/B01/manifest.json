@@ -1,0 +1,4 @@
+{ "id": "B01", "title": "Financial card", "category": "small component",
+  "design": { "pageBg": "#f3f4f6", "cardW": 360, "cardBg": "#ffffff", "cardBorder": "#e5e7eb", "radius": 16, "pad": 24, "shadow": "sm", "font": "system sans-serif", "title": "14px #6b7280", "value": "32px bold #111827", "iconChip": "40px circle #eef2ff, icon #4f46e5 20px", "growth": "pill 12px #15803d on #dcfce7", "note": "13px #6b7280" },
+  "requiredText": ["Total revenue", "$48,250", "+12.8%", "vs last month"], "minSvgs": 1, "interactive": 0,
+  "responsive": "card is min(360px, 100% - 48px), centered horizontally at every viewport" }

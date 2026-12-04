@@ -1,0 +1,104 @@
+{
+ "desktop": {
+  "text": "Nexus Analytics Dashboard Customers Reports Billing Settings Overview AL Ana Lima TOTAL REVENUE $48,250 ▲ +12.8% CUSTOMERS 2,845 ▲ +8.2% CONVERSION 4.82% ▲ +1.4% ACTIVE SESSIONS 1,024 ▲ +18.6% Revenue (k$) 0 25 50 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 123,
+  "interactive": 5,
+  "svgs": 1,
+  "scrollW": 1440,
+  "scrollH": 1101,
+  "colors": [
+   "bg:color(srgb 0.120235 0.150196 0.228549)",
+   "bg:oklab(0.585387 0.0253055 -0.202469 / 0.15)",
+   "bg:rgb(11, 16, 32)",
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(148, 163, 184)",
+   "rgb(21, 128, 61)",
+   "rgb(229, 231, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(99, 102, 241)"
+  ],
+  "fonts": [
+   "10px/400",
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "12px/500",
+   "14px/400",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600",
+   "24px/600"
+  ],
+  "loadMs": 1549,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Nexus Analytics Dashboard Customers Reports Billing Settings Overview AL Ana Lima TOTAL REVENUE $48,250 ▲ +12.8% CUSTOMERS 2,845 ▲ +8.2% CONVERSION 4.82% ▲ +1.4% ACTIVE SESSIONS 1,024 ▲ +18.6% Revenue (k$) 0 25 50 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 123,
+  "interactive": 5,
+  "svgs": 1,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:color(srgb 0.120235 0.150196 0.228549)",
+   "bg:oklab(0.585387 0.0253055 -0.202469 / 0.15)",
+   "bg:rgb(11, 16, 32)",
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(148, 163, 184)",
+   "rgb(21, 128, 61)",
+   "rgb(229, 231, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(99, 102, 241)"
+  ],
+  "fonts": [
+   "10px/400",
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "12px/500",
+   "14px/400",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600",
+   "24px/600"
+  ],
+  "loadMs": 1540,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Nexus Analytics Dashboard Customers Reports Billing Settings Overview AL Ana Lima TOTAL REVENUE $48,250 ▲ +12.8% CUSTOMERS 2,845 ▲ +8.2% CONVERSION 4.82% ▲ +1.4% ACTIVE SESSIONS 1,024 ▲ +18.6% Revenue (k$) 0 25 50 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 123,
+  "interactive": 5,
+  "svgs": 1,
+  "scrollW": 390,
+  "scrollH": 1470,
+  "colors": [
+   "bg:color(srgb 0.120235 0.150196 0.228549)",
+   "bg:oklab(0.585387 0.0253055 -0.202469 / 0.15)",
+   "bg:rgb(11, 16, 32)",
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(148, 163, 184)",
+   "rgb(21, 128, 61)",
+   "rgb(229, 231, 235)",
+   "rgb(255, 255, 255)",
+   "rgb(99, 102, 241)"
+  ],
+  "fonts": [
+   "10px/400",
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "12px/500",
+   "14px/400",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600",
+   "24px/600"
+  ],
+  "loadMs": 1541,
+  "diagnostics": "[[]]"
+ }
+}

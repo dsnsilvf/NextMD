@@ -1,0 +1,80 @@
+{
+ "desktop": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 23,
+  "interactive": 7,
+  "svgs": 1,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "13px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18px/700",
+   "24px/700"
+  ],
+  "loadMs": 321
+ },
+ "tablet": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 23,
+  "interactive": 7,
+  "svgs": 1,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "13px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18px/700",
+   "24px/700"
+  ],
+  "loadMs": 325
+ },
+ "mobile": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 23,
+  "interactive": 7,
+  "svgs": 1,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "13px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18px/700",
+   "24px/700"
+  ],
+  "loadMs": 290
+ }
+}

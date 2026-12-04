@@ -1,0 +1,103 @@
+{
+ "desktop": {
+  "text": "Nexus Analytics Dashboard Customers Reports Billing Settings Overview AL Ana Lima Total revenue $48,250 ▲ +12.8% Customers 2,845 ▲ +8.2% Conversion 4.82% ▲ +1.4% Active sessions 1,024 ▲ +18.6% Revenue (k$) Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 119,
+  "interactive": 5,
+  "svgs": 11,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(20, 53, 31)",
+   "bg:rgb(27, 37, 71)",
+   "bg:rgb(58, 44, 12)",
+   "bg:rgb(59, 20, 20)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(108, 117, 125)",
+   "rgb(229, 231, 235)",
+   "rgb(239, 68, 68)",
+   "rgb(245, 158, 11)",
+   "rgb(255, 255, 255)",
+   "rgb(34, 197, 94)"
+  ],
+  "fonts": [
+   "10.5px/700",
+   "11px/400",
+   "12.25px/600",
+   "12px/700",
+   "14px/400",
+   "14px/500",
+   "16px/500",
+   "16px/700",
+   "20px/500",
+   "28px/700"
+  ],
+  "loadMs": 316
+ },
+ "tablet": {
+  "text": "Overview AL Ana Lima Total revenue $48,250 ▲ +12.8% Customers 2,845 ▲ +8.2% Conversion 4.82% ▲ +1.4% Active sessions 1,024 ▲ +18.6% Revenue (k$) Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 98,
+  "interactive": 0,
+  "svgs": 5,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(20, 53, 31)",
+   "bg:rgb(58, 44, 12)",
+   "bg:rgb(59, 20, 20)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(108, 117, 125)",
+   "rgb(229, 231, 235)",
+   "rgb(239, 68, 68)",
+   "rgb(245, 158, 11)",
+   "rgb(255, 255, 255)",
+   "rgb(34, 197, 94)"
+  ],
+  "fonts": [
+   "10.5px/700",
+   "11px/400",
+   "12.25px/600",
+   "12px/700",
+   "14px/400",
+   "14px/500",
+   "16px/500",
+   "20px/500",
+   "25.408px/700"
+  ],
+  "loadMs": 293
+ },
+ "mobile": {
+  "text": "Overview AL Ana Lima Total revenue $48,250 ▲ +12.8% Customers 2,845 ▲ +8.2% Conversion 4.82% ▲ +1.4% Active sessions 1,024 ▲ +18.6% Revenue (k$) Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Recent transactions ID Customer Amount Status #TX-1041 Olivia Martin $1,999.00 Paid #TX-1040 Jackson Lee $39.00 Pending #TX-1039 Isabella Nguyen $299.00 Paid #TX-1038 William Kim $99.00 Failed #TX-1037 Sofia Davis $450.00 Paid #TX-1036 Noah Patel $120.00 Pending",
+  "elements": 98,
+  "interactive": 0,
+  "svgs": 5,
+  "scrollW": 390,
+  "scrollH": 1363,
+  "colors": [
+   "bg:rgb(18, 26, 47)",
+   "bg:rgb(20, 53, 31)",
+   "bg:rgb(58, 44, 12)",
+   "bg:rgb(59, 20, 20)",
+   "bg:rgb(99, 102, 241)",
+   "rgb(108, 117, 125)",
+   "rgb(229, 231, 235)",
+   "rgb(239, 68, 68)",
+   "rgb(245, 158, 11)",
+   "rgb(255, 255, 255)",
+   "rgb(34, 197, 94)"
+  ],
+  "fonts": [
+   "10.5px/700",
+   "11px/400",
+   "12.25px/600",
+   "12px/700",
+   "14px/400",
+   "14px/500",
+   "16px/500",
+   "20px/500",
+   "23.14px/700"
+  ],
+  "loadMs": 293
+ }
+}

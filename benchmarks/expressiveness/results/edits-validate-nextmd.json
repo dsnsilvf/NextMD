@@ -1,0 +1,17 @@
+{
+ "E1": {
+  "diagnostics": "[[]]",
+  "contentOk": true,
+  "elements": 123
+ },
+ "E2": {
+  "diagnostics": "[[]]",
+  "contentOk": true,
+  "elements": 129
+ },
+ "E3": {
+  "diagnostics": "[[]]",
+  "contentOk": true,
+  "elements": 122
+ }
+}

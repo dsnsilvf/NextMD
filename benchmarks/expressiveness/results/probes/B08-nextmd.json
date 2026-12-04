@@ -1,0 +1,50 @@
+{
+ "desktop": {
+  "text": "Geometry",
+  "elements": 17,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "rgb(23, 32, 51)"
+  ],
+  "fonts": [
+   "14px/700"
+  ],
+  "loadMs": 1547,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Geometry",
+  "elements": 17,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "rgb(23, 32, 51)"
+  ],
+  "fonts": [
+   "14px/700"
+  ],
+  "loadMs": 1543,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Geometry",
+  "elements": 17,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "rgb(23, 32, 51)"
+  ],
+  "fonts": [
+   "14px/700"
+  ],
+  "loadMs": 1539,
+  "diagnostics": "[[]]"
+ }
+}

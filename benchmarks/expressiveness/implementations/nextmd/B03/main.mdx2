@@ -1,0 +1,62 @@
+@theme(nexus)
+  primary: "#6366f1"
+  background: "#0b1020"
+  surface: "#121a2f"
+  text: "#e5e7eb"
+  muted: "#94a3b8"
+  border: "#1f2a44"
+  @style(panel)
+    bg: "#121a2f"
+    border: "#1f2a44"
+    rounded: 12
+    fg: "#e5e7eb"
+@useTheme("nexus")
+@state page = "dashboard"
+@shell
+  @sidebar(w=220, bg="#121a2f", fg="#e5e7eb")
+    @heading("Nexus Analytics", level=3, fs=16)
+    @navigation
+      @navitem("Dashboard", icon="home", active=true)
+      @navitem("Customers", icon="user")
+      @navitem("Reports", icon="chart")
+      @navitem("Billing", icon="database")
+      @navitem("Settings", icon="settings")
+  @main(bg="#0b1020", fg="#e5e7eb", pad=6)
+    @header(bg="#121a2f", fg="#e5e7eb")
+      @row(justify=between, items=center)
+        @heading("Overview", level=2, fs=18)
+        @row(gap=2, items=center)
+          @avatar("Ana Lima", 32)
+          @caption("Ana Lima")
+    @grid(cols=surface.width < 600 ? 1 : surface.width < 1100 ? 2 : 4, gap=4)
+      @card(style=panel)
+        @metric("Total revenue", "$48,250", trend="+12.8%")
+      @card(style=panel)
+        @metric("Customers", "2,845", trend="+8.2%")
+      @card(style=panel)
+        @metric("Conversion", "4.82%", trend="+1.4%")
+      @card(style=panel)
+        @metric("Active sessions", "1,024", trend="+18.6%")
+    @card("Revenue (k$)", style=panel)
+      @chart.area(height=200)
+        Jan: 18
+        Feb: 22
+        Mar: 21
+        Apr: 27
+        May: 31
+        Jun: 29
+        Jul: 35
+        Aug: 38
+        Sep: 36
+        Oct: 42
+        Nov: 45
+        Dec: 48
+    @card("Recent transactions", style=panel)
+      @table(striped=false)
+        ID | Customer | Amount | Status
+        #TX-1041 | Olivia Martin | $1,999.00 | Paid
+        #TX-1040 | Jackson Lee | $39.00 | Pending
+        #TX-1039 | Isabella Nguyen | $299.00 | Paid
+        #TX-1038 | William Kim | $99.00 | Failed
+        #TX-1037 | Sofia Davis | $450.00 | Paid
+        #TX-1036 | Noah Patel | $120.00 | Pending

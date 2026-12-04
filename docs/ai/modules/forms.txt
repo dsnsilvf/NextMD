@@ -1,0 +1,9 @@
+# Module: forms
+Fields: @input @textarea @select(options=[..]) @checkbox @radio @switch @slider @rating @combobox @multiselect @datepicker; common: label bind change placeholder disabled readonly required error helperText. `@form(submit=, valid=, loading=, submitText=)` blocks submit unless valid. Validation = expressions.
+```mdx2
+@state name = ""
+@state plan = "Free"
+@form(submit=name = "", valid=len(name) > 1, submitText="Save")
+  @input("Name", bind=name, required=true, error=len(name) == 1 ? "Too short" : "")
+  @select("Plan", bind=plan, options=["Free", "Pro"])
+```

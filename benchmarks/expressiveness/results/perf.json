@@ -1,0 +1,484 @@
+{
+ "machine": {
+  "node": "v26.13.1",
+  "note": "single machine, Chromium headless, no CPU throttling; numbers are relative evidence, not absolutes"
+ },
+ "nodePipeline": {
+  "B01": {
+   "parseMs": {
+    "n": 30,
+    "median": 0.15,
+    "p90": 0.18,
+    "min": 0.13,
+    "max": 0.19,
+    "sd": 0.02
+   },
+   "note": "parse only; compile/resolve are exercised in the browser rounds (the Worker runs them)"
+  },
+  "B02": {
+   "parseMs": {
+    "n": 30,
+    "median": 0.12,
+    "p90": 0.29,
+    "min": 0.1,
+    "max": 1.19,
+    "sd": 0.2
+   },
+   "note": "parse only; compile/resolve are exercised in the browser rounds (the Worker runs them)"
+  },
+  "B03": {
+   "parseMs": {
+    "n": 30,
+    "median": 0.27,
+    "p90": 0.31,
+    "min": 0.21,
+    "max": 0.42,
+    "sd": 0.04
+   },
+   "note": "parse only; compile/resolve are exercised in the browser rounds (the Worker runs them)"
+  }
+ },
+ "browser": {
+  "B01": {
+   "html-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 17,
+     "p90": 29.9,
+     "min": 15.9,
+     "max": 29.9,
+     "sd": 4.12
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 28,
+     "p90": 40,
+     "min": 20,
+     "max": 40,
+     "sd": 5.66
+    },
+    "domNodes": 17
+   },
+   "tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 22.5,
+     "p90": 38.3,
+     "min": 16.2,
+     "max": 38.3,
+     "sd": 7.8
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 32,
+     "p90": 44,
+     "min": 20,
+     "max": 44,
+     "sd": 6.65
+    },
+    "domNodes": 17
+   },
+   "bootstrap": {
+    "loadMs": {
+     "n": 9,
+     "median": 24.9,
+     "p90": 40.1,
+     "min": 21.4,
+     "max": 40.1,
+     "sd": 6.29
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 40,
+     "p90": 44,
+     "min": 28,
+     "max": 44,
+     "sd": 6.56
+    },
+    "domNodes": 18
+   },
+   "react-tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 53.6,
+     "p90": 94.4,
+     "min": 52,
+     "max": 94.4,
+     "sd": 13.21
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 64,
+     "p90": 104,
+     "min": 60,
+     "max": 104,
+     "sd": 13.17
+    },
+    "domNodes": 20
+   },
+   "react-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 58.3,
+     "p90": 88,
+     "min": 52.8,
+     "max": 88,
+     "sd": 11.96
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 72,
+     "p90": 92,
+     "min": 56,
+     "max": 92,
+     "sd": 10.83
+    },
+    "domNodes": 20
+   },
+   "nextmdIsolated": {
+    "note": "wall clock from createIsolatedView() until the guest reported `ready` (iframe + guest script + Worker boot; first document render follows within the same task chain and is not separately observable from the opaque-origin host)",
+    "timeToReadyMs": {
+     "n": 9,
+     "median": 102.1,
+     "p90": 117.1,
+     "min": 88.9,
+     "max": 117.1,
+     "sd": 7.59
+    }
+   }
+  },
+  "B02": {
+   "html-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 28.5,
+     "p90": 35.9,
+     "min": 21.5,
+     "max": 35.9,
+     "sd": 3.99
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 36,
+     "p90": 48,
+     "min": 28,
+     "max": 48,
+     "sd": 5.33
+    },
+    "domNodes": 30
+   },
+   "tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 28.7,
+     "p90": 105,
+     "min": 23.8,
+     "max": 105,
+     "sd": 24.49
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 36,
+     "p90": 136,
+     "min": 28,
+     "max": 136,
+     "sd": 31.97
+    },
+    "domNodes": 30
+   },
+   "bootstrap": {
+    "loadMs": {
+     "n": 9,
+     "median": 28.8,
+     "p90": 58.1,
+     "min": 24.9,
+     "max": 58.1,
+     "sd": 9.79
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 40,
+     "p90": 64,
+     "min": 32,
+     "max": 64,
+     "sd": 9.64
+    },
+    "domNodes": 32
+   },
+   "react-tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 59.9,
+     "p90": 81,
+     "min": 55.3,
+     "max": 81,
+     "sd": 7.92
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 68,
+     "p90": 88,
+     "min": 60,
+     "max": 88,
+     "sd": 7.8
+    },
+    "domNodes": 33
+   },
+   "react-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 58.3,
+     "p90": 88,
+     "min": 54.6,
+     "max": 88,
+     "sd": 9.89
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 68,
+     "p90": 100,
+     "min": 64,
+     "max": 100,
+     "sd": 10.29
+    },
+    "domNodes": 32
+   },
+   "nextmdIsolated": {
+    "note": "wall clock from createIsolatedView() until the guest reported `ready` (iframe + guest script + Worker boot; first document render follows within the same task chain and is not separately observable from the opaque-origin host)",
+    "timeToReadyMs": {
+     "n": 9,
+     "median": 93,
+     "p90": 103.7,
+     "min": 89.7,
+     "max": 103.7,
+     "sd": 4.31
+    }
+   }
+  },
+  "B03": {
+   "html-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 18.2,
+     "p90": 21.9,
+     "min": 14.8,
+     "max": 21.9,
+     "sd": 2.13
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 28,
+     "p90": 36,
+     "min": 24,
+     "max": 36,
+     "sd": 3.77
+    },
+    "domNodes": 126
+   },
+   "tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 24.3,
+     "p90": 33.3,
+     "min": 21,
+     "max": 33.3,
+     "sd": 3.91
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 36,
+     "p90": 44,
+     "min": 32,
+     "max": 44,
+     "sd": 3.77
+    },
+    "domNodes": 126
+   },
+   "bootstrap": {
+    "loadMs": {
+     "n": 9,
+     "median": 27.5,
+     "p90": 43.2,
+     "min": 17.5,
+     "max": 43.2,
+     "sd": 7.92
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 36,
+     "p90": 52,
+     "min": 32,
+     "max": 52,
+     "sd": 7.72
+    },
+    "domNodes": 131
+   },
+   "react-tailwind": {
+    "loadMs": {
+     "n": 9,
+     "median": 67.2,
+     "p90": 73.8,
+     "min": 53.4,
+     "max": 73.8,
+     "sd": 6.09
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 80,
+     "p90": 92,
+     "min": 68,
+     "max": 92,
+     "sd": 7.17
+    },
+    "domNodes": 129
+   },
+   "react-css": {
+    "loadMs": {
+     "n": 9,
+     "median": 61.8,
+     "p90": 75.4,
+     "min": 48.4,
+     "max": 75.4,
+     "sd": 8.01
+    },
+    "fcpMs": {
+     "n": 9,
+     "median": 76,
+     "p90": 100,
+     "min": 64,
+     "max": 100,
+     "sd": 10.57
+    },
+    "domNodes": 129
+   },
+   "nextmdIsolated": {
+    "note": "wall clock from createIsolatedView() until the guest reported `ready` (iframe + guest script + Worker boot; first document render follows within the same task chain and is not separately observable from the opaque-origin host)",
+    "timeToReadyMs": {
+     "n": 9,
+     "median": 98.6,
+     "p90": 101,
+     "min": 96.6,
+     "max": 101,
+     "sd": 1.44
+    }
+   }
+  }
+ },
+ "transfer": {
+  "B01": {
+   "html-css": {
+    "files": 1,
+    "rawBytes": 1196,
+    "gzipBytes": 642,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "tailwind": {
+    "files": 2,
+    "rawBytes": 10525,
+    "gzipBytes": 3142,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "bootstrap": {
+    "files": 2,
+    "rawBytes": 233141,
+    "gzipBytes": 31527,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-tailwind": {
+    "files": 3,
+    "rawBytes": 236127,
+    "gzipBytes": 73798,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-css": {
+    "files": 4,
+    "rawBytes": 225939,
+    "gzipBytes": 71395,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "nextmd": {
+    "files": 1,
+    "rawBytes": 631,
+    "gzipBytes": 380,
+    "includes": "document only (runtime shared; see runtimeBundles)"
+   }
+  },
+  "B02": {
+   "html-css": {
+    "files": 1,
+    "rawBytes": 2721,
+    "gzipBytes": 1256,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "tailwind": {
+    "files": 2,
+    "rawBytes": 14255,
+    "gzipBytes": 4017,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "bootstrap": {
+    "files": 2,
+    "rawBytes": 234502,
+    "gzipBytes": 32040,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-tailwind": {
+    "files": 3,
+    "rawBytes": 239857,
+    "gzipBytes": 74687,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-css": {
+    "files": 4,
+    "rawBytes": 228543,
+    "gzipBytes": 72371,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "nextmd": {
+    "files": 1,
+    "rawBytes": 1055,
+    "gzipBytes": 555,
+    "includes": "document only (runtime shared; see runtimeBundles)"
+   }
+  },
+  "B03": {
+   "html-css": {
+    "files": 1,
+    "rawBytes": 5911,
+    "gzipBytes": 2094,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "tailwind": {
+    "files": 3,
+    "rawBytes": 21758,
+    "gzipBytes": 5665,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "bootstrap": {
+    "files": 2,
+    "rawBytes": 238410,
+    "gzipBytes": 32792,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-tailwind": {
+    "files": 4,
+    "rawBytes": 245207,
+    "gzipBytes": 76473,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "react-css": {
+    "files": 4,
+    "rawBytes": 231939,
+    "gzipBytes": 73500,
+    "includes": "html+css+js produced by the build (no icon sprite; sprite gz is 1012 B)"
+   },
+   "nextmd": {
+    "files": 1,
+    "rawBytes": 1961,
+    "gzipBytes": 871,
+    "includes": "document only (runtime shared; see runtimeBundles)"
+   }
+  }
+ },
+ "runtimeBundles": "NextMD runtime transfer is NOT per-document: approved Phase 2.6 budgets (gzip KiB) isolated 13.6 + guest 170.9 + worker 87.2 = 271.8 (untrusted aggregate; see benchmarks/results/bundle-budget-check.md)"
+}

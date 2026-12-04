@@ -1,0 +1,74 @@
+{
+ "desktop": {
+  "text": "Total revenue $48,250 ▲ +12.8% vs last month",
+  "elements": 12,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:rgb(220, 252, 231)",
+   "bg:rgb(238, 242, 255)",
+   "bg:rgb(243, 244, 246)",
+   "bg:rgb(255, 255, 255)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(21, 128, 61)"
+  ],
+  "fonts": [
+   "12px/600",
+   "13px/400",
+   "14px/400",
+   "32px/700"
+  ],
+  "loadMs": 345
+ },
+ "tablet": {
+  "text": "Total revenue $48,250 ▲ +12.8% vs last month",
+  "elements": 12,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:rgb(220, 252, 231)",
+   "bg:rgb(238, 242, 255)",
+   "bg:rgb(243, 244, 246)",
+   "bg:rgb(255, 255, 255)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(21, 128, 61)"
+  ],
+  "fonts": [
+   "12px/600",
+   "13px/400",
+   "14px/400",
+   "32px/700"
+  ],
+  "loadMs": 322
+ },
+ "mobile": {
+  "text": "Total revenue $48,250 ▲ +12.8% vs last month",
+  "elements": 12,
+  "interactive": 0,
+  "svgs": 1,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:rgb(220, 252, 231)",
+   "bg:rgb(238, 242, 255)",
+   "bg:rgb(243, 244, 246)",
+   "bg:rgb(255, 255, 255)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(21, 128, 61)"
+  ],
+  "fonts": [
+   "12px/600",
+   "13px/400",
+   "14px/400",
+   "32px/700"
+  ],
+  "loadMs": 309
+ }
+}

@@ -1,0 +1,133 @@
+@state page = "home"
+@state theme = "aurora"
+@state clicks = 0
+@useTheme(theme)
+@shell
+  @sidebar(w=190)
+    @heading("NextMD", level=3, fs=18)
+    @navigation(label="Site")
+      @navitem("Home", icon="home", active=page == "home", click=page = "home")
+      @navitem("Docs", icon="file", active=page == "docs", click=page = "docs")
+      @navitem("Benchmarks", icon="chart", active=page == "bench", click=page = "bench")
+    @segmented("Theme", bind=theme, options=["aurora", "paper"])
+  @main(pad=6, gap=4)
+    @outlet(page=page)
+    @modal(trigger="View page source")
+      @heading("site.mdx2 (this page)", level=3)
+      ~~~~
+      @state page = "home"
+      @state theme = "aurora"
+      @state clicks = 0
+      @useTheme(theme)
+      @shell
+        @sidebar(w=190)
+          @heading("NextMD", level=3, fs=18)
+          @navigation(label="Site")
+            @navitem("Home", icon="home", active=page == "home", click=page = "home")
+            @navitem("Docs", icon="file", active=page == "docs", click=page = "docs")
+            @navitem("Benchmarks", icon="chart", active=page == "bench", click=page = "bench")
+          @segmented("Theme", bind=theme, options=["aurora", "paper"])
+        @main(pad=6, gap=4)
+          @outlet(page=page)
+          @modal(trigger="View page source")
+            @heading("site.mdx2 (this page)", level=3)
+      
+          @divider
+          @caption("© NextMD — this page is written in NextMD (.mdx2 + .nmdtheme). Host code only mounts the runtime.", fs=12)
+      @page(home)
+        @card(style=hero, pad=8, gap=3)
+          @heading("Interfaces from text, safely", level=1, fs=36)
+          Expressive UIs described in a compact, token-efficient language that runs in an isolated, secure runtime.
+          @row(gap=2)
+            @button("Read the docs", click=page = "docs")
+            @button("See the benchmarks", variant="ghost", click=page = "bench")
+        @grid(cols=surface.width < 700 ? 1 : 3, gap=4)
+          @card("Expressive", subtitle="Layout, theming, geometry")
+            Cards, forms, charts, canvas shapes and design tokens.
+          @card("Token-efficient", subtitle="Measured, not assumed")
+            See the Benchmarks page for honest numbers, including losses.
+          @card("Secure by default", subtitle="Isolated execution")
+            No raw HTML/CSS/JS; capabilities granted by the host.
+        @card("Try it", subtitle="A live interactive example")
+          @row(gap=2, items=center)
+            @button("Clicked " + clicks + " times", click=clicks++)
+            @button("Reset", variant="ghost", click=clicks = 0)
+      @page(docs)
+        @heading("Documentation", level=1)
+        @accordions
+          @accordion("Syntax", open=true)
+            Directives start with `@`, children are indented, text is Markdown.
+          @accordion("Components")
+            `@card @row @grid @table @chart.* @canvas @input @button …`
+          @accordion("Theming")
+            `@theme`, `@style`, `@variant`, `@useTheme`, and `.nmdtheme` files registered by the host.
+        @card("Example")
+          ```
+          @card("Hello")
+            @button("Click", click=n++)
+          ```
+      @page(bench)
+        @heading("Benchmark results (B01–B03, o200k tokens)", level=1)
+        @chart.bar(title="Source tokens, B03 dashboard", height=220)
+          NextMD: 670
+          React+CSS: 1943
+          React+Tailwind: 1641
+          HTML+CSS: 2033
+          Tailwind: 2335
+          Bootstrap: 2166
+        @table
+          Scenario | NextMD | HTML+CSS | React+Tailwind
+          B01 card | 241 | 376 | 405
+          B02 login | 346 | 829 | 795
+          B03 dashboard | 670 | 2033 | 1641
+        @caption("NextMD needs ~4.1k tokens of reference for an AI to use it; see the full report.", fs=12)
+      ~~~~
+    @divider
+    @caption("© NextMD — this page is written in NextMD (.mdx2 + .nmdtheme). Host code only mounts the runtime.", fs=12)
+@page(home)
+  @card(style=hero, pad=8, gap=3)
+    @heading("Interfaces from text, safely", level=1, fs=36)
+    Expressive UIs described in a compact, token-efficient language that runs in an isolated, secure runtime.
+    @row(gap=2)
+      @button("Read the docs", click=page = "docs")
+      @button("See the benchmarks", variant="ghost", click=page = "bench")
+  @grid(cols=surface.width < 700 ? 1 : 3, gap=4)
+    @card("Expressive", subtitle="Layout, theming, geometry")
+      Cards, forms, charts, canvas shapes and design tokens.
+    @card("Token-efficient", subtitle="Measured, not assumed")
+      See the Benchmarks page for honest numbers, including losses.
+    @card("Secure by default", subtitle="Isolated execution")
+      No raw HTML/CSS/JS; capabilities granted by the host.
+  @card("Try it", subtitle="A live interactive example")
+    @row(gap=2, items=center)
+      @button("Clicked " + clicks + " times", click=clicks++)
+      @button("Reset", variant="ghost", click=clicks = 0)
+@page(docs)
+  @heading("Documentation", level=1)
+  @accordions
+    @accordion("Syntax", open=true)
+      Directives start with `@`, children are indented, text is Markdown.
+    @accordion("Components")
+      `@card @row @grid @table @chart.* @canvas @input @button …`
+    @accordion("Theming")
+      `@theme`, `@style`, `@variant`, `@useTheme`, and `.nmdtheme` files registered by the host.
+  @card("Example")
+    ```
+    @card("Hello")
+      @button("Click", click=n++)
+    ```
+@page(bench)
+  @heading("Benchmark results (B01–B03, o200k tokens)", level=1)
+  @chart.bar(title="Source tokens, B03 dashboard", height=220)
+    NextMD: 670
+    React+CSS: 1943
+    React+Tailwind: 1641
+    HTML+CSS: 2033
+    Tailwind: 2335
+    Bootstrap: 2166
+  @table
+    Scenario | NextMD | HTML+CSS | React+Tailwind
+    B01 card | 241 | 376 | 405
+    B02 login | 346 | 829 | 795
+    B03 dashboard | 670 | 2033 | 1641
+  @caption("NextMD needs ~4.1k tokens of reference for an AI to use it; see the full report.", fs=12)

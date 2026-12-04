@@ -1,0 +1,89 @@
+{
+ "desktop": {
+  "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
+  "elements": 48,
+  "interactive": 13,
+  "svgs": 0,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:oklab(0.510554 0.0279175 -0.228344 / 0.15)",
+   "bg:rgb(227, 231, 238)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "28.5px/600"
+  ],
+  "loadMs": 1550,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
+  "elements": 48,
+  "interactive": 13,
+  "svgs": 0,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:oklab(0.510554 0.0279175 -0.228344 / 0.15)",
+   "bg:rgb(227, 231, 238)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "28.5px/600"
+  ],
+  "loadMs": 1547,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
+  "elements": 48,
+  "interactive": 13,
+  "svgs": 0,
+  "scrollW": 390,
+  "scrollH": 914,
+  "colors": [
+   "bg:oklab(0.510554 0.0279175 -0.228344 / 0.15)",
+   "bg:rgb(227, 231, 238)",
+   "bg:rgb(244, 246, 250)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)",
+   "rgb(86, 96, 116)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "28.5px/600"
+  ],
+  "loadMs": 1544,
+  "diagnostics": "[[]]"
+ }
+}

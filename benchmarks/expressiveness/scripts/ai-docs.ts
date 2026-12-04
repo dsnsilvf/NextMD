@@ -1,0 +1,14 @@
+/** Builds docs/ai/llms.txt (= generated registry catalog + authoring guide) and validates EVERY ```mdx2 example in docs/ai/** with the real parser/compiler/renderer.
+ *  Usage: tsx ai-docs.ts   -> docs/ai/llms.txt, benchmarks/expressiveness/results/ai-docs.json (token counts, example validation) */
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { createHost } from '@nextmd/host'; import { NextMDView } from '@nextmd/renderer-react'; import { createElement } from 'react'; import { renderToStaticMarkup } from 'react-dom/server';
+const req = createRequire(new URL('../../../package.json', import.meta.url)); const o200k = req('gpt-tokenizer/encoding/o200k_base'); const tok = (s: string) => o200k.encode(s).length;
+const catalog = readFileSync('docs/ai/catalog.generated.txt', 'utf8'); const guide = readFileSync('docs/ai/guide.txt', 'utf8');
+const llms = `# NextMD — compact reference for AI authors (generated; see docs/ai/README.md)\n\n${catalog}\n\n${guide}`; writeFileSync('docs/ai/llms.txt', llms);
+const mods = readdirSync('docs/ai/modules').map((f) => ({ f, s: readFileSync(`docs/ai/modules/${f}`, 'utf8') }));
+const examples: { file: string; src: string }[] = []; for (const [file, s] of [['llms.txt', llms], ...mods.map((m) => [`modules/${m.f}`, m.s])] as [string, string][]) for (const m of s.matchAll(/```mdx2\n([\s\S]*?)```/g)) examples.push({ file, src: m[1]! });
+const host: any = createHost({ security: { profile: 'trusted' } } as never); const results: any[] = [];
+for (const e of examples) { let diag: any[] = []; let ok = true, err = ''; try { const inst = host.create({ source: e.src, mode: 'strict', surface: (() => { const sf = host.createSurface({ type: 'application' }); sf.resize(800, 600); return sf; })() }); diag = (inst.diagnostics ?? []).filter((d: any) => d.severity !== 'info'); const html = renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime, allowUnisolated: true } as never)); ok = diag.length === 0 && html.length > 50 && !/Unknown component|No renderer/.test(html); } catch (x) { ok = false; err = String(x).slice(0, 200); }
+  results.push({ file: e.file, ok, diagnostics: diag.map((d) => d.message), err, tokens: tok(e.src) }); }
+const out = { tokens: { full: tok(llms), catalogOnly: tok(catalog), guideOnly: tok(guide), modules: Object.fromEntries(mods.map((m) => [m.f, tok(m.s)])), fullSpecSpecMd: tok(readFileSync('docs/spec.md', 'utf8')), fullComponentsMd: tok(readFileSync('docs/components.md', 'utf8')) }, examples: results, allExamplesValid: results.every((r) => r.ok) };
+writeFileSync('benchmarks/expressiveness/results/ai-docs.json', JSON.stringify(out, null, 1)); console.log(JSON.stringify(out.tokens), 'examples', results.length, 'valid', results.filter((r) => r.ok).length); for (const r of results.filter((x) => !x.ok)) console.log('INVALID', r.file, r.diagnostics, r.err); process.exit(out.allExamplesValid ? 0 : 1);

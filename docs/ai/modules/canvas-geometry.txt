@@ -1,0 +1,10 @@
+# Module: canvas & geometry
+`@canvas(width, height, padding=16, bg=, grid=)` holds shapes; coordinates are local; x/y of @icon/@text/@circle are centers. Shapes: @rect(x,y,w,h,radius=) @circle(cx,cy,r) @ellipse(cx,cy,rx,ry) @line @polygon @star(cx,cy,r,points=) @ngon @triangle @diamond @arc @sector @ring @arrow @path(d=) @text(x,y,"s",size=) @icon(x,y,name,size) @group(x,y,rotate=,scale=). Common: fill= stroke= strokeWidth= opacity= rotate= dash=[4,2] shadow=[dx,dy,blur,color] clip=id mask=id z= click=action. Relative placement: rightOf=id below=id gap=.
+```mdx2
+@state r = 30
+@canvas(300, 120)
+  @star(50, 60, r, points=5, fill=gold)
+  @circle(130, 60, 28, fill=teal, shadow=[2, 2, 6, "#00000055"])
+  @rect(180, 30, 80, 60, radius=8, fill="#6366f1", id="box")
+@slider("Radius", bind=r, min=10, max=40)
+```

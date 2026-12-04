@@ -1,0 +1,20 @@
+:root{--bg:#0b1020;--panel:#121a2f;--line:#1f2a44;--text:#e5e7eb;--muted:#94a3b8;--accent:#6366f1;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;font-size:14px;}
+svg.i{width:18px;height:18px;flex:none}
+aside{width:220px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;padding:0 8px 20px}.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);text-decoration:none}nav a.on{background:#1b2547;color:#fff}nav a:hover{color:#fff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line)}header h1{font-size:18px;margin:0}
+.user{display:flex;align-items:center;gap:10px}.av{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:12px;font-weight:700}
+.content{padding:24px;display:grid;gap:16px}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(4,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.m .top{display:flex;justify-content:space-between;color:var(--muted)}.m .v{font-size:26px;font-weight:700;margin:6px 0}.m .d{color:var(--ok);font-size:12px;font-weight:600}
+h2{font-size:15px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-weight:500;padding:8px 0;border-bottom:1px solid var(--line)}td{padding:10px 0;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+.chip{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}.Paid{background:#14351f;color:var(--ok)}.Pending{background:#3a2c0c;color:var(--warn)}.Failed{background:#3b1414;color:var(--bad)}
+.chart text{fill:var(--muted);font-size:11px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){aside{display:none}}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.content{padding:16px}header{padding:0 16px}}

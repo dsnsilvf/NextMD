@@ -1,0 +1,29 @@
+@state section = "profile"
+@state name = "Ana Lima"
+@state email = "ana@nimbus"
+@state lang = "English"
+@state notify = true
+@state beta = false
+@state dark = false
+@state bio = ""
+@shell
+  @sidebar(w=200)
+    @navigation
+      @navitem("Profile", icon="user", active=section == "profile", click=section = "profile")
+      @navitem("Notifications", icon="mail", active=section == "notify", click=section = "notify")
+      @navitem("Appearance", icon="settings", active=section == "look", click=section = "look")
+      @navitem("Security", icon="lock", disabled=true)
+  @main(pad=6)
+    @heading("Settings", level=1)
+    @card("Profile", subtitle="Your public information", gap=4)
+      @input("Full name", bind=name, required=true)
+      @input("Email", bind=email, error=!str.includes(email, ".") ? "Enter a valid email address" : "", helperText="We never share it")
+      @select("Language", bind=lang, options=["English", "Português", "Español"])
+      @textarea("Bio", bind=bio, rows=3, placeholder="Tell us about you")
+    @card("Preferences", gap=3)
+      @switch("Email notifications", bind=notify)
+      @switch("Beta features (unavailable)", bind=beta, disabled=true)
+      @checkbox("Use dark appearance", bind=dark)
+    @row(gap=2, justify=end)
+      @button("Cancel")
+      @button("Save changes", color=indigo)

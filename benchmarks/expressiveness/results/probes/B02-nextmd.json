@@ -1,0 +1,83 @@
+{
+ "desktop": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 35,
+  "interactive": 6,
+  "svgs": 1,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:rgb(249, 250, 251)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "18.75px/700",
+   "28.5px/700"
+  ],
+  "loadMs": 1545,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 35,
+  "interactive": 6,
+  "svgs": 1,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:rgb(249, 250, 251)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "18.75px/700",
+   "28.5px/700"
+  ],
+  "loadMs": 1542,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
+  "elements": 35,
+  "interactive": 6,
+  "svgs": 1,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:rgb(249, 250, 251)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(107, 114, 128)",
+   "rgb(17, 24, 39)",
+   "rgb(220, 38, 38)",
+   "rgb(23, 32, 51)",
+   "rgb(255, 255, 255)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "18.75px/700",
+   "28.5px/700"
+  ],
+  "loadMs": 1542,
+  "diagnostics": "[[]]"
+ }
+}

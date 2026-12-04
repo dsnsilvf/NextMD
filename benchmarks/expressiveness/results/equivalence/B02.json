@@ -1,0 +1,287 @@
+{
+ "html-css": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": null,
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": null,
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": null,
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1
+   }
+  }
+ },
+ "tailwind": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": 0.52,
+    "sizeRef": [
+     1440,
+     900
+    ],
+    "size": [
+     1440,
+     900
+    ],
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": 0.86,
+    "sizeRef": [
+     768,
+     1024
+    ],
+    "size": [
+     768,
+     1024
+    ],
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": 1.99,
+    "sizeRef": [
+     390,
+     844
+    ],
+    "size": [
+     390,
+     844
+    ],
+    "elements": 23,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   }
+  }
+ },
+ "bootstrap": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": 1.29,
+    "sizeRef": [
+     1440,
+     900
+    ],
+    "size": [
+     1440,
+     900
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": 1.94,
+    "sizeRef": [
+     768,
+     1024
+    ],
+    "size": [
+     768,
+     1024
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": 3.77,
+    "sizeRef": [
+     390,
+     844
+    ],
+    "size": [
+     390,
+     844
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   }
+  }
+ },
+ "react-tailwind": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": 0.52,
+    "sizeRef": [
+     1440,
+     900
+    ],
+    "size": [
+     1440,
+     900
+    ],
+    "elements": 25,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": 0.86,
+    "sizeRef": [
+     768,
+     1024
+    ],
+    "size": [
+     768,
+     1024
+    ],
+    "elements": 25,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": 1.99,
+    "sizeRef": [
+     390,
+     844
+    ],
+    "size": [
+     390,
+     844
+    ],
+    "elements": 25,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   }
+  }
+ },
+ "react-css": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": 0.76,
+    "sizeRef": [
+     1440,
+     900
+    ],
+    "size": [
+     1440,
+     900
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": 1.25,
+    "sizeRef": [
+     768,
+     1024
+    ],
+    "size": [
+     768,
+     1024
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": 2.55,
+    "sizeRef": [
+     390,
+     844
+    ],
+    "size": [
+     390,
+     844
+    ],
+    "elements": 24,
+    "interactive": 7,
+    "svgs": 1,
+    "overflowX": false
+   }
+  }
+ },
+ "nextmd": {
+  "viewports": {
+   "desktop": {
+    "missingText": [],
+    "pixelDiffPct": 4.14,
+    "sizeRef": [
+     1440,
+     900
+    ],
+    "size": [
+     1440,
+     900
+    ],
+    "elements": 35,
+    "interactive": 6,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "tablet": {
+    "missingText": [],
+    "pixelDiffPct": 6.77,
+    "sizeRef": [
+     768,
+     1024
+    ],
+    "size": [
+     768,
+     1024
+    ],
+    "elements": 35,
+    "interactive": 6,
+    "svgs": 1,
+    "overflowX": false
+   },
+   "mobile": {
+    "missingText": [],
+    "pixelDiffPct": 14.26,
+    "sizeRef": [
+     390,
+     844
+    ],
+    "size": [
+     390,
+     844
+    ],
+    "elements": 35,
+    "interactive": 6,
+    "svgs": 1,
+    "overflowX": false
+   }
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "tokens": {
+  "full": 4078,
+  "catalogOnly": 2895,
+  "guideOnly": 1163,
+  "modules": {
+   "canvas-geometry.txt": 302,
+   "components-slots.txt": 133,
+   "forms.txt": 157,
+   "state-events.txt": 176
+  },
+  "fullSpecSpecMd": 6732,
+  "fullComponentsMd": 34827
+ },
+ "examples": [
+  {
+   "file": "llms.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 57
+  },
+  {
+   "file": "llms.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 63
+  },
+  {
+   "file": "llms.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 120
+  },
+  {
+   "file": "modules/canvas-geometry.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 112
+  },
+  {
+   "file": "modules/components-slots.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 46
+  },
+  {
+   "file": "modules/forms.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 75
+  },
+  {
+   "file": "modules/state-events.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 37
+  }
+ ],
+ "allExamplesValid": true
+}

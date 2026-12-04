@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core'; import { createServer } from 'node:http'; import { readFileSync, existsSync, writeFileSync } from 'node:fs'; import { join, extname } from 'node:path'; import { chromiumPath } from '../../../tests/browser/env';
+const dir = new URL('./dist', import.meta.url).pathname, out = new URL('../screenshots/dogfood/', import.meta.url).pathname; (await import('node:fs')).mkdirSync(out, { recursive: true });
+const srv = createServer((q, r) => { const f = join(dir, q.url === '/' ? 'index.html' : q.url!); if (!existsSync(f)) { r.statusCode = 404; r.end(); return; } r.setHeader('content-type', { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }[extname(f)] ?? 'text/plain'); r.end(readFileSync(f)); });
+await new Promise<void>((r) => srv.listen(0, '127.0.0.1', r)); const port = (srv.address() as any).port;
+const b = await chromium.launch({ executablePath: chromiumPath(), args: ['--no-sandbox'] }); const pg = await b.newPage({ viewport: { width: 1280, height: 800 } }); const errs: string[] = []; pg.on('console', (m) => m.type() === 'error' && errs.push(m.text())); pg.on('pageerror', (e) => errs.push(String(e)));
+await pg.goto(`http://127.0.0.1:${port}/`); await pg.waitForTimeout(500); await pg.screenshot({ path: out + 'home-aurora.png' });
+await pg.locator('button', { hasText: 'Clicked 0 times' }).click(); const clicked = await pg.locator('button', { hasText: 'Clicked 1 times' }).count();
+await pg.getByText('Benchmarks').first().click(); await pg.waitForTimeout(300); await pg.screenshot({ path: out + 'bench-aurora.png' });
+await pg.getByText('paper', { exact: true }).first().click(); await pg.waitForTimeout(300); await pg.screenshot({ path: out + 'bench-paper.png' });
+await pg.locator('button', { hasText: 'View page source' }).click(); await pg.waitForTimeout(300); await pg.screenshot({ path: out + 'source-modal.png' });
+const r = { consoleErrors: errs, counterWorks: clicked === 1, sourceVisible: (await pg.getByText('@useTheme(theme)').count()) > 0 }; writeFileSync(out + 'result.json', JSON.stringify(r, null, 1)); console.log(JSON.stringify(r)); await b.close(); srv.close(); process.exit(0);

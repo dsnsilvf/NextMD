@@ -1,0 +1,53 @@
+@state mode = "light"
+@theme(sol)
+  primary: "#d97706"
+  background: "#fffbeb"
+  text: "#451a03"
+  radius: 2
+  font: serif
+  @style(card)
+    bg: "#fef3c7"
+    border: "#451a03"
+    bw: 2
+    rounded: 0
+    shadow: [4, 4, 0, "#451a03"]
+  @style(button)
+    bg: "#d97706"
+    fg: "#fffbeb"
+    rounded: 0
+    weight: bold
+    @hover
+      bg: "#b45309"
+    @focus
+      outline: "#451a03"
+    @disabled
+      opacity: 0.4
+  @variant(button.ghost)
+    bg: none
+    fg: "#451a03"
+    border: "#451a03"
+@theme(luna)
+  primary: "#a78bfa"
+  background: "#1e1b4b"
+  text: "#ede9fe"
+  font: serif
+  @style(card)
+    bg: "#312e81"
+    border: "#a78bfa"
+    bw: 2
+    rounded: 0
+    shadow: [4, 4, 0, "#a78bfa"]
+  @style(button)
+    bg: "#a78bfa"
+    fg: "#1e1b4b"
+    rounded: 0
+    weight: bold
+@useTheme(mode == "light" ? "sol" : "luna")
+@column(pad=6, gap=4)
+  @segmented("Theme", bind=mode, options=["light", "dark"])
+  @card("Warm paper", subtitle="A deliberately non-default identity")
+    Everything here comes from tokens and named styles.
+    @row(gap=2)
+      @button("Primary")
+      @button("Ghost", variant="ghost")
+      @button("Disabled", disabled=true)
