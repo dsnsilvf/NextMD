@@ -11,6 +11,7 @@ export class RemoteRuntime {
   private snap: GateSnapshot = { locked: true, allowed: {} }; private docEvents = new Set<string>(); private _suspended = false;
   private anim = 0; private animMax = 100;
   readonly resources: ResourceManager; readonly policy: ResourcePolicy = { ...DEFAULT_POLICY, allowExternal: true, allowedHosts: [] };
+  readonly renderTrust = 'isolated-shell' as const;
   readonly diagnosticsSeen: { severity: string; message: string }[] = [];
   constructor(private send: (m: WorkerIn) => void, resolvers: Record<string, ResourceResolver>, allowedHosts: string[] = []) {
     this.policy.allowedHosts = allowedHosts;

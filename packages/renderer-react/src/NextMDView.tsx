@@ -52,7 +52,19 @@ function subscribeHost(cb: () => void) {
 }
 const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.documentElement.classList.contains('dark') ? 1 : 0) | (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 2 : 0));
 
-export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, highContrast = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
+let UNSAFE_UNISOLATED_DEFAULT = false;
+/** Tests and developer tooling ONLY: lets `NextMDView` render `untrusted-in-realm` runtimes by default. Production hosts render third-party content with @nextmd/isolated. */
+export function setUnsafeUnisolatedDefault(v: boolean) { UNSAFE_UNISOLATED_DEFAULT = v; }
+/**
+ * Refuses to render a runtime that the host's own policy classifies as untrusted INSIDE the host DOM: third-party documents belong in the isolated backend.
+ * The decision is the host's (`renderMode` / profile / `allowUnisolated`); a document cannot change it.
+ */
+export function NextMDView(props: NextMDViewProps & { allowUnisolated?: boolean }) {
+  const t = (props.runtime as { renderTrust?: string }).renderTrust;
+  if (t === 'untrusted-in-realm' && !(props.allowUnisolated ?? UNSAFE_UNISOLATED_DEFAULT)) return <div role="alert" data-nmd-refused="" style={{ padding: 8, font: '12px system-ui', border: '1px dashed currentColor' }}>Untrusted content must be rendered with the isolated backend.</div>;
+  return <NextMDViewImpl {...props} />;
+}
+function NextMDViewImpl({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, highContrast = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
   const gesture = useRef(0);
   const uid = useId().replace(/[^\w]/g, '');
   const rootEl = useRef<HTMLDivElement>(null);

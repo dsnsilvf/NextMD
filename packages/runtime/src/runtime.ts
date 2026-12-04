@@ -305,6 +305,12 @@ export class Runtime {
   }
   subscribe(l: Listener): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }
   getVersion(): number { return this.tick; }
+  /**
+   * Where this runtime may be rendered. Set by the host (never by a document): `static` (preview profile), `trusted` (the host vouches for the
+   * content or runs it in-realm on purpose), `untrusted-in-realm` (profile untrusted/custom: NextMDView refuses to render it in the host DOM
+   * unless the host opts out of isolation explicitly), `isolated-shell` (the sandboxed shell's mirror of a Worker runtime).
+   */
+  renderTrust: 'static' | 'trusted' | 'untrusted-in-realm' | 'isolated-shell' = 'trusted';
   snapshot() { return this.store.snapshot(); }
 
   private emit(r: EmitRequest) {

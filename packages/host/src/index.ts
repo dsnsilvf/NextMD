@@ -100,8 +100,14 @@ export interface InstanceOptions {
   designSystem?: DesignSystemOption;
   /** Where this document is rendered (inline message, panel, application…). */
   surface?: Surface;
+  /**
+   * How the host vouches for rendering this instance in ITS OWN DOM. `static` = preview only; `trusted` = the host trusts the content (explicit decision).
+   * Omitted: derived from the profile (preview → static, trusted/legacy → trusted, untrusted/custom → `NextMDView` will refuse until the content is rendered
+   * through `@nextmd/isolated`). A document can never set this.
+   */
+  renderMode?: 'static' | 'trusted';
 }
-export interface HostLegacy { /** Restores the pre-2.4 unconfigured behaviour (everything allowed, unlocked). Insecure for content from other people. */ legacyUnrestricted?: boolean }
+export interface HostLegacy { /** @deprecated Restores the pre-2.4 unconfigured behaviour (everything allowed, unlocked). Insecure for content from other people; only for documents you wrote. Logs a warning once. */ legacyUnrestricted?: boolean }
 export interface HostOptions extends HostLegacy, Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange' | 'surface'> {
   registry?: Registry;
   /** Shared time authority for every document of this host. Default: a new Scheduler on the real clock. */
@@ -138,6 +144,8 @@ function checkSchema(payload: unknown, s: EventSchema): string | null {
 }
 
 let seq = 0;
+let legacyWarned = false;
+function warnLegacyOnce() { if (legacyWarned) return; legacyWarned = true; try { console.warn('[nextmd] legacyUnrestricted is deprecated and unsafe for content from other people (everything allowed, unlocked). Configure `security.profile`, or render third-party documents with @nextmd/isolated. It will be removed in a future major version.'); } catch { /* no console */ } }
 
 /** One isolated document: own state, identity, component scope, theme, permissions and lifecycle. */
 export class Instance {
@@ -211,6 +219,8 @@ export class Instance {
       onCancel: (id, why) => (this.opts.onCancel ?? this.host.onCancel)?.(id, why),
       actionTimeoutMs: this.opts.actionTimeoutMs ?? this.host.actionTimeoutMs,
     });
+    this.runtime.renderTrust = opts.renderMode === 'static' || this.security.profile === 'preview' ? 'static' : opts.renderMode === 'trusted' || host.legacyUnrestricted || this.security.profile === 'trusted' ? 'trusted' : 'untrusted-in-realm';
+    if (host.legacyUnrestricted && !opts.security && !host.security) warnLegacyOnce();
     if (surface) this.offSurface = surface.subscribe(() => { this.runtime.setSurface(surface.info()); });
     this.runtime.subscribe(() => opts.onChange?.());
     this.pending = { ...(opts.restore?.state ?? {}), ...(opts.initialData ?? {}) };
