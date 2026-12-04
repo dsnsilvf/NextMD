@@ -4,6 +4,7 @@ import { mergeStyling, type DesignSystemOption, type StylingConfig } from '@next
 import { intersectCapabilities, Surface, SURFACE_LIMITS, type SurfaceConfig } from './surface';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { Governor, Scheduler, analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type DocLimits, type EmitEvent, type GlobalLimits, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
+import { componentSchemas, type ComponentSchema } from './introspect';
 import { describeCapabilities, type CatalogOptions } from './catalog';
 import { fingerprint, SecurityController, type RequestHandler, type SecurityConfig, type SecurityState, type SecurityViolation, type PermissionInfoView } from './security';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
@@ -11,6 +12,7 @@ import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sani
 export { describeCapabilities, sanitizeData };
 export * from './security';
 export * from './surface';
+export * from './introspect';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -380,6 +382,8 @@ export class Instance {
   }
   /** The effective visual policy and design system in force for this document. */
   getStyling(): Readonly<StylingConfig> { return this.stylingNow; }
+  /** Inspection snapshot: surface, effective styling policy and document theme/style names. No document content is returned. */
+  inspect() { return { surface: this.surface?.info(), styling: this.stylingNow, themes: Object.keys(this.runtime.render().sheet.themes) }; }
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -443,6 +447,8 @@ export class NextMD {
   destroy(id: string) { this.instances.get(id)?.destroy(); this.instances.delete(id); }
   destroyAll() { this.instances.forEach((i) => i.destroy()); this.instances.clear(); }
   get size() { return this.instances.size; }
+  /** Machine-readable component schemas (props, types, states, slots, events) for Studio/AI tooling. */
+  schemas(category?: string): ComponentSchema[] { return componentSchemas(this.registry, category); }
   /** Compact catalog of what this host supports, for the AI's system prompt. */
   catalog(caps?: CapabilityInput, opts?: CatalogOptions): string { return describeCapabilities(this.registry, resolveCapabilities(caps ?? this.options.capabilities ?? 'full'), opts); }
 }
