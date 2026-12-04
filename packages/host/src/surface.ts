@@ -3,7 +3,7 @@ import type { Limits, SurfaceInfo } from '@nextmd/runtime';
 
 export type SurfaceType = 'inline' | 'panel' | 'application' | 'canvas' | (string & {});
 /** What a surface can offer documents, in the host's words. Names map onto the capability features; unknown names are ignored. */
-export type SurfaceCapability = 'basic' | 'interactive' | 'charts' | 'geometry' | 'animations' | 'layouts' | 'navigation' | 'internalNavigation' | 'sidebar' | 'forms' | 'media' | (string & {});
+export type SurfaceCapability = 'basic' | 'interactive' | 'charts' | 'geometry' | 'animations' | 'layouts' | 'navigation' | 'internalNavigation' | 'sidebar' | 'forms' | 'media' | 'components' | 'modules' | (string & {});
 
 export interface SurfaceConfig {
   id?: string;
@@ -25,14 +25,14 @@ export interface SurfaceConfig {
 
 /** Capabilities every surface type grants unless the host says otherwise. */
 export const SURFACE_DEFAULTS: Record<string, SurfaceCapability[]> = {
-  inline: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media'],
-  panel: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media', 'layouts'],
-  application: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media', 'layouts', 'navigation', 'sidebar'],
-  canvas: ['interactive', 'geometry', 'animations', 'media'],
+  inline: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media', 'components'],
+  panel: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media', 'layouts', 'components'],
+  application: ['interactive', 'charts', 'geometry', 'animations', 'forms', 'media', 'layouts', 'navigation', 'sidebar', 'components'],
+  canvas: ['interactive', 'geometry', 'animations', 'media', 'components'],
 };
 const TO_FEATURE: Record<string, Feature[]> = {
   interactive: ['state', 'interactive', 'events', 'patches'], charts: ['charts'], geometry: ['canvas'], animations: ['animations'], layouts: ['layouts'], navigation: ['navigation'],
-  internalNavigation: ['navigation'], sidebar: ['sidebar'], forms: ['forms'], media: ['media'],
+  internalNavigation: ['navigation'], sidebar: ['sidebar'], forms: ['forms'], media: ['media'], components: ['userComponents'], modules: ['modules', 'multifile'],
 };
 /** Limits that a surface type implies; the host's explicit `limits` override them (downwards only, see `applyLimits`). */
 export const SURFACE_LIMITS: Record<string, Partial<Limits>> = {

@@ -1,0 +1,16 @@
+@permissions
+  events.external: "feedback.send" -- envia sua opinião ao aplicativo
+
+@state msg = ""
+@state resp = idle()
+@style(suave)
+  bg: "#fde68a"
+  fg: "#a16207"
+  pad: 12
+@card(style=suave)
+  # Execução isolada
+  Este documento roda dentro de um iframe sandbox quando o host usa o modo isolado, e o host pode impor alto contraste.
+  @textarea("Sua opinião", bind=msg)
+  @button("Enviar", click=emit("feedback.send", { msg: msg }, "resp"))
+@if resp.status == "success"
+  @alert.success("Recebido")

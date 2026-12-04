@@ -1,0 +1,6 @@
+@useTheme("corporativo")
+@card
+  # Usa tema de arquivo externo
+  O host registra o tema `corporativo`; o documento só o seleciona pelo nome.
+  @button("Confirmar")
+  @button("Excluir", variant="perigo")

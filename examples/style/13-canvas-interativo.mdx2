@@ -1,0 +1,8 @@
+@state sel = "nenhum"
+@canvas(320, 140)
+  @rect(10, 10, 90, 90, id=a, fill=teal, radius=12, click=sel = "retângulo", shadow=[2, 3, 6, black])
+  @star(160, 55, 38, id=b, fill=gold, click=sel = "estrela", dash=[4, 3], stroke=black)
+  @ring(260, 55, 40, inner=22, sweep=270, id=c, fill=indigo, click=sel = "anel")
+  @circle(160, 120, 14, id=mask, fill=none)
+  @rect(130, 100, 60, 40, fill=crimson, clip=mask)
+Selecionado: **{{ sel }}**

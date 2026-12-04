@@ -236,6 +236,11 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
   const out: Compiled = { box: {}, self: {}, unknown: [] };
   for (const [name, v] of Object.entries(raw)) {
     if (v === undefined || v === null) continue;
+    if (name === 'opacity') {   // allowed inside @style/@variant/states (the component-level `opacity=` prop is a motion prop handled by the renderer)
+      const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
+      if (Number.isFinite(n) && n >= 0 && n <= 1) out.self.opacity = String(n); else c.warn?.('bad-style-value', 'opacity: must be a number between 0 and 1');
+      continue;
+    }
     const d = BY_NAME.get(name);
     if (!d) { out.unknown.push(name); continue; }
     if (c.protectedProps?.has(d.name)) { c.warn?.('protected-style', `"${d.name}" is protected by the host and was ignored`); continue; }

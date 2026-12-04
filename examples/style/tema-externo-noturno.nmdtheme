@@ -1,0 +1,12 @@
+@theme(noturno)
+  primary: "#a5b4fc"
+  background: "#0b1020"
+  text: "#e2e8f0"
+  @style(card)
+    bg: "#131a33"
+    border: "#2a3566"
+    rounded: 12
+    shadow: glow
+  @style(button)
+    bg: "#4f46e5"
+    fg: "#ffffff"

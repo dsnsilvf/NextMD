@@ -1,0 +1,9 @@
+@style(link)
+  fg: "#2563eb"
+  pad: 4
+  @hover
+    fg: "#1d4ed8"
+
+# Documento sem decoração padrão
+@button("Um botão sem decoração do renderer")
+@button("Mesmo botão, com estilo do autor", style=link)
