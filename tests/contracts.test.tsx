@@ -8,8 +8,11 @@ describe('Phase 3.0 contracts (contracts only: nothing syncs or persists)', () =
     expect(s.contract).toBe(1); expect(s.ref.documentId).toBe('doc-1'); expect(s.payload.state.n).toEqual({ value: 3, scope: 'local' });
     expect(validateEnvelope(s)).toEqual({ ok: true });
   });
-  it('revisions advance with state changes', () => {
-    const before = inst.snapshot().ref.revision; (inst.runtime.render().nodes.flatMap((n: any) => n.children ?? [n]).find((n: any) => n.id === 'b') as any).props.click(); expect(inst.snapshot().ref.revision).toBeGreaterThan(before);
+  it('revision tracks the DOCUMENT revision (source updates), while state writes change snapshot content only', () => {
+    const r0 = inst.snapshot().ref.revision;
+    (inst.runtime.render().nodes.flatMap((n: any) => n.children ?? [n]).find((n: any) => n.id === 'b') as any).props.click();
+    const s1 = inst.snapshot(); expect(s1.payload.state.n!.value).toBe(4); expect(s1.ref.revision).toBe(r0);
+    inst.update('@state n = 3\n@card(id=c)\n  changed'); expect(inst.snapshot().ref.revision).toBeGreaterThan(r0);
   });
   it('stable ids round-trip and cover nodes and state', () => {
     const ids = inst.identities();
