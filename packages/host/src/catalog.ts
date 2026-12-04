@@ -1,8 +1,9 @@
 import { componentAllowed, has, positionalProps, SPEC_VERSION, type Capabilities, type ComponentSpec, type Registry } from '@nextmd/core';
 
+const CHART_OPTS = new Set(['aspect', 'color', 'colors', 'grid', 'axes', 'legend', 'labels', 'markers', 'tooltip', 'ymin', 'ymax', 'ticks', 'curve', 'gradient', 'radius']);   // documented in docs/components.md; kept out of the compact catalog
 const sig = (s: ComponentSpec): string => {
   const pos = positionalProps(s).filter((p) => p.name !== 'id');
-  const named = s.props.filter((p) => p.positional === false && !p.universal && p.name !== 'id' && !['fill', 'stroke', 'strokeWidth', 'opacity', 'rotate', 'dash', 'animate', 'rightOf', 'leftOf', 'below', 'above', 'z', 'transition'].includes(p.name));
+  const named = s.props.filter((p) => p.positional === false && !p.universal && p.name !== 'id' && !(s.category === 'Visualization' && CHART_OPTS.has(p.name)) && !['fill', 'stroke', 'strokeWidth', 'opacity', 'rotate', 'dash', 'animate', 'rightOf', 'leftOf', 'below', 'above', 'z', 'transition'].includes(p.name));
   const a = [...pos.map((p) => (p.required ? p.name : `${p.name}?`)), ...named.slice(0, 8).map((p) => `${p.name}=`)];
   const body = s.body === 'pairs' ? ' ⏎label: value…' : s.body === 'rows' ? ' ⏎a | b…' : s.body === 'lines' ? ' ⏎lines…' : s.body === 'config' ? ' ⏎token: value…' : '';
   return `${s.name}(${a.join(', ')})${body}`;

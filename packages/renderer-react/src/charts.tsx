@@ -16,7 +16,23 @@ export function rowsOf(node: RElement): Row[] {
   return node.data.rows.slice(0, 500).map((r) => ({ label: r.label, values: r.values.map(Number).filter((n) => Number.isFinite(n)) }));
 }
 const W = 480;
+const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20}|(?:rgb|hsl|oklch|color-mix)a?\([0-9a-zA-Z.,%\s/-]{1,60}\)|var\(--[a-zA-Z0-9-]{1,40}\))$/;
+const safeColor = (v: unknown): string | undefined => (typeof v === 'string' && COLOR_RE.test(v.trim()) ? v.trim() : undefined);
+const num = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return v === undefined || v === '' || !Number.isFinite(n) ? undefined : Math.min(hi, Math.max(lo, n)); };
+export interface ChartOpts { H: number; stroke: number; grid: boolean; axes: boolean; markers: boolean; tooltip: boolean; ticks: number; curve: boolean; gradient: boolean; radius: number; ymin?: number; ymax?: number; color: (i: number) => string; labels?: boolean; legend?: boolean }
+export function chartOpts(node: RElement, defH = 220): ChartOpts {
+  const pr = node.props, asp = num(pr.aspect, 0.2, 5), pal = Array.isArray(pr.colors) ? pr.colors.map(safeColor).filter((c): c is string => !!c).slice(0, 24) : [];
+  const one = safeColor(pr.color);
+  return {
+    H: asp ? Math.round(W / asp) : num(pr.height, 40, 2000) ?? defH, stroke: num(pr.stroke, 0.5, 12) ?? 2.5, grid: pr.grid !== false, axes: pr.axes !== false, markers: pr.markers !== false,
+    tooltip: pr.tooltip !== false, ticks: Math.round(num(pr.ticks, 2, 10) ?? 4), curve: pr.curve === true, gradient: pr.gradient === true, radius: num(pr.radius, 0, 40) ?? 4,
+    ymin: num(pr.ymin, -1e12, 1e12), ymax: num(pr.ymax, -1e12, 1e12), labels: typeof pr.labels === 'boolean' ? pr.labels : undefined, legend: typeof pr.legend === 'boolean' ? pr.legend : undefined,
+    color: (i) => (pal.length ? pal[i % pal.length]! : one && i === 0 ? one : `var(--nmd-c${(i % 6) + 1})`),
+  };
+}
 const C = (i: number) => `var(--nmd-c${(i % 6) + 1})`;
+const smooth = (pts: readonly (readonly [number, number])[]) => pts.reduce((d, p, i, a) => { if (i === 0) return `M${p[0]},${p[1]}`; const q = a[i - 1]!, mx = (q[0] + p[0]) / 2; return `${d} C${mx},${q[1]} ${mx},${p[1]} ${p[0]},${p[1]}`; }, '');
+let gid = 0;
 const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNode; h: number }) => (
   <figure className="m-0">
     {node.props.title ? <figcaption className="mb-2 text-sm font-medium text-muted">{String(node.props.title)}</figcaption> : null}
@@ -26,23 +42,24 @@ const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNod
 const Empty = ({ name }: { name: string }) => <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{name}: no data</div>;
 
 export function Bar({ node }: { node: RElement }) {
-  const rows = rowsOf(node), H = Number(node.props.height) || 220, f = String(node.props.format);
+  const o = chartOpts(node), rows = rowsOf(node), H = o.H, f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
-  const L = 44, B = 26, T = 16, ph = H - B - T, pw = W - L - 8;
-  const max = niceMax(Math.max(...rows.map((r) => r.values[0] ?? 0), 0));
-  const bw = pw / rows.length;
+  const L = o.axes ? 44 : 8, B = o.axes ? 26 : 8, T = 16, ph = H - B - T, pw = W - L - 8, id = `nmd-g${++gid}`;
+  const vmax = o.ymax ?? niceMax(Math.max(...rows.map((r) => r.values[0] ?? 0), 0)), vmin = o.ymin ?? 0, span = vmax - vmin || 1;
+  const bw = pw / rows.length, showLabels = o.labels ?? rows.length <= 24;
   return (
     <Frame node={node} h={H}>
-      {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-        <g key={t}><line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /><text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(max * t, f)}</text></g>
-      ))}
+      {o.gradient ? <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={o.color(0)} /><stop offset="1" stopColor={o.color(0)} stopOpacity=".25" /></linearGradient></defs> : null}
+      {o.grid || o.axes ? Array.from({ length: o.ticks + 1 }, (_, k) => k / o.ticks).map((t) => (
+        <g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(vmin + span * t, f)}</text> : null}</g>
+      )) : null}
       {rows.map((r, i) => {
-        const v = r.values[0] ?? 0, h = (v / max) * ph;
+        const v = r.values[0] ?? 0, h = Math.max(0, Math.min(ph, ((v - vmin) / span) * ph));
         return (
           <g key={i}>
-            <rect x={L + i * bw + bw * 0.18} y={T + ph - h} width={bw * 0.64} height={h} rx={4} fill={C(0)}><title>{`${r.label}: ${fmt(v, f)}`}</title></rect>
-            <text x={L + i * bw + bw / 2} y={T + ph - h - 4} textAnchor="middle" fontSize="10" fill="var(--nmd-fg)">{fmt(v, f)}</text>
-            <text x={L + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>
+            <rect x={L + i * bw + bw * 0.18} y={T + ph - h} width={bw * 0.64} height={h} rx={o.radius} fill={o.gradient ? `url(#${id})` : o.color(node.props.colors ? i : 0)}>{o.tooltip ? <title>{`${r.label}: ${fmt(v, f)}`}</title> : null}</rect>
+            {showLabels ? <text x={L + i * bw + bw / 2} y={T + ph - h - 4} textAnchor="middle" fontSize="10" fill="var(--nmd-fg)">{fmt(v, f)}</text> : null}
+            {o.axes ? <text x={L + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text> : null}
           </g>
         );
       })}
@@ -51,34 +68,35 @@ export function Bar({ node }: { node: RElement }) {
 }
 
 export function Line({ node, area }: { node: RElement; area?: boolean }) {
-  const rows = rowsOf(node), H = Number(node.props.height) || 220, f = String(node.props.format);
+  const o = chartOpts(node), rows = rowsOf(node), H = o.H, f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
-  const L = 44, B = 26, T = 16, ph = H - B - T, pw = W - L - 16;
+  const L = o.axes ? 44 : 8, B = o.axes ? 26 : 8, T = 16, ph = H - B - T, pw = W - L - 16, id = `nmd-g${++gid}`;
   const series = Math.max(...rows.map((r) => r.values.length), 1);
   const all = rows.flatMap((r) => r.values);
-  const max = niceMax(Math.max(...all, 0)), min = Math.min(0, ...all);
+  const max = o.ymax ?? niceMax(Math.max(...all, 0)), min = o.ymin ?? Math.min(0, ...all);
   const x = (i: number) => L + (rows.length === 1 ? pw / 2 : (i / (rows.length - 1)) * pw);
   const y = (v: number) => T + ph * (1 - (v - min) / (max - min || 1));
   return (
     <Frame node={node} h={H}>
-      {[0, 0.5, 1].map((t) => (<g key={t}><line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /><text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(min + (max - min) * t, f)}</text></g>))}
+      {o.gradient ? <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={o.color(0)} stopOpacity=".5" /><stop offset="1" stopColor={o.color(0)} stopOpacity="0" /></linearGradient></defs> : null}
+      {o.grid || o.axes ? Array.from({ length: o.ticks + 1 }, (_, k) => k / o.ticks).map((t) => (<g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(min + (max - min) * t, f)}</text> : null}</g>)) : null}
       {Array.from({ length: series }, (_, s) => {
         const pts = rows.map((r, i) => (r.values[s] === undefined ? null : [x(i), y(r.values[s]!)] as const)).filter((p): p is readonly [number, number] => p !== null);
         return (
           <g key={s}>
-            {(s === 0 || area) && pts.length > 1 ? <polygon points={`${pts.map((p) => p.join(',')).join(' ')} ${pts.at(-1)![0]},${T + ph} ${pts[0]![0]},${T + ph}`} fill={C(s)} opacity={area ? '.28' : '.12'} /> : null}
-            <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={C(s)} strokeWidth="2.5" strokeLinejoin="round" />
-            {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="3.5" fill={C(s)}><title>{`${rows[i]!.label}: ${fmt(rows[i]!.values[s], f)}`}</title></circle>)}
+            {(s === 0 || area) && pts.length > 1 ? <polygon points={`${pts.map((p) => p.join(',')).join(' ')} ${pts.at(-1)![0]},${T + ph} ${pts[0]![0]},${T + ph}`} fill={o.gradient && s === 0 ? `url(#${id})` : o.color(s)} opacity={o.gradient && s === 0 ? 1 : area ? 0.28 : 0.12} /> : null}
+            {o.curve ? <path d={smooth(pts)} fill="none" stroke={o.color(s)} strokeWidth={o.stroke} strokeLinecap="round" /> : <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={o.color(s)} strokeWidth={o.stroke} strokeLinejoin="round" />}
+            {o.markers ? pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={Math.max(2, o.stroke * 1.4)} fill={o.color(s)}>{o.tooltip ? <title>{`${rows[i]!.label}: ${fmt(rows[i]!.values[s], f)}`}</title> : null}</circle>) : null}
           </g>
         );
       })}
-      {rows.map((r, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>)}
+      {o.axes ? rows.map((r, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>) : null}
     </Frame>
   );
 }
 
 export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
-  const rows = rowsOf(node).filter((r) => (r.values[0] ?? 0) > 0), f = String(node.props.format);
+  const o = chartOpts(node), rows = rowsOf(node).filter((r) => (r.values[0] ?? 0) > 0), f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
   const total = rows.reduce((a, r) => a + r.values[0]!, 0), R = 70, circ = 2 * Math.PI * R;
   let acc = 0;
@@ -89,22 +107,22 @@ export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
         <svg viewBox="0 0 200 200" className="h-44 w-44 shrink-0" role="img" aria-label={String(node.props.title || 'donut')}>
           <g transform="rotate(-90 100 100)">
             {rows.map((r, i) => {
-              const len = (r.values[0]! / total) * circ, el = <circle key={i} cx="100" cy="100" r={pie ? R - 21 : R} fill="none" stroke={C(i)} strokeWidth={pie ? 70 : 28} strokeDasharray={`${pie ? len * (R - 21) / R : len} ${circ}`} strokeDashoffset={-acc}><title>{`${r.label}: ${fmt(r.values[0], f)}`}</title></circle>;
+              const len = (r.values[0]! / total) * circ, el = <circle key={i} cx="100" cy="100" r={pie ? R - 21 : R} fill="none" stroke={o.color(i)} strokeWidth={pie ? 70 : o.stroke === 2.5 ? 28 : o.stroke * 6} strokeDasharray={`${pie ? len * (R - 21) / R : len} ${circ}`} strokeDashoffset={-acc}>{o.tooltip ? <title>{`${r.label}: ${fmt(r.values[0], f)}`}</title> : null}</circle>;
               acc += len; return el;
             })}
           </g>
           {pie ? null : <text x="100" y="100" textAnchor="middle" dominantBaseline="central" fontSize="22" fontWeight="600" fill="var(--nmd-fg)">{fmt(total, f)}</text>}
         </svg>
-        <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
-          {rows.map((r, i) => <li key={i} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: C(i) }} /><span>{r.label}</span><span className="text-muted">{Math.round((r.values[0]! / total) * 100)}%</span></li>)}
-        </ul>
+        {o.legend === false ? null : <ul className="m-0 list-none space-y-1.5 p-0 text-sm">
+          {rows.map((r, i) => <li key={i} className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: o.color(i) }} /><span>{r.label}</span><span className="text-muted">{Math.round((r.values[0]! / total) * 100)}%</span></li>)}
+        </ul>}
       </div>
     </figure>
   );
 }
 
 export function Scatter({ node }: { node: RElement }) {
-  const raw = rowsOf(node), H = Number(node.props.height) || 220;
+  const o = chartOpts(node), raw = rowsOf(node), H = o.H;
   const pts = raw.map((r) => ({ x: Number(r.label), y: r.values[0] ?? NaN })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   if (!pts.length) return <Empty name={node.name} />;
   const L = 44, B = 26, T = 16, ph = H - B - T, pw = W - L - 16;
@@ -113,7 +131,7 @@ export function Scatter({ node }: { node: RElement }) {
     <Frame node={node} h={H}>
       {[0, 0.5, 1].map((t) => (<g key={t}><line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /><text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(ym * t)}</text></g>))}
       {[0, 0.5, 1].map((t) => <text key={t} x={L + pw * t} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--nmd-muted)">{fmt(x0 + (x1 - x0) * t)}</text>)}
-      {pts.map((p, i) => <circle key={i} cx={L + (x1 === x0 ? pw / 2 : ((p.x - x0) / (x1 - x0)) * pw)} cy={T + ph * (1 - p.y / ym)} r="5" fill={C(0)} opacity=".75"><title>{`(${p.x}, ${p.y})`}</title></circle>)}
+      {pts.map((p, i) => <circle key={i} cx={L + (x1 === x0 ? pw / 2 : ((p.x - x0) / (x1 - x0)) * pw)} cy={T + ph * (1 - p.y / ym)} r="5" fill={o.color(0)} opacity=".75">{o.tooltip ? <title>{`(${p.x}, ${p.y})`}</title> : null}</circle>)}
     </Frame>
   );
 }
@@ -121,14 +139,14 @@ export function Scatter({ node }: { node: RElement }) {
 export function Radar({ node }: { node: RElement }) {
   const rows = rowsOf(node).filter((r) => r.values.length), n = rows.length;
   if (n < 3) return <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@chart.radar needs at least 3 axes</div>;
-  const H = Number(node.props.height) || 260, cx = W / 2, cy = H / 2, R = H / 2 - 36;
+  const o = chartOpts(node, 260), H = o.H, cx = W / 2, cy = H / 2, R = H / 2 - 36;
   const max = niceMax(Math.max(...rows.map((r) => r.values[0]!)));
   const pt = (i: number, k: number) => [cx + Math.sin((2 * Math.PI * i) / n) * R * k, cy - Math.cos((2 * Math.PI * i) / n) * R * k] as const;
   return (
     <Frame node={node} h={H}>
       {[0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={rows.map((_, i) => pt(i, k).join(',')).join(' ')} fill="none" stroke="var(--nmd-border)" />)}
       {rows.map((_, i) => <line key={i} x1={cx} y1={cy} x2={pt(i, 1)[0]} y2={pt(i, 1)[1]} stroke="var(--nmd-border)" />)}
-      <polygon points={rows.map((r, i) => pt(i, r.values[0]! / max).join(',')).join(' ')} fill={C(0)} fillOpacity=".25" stroke={C(0)} strokeWidth="2.5" />
+      <polygon points={rows.map((r, i) => pt(i, r.values[0]! / max).join(',')).join(' ')} fill={o.color(0)} fillOpacity=".25" stroke={o.color(0)} strokeWidth={o.stroke} />
       {rows.map((r, i) => { const [lx, ly] = pt(i, 1.14); return <text key={i} x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="11" fill="var(--nmd-muted)"><title>{`${r.label}: ${r.values[0]}`}</title>{r.label}</text>; })}
     </Frame>
   );

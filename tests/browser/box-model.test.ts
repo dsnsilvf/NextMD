@@ -141,3 +141,15 @@ d(`new universal properties, effects computed by the browser (real ${ENGINE})`, 
     expect(r.scrollW).toBeLessThanOrEqual(r.clientW + 1);      // a component placed 5000px away does not create host-visible overflow: the frame clips it
   });
 });
+
+d(`chart customization (real ${ENGINE})`, { timeout: 40000 }, () => {
+  it('aspect fixes the rendered ratio; colors, curve and gradient reach the DOM in the sandboxed guest', async () => {
+    await mount('@chart.line(aspect=2, colors=["#ff0000"], curve=true, gradient=true, markers=false) {\n  A: 1\n  B: 3\n  C: 2\n}', 600, 500);
+    const r = await frame().evaluate(() => {
+      const svg = document.querySelector('figure svg') as SVGElement | null; if (!svg) return null;
+      const b = svg.getBoundingClientRect(), path = svg.querySelector('path[stroke]');
+      return { ratio: Math.round((b.width / b.height) * 10) / 10, stroke: path?.getAttribute('stroke'), grad: !!svg.querySelector('linearGradient'), circles: svg.querySelectorAll('circle').length };
+    });
+    expect(r).toEqual({ ratio: 2, stroke: '#ff0000', grad: true, circles: 0 });
+  });
+});

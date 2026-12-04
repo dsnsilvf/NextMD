@@ -1,7 +1,7 @@
 import { extraSpecs, INTERACTIVE_COMPONENTS, CHILD_RULES } from './extra';
 import { styleSpecs } from './style';
 import { layoutSpecs } from './layout';
-import { e, field, named, p } from './shared';
+import { chartOpts, e, field, named, p } from './shared';
 export { controlProps, field } from './shared';
 import { Registry, type BodyKind, type ComponentSpec, type PropSpec } from '@nextmd/core';
 
@@ -24,7 +24,7 @@ const rel = [
   p('gap', 'number', 'Distance for relative placement / stack spacing', { ...named, default: 24 }),
   e('align', ['start', 'center', 'end'], 'Cross-axis alignment for relative placement', 'center', named),
 ];
-const seriesProps = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' })];
+const seriesProps = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' }), ...chartOpts];
 
 export { extraSpecs };
 export const nativeSpecs: ComponentSpec[] = [

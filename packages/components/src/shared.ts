@@ -19,3 +19,11 @@ export const field = (extra: PropSpec[], kind: 'scalar' | 'boolean' | 'list' = '
   p('change', 'action', 'Runs after the value changes', named),
   ...extra, ...controlProps(),
 ];
+
+export const chartOpts = [
+  p('aspect', 'number', 'Width/height ratio (0.2–5); overrides height', named), p('color', 'color', 'Series color', named), p('colors', 'array', 'Palette (list of colors) for series/slices', named),
+  p('stroke', 'number', 'Line/outline width (0.5–12)', named), p('grid', 'boolean', 'Show grid lines', { ...named, default: true }), p('axes', 'boolean', 'Show axis labels', { ...named, default: true }),
+  p('legend', 'boolean', 'Show legend', named), p('labels', 'boolean', 'Show value labels', named), p('markers', 'boolean', 'Show point markers', { ...named, default: true }),
+  p('tooltip', 'boolean', 'Hover tooltips', { ...named, default: true }), p('ymin', 'number', 'Fixed domain minimum', named), p('ymax', 'number', 'Fixed domain maximum', named),
+  p('ticks', 'number', 'Number of grid intervals (2–10)', named), p('curve', 'boolean', 'Smooth line', named), p('gradient', 'boolean', 'Gradient fill under line/bars', named), p('radius', 'number', 'Bar corner radius', named),
+];

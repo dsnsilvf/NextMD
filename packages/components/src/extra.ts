@@ -1,9 +1,9 @@
 import { TOKEN_DEFS, type ComponentSpec, type PropSpec } from '@nextmd/core';
-import { e, field, named, p } from './shared';
+import { chartOpts, e, field, named, p } from './shared';
 
 type X = Omit<ComponentSpec, 'name' | 'category' | 'doc' | 'props' | 'example'>;
 const mk = (category: string, name: string, doc: string, props: PropSpec[], example: string, extra: X = {}): ComponentSpec => ({ category, name, doc, props, example, ...extra });
-const series = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' })];
+const series = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' }), ...chartOpts];
 
 const themeProps: PropSpec[] = [
   p('name', 'string', 'Theme name. Omitted = the document\'s base theme. `light` / `dark` also apply their tokens to that color scheme only. Any name can be selected with @useTheme(name) or @scope(theme=name).', { positional: true }),

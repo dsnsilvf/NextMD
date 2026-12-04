@@ -967,6 +967,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -988,6 +1004,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1010,6 +1042,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1031,6 +1079,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1053,6 +1117,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1075,6 +1155,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1097,6 +1193,22 @@ Body: **pairs**
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
+| `color` *(named)* | color |  | Series color |
+| `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
+| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
+| `grid` *(named)* | boolean | `true` | Show grid lines |
+| `axes` *(named)* | boolean | `true` | Show axis labels |
+| `legend` *(named)* | boolean |  | Show legend |
+| `labels` *(named)* | boolean |  | Show value labels |
+| `markers` *(named)* | boolean | `true` | Show point markers |
+| `tooltip` *(named)* | boolean | `true` | Hover tooltips |
+| `ymin` *(named)* | number |  | Fixed domain minimum |
+| `ymax` *(named)* | number |  | Fixed domain maximum |
+| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
+| `curve` *(named)* | boolean |  | Smooth line |
+| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
+| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
