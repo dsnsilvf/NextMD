@@ -1,8 +1,8 @@
 /* NextMD default theme tokens. Override on :root or any container. */
 :root, .nmd-root.nmd-light {
   --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f6fa; --nmd-border: #e3e7ee;
-  --nmd-fg: #172033; --nmd-muted: #6b7587; --nmd-accent: #5b5bf0;
-  --nmd-info: #3b82f6; --nmd-ok: #16a34a; --nmd-warn: #d97706; --nmd-err: #dc2626;
+  --nmd-fg: #172033; --nmd-muted: #566074; --nmd-accent: #4f46e5;
+  --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
   --nmd-c1: #5b5bf0; --nmd-c2: #14b8a6; --nmd-c3: #f59e0b; --nmd-c4: #ec4899; --nmd-c5: #3b82f6; --nmd-c6: #84cc16;
   --nmd-node-fill: rgba(91,91,240,.12); --nmd-node-stroke: #5b5bf0;
 }

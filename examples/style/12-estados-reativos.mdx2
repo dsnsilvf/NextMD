@@ -2,11 +2,12 @@
 @state enviando = false
 @style(chave)
   bg: "#e5e7eb"
+  fg: "#111827"
   rounded: 999
   pad: [4, 12]
   @hover
     bg: "#d1d5db"
   @disabled
     opacity: 0.4
-@button("Ativo?", style=chave, bg=ativo ? "#22c55e" : "#e5e7eb", click=ativo = !ativo, disabled=enviando)
+@button("Ativo?", style=chave, bg=ativo ? "#86efac" : "#e5e7eb", click=ativo = !ativo, disabled=enviando)
 @button("Enviar", click=enviando = true, loading=enviando)

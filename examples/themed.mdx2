@@ -1,4 +1,4 @@
-@state primary = "#6366f1"
+@state primary = "#4f46e5"
 @state mode = "auto"
 @state radius = 12
 @state density = "comfortable"

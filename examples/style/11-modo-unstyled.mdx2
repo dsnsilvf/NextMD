@@ -1,4 +1,5 @@
 @style(link)
+  bg: "transparent"
   fg: "#2563eb"
   pad: 4
   @hover

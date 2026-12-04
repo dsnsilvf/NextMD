@@ -5,7 +5,7 @@
 @state resp = idle()
 @style(suave)
   bg: "#fde68a"
-  fg: "#a16207"
+  fg: "#713f12"
   pad: 12
 @card(style=suave)
   # Execução isolada

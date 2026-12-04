@@ -1,6 +1,6 @@
 @module theme
   @theme
-    primary: #6366f1
+    primary: #4f46e5
     mode: auto
 
 @module components

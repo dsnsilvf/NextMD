@@ -276,7 +276,7 @@ describe('interactive canvas', () => {
     expect(scene.boxes.c!.w).toBe(50);
     r.store.set('speed', 150);
     const s2 = sc(src, r).scene;
-    expect(s2.boxes.c!.w).toBe(150); expect(sceneToSvg(s2)).toContain('fill:#ef4444');
+    expect(s2.boxes.c!.w).toBe(150); expect(sceneToSvg(s2)).toContain('fill:#dc2626');
     const first = scene.items[0]; expect(first && 'id' in first ? first.id : undefined).toBe('back');
   });
 });

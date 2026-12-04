@@ -71,8 +71,9 @@ export function sanitizeColor(v: unknown): string | null {
 
 /** Friendly palette: named colors map to tuned values that work in light and dark themes. */
 export const PALETTE: Readonly<Record<string, string>> = {
-  blue: '#3b82f6', indigo: '#6366f1', purple: '#8b5cf6', pink: '#ec4899', red: '#ef4444', orange: '#f97316',
-  yellow: '#eab308', green: '#22c55e', teal: '#14b8a6', cyan: '#06b6d4', gray: '#6b7280', slate: '#64748b',
+  // Phase 2.6: tuned so each name meets WCAG AA (≥ 4.5:1) BOTH as text on white and as a background under white text; dark themes keep ≥ 3:1 for non-text use.
+  blue: '#2563eb', indigo: '#4f46e5', purple: '#7c3aed', pink: '#db2777', red: '#dc2626', orange: '#c2410c',
+  yellow: '#854d0e', green: '#15803d', teal: '#0f766e', cyan: '#0e7490', gray: '#4b5563', slate: '#475569',
   white: '#ffffff', black: '#111827',
 };
 /** Applies the palette to a (already sanitized) color token. */

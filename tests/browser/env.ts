@@ -3,16 +3,18 @@ import { createServer, type Server } from 'node:http';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
+/** Browser cache root: PLAYWRIGHT_BROWSERS_PATH (official Docker image: /ms-playwright) or the default per-user cache. */
+const CACHE = process.env.PLAYWRIGHT_BROWSERS_PATH && process.env.PLAYWRIGHT_BROWSERS_PATH !== '0' ? process.env.PLAYWRIGHT_BROWSERS_PATH : join(homedir(), '.cache/ms-playwright');
 import { buildWorker, buildGuestFull } from '../../scripts/build-guest';
 
 export function chromiumPath(): string | undefined {
-  const root = join(homedir(), '.cache/ms-playwright');
+  const root = CACHE;
   if (!existsSync(root)) return undefined;
   for (const d of readdirSync(root).filter((x) => x.startsWith('chromium-')).sort().reverse()) { const p = join(root, d, 'chrome-linux64/chrome'); if (existsSync(p)) return p; const q = join(root, d, 'chrome-linux/chrome'); if (existsSync(q)) return q; }
   return undefined;
 }
 export const ENGINE = (process.env.NMD_BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
-const has = (p: string) => existsSync(join(homedir(), '.cache/ms-playwright')) && readdirSync(join(homedir(), '.cache/ms-playwright')).some((d) => d.startsWith(p + '-'));
+const has = (p: string) => existsSync(CACHE) && readdirSync(CACHE).some((d) => d.startsWith(p + '-'));
 export const hasBrowser = ENGINE === 'chromium' ? !!chromiumPath() : has(ENGINE);
 
 export interface Env { browser: Browser; page: Page; guest: string; guestCss: string; worker: string; server: Server; origin: string; hits: string[]; close(): Promise<void> }

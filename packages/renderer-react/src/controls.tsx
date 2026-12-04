@@ -162,10 +162,10 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
   return (
     <Shell f={f} label={P(node).label}>
       <div ref={box} className="relative">
-        <div className={`${ctl} flex flex-wrap items-center gap-1 !py-1`}>
+        <div className={`${ctl} flex flex-wrap items-center gap-1 !py-1 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25`}>
           {multiple ? chosen.map((c, i) => {
             const x = o.find((y) => same(y.value, c));
-            return <span key={i} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-xs">{x?.label ?? s(c)}<button type="button" aria-label={`Remover ${x?.label ?? s(c)}`} disabled={f.ro} className="text-muted hover:text-fg" onClick={() => write(node, chosen.filter((y) => !same(y, c)))}>✕</button></span>;
+            return <span key={i} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-xs">{x?.label ?? s(c)}<button type="button" aria-label={`Remover ${x?.label ?? s(c)}`} disabled={f.ro} className="rounded text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => write(node, chosen.filter((y) => !same(y, c)))}>✕</button></span>;
           }) : null}
           <input {...f.attrs} role="combobox" aria-expanded={open} aria-controls={`${uid}-l`} aria-autocomplete="list" aria-activedescendant={open && shown[hi] ? `${uid}-o${hi}` : undefined} readOnly={f.ro}
             className="min-w-[6ch] flex-1 bg-transparent py-0.5 outline-none" placeholder={ph} value={text} autoComplete="off"
@@ -217,7 +217,7 @@ const rating = ({ node }: RendererProps) => {
       <div role="radiogroup" aria-label={s(P(node).label) || 'Avaliação'} aria-describedby={f.descId} className="flex gap-0.5">
         {Array.from({ length: n }, (_, i) => i + 1).map((i) => (
           <button key={i} ref={(el) => { refs.current[i - 1] = el; }} type="button" role="radio" aria-checked={i === v} aria-label={`${i} de ${n}`} disabled={f.ro} tabIndex={i === (v || 1) ? 0 : -1}
-            className="rounded p-0.5 text-lg leading-none transition disabled:cursor-not-allowed" style={{ color: i <= v ? 'var(--nmd-warn)' : 'var(--nmd-border)' }} onClick={() => set(i)} onKeyDown={(e) => key(e, i)}>★</button>
+            className="rounded p-0.5 text-lg leading-none transition disabled:cursor-not-allowed" style={{ color: i <= v ? 'var(--nmd-warn)' : 'color-mix(in srgb, var(--nmd-muted) 70%, var(--nmd-bg, transparent))' }} onClick={() => set(i)} onKeyDown={(e) => key(e, i)}>★</button>
         ))}
       </div>
     </Shell>

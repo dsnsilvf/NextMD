@@ -41,7 +41,7 @@ describe('named styles, variants and states', () => {
   it('composition: later named styles win; extends starts from another style', () => {
     const m = mountDoc('@style(a)\n  bg: red\n  fg: white\n@style(b)\n  bg: blue\n@style(c, extends="a")\n  rounded: 4\n@card(style="a b")\n  x\n@card(style=c)\n  y', { security: { profile: 'trusted' } });
     const css = sheet(m);
-    expect(css).toContain('background:#3b82f6'); expect(css).toContain('color:#ffffff'); expect(css).toContain('border-radius:4px'); expect(css).toContain('background:#ef4444');
+    expect(css).toContain('background:#2563eb'); expect(css).toContain('color:#ffffff'); expect(css).toContain('border-radius:4px'); expect(css).toContain('background:#dc2626');
   });
 });
 

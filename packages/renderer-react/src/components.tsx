@@ -59,7 +59,8 @@ function V({ v, handlers }: { v: VEl | string; handlers?: Record<string, (raw?: 
       const sx = r && r.width && vb && vb.width ? vb.width / r.width : 1, sy = r && r.height && vb && vb.height ? vb.height / r.height : 1;
       h(rawUiEvent({ type: 'click', x: r ? (e.clientX - r.left) * sx + (vb?.x ?? 0) : 0, y: r ? (e.clientY - r.top) * sy + (vb?.y ?? 0) : 0, w: vb?.width ?? r?.width ?? 0, h: vb?.height ?? r?.height ?? 0 }));
     };
-    attrs.role = 'button'; attrs.tabIndex = 0;
+    const txt = (n: VEl | string): string => (typeof n === 'string' ? n : n.children.map(txt).join(' ')); const nm = txt(v).replace(/\s+/g, ' ').trim();
+    attrs.role = 'button'; attrs.tabIndex = 0; attrs['aria-label'] = (typeof attrs['aria-label'] === 'string' && attrs['aria-label']) || nm || 'interactive shape';   // an interactive drawing always has an accessible name (its text, else a generic one)
     attrs.onKeyDown = (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') h(rawUiEvent({ type: 'click' })); };
   }
   return createElement(v.tag, attrs, ...v.children.map((c, i) => <V key={i} v={c} handlers={handlers} />));
