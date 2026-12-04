@@ -31,6 +31,14 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 | `w` | any | Width: pixels (0–4000) or "full". |
 | `h` | any | Height: pixels (0–4000) or "full". |
 | `opacity` | number | 0–1. |
+| `scale` | number | Visual scale 0–4 (1 = normal). Does not change layout. |
+| `rotate` | number | Visual rotation in degrees (−3600…3600). |
+| `dx` | number | Visual horizontal offset in px (−300…300). Does not change layout. |
+| `dy` | number | Visual vertical offset in px (−300…300). Does not change layout. |
+| `transition` | number | Milliseconds (0–5000) to animate changes of opacity, scale, rotate, dx, dy, bg, border, w, h when their (reactive) values change. Needs the `animation` permission; honors reduced motion. |
+| `delay` | number | Milliseconds (0–5000) before a transition / animation starts. |
+| `ease` | linear \| ease \| ease-in \| ease-out \| ease-in-out | Easing of transitions and of `animate`. |
+| `animate` | string | Name of an @animation of this document (or a built-in: pulse, fade, spin, draw). `none` stops it. Needs the `animation` permission; honors reduced motion. |
 
 ## Layout
 
@@ -810,12 +818,16 @@ Body: **none**
 
 ### `@timeline`
 
-Vertical timeline. Body lines: `when: what`.
+Vertical timeline (body lines `when: what`). With `@animate` / `@parallel` children it is instead a MOTION timeline: it plays those steps in sequence on components of this document found by their `id` (`play` starts/cancels it, `done` runs when finished; needs the `animation` permission, honors reduced motion).
 
 Body: **pairs**
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `name` | string |  | Motion timeline name |
+| `play` *(named)* | boolean | `true` | Motion: true plays, false cancels |
+| `repeat` *(named)* | number | `1` | Motion: times to play (1–100) |
+| `done` *(named)* | action |  | Motion: runs when the whole timeline finished |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1919,6 +1931,157 @@ Body: **config**
   density: comfortable
 @theme dark
   background: #09090b
+```
+
+## Security
+
+### `@permissions`
+
+Declares what this document would like to use (request only, never a grant): one permission per line, optionally `name: value, value` (event names / URL origins) and ` -- reason`. The host decides; unknown names are ignored. Renders nothing.
+
+Body: **lines**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@permissions
+  state.write
+  events.external: "chat.send" -- sends your message
+  resources.external: "https://cdn.example.com"
+```
+
+### `@events`
+
+Document-level events (not a visual component): lifecycle (mount, unmount, suspend, resume), permissions (granted, revoked) and keyboard (keyDown/keyUp, only while the document has focus). Actions can read `event`.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `mount` *(named)* | action |  | Runs on mount |
+| `unmount` *(named)* | action |  | Runs on unmount |
+| `suspend` *(named)* | action |  | Runs on suspend |
+| `resume` *(named)* | action |  | Runs on resume |
+| `granted` *(named)* | action |  | Runs on granted |
+| `revoked` *(named)* | action |  | Runs on revoked |
+| `keyDown` *(named)* | action |  | Runs on keyDown |
+| `keyUp` *(named)* | action |  | Runs on keyUp |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@state n = 0
+@events(keyDown=n++, resume=n = 0)
+```
+
+## Motion
+
+### `@animation`
+
+Defines a named keyframe animation (top level). Use it with `animate=name` on any component. Duration 16–60000 ms, repeat = number (1–1000) or infinite, at most 20 keyframes with typed values only (opacity, scale, rotate, dx, dy, bg, border, w, h). Needs the `animation` permission; infinite loops can be refused by the host; honors reduced motion.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `name` **\*** | string |  | Animation name |
+| `duration` *(named)* | number | `1000` | Milliseconds |
+| `repeat` *(named)* | string | `"1"` | Number of iterations or infinite |
+| `easing` *(named)* | linear \| ease \| ease-in \| ease-out \| ease-in-out | `"ease"` | Easing |
+| `direction` *(named)* | normal \| reverse \| alternate \| alternate-reverse | `"normal"` | Direction |
+| `delay` *(named)* | number | `0` | Milliseconds before it starts |
+| `fill` *(named)* | none \| forwards \| backwards \| both | `"none"` | Style kept before/after |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@animation(pulse, duration=1200, repeat=infinite, direction=alternate)
+  @keyframe(0%, opacity=1, scale=1)
+  @keyframe(100%, opacity=0.6, scale=1.08)
+@card(animate=pulse)
+  hello
+```
+
+### `@keyframe`
+
+One step of an @animation: the offset (0–100, `50%` is accepted) and the values at that point.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `offset` **\*** | number |  | Percent 0–100 |
+| `opacity` *(named)* | number |  | 0–1 |
+| `scale` *(named)* | number |  | 0–4 |
+| `rotate` *(named)* | number |  | Degrees |
+| `dx` *(named)* | number |  | Horizontal offset px |
+| `dy` *(named)* | number |  | Vertical offset px |
+| `bg` *(named)* | color |  | Background |
+| `border` *(named)* | color |  | Border color |
+| `w` *(named)* | number |  | Width px |
+| `h` *(named)* | number |  | Height px |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@keyframe(50%, opacity=0.5)
+```
+
+### `@parallel`
+
+Steps of a @timeline that start together.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@parallel
+  @animate("a", opacity=[0, 1])
+  @animate("b", opacity=[0, 1])
+```
+
+### `@animate`
+
+A step of a @timeline: animates the component with this `id` from → to. Values are [from, to] pairs.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `target` **\*** | string |  | Component id |
+| `opacity` *(named)* | array |  | [from, to] 0–1 |
+| `scale` *(named)* | array |  | [from, to] |
+| `rotate` *(named)* | array |  | [from, to] degrees |
+| `dx` *(named)* | array |  | [from, to] px |
+| `dy` *(named)* | array |  | [from, to] px |
+| `duration` *(named)* | number | `300` | Milliseconds |
+| `delay` *(named)* | number | `0` | Milliseconds after the previous step ended (or the group start) |
+| `easing` *(named)* | linear \| ease \| ease-in \| ease-out \| ease-in-out | `"ease"` | Easing |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@animate("title", opacity=[0, 1], duration=300)
+```
+
+## Time
+
+### `@timer`
+
+Scheduled events from the host's shared scheduler (never the document's own clock). `fps` (1–60, default 30) repeats `tick`; `after` (ms) runs `timeout` once. `event.delta` is in SECONDS since the previous tick (capped at 0.25; lost ticks are never replayed). Needs the `timer` permission; stops when suspended, locked, revoked or destroyed. `enabled` starts/stops it.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `fps` *(named)* | number | `30` | Ticks per second (1–60) |
+| `after` *(named)* | number |  | One-shot delay in ms (replaces fps/tick) |
+| `tick` *(named)* | action |  | Runs every tick; reads event.delta (seconds) and event.time (ms since start) |
+| `timeout` *(named)* | action |  | Runs once when `after` elapses |
+| `enabled` *(named)* | boolean | `true` | false stops the timer |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@state angle = 0
+@timer(fps=30, tick=angle += 90 * event.delta)
+angle={{ angle }}
 ```
 
 ## Navigation
