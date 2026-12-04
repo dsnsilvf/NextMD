@@ -233,6 +233,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
 
   const element = (n: Extract<Node, { type: 'Element' }>, scope: Set<string>, inComponent: boolean) => {
     const user = components.get(n.name);
+    if (n.name === 'fill') return walk(n.children, scope, false, inComponent);
     if (n.name === 'slot') {
       if (!inComponent) add('error', 'slot-outside-component', '@slot can only be used inside a @component', n.span);
       return walk(n.children, scope, false, inComponent);

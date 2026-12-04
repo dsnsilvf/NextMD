@@ -46,7 +46,7 @@ export class Resolver {
   private nodes = 0;
   private iterations = 0;
   private components = new Map<string, ComponentNode>();
-  private slots: RNode[][] = [];
+  private slots: { def: RNode[]; named: Map<string, RNode[]>; declared: Set<string>; comp: string }[] = [];
   private noCache = 0;
   private kidStack: string[][] = [[]];
   private hits = 0;
@@ -264,7 +264,22 @@ export class Resolver {
   }
 
   private element(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
-    if (n.name === 'slot') return this.slots.at(-1) ?? [];
+    if (n.name === 'slot') {
+      const fr = this.slots.at(-1), nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
+      const required = n.args.some((a) => a.name === 'required' && this.staticTruthy(a.value));
+      const filled = nm ? fr?.named.get(nm) : fr?.def;
+      if (filled && filled.length) {
+        const acc = n.args.find((a) => a.name === 'accepts'); const list = acc && acc.value.type === 'Literal' && typeof acc.value.value === 'string' ? acc.value.value.split(',').map((x) => x.trim()) : undefined;
+        const maxA = n.args.find((a) => a.name === 'max'); const max = maxA && maxA.value.type === 'Literal' && typeof maxA.value.value === 'number' ? maxA.value.value : Infinity;
+        let out = filled;
+        if (list) { const kept = out.filter((k) => k.type !== 'element' || list.includes(k.name)); if (kept.length !== out.length) this.diags.push({ severity: 'error', code: 'slot-rejects-content', message: `${fr?.comp ?? 'component'}: slot "${nm ?? 'default'}" only accepts ${list.join(', ')}; other content was dropped`, span: n.span, phase: 'runtime' }); out = kept; }
+        if (out.length > max) { this.diags.push({ severity: 'error', code: 'slot-too-many', message: `${fr?.comp ?? 'component'}: slot "${nm ?? 'default'}" takes at most ${max} item(s)`, span: n.span, phase: 'runtime' }); out = out.slice(0, max); }
+        return out;
+      }
+      if (required) this.diags.push({ severity: 'error', code: 'missing-slot', message: `${fr?.comp ?? 'component'}: required slot "${nm ?? 'default'}" was not filled`, span: n.span, phase: 'runtime' });
+      return n.children.length ? this.nodesOf(n.children, scope, `${key}~d`, depth) : [];   // default content
+    }
+    if (n.name === 'fill') { this.diags.push({ severity: 'warning', code: 'fill-outside-call', message: '@fill only has meaning directly inside a call to a @component', span: n.span, phase: 'runtime' }); return []; }
     const user = this.components.get(n.name);
     if (user) return this.userComponent(user, n, scope, key, depth);
     const spec = this.cx.registry.get(n.name);
@@ -390,6 +405,7 @@ export class Resolver {
     return [{ type: 'element', key, name: 'outlet', props: { page: name }, children: kids }];
   }
   /** Name written as an argument: `button`, `button.neon`, `"x"` are names, never evaluated (so `@variant(button.neon)` needs no state called button). */
+  private staticTruthy(x: Expr): boolean { return x.type === 'Literal' ? !!x.value : x.type === 'Identifier' && x.name === 'true'; }
   private nameArg(x: Expr | undefined): string | undefined {
     if (!x) return undefined;
     if (x.type === 'Literal') return typeof x.value === 'string' ? x.value : undefined;
@@ -667,9 +683,20 @@ export class Resolver {
       }
       local.vars.set(p.name, v);
     });
+    const fills = n.children.filter((k): k is ElementNode => k.type === 'Element' && k.name === 'fill');
+    const rest = n.children.filter((k) => !(k.type === 'Element' && k.name === 'fill'));
     const hasKids = n.children.length > 0;
     if (hasKids) this.noCache++;
-    this.slots.push(hasKids ? this.nodesOf(n.children, scope, `${key}~s`, depth) : []);
+    const declared = new Set<string>(); const scan = (ns: Node[]) => { for (const k of ns) { if (k.type === 'Element' && k.name === 'slot') { const d = this.nameArg(k.args.find((a) => !a.name || a.name === 'name')?.value); if (d) declared.add(d); } if ('children' in k) scan(k.children as Node[]); if (k.type === 'If') for (const b of k.branches) scan(b.children); } }; scan(c.children);
+    const named = new Map<string, RNode[]>();
+    for (const fl of fills) {
+      const fname = this.nameArg(fl.args[0]?.value);
+      if (!fname) { this.diags.push({ severity: 'error', code: 'bad-fill', message: '@fill needs a slot name: @fill(header)', span: fl.span, phase: 'runtime' }); continue; }
+      if (!declared.has(fname)) { this.diags.push({ severity: 'warning', code: 'unknown-slot', message: `${c.name} has no slot named "${fname}" (declared: ${[...declared].join(', ') || 'none'})`, span: fl.span, phase: 'runtime' }); continue; }
+      if (named.has(fname)) { this.diags.push({ severity: 'warning', code: 'duplicate-fill', message: `Slot "${fname}" is filled more than once; the first fill is used`, span: fl.span, phase: 'runtime' }); continue; }
+      named.set(fname, this.nodesOf(fl.children, scope, `${key}~f${fname}`, depth));
+    }
+    this.slots.push({ def: rest.length ? this.nodesOf(rest, scope, `${key}~s`, depth) : [], named, declared, comp: c.name });
     try { return this.nodesOf(c.children, local, key, depth + 1); } finally { this.slots.pop(); if (hasKids) this.noCache--; }
   }
 
