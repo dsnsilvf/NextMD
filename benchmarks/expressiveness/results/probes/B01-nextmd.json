@@ -20,7 +20,7 @@
    "14px/400",
    "28.5px/700"
   ],
-  "loadMs": 1543,
+  "loadMs": 2052,
   "diagnostics": "[[]]"
  },
  "tablet": {
@@ -44,7 +44,7 @@
    "14px/400",
    "28.5px/700"
   ],
-  "loadMs": 1538,
+  "loadMs": 2044,
   "diagnostics": "[[]]"
  },
  "mobile": {
@@ -68,7 +68,7 @@
    "14px/400",
    "28.5px/700"
   ],
-  "loadMs": 1538,
+  "loadMs": 2038,
   "diagnostics": "[[]]"
  }
 }

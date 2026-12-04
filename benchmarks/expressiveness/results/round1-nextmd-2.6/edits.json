@@ -1,0 +1,182 @@
+[
+ {
+  "tech": "html-css",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 6,
+  "diffTokens": 609,
+  "regenTokens": 2033,
+  "ratioPct": 30
+ },
+ {
+  "tech": "html-css",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 181,
+  "regenTokens": 2033,
+  "ratioPct": 8.9
+ },
+ {
+  "tech": "html-css",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 222,
+  "regenTokens": 2033,
+  "ratioPct": 10.9
+ },
+ {
+  "tech": "tailwind",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 2,
+  "changedLines": 4,
+  "diffTokens": 1292,
+  "regenTokens": 2335,
+  "ratioPct": 55.3
+ },
+ {
+  "tech": "tailwind",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 917,
+  "regenTokens": 2335,
+  "ratioPct": 39.3
+ },
+ {
+  "tech": "tailwind",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 745,
+  "regenTokens": 2335,
+  "ratioPct": 31.9
+ },
+ {
+  "tech": "bootstrap",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 6,
+  "diffTokens": 1366,
+  "regenTokens": 2166,
+  "ratioPct": 63.1
+ },
+ {
+  "tech": "bootstrap",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 995,
+  "regenTokens": 2166,
+  "ratioPct": 45.9
+ },
+ {
+  "tech": "bootstrap",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 660,
+  "regenTokens": 2166,
+  "ratioPct": 30.5
+ },
+ {
+  "tech": "react-tailwind",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 2,
+  "changedLines": 6,
+  "diffTokens": 418,
+  "regenTokens": 1641,
+  "ratioPct": 25.5
+ },
+ {
+  "tech": "react-tailwind",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 162,
+  "regenTokens": 1641,
+  "ratioPct": 9.9
+ },
+ {
+  "tech": "react-tailwind",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 65,
+  "regenTokens": 1641,
+  "ratioPct": 4
+ },
+ {
+  "tech": "react-css",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 2,
+  "changedLines": 6,
+  "diffTokens": 393,
+  "regenTokens": 1943,
+  "ratioPct": 20.2
+ },
+ {
+  "tech": "react-css",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 162,
+  "regenTokens": 1943,
+  "ratioPct": 8.3
+ },
+ {
+  "tech": "react-css",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 65,
+  "regenTokens": 1943,
+  "ratioPct": 3.3
+ },
+ {
+  "tech": "nextmd",
+  "edit": "E1",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 19,
+  "regenTokens": 670,
+  "ratioPct": 2.8
+ },
+ {
+  "tech": "nextmd",
+  "edit": "E2",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 2,
+  "diffTokens": 28,
+  "regenTokens": 670,
+  "ratioPct": 4.2
+ },
+ {
+  "tech": "nextmd",
+  "edit": "E3",
+  "applied": true,
+  "changedFiles": 1,
+  "changedLines": 1,
+  "diffTokens": 12,
+  "regenTokens": 670,
+  "ratioPct": 1.8
+ }
+]

@@ -46,7 +46,7 @@ async function shootNextMD(sc: string, out: string, source = nextmdSource(sc), t
       const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker({ ...NM.DEFAULT_RESOURCE_POLICY });
       const container = document.getElementById('app')!; container.innerHTML = ''; document.body.style.margin = '0';
       (window as any).__view = NM.createIsolatedView({ container, source, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'application', width: size.width, height: size.height } }, onDiagnostics: (i: any) => diags.push(i) });
-      await new Promise((r) => setTimeout(r, 1500)); return diags;
+      await new Promise((r) => setTimeout(r, 1500)); (window as any).__view.unlock?.(); await new Promise((r) => setTimeout(r, 500)); return diags;   // 2.7 round: capture the UNLOCKED state (the locked preview dims every control to .75 — that was the cause of L7/L12 in round 1)
     }, { source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, size });
     const f = env.page.frames().filter((x) => x !== env.page.mainFrame() && !x.isDetached()).slice(-1)[0]!;
     const p = { ...(await f.evaluate(PROBE)), loadMs: Date.now() - t0, diagnostics: JSON.stringify(diag).slice(0, 2000) };

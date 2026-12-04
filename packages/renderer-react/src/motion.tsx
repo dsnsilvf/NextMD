@@ -78,6 +78,7 @@ export function Decorated({ deco, sx, ctx, id, events, children }: { deco?: Deco
   const box = sx?.box;
   // sized wrapper: the visible element inside it fills the declared size, so size and appearance describe ONE box (see theme.css)
   const sizedW = box?.width !== undefined || box?.minWidth !== undefined || box?.maxWidth !== undefined, sizedH = box?.height !== undefined || box?.minHeight !== undefined || box?.maxHeight !== undefined;
+  const grows = box?.flexGrow !== undefined && Number(box.flexGrow) > 0;   // `grow` makes the wrapper larger than its content: the visible element must fill it too
   const boxed = deco.opacity !== undefined || moving || deco.animate !== undefined || !!box;
   const style: CSSProperties = {};
   if (!boxed) style.display = 'contents';
@@ -131,7 +132,7 @@ export function Decorated({ deco, sx, ctx, id, events, children }: { deco?: Deco
     return () => el.removeEventListener('animationcancel', on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, name]);
-  return <div ref={ref} style={style} hidden={hidden} title={deco.tooltip} className={(cls ?? "") + (run && builtin ? ` nmd-anim-${builtin}` : "") || undefined} data-nmd-deco="" data-nmd-sized-w={sizedW && box?.width !== undefined && box.width !== 'auto' || undefined} data-nmd-sized-h={sizedH && box?.height !== undefined && box.height !== 'auto' || undefined} data-nmd-fill={sizedW || sizedH || undefined} data-nmd-animated={run || undefined}
+  return <div ref={ref} style={style} hidden={hidden} title={deco.tooltip} className={(cls ?? "") + (run && builtin ? ` nmd-anim-${builtin}` : "") || undefined} data-nmd-deco="" data-nmd-sized-w={sizedW && box?.width !== undefined && box.width !== 'auto' || undefined} data-nmd-sized-h={sizedH && box?.height !== undefined && box.height !== 'auto' || undefined} data-nmd-fill={sizedW || sizedH || grows || undefined} data-nmd-animated={run || undefined}
     onAnimationStart={ev('animationStart') ? (e) => fire('animationStart', e) : undefined} onAnimationEnd={ev('animationEnd') ? (e) => fire('animationEnd', e) : undefined}
     onAnimationIteration={ev('animationIteration') ? (e) => fire('animationIteration', e) : undefined}>{children}</div>;
 }

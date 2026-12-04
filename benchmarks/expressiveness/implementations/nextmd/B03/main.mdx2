@@ -9,25 +9,30 @@
     bg: "#121a2f"
     border: "#1f2a44"
     rounded: 12
-    fg: "#e5e7eb"
   }
 }
 @useTheme("nexus")
-@state page = "dashboard"
+@state nav = [["home", "Dashboard"], ["user", "Customers"], ["chart", "Reports"], ["database", "Billing"], ["settings", "Settings"]]
+@state kpis = [["Total revenue", "$48,250", "+12.8%", "chart"], ["Customers", "2,845", "+8.2%", "user"], ["Conversion", "4.82%", "+1.4%", "bolt"], ["Active sessions", "1,024", "+18.6%", "globe"]]
+@state tx = [["#TX-1041", "Olivia Martin", "$1,999.00", "Paid"], ["#TX-1040", "Jackson Lee", "$39.00", "Pending"], ["#TX-1039", "Isabella Nguyen", "$299.00", "Paid"], ["#TX-1038", "William Kim", "$99.00", "Failed"], ["#TX-1037", "Sofia Davis", "$450.00", "Paid"], ["#TX-1036", "Noah Patel", "$120.00", "Pending"]]
+@state tone = { Paid: "green", Pending: "orange", Failed: "red" }
 @shell {
-  @sidebar(w=220, bg="#121a2f", fg="#e5e7eb") {
-    @heading("Nexus Analytics", level=3, fs=16)
+  @sidebar(w=220) {
+    @row(gap=2, items=center) {
+      @box(w=32, h=32, bg="#6366f1", rounded=8, items=center, justify=center) {
+        @glyph("bolt", size=18, color="#ffffff")
+      }
+      @heading("Nexus Analytics", level=3, fs=16)
+    }
     @navigation {
-      @navitem("Dashboard", icon="home", active=true)
-      @navitem("Customers", icon="user")
-      @navitem("Reports", icon="chart")
-      @navitem("Billing", icon="database")
-      @navitem("Settings", icon="settings")
+      @for i, n in nav key=n[1] {
+        @navitem(n[1], icon=n[0], active=i == 0)
+      }
     }
   }
-  @main(bg="#0b1020", fg="#e5e7eb", pad=6) {
-    @header(bg="#121a2f", fg="#e5e7eb") {
-      @row(justify=between, items=center) {
+  @main(pad=0, gap=0) {
+    @header(pad=4) {
+      @row(w=full, justify=between, items=center) {
         @heading("Overview", level=2, fs=18)
         @row(gap=2, items=center) {
           @avatar("Ana Lima", 32)
@@ -35,45 +40,58 @@
         }
       }
     }
-    @grid(cols=surface.width < 600 ? 1 : surface.width < 1100 ? 2 : 4, gap=4) {
-      @card(style=panel) {
-        @metric("Total revenue", "$48,250", trend="+12.8%")
+    @column(pad=6, gap=4) {
+      @grid(cols=surface.width < 600 ? 1 : surface.width < 1100 ? 2 : 4, gap=4) {
+        @for k in kpis key=k[0] {
+          @card(style=panel) {
+            @row(justify=between, items=center) {
+              @caption(k[0])
+              @glyph(k[3], size=16, color="#94a3b8")
+            }
+            @heading(k[1], level=2, fs=24)
+            @caption("▲ " + k[2], fg="#22c55e")
+          }
+        }
       }
-      @card(style=panel) {
-        @metric("Customers", "2,845", trend="+8.2%")
+      @card("Revenue (k$)", style=panel) {
+        @chart.area(aspect=4, markers=false, stroke=1.5, grid=false, gradient=true) {
+          Jan: 18
+          Feb: 22
+          Mar: 21
+          Apr: 27
+          May: 31
+          Jun: 29
+          Jul: 35
+          Aug: 38
+          Sep: 36
+          Oct: 42
+          Nov: 45
+          Dec: 48
+        }
       }
-      @card(style=panel) {
-        @metric("Conversion", "4.82%", trend="+1.4%")
-      }
-      @card(style=panel) {
-        @metric("Active sessions", "1,024", trend="+18.6%")
-      }
-    }
-    @card("Revenue (k$)", style=panel) {
-      @chart.area(height=200) {
-        Jan: 18
-        Feb: 22
-        Mar: 21
-        Apr: 27
-        May: 31
-        Jun: 29
-        Jul: 35
-        Aug: 38
-        Sep: 36
-        Oct: 42
-        Nov: 45
-        Dec: 48
-      }
-    }
-    @card("Recent transactions", style=panel) {
-      @table(striped=false) {
-        ID | Customer | Amount | Status
-        #TX-1041 | Olivia Martin | $1,999.00 | Paid
-        #TX-1040 | Jackson Lee | $39.00 | Pending
-        #TX-1039 | Isabella Nguyen | $299.00 | Paid
-        #TX-1038 | William Kim | $99.00 | Failed
-        #TX-1037 | Sofia Davis | $450.00 | Paid
-        #TX-1036 | Noah Patel | $120.00 | Pending
+      @card("Recent transactions", style=panel) {
+        @table {
+          @thead {
+            @tr {
+              @th("ID")
+              @th("Customer")
+              @th("Amount")
+              @th("Status")
+            }
+          }
+          @tbody {
+            @for t in tx key=t[0] {
+              @tr {
+                @td(t[0])
+                @td(t[1])
+                @td(t[2])
+                @td {
+                  @badge(t[3], color=tone[t[3]])
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

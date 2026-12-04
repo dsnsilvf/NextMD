@@ -75,3 +75,10 @@ describe('@button composition', () => {
     expect(m.container.querySelector('button')!.getAttribute('aria-label') ?? m.container.querySelector('button')!.textContent).toBeTruthy();
   });
 });
+
+describe('@navitem icon (found in benchmark B03: the declared `icon` prop was ignored)', () => {
+  it('renders the icon next to the text; no icon → no svg (negative control)', () => {
+    const a = mount('@navigation {\n  @navitem("Home", icon="home")\n  @navitem("Plain")\n}').container.querySelectorAll('button');
+    expect(a[0]!.querySelector('svg')).toBeTruthy(); expect(a[0]!.textContent).toBe('Home'); expect(a[1]!.querySelector('svg')).toBeNull();
+  });
+});

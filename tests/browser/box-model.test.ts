@@ -7,14 +7,14 @@ beforeAll(async () => { if (hasBrowser) env = await setup(); }, 60000);
 afterAll(async () => { await env?.close(); });
 const d = hasBrowser ? describe : describe.skip;
 const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() && !f.isDetached()).slice(-1)[0]!;
-async function mount(source: string, w = 600, h = 400) {
-  await env.page.evaluate(async ({ source, guest, guestCss, worker, w, h }) => {
+async function mount(source: string, w = 600, h = 400, unlock = true) {
+  await env.page.evaluate(async ({ source, guest, guestCss, worker, w, h, unlock }) => {
     const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
     const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
     NM.registerDefaultCapabilities(broker, resources, () => ({ ok: true }));
     (window as any).__view = NM.createIsolatedView({ container: app, source, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'application', width: w, height: h } }, onViolation: () => undefined });
-    await new Promise((r) => setTimeout(r, 900)); (window as any).__view.unlock(); await new Promise((r) => setTimeout(r, 300));
-  }, { source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, w, h });
+    await new Promise((r) => setTimeout(r, 900)); if (unlock) (window as any).__view.unlock(); await new Promise((r) => setTimeout(r, 300));
+  }, { source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, w, h, unlock });
 }
 /** Bounding box + computed style of the element that contains `text` (or the first match of `sel`). */
 const probe = (sel: string) => frame().evaluate((s) => {
@@ -184,4 +184,28 @@ d(`demonstration themes in a real browser (${ENGINE})`, { timeout: 60000 }, () =
       expect(r[1]!.bg).not.toBe(r[0]!.bg);
     });
   }
+});
+
+d(`grow fills (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const y = () => frame().evaluate(() => { const all = document.querySelectorAll('[data-nmd-box]'); const b = all[all.length - 1] as HTMLElement; const r = b.getBoundingClientRect(); return { y: Math.round(r.y), h: Math.round(r.height) }; });
+  it('`grow=1` on a container makes the VISIBLE element fill the surface, so `justify=center` centres its children vertically (found in B02)', async () => {
+    await mount('@column(grow=1, justify=center, items=center) {\n  @box(w=100, h=100, bg="#ef4444") {\n    x\n  }\n}', 600, 400);
+    const r = await y(); expect(r.h).toBe(100); expect(Math.abs(r.y - 150)) .toBeLessThanOrEqual(8);        // (400 - 100) / 2
+  });
+  it('negative control: without `grow` the column hugs its content and the box stays at the top', async () => {
+    await mount('@column(justify=center, items=center) {\n  @box(w=100, h=100, bg="#ef4444") {\n    x\n  }\n}', 600, 400);
+    expect((await y()).y).toBeLessThan(60);
+  });
+});
+
+d(`L7/L12 root cause: the LOCKED preview (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const op = () => frame().evaluate(() => [...document.querySelectorAll('button')].map((b) => { const c = getComputedStyle(b); return { op: c.opacity, bg: c.backgroundColor }; }));
+  it('before the host unlocks the document every control is dimmed to .75 (so a primary button looks paler and a disabled one looks like an enabled one) — not a button bug', async () => {
+    await mount('@button("Go", bg="#4f46e5")\n@button("Off", disabled=true, bg="#4f46e5")', 600, 400, false);
+    const r = await op(); expect(r.map((x) => x.op)).toEqual(['0.75', '0.75']);
+  });
+  it('positive control: once unlocked, the enabled button is at full opacity and the disabled one is dimmed further', async () => {
+    await mount('@button("Go", bg="#4f46e5")\n@button("Off", disabled=true, bg="#4f46e5")', 600, 400, true);
+    const r = await op(); expect(r[0]!.op).toBe('1'); expect(Number(r[1]!.op)).toBeLessThan(0.6);
+  });
 });

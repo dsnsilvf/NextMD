@@ -1,0 +1,113 @@
+@theme(orbit) {
+  primary: "#4f46e5"
+  background: "#ffffff"
+  surface: "#f8fafc"
+  text: "#0f172a"
+  muted: "#475569"
+  border: "#e2e8f0"
+  radius: 12
+  @style(section) {
+    pad: 10
+    gap: 6
+  }
+  @style(plan) {
+    bg: "#ffffff"
+    border: "#e2e8f0"
+    rounded: 16
+    pad: 6
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#4f46e5"
+    border: "#c7d2fe"
+  }
+}
+@useTheme("orbit")
+@state features = [["bolt", "Instant setup", "Describe the UI and it renders. No build step."], ["lock", "Secure by default", "Isolated execution, capabilities granted by the host."], ["chart", "Built-in analytics", "Charts and tables that match your theme."]]
+@state plans = [["Starter", "$0", ["1 project", "Community support"], false], ["Pro", "$29", ["Unlimited projects", "Priority support", "Custom themes"], true], ["Team", "$79", ["Everything in Pro", "SSO", "Audit log"], false]]
+@state faq = [["Can I cancel anytime?", "Yes. Plans are month to month."], ["Is there a free plan?", "Starter is free forever."], ["Do you offer discounts?", "Yearly billing saves 20%."], ["Where is my data stored?", "In the region you choose."]]
+@column(gap=0) {
+  @row(justify=between, items=center, pad=4, border="#e2e8f0") {
+    @row(gap=2, items=center) {
+      @box(w=28, h=28, bg="#4f46e5", rounded=8, items=center, justify=center) {
+        @glyph("bolt", size=16, color="#ffffff")
+      }
+      @heading("Orbit", level=3, fs=18)
+    }
+    @row(gap=4, items=center) {
+      @link("Features", href="#features")
+      @link("Pricing", href="#pricing")
+      @link("FAQ", href="#faq")
+      @button("Get started", size=sm)
+    }
+  }
+  @column(style=section, items=center, ta=center, bg="#f8fafc") {
+    @heading("Ship faster with Orbit", level=1, fs=44, weight=bold)
+    @caption("Interfaces from text, safely. Describe it, review it, ship it.", fs=18)
+    @row(gap=3, justify=center) {
+      @button("Get started")
+      @button("Book a demo", variant=ghost)
+    }
+  }
+  @column(style=section, id="features") {
+    @heading("Features", level=2, ta=center)
+    @grid(cols=3, md.cols=1, gap=4) {
+      @for f in features key=f[1] {
+        @card(rounded=16, pad=6, gap=2) {
+          @box(w=40, h=40, bg="#eef2ff", rounded=10, items=center, justify=center) {
+            @glyph(f[0], size=20, color="#4f46e5")
+          }
+          @heading(f[1], level=3, fs=18)
+          @caption(f[2])
+        }
+      }
+    }
+  }
+  @column(style=section, id="pricing", bg="#f8fafc") {
+    @heading("Pricing", level=2, ta=center)
+    @grid(cols=3, md.cols=1, gap=4) {
+      @for p in plans key=p[0] {
+        @card(style=plan, border=p[3] ? "#4f46e5" : "#e2e8f0", gap=3) {
+          @row(justify=between, items=center) {
+            @heading(p[0], level=3, fs=18)
+            @if p[3] {
+              @badge("Popular", color=indigo)
+            }
+          }
+          @heading(p[1] + "/mo", level=2, fs=32)
+          @for x in p[2] key=x {
+            @row(gap=2, items=center) {
+              @glyph("check", size=16, color="#16a34a")
+              @caption(x)
+            }
+          }
+          @button("Choose " + p[0], variant=p[3] ? "primary" : "ghost", block=true)
+        }
+      }
+    }
+    @heading("Compare plans", level=3)
+    @table {
+      Feature | Starter | Pro | Team
+      Projects | 1 | Unlimited | Unlimited
+      Support | Community | Priority | Priority
+      SSO | - | - | Included
+    }
+  }
+  @column(style=section, id="faq") {
+    @heading("FAQ", level=2, ta=center)
+    @accordions {
+      @for q in faq key=q[0] {
+        @accordion(q[0]) {
+          {{ q[1] }}
+        }
+      }
+    }
+  }
+  @row(justify=between, pad=6, border="#e2e8f0") {
+    @caption("© 2026 Orbit, Inc.")
+    @row(gap=4) {
+      @link("Privacy", href="#privacy")
+      @link("Terms", href="#terms")
+    }
+  }
+}

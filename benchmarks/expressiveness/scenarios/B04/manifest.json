@@ -1,0 +1,11 @@
+{
+ "id": "B04",
+ "title": "SaaS landing page (Orbit)",
+ "category": "marketing page",
+ "design": {
+  "theme": "light: bg #ffffff, alt section #f8fafc, text #0f172a, muted #475569, border #e2e8f0, accent #4f46e5, ok #16a34a",
+  "layout": "navbar (brand left, links + CTA right); hero (headline, subtitle, 2 CTAs); 3 feature cards with icons; pricing: 3 plans (Starter $0, Pro $29 highlighted, Team $79) with feature lists and a comparison table; FAQ with 4 questions; footer. desktop 3 columns, tablet 2/1, mobile 1 column"
+ },
+ "requiredText": ["Orbit", "Ship faster", "Get started", "Features", "Pricing", "Starter", "Pro", "Team", "$29", "FAQ", "Can I cancel anytime?", "Compare plans"],
+ "status": "NextMD 2.7 only. NO baselines were written for the other five technologies in this round: token/fidelity comparisons for B04 are NOT available."
+}

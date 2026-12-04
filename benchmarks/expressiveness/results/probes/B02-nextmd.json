@@ -1,8 +1,8 @@
 {
  "desktop": {
   "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
-  "elements": 35,
-  "interactive": 6,
+  "elements": 34,
+  "interactive": 7,
   "svgs": 1,
   "scrollW": 1440,
   "scrollH": 900,
@@ -14,22 +14,24 @@
    "rgb(17, 24, 39)",
    "rgb(220, 38, 38)",
    "rgb(23, 32, 51)",
-   "rgb(255, 255, 255)"
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
   ],
   "fonts": [
    "12px/400",
    "14px/400",
    "14px/500",
+   "15px/400",
    "18.75px/700",
    "28.5px/700"
   ],
-  "loadMs": 1545,
+  "loadMs": 2045,
   "diagnostics": "[[]]"
  },
  "tablet": {
   "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
-  "elements": 35,
-  "interactive": 6,
+  "elements": 34,
+  "interactive": 7,
   "svgs": 1,
   "scrollW": 768,
   "scrollH": 1024,
@@ -41,22 +43,24 @@
    "rgb(17, 24, 39)",
    "rgb(220, 38, 38)",
    "rgb(23, 32, 51)",
-   "rgb(255, 255, 255)"
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
   ],
   "fonts": [
    "12px/400",
    "14px/400",
    "14px/500",
+   "15px/400",
    "18.75px/700",
    "28.5px/700"
   ],
-  "loadMs": 1542,
+  "loadMs": 2039,
   "diagnostics": "[[]]"
  },
  "mobile": {
   "text": "Nimbus Welcome back Sign in to your account to continue Email Password Incorrect email or password Remember me Forgot password? Sign in Continue with SSO Don't have an account? Create one",
-  "elements": 35,
-  "interactive": 6,
+  "elements": 34,
+  "interactive": 7,
   "svgs": 1,
   "scrollW": 390,
   "scrollH": 844,
@@ -68,16 +72,18 @@
    "rgb(17, 24, 39)",
    "rgb(220, 38, 38)",
    "rgb(23, 32, 51)",
-   "rgb(255, 255, 255)"
+   "rgb(255, 255, 255)",
+   "rgb(79, 70, 229)"
   ],
   "fonts": [
    "12px/400",
    "14px/400",
    "14px/500",
+   "15px/400",
    "18.75px/700",
    "28.5px/700"
   ],
-  "loadMs": 1542,
+  "loadMs": 2038,
   "diagnostics": "[[]]"
  }
 }

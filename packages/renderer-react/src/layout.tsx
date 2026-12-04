@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import type { RendererMap } from './components';
-import { act } from './primitives';
+import { act, Gly } from './primitives';
 const bind = (n: RElement) => n.props.bind as Binding | undefined;
 
 const P = (n: RElement) => n.props;
@@ -58,7 +58,7 @@ export const layoutRenderers: RendererMap = {
   navigation: ({ node, children }) => <nav aria-label={s(P(node).label)} className={`flex gap-1 ${P(node).direction === 'row' ? 'flex-row flex-wrap' : 'flex-col'}`}>{children}</nav>,
   navitem: ({ node }) => {
     const p = P(node), on = p.active === true;
-    return <button type="button" disabled={p.disabled === true} aria-current={on ? 'page' : undefined} onClick={act(node, 'click')} className={`rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent/15 font-semibold text-accent' : 'text-fg'}`}>{s(p.text)}</button>;
+    return <button type="button" disabled={p.disabled === true} aria-current={on ? 'page' : undefined} onClick={act(node, 'click')} className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent/15 font-semibold text-accent' : 'text-fg'}`}>{p.icon ? <Gly name={s(p.icon)} size={16} /> : null}{s(p.text)}</button>;
   },
   toolbar: ({ node, children }) => <div role="toolbar" aria-label={s(P(node).label)} className="flex flex-wrap items-center gap-2">{children}</div>,
   breadcrumb: ({ node }) => {
