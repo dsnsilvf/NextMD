@@ -1,4 +1,4 @@
-import type { RNode } from '@nextmd/core';
+import type { RNode, ResourceBroker } from '@nextmd/core';
 import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { mergeStyling, type DesignSystemOption, type StylingConfig } from '@nextmd/core';
@@ -18,6 +18,7 @@ export * from './surface';
 export * from './introspect';
 export * from './a11y';
 export * from './contracts';
+export { ResourceBroker, DEFAULT_RESOURCE_POLICY, checkResourceUrl } from '@nextmd/core';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -107,9 +108,19 @@ export interface InstanceOptions {
    */
   renderMode?: 'static' | 'trusted';
 }
+/** One policy engine for every mode: external http(s) media is fetched ONLY by the host's ResourceBroker and handed to the renderer as a `blob:` URL (the user's browser never contacts the third party). */
+export function brokerResolver(broker: ResourceBroker, instanceId: () => string): ResourceResolver {
+  return async (ref) => {
+    const kind = ref.kind; const { mime, bytes } = await broker.get(instanceId(), ref.url, kind, ref.signal);
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    return { url, mime, size: bytes.byteLength, revoke: () => URL.revokeObjectURL(url) };
+  };
+}
 export interface HostLegacy { /** @deprecated Restores the pre-2.4 unconfigured behaviour (everything allowed, unlocked). Insecure for content from other people; only for documents you wrote. Logs a warning once. */ legacyUnrestricted?: boolean }
 export interface HostOptions extends HostLegacy, Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange' | 'surface'> {
   registry?: Registry;
+  /** When set, `https:`/`http:` media of every instance is resolved through this broker (same policy as isolated mode). */
+  resourceBroker?: ResourceBroker;
   /** Shared time authority for every document of this host. Default: a new Scheduler on the real clock. */
   scheduler?: Scheduler;
   /** Global and default per-document resource limits (timers, animations, document count, view updates). */
@@ -213,7 +224,7 @@ export class Instance {
       gate: this.security.gate, trustSyntheticEvents: opts.trustSyntheticEvents ?? host.trustSyntheticEvents,
       limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
-      resolvers: { ...host.resolvers, ...opts.resolvers },
+      resolvers: { ...(host.resourceBroker ? { https: brokerResolver(host.resourceBroker, () => this.id), http: brokerResolver(host.resourceBroker, () => this.id) } : {}), ...host.resolvers, ...opts.resolvers },
       resourceLimits: this.hl.resources,
       onEmit: (e) => this.onEmit(e),
       onCancel: (id, why) => (this.opts.onCancel ?? this.host.onCancel)?.(id, why),
