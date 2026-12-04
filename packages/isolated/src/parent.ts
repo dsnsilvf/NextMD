@@ -43,6 +43,8 @@ export interface IsolatedView {
   /** Immediate, uncooperative termination: the iframe is removed and the channel closed. Idempotent. */
   terminate(reason?: string): void;
   stats(): { received: number; rejected: number; violations: number };
+  /** @internal Test hook: posts an arbitrary (possibly malformed) value on the host side of the channel. The host can already send any valid message; this only lets tests send INVALID ones to a real guest. */
+  __testRawPost(raw: unknown): void;
 }
 
 export function createIsolatedView(o: IsolatedOptions): IsolatedView {
@@ -121,6 +123,7 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
   return {
     instanceId, iframe,
     get state() { return state; },
+    __testRawPost: (raw) => { if (port && state !== 'destroyed') port.postMessage(raw); },
     update: (source) => send({ t: 'update', source }), patch: (text) => send({ t: 'patch', text }),
     lock: () => { if (state === 'active') state = 'locked'; send({ t: 'lock', locked: true }); },
     unlock: () => { if (state === 'locked') state = 'active'; send({ t: 'lock', locked: false }); },
