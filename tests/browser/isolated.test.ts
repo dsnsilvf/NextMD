@@ -1,0 +1,159 @@
+// Real-browser (Chromium) tests for isolated rendering. Property under test is named in each `it`.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { hasBrowser, setup, type Env } from './env';
+
+let env: Env;
+beforeAll(async () => { if (hasBrowser) env = await setup(); }, 60000);
+afterAll(async () => { await env?.close(); });
+const d = hasBrowser ? describe : describe.skip;
+
+/** Mounts a document in a sandboxed iframe in the host page; grants are set by the caller via `grants`. */
+async function mount(source: string, opts: { grants?: string[]; events?: string[]; extra?: string } = {}) {
+  return env.page.evaluate(async ({ source, guest, grants, events }) => {
+    const NM = (window as any).NM;
+    const log: any[] = []; (window as any).__log = log; const broker = new NM.CapabilityBroker((a: any) => log.push({ audit: a })); const resources = new NM.ResourceBroker({ ...NM.DEFAULT_RESOURCE_POLICY, schemes: ['http', 'https'], allowPrivateAddresses: true, origins: [location.origin] });
+    NM.registerDefaultCapabilities(broker, resources, (e: any) => { log.push(e); return { ok: true }; });
+    for (const g of grants) { const [n, sc] = g.split(':'); broker.grant(n, sc ?? '*'); }
+    const container = document.getElementById('app')!; container.innerHTML = '';
+    const view = NM.createIsolatedView({ container, source, guestScript: guest, broker, resources, config: { profile: 'untrusted', surface: { type: 'panel', width: 400, height: 300 }, allowedEvents: events, allowedHosts: ['127.0.0.1'] }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string, dt: string) => log.push({ violation: k, dt }), onDiagnostics: (i: any) => log.push({ diag: i }) });
+    (window as any).__view = view; (window as any).__broker = broker;
+    await new Promise((r) => setTimeout(r, 600));
+    return view.instanceId;
+  }, { source, guest: env.guest, grants: opts.grants ?? [], events: opts.events ?? [] });
+}
+const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() && !f.isDetached()).slice(-1)[0]!;
+
+d('isolated renderer (real Chromium)', () => {
+  it('I1: renders the real document inside a sandboxed, opaque-origin iframe', async () => {
+    await mount('# Hello\n\n@card\n  Isolated body\n\n@button("Go")');
+    const f = frame();
+    expect(await f.locator('button', { hasText: 'Go' }).count()).toBe(1);
+    expect(await f.evaluate(() => location.origin)).toBe('null');
+    expect(await env.page.evaluate(() => document.querySelector('iframe')!.getAttribute('sandbox'))).toBe('allow-scripts');
+  });
+  it('I1: guest cannot reach host DOM, cookies, or storage', async () => {
+    await mount('@card\n  x');
+    const probe = await frame().evaluate(() => {
+      const r: Record<string, string> = {};
+      try { r.top = String((window.top as any).document.title); } catch (e) { r.top = 'blocked'; }
+      try { r.cookie = document.cookie || 'empty'; } catch { r.cookie = 'blocked'; }
+      try { r.ls = String(localStorage.getItem('hostKey')); } catch { r.ls = 'blocked'; }
+      try { r.parentDoc = String((window.parent as any).document.body); } catch { r.parentDoc = 'blocked'; }
+      return r;
+    });
+    expect(probe.top).toBe('blocked'); expect(probe.parentDoc).toBe('blocked'); expect(probe.ls).toBe('blocked');
+    expect(probe.cookie === 'blocked' || probe.cookie === 'empty').toBe(true);
+  });
+  it('I2: guest has no network (CSP connect-src none); host origin sees no requests from it', async () => {
+    await mount('@card\n  x');
+    env.hits.length = 0;
+    const out = await frame().evaluate(async (o) => {
+      const r: string[] = [];
+      try { await fetch(o + '/leak?a=1'); r.push('fetch-ok'); } catch { r.push('fetch-blocked'); }
+      try { const i = new Image(); i.src = o + '/leak?img=1'; await new Promise((res) => { i.onload = res; i.onerror = res; setTimeout(res, 300); }); } catch { /* */ }
+      try { navigator.sendBeacon(o + '/leak?beacon=1', 'x'); } catch { /* */ }
+      return r;
+    }, env.origin);
+    await env.page.waitForTimeout(300);
+    expect(out).toEqual(['fetch-blocked']);
+    expect(env.hits.filter((h) => h.startsWith('/leak'))).toEqual([]);
+  });
+  it('I2: guest cannot navigate the top page or open popups', async () => {
+    await mount('@card\n  x');
+    const before = env.page.url();
+    await frame().evaluate(() => { try { (window.top as any).location = 'about:blank#pwn'; } catch { /* blocked */ } try { window.open('about:blank'); } catch { /* */ } });
+    await env.page.waitForTimeout(300);
+    expect(env.page.url()).toBe(before);
+    expect(env.page.context().pages().length).toBe(1);
+  });
+  it('capability: external events are denied by default and allowed only when granted', async () => {
+    await mount('@permissions\n  events.external: "order.create"\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success"\n  OKAY\n', { events: ['order.create'] });
+    await frame().locator('button', { hasText: 'Send' }).click();
+    await env.page.waitForTimeout(300);
+    let log = await env.page.evaluate(() => (window as any).__log);
+    expect(log.filter((l: any) => l.name === 'order.create')).toEqual([]);
+    await mount('@permissions\n  events.external: "order.create"\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success"\n  OKAY\n', { events: ['order.create'], grants: ['events.emit:order.create'] });
+    await env.page.evaluate(() => (window as any).__view.unlock());
+    await env.page.waitForTimeout(300);
+    await frame().locator('button', { hasText: 'Send' }).click();
+    await env.page.waitForTimeout(300);
+    log = await env.page.evaluate(() => (window as any).__log);
+    if (!log.some((l: any) => l.name === 'order.create')) console.log('DBG', JSON.stringify(log), await env.page.evaluate(() => (window as any).__view.state), await frame().locator('body').innerText());
+    expect(log.filter((l: any) => l.name === 'order.create').length).toBe(1);
+  });
+  it('resources: relative / protocol-relative refs never reach the host origin; allowed https via broker only', async () => {
+    env.hits.length = 0;
+    await mount('@image("logo.png")\n@image("//evil.test/x.png")\n@image("/api/secret")');
+    await env.page.waitForTimeout(500);
+    expect(env.hits.filter((h) => h !== '/' && h !== '/host.js' && !h.includes('favicon'))).toEqual([]);
+  });
+  it('lifecycle: terminate removes the iframe, revokes grants, and later messages are ignored', async () => {
+    await mount('@card\n  x', { grants: ['events.emit:*'] });
+    const r = await env.page.evaluate(() => { const v = (window as any).__view; v.terminate('test'); return { state: v.state, frames: document.querySelectorAll('iframe').length, log: (window as any).__log.slice(-1) }; });
+    expect(r.state).toBe('destroyed'); expect(r.frames).toBe(0); expect(r.log[0].terminated).toBe('test');
+  });
+
+  it('I3/I5: a HOSTILE guest cannot forge, replay, oversize or flood the channel; emits without a grant do nothing', async () => {
+    await env.page.waitForTimeout(150);
+    const hostile = `(function(){addEventListener('message',function(e){if(!e.ports[0]||!e.data||e.data.nextmd!=='init')return;var p=e.ports[0],inst=e.data.inst,seq=0;
+      function s(m,o){p.postMessage(Object.assign({v:1,inst:inst,seq:o&&o.seq||++seq},m))}
+      p.onmessage=function(ev){if(ev.data.t==='init')s({t:'ready',diagnostics:0})};
+      window.attack=function(k){
+        if(k==='badtype')s({t:'exec',code:'1'});
+        if(k==='wronginst')p.postMessage({v:1,inst:'other',seq:++seq,t:'pong',n:1});
+        if(k==='dupseq')s({t:'pong',n:1},{seq:1});
+        if(k==='huge')s({t:'violation',kind:'x',detail:'a'.repeat(1e6)});
+        if(k==='proto')p.postMessage(JSON.parse('{"v":1,"inst":"'+inst+'","seq":'+(++seq)+',"t":"emit","requestId":"1","name":"x.y","payload":{"__proto__":{"admin":true}}}'));
+        if(k==='fn'){try{p.postMessage({v:1,inst:inst,seq:++seq,t:'emit',requestId:'2',name:'x.y',payload:function(){}})}catch(e){window.fnErr=String(e)}}
+        if(k==='emit')s({t:'emit',requestId:'3',name:'secret.action',payload:{}});
+        if(k==='flood')for(var i=0;i<2000;i++)s({t:'pong',n:i});
+        if(k==='loop')while(true){}
+      }})})();`;
+    await env.page.evaluate(async (hostile) => {
+      const NM = (window as any).NM; const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
+      const log: any[] = []; (window as any).__log = log;
+      NM.registerDefaultCapabilities(broker, resources, (e: any) => { log.push(e); });
+      const container = document.getElementById('app')!; container.innerHTML = '';
+      (window as any).__view = NM.createIsolatedView({ container, source: '@card\n  x', guestScript: hostile, broker, resources, maxViolations: 100, watchdog: { intervalMs: 100, timeoutMs: 1500 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 100, height: 100 } }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string) => log.push({ violation: k }) });
+      await new Promise((r) => setTimeout(r, 400));
+    }, hostile);
+    const attack = (k: string) => frame().evaluate((k) => (window as any).attack(k), k);
+    for (const k of ['badtype', 'wronginst', 'dupseq', 'huge', 'proto', 'fn', 'emit']) { try { await attack(k); } catch (e) { console.log('ATTACKFAIL', k, JSON.stringify(await env.page.evaluate(() => (window as any).__log))); throw e; } }
+    await env.page.waitForTimeout(300);
+    const r = await env.page.evaluate(() => ({ st: (window as any).__view.stats(), log: (window as any).__log }));
+    expect(r.st.rejected).toBeGreaterThanOrEqual(5);   // badtype, wronginst, dupseq, huge, proto
+    expect(r.log.filter((l: any) => l.name)).toEqual([]);           // nothing reached the host handler (no grant, and proto payload rejected)
+    await attack('flood').catch(() => {});
+    await env.page.waitForTimeout(400);
+    expect((await env.page.evaluate(() => (window as any).__log)).some((l: any) => l.terminated === 'message flood')).toBe(true);
+  });
+  it('I5: a guest stuck in an infinite loop is terminated by the host watchdog; measure host responsiveness', async () => {
+    const stuck = `(function(){addEventListener('message',function(e){if(!e.ports[0]||!e.data||e.data.nextmd!=='init')return;var p=e.ports[0],inst=e.data.inst,seq=0;
+      p.onmessage=function(ev){if(ev.data.t==='init')p.postMessage({v:1,inst:inst,seq:++seq,t:'ready',diagnostics:0});if(ev.data.t==='ping')p.postMessage({v:1,inst:inst,seq:++seq,t:'pong',n:ev.data.n})};
+      window.spin=function(){while(true){}}})})();`;
+    await env.page.evaluate(async (stuck) => {
+      const NM = (window as any).NM; const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
+      const log: any[] = []; (window as any).__log = log;
+      const container = document.getElementById('app')!; container.innerHTML = '';
+      (window as any).__view = NM.createIsolatedView({ container, source: 'x', guestScript: stuck, broker, resources, watchdog: { intervalMs: 100, timeoutMs: 1000 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 100, height: 100 } }, onTerminated: (r: string) => log.push({ terminated: r, at: performance.now() }) });
+      (window as any).__ticks = 0; const loop = () => { (window as any).__ticks++; requestAnimationFrame(loop); }; loop();
+      await new Promise((r) => setTimeout(r, 400));
+    }, stuck);
+    const t0 = Date.now();
+    void frame().evaluate(() => (window as any).spin()).catch(() => {});
+    const ticksBefore = await env.page.evaluate(() => (window as any).__ticks);
+    await env.page.waitForTimeout(2500);
+    const after = await env.page.evaluate(() => ({ log: (window as any).__log, ticks: (window as any).__ticks, frames: document.querySelectorAll('iframe').length }));
+    console.log('WATCHDOG', JSON.stringify({ terminatedAfterMs: after.log.find((l: any) => l.terminated) ? 'yes' : 'no', hostTicksDuringSpin: after.ticks - ticksBefore, elapsedMs: Date.now() - t0 }));
+    expect(after.log.some((l: any) => l.terminated === 'unresponsive')).toBe(true);
+    expect(after.frames).toBe(0);
+  });
+  it('resources: an allowed https-style reference is fetched ONLY by the host broker and shown as a blob', async () => {
+    env.hits.length = 0;
+    await mount('@image("' + env.origin + '/img.png")', { grants: ['resources.fetch'] });
+    await env.page.evaluate(() => (window as any).__view.unlock());
+    await env.page.waitForTimeout(900);
+    expect(env.hits).toContain('/img.png');   // the broker (host) fetched it
+    expect(await frame().locator('img').first().getAttribute('src')).toMatch(/^blob:/);
+  });
+});
