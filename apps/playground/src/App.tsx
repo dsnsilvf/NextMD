@@ -20,7 +20,7 @@ const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } cat
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 export function App() {
-  const nm = useMemo(() => createNextMD({ legacyUnrestricted: true }), []);
+  const nm = useMemo(() => createNextMD({ security: { profile: 'trusted' } }), []);
   const [view, setView] = useState<'editor' | 'chat'>('editor');
   const [source, setSource] = useState(() => load('nextmd-source') ?? examples[0]?.source ?? '');
   const [project, setProject] = useState<Record<string, string> | null>(null);

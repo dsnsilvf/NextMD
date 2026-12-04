@@ -15,9 +15,9 @@ const SAMPLE = '@theme\n  primary: "#4f46e5"\n@style(alerta)\n  bg: "#fee2e2"\n 
 
 export function ThemeLab() {
   const [src, setSrc] = useState(SAMPLE), [mode, setMode] = useState<'extend' | 'replace' | 'unstyled'>('extend'), [node, setNode] = useState('c1'), [hc, setHc] = useState(false);
-  const nm = useMemo(() => createHost({ legacyUnrestricted: true }), []);
+  const nm = useMemo(() => createHost({ security: { profile: 'trusted' } }), []);
   const inst: Instance = useMemo(() => nm.create({ source: src }), [nm, src]);
-  useEffect(() => { inst.setStyling({ designSystem: { mode } }); }, [inst, mode]);
+  useEffect(() => { inst.setStyling({ mode }); }, [inst, mode]);
   const report = useMemo(() => inst.accessibilityReport(), [inst]);
   return <div className="grid gap-2 p-2 md:grid-cols-2">
     <div className="grid gap-2"><textarea className={`${box} h-48 font-mono`} value={src} onChange={(e) => setSrc(e.target.value)} />
@@ -31,7 +31,7 @@ export function ThemeLab() {
 
 export function SurfaceLab() {
   const [type, setType] = useState<'inline' | 'panel' | 'application' | 'canvas'>('panel'), [w, setW] = useState(600);
-  const nm = useMemo(() => createHost({ legacyUnrestricted: true }), []);
+  const nm = useMemo(() => createHost({ security: { profile: 'trusted' } }), []);
   const src = '@grid(cols=surface.width < 500 ? 1 : 3)\n  @card\n    A\n  @card\n    B\n  @card\n    C\n@shell\n  @main\n    surface: {{ surface.type }} {{ surface.width }}px';
   const inst = useMemo(() => nm.create({ source: src, surface: nm.createSurface({ type, maxWidth: 900, maxHeight: 600 }) }), [nm, type]);
   useEffect(() => { inst.runtime.setSurface({ width: w, height: 400 } as never); }, [inst, w]);
@@ -45,7 +45,7 @@ export function GeometryLab() {
   const [src, setSrc] = useState('@canvas(300, 140)\n  @rect(10, 10, 90, 90, id=a, fill=teal, radius=12)\n  @star(160, 55, 38, id=b, fill=gold, dash=[4,3], stroke=black)\n  @ring(250, 55, 40, inner=22, sweep=270, id=c, fill=indigo)'), [hit, setHit] = useState('');
   const reg = useMemo(() => createDefaultRegistry(), []);
   const scene = useMemo(() => { const c = compile(src, reg); const cv = createRuntime(c.document, reg).render().nodes.find((n): n is RElement => n.type === 'element' && n.name === 'canvas'); return cv ? buildScene(cv as unknown as ShapeInput) : undefined; }, [src, reg]);
-  const nm = useMemo(() => createHost({ legacyUnrestricted: true }), []); const inst = useMemo(() => nm.create({ source: src }), [nm, src]);
+  const nm = useMemo(() => createHost({ security: { profile: 'trusted' } }), []); const inst = useMemo(() => nm.create({ source: src }), [nm, src]);
   const onMove = (e: React.MouseEvent) => { const svg = (e.currentTarget as HTMLElement).querySelector('svg'); if (!svg || !scene) return; const r = svg.getBoundingClientRect(); const [vx, vy, vw, vh] = scene.viewBox; const x = vx + ((e.clientX - r.left) / r.width) * vw, y = vy + ((e.clientY - r.top) / r.height) * vh; const h = hitTest(scene, { x, y }, { tolerance: 2 }); setHit(`(${x.toFixed(1)}, ${y.toFixed(1)}) → ${h.id ?? 'nada'} · testados ${h.tested}${h.exceeded ? ' (orçamento esgotado)' : ''}`); };
   return <div className="grid gap-2 p-2 md:grid-cols-2"><textarea className={`${box} h-48 font-mono`} value={src} onChange={(e) => setSrc(e.target.value)} />
     <div className="grid gap-2"><div className={box} onMouseMove={onMove}><NextMDView runtime={inst.runtime} /></div><div className={box}>{hit || 'mova o mouse sobre o desenho'}</div>

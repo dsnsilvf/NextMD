@@ -454,11 +454,15 @@ export class Resolver {
   private styleSpan: Span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
   private styleDiag(code: string, message: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleSpan, phase: 'runtime' }); }
 
+  private badNote = false;
+  private badTheme(which: string) { if (!this.badNote) { this.badNote = true; this.diags.push({ severity: 'warning', code: 'invalid-host-theme', message: `The host's ${which} is not a valid theme and was ignored`, phase: 'runtime' } as Diagnostic); } }
   private sources(): [string, ThemeDef][] {
     const cfg = this.cx.styling.get();
     const out: [string, ThemeDef][] = [];
-    if (cfg.designSystem) out.push(['host design system', cfg.designSystem]);
-    if (cfg.surfaceTheme) out.push(['surface theme', cfg.surfaceTheme]);
+    // A malformed host-supplied theme (not a ThemeDef) must never crash the cascade: it is ignored and reported once.
+    const ok = (t: unknown): t is ThemeDef => !!t && typeof t === 'object' && !!(t as ThemeDef).components && !!(t as ThemeDef).styles && !!(t as ThemeDef).variants && !!(t as ThemeDef).tokens;
+    if (cfg.designSystem) { if (ok(cfg.designSystem)) out.push(['host design system', cfg.designSystem]); else this.badTheme('designSystem'); }
+    if (cfg.surfaceTheme) { if (ok(cfg.surfaceTheme)) out.push(['surface theme', cfg.surfaceTheme]); else this.badTheme('surfaceTheme'); }
     if (cfg.allowDocumentThemes !== false) {
       out.push(['document theme', this.sheet.base]);
       const act = this.themeStack.at(-1) ?? this.sheet.active;
