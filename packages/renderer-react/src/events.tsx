@@ -94,5 +94,5 @@ export function EventBoundary({ node, ctx, children }: { node: RElement; ctx: Re
   if (wantsDrag) { h.onPointerCancel = (e: PointerEvent) => finish(e, true); if (!h.onPointerLeave) h.onPointerLeave = (e: PointerEvent) => finish(e, true); }
 
   // `display: contents`: no box of its own (layout is unchanged); events from the component's descendants bubble through it.
-  return <div ref={host} data-nmd-events="" style={{ display: 'contents' }} {...h}>{children}</div>;
+  return <div ref={host} data-nmd-events="" data-nmd-pass="" style={{ display: 'contents' }} {...h}>{children}</div>;
 }

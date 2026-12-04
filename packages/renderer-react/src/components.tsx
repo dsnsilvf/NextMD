@@ -5,6 +5,7 @@ import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas'
 import type { ResourceManager } from '@nextmd/runtime';
 import { Bar, Donut, Line, Radar, Scatter } from './charts';
 import { useGate } from './motion';
+import type { StyleRegistry } from './styles';
 import { useResource } from './extra';
 
 export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
@@ -20,6 +21,8 @@ export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNod
   uid?: string;
   /** The validated `@animation` definitions of the document (latest render). */
   animations?: () => Record<string, AnimationDef>;
+  /** Generated style rules of this view (document / design-system styles). */
+  styles?: StyleRegistry;
   /** Governor lease for one running animation; `null` = refused. */
   acquireAnimation?: () => { release(): void } | null;
   /** Lets animated nodes follow runtime changes (they sit behind a memoized boundary). */
@@ -152,6 +155,8 @@ export const baseRenderers: RendererMap = {
   ),
   badge: ({ node }) => <span className="inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{s(P(node).text)}</span>,
   avatar: Avatar,
+  scope: ({ children }) => <>{children}</>,
+  style: () => null, variant: () => null, useTheme: () => null,
 
   tab: ({ children }) => <>{children}</>,
   button: ({ node }) => <button type="button" className={`nmd-btn nmd-btn-${s(P(node).variant)}`} onClick={act(node, 'click')}>{s(P(node).text)}</button>,

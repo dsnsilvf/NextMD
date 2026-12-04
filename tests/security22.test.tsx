@@ -9,9 +9,9 @@ afterEach(cleanup);
 describe('Phase 2.2 security surface', () => {
   it('universal color/size props reject CSS injection', () => {
     const { root, inst } = mountDoc('@card("x", bg="red; background:url(https://evil.test/x)", border="expression(alert(1))", w="100px; position:fixed")');
-    const style = (root.querySelector('[data-nmd-deco]') as HTMLElement).getAttribute('style') ?? '';
+    const style = ((root.querySelector('[data-nmd-deco]') as HTMLElement | null)?.getAttribute('style') ?? '') + (root.querySelector('style')?.textContent ?? '');
     expect(style).not.toContain('evil'); expect(style).not.toContain('expression'); expect(style).not.toContain('position');
-    expect(inst.diagnostics.some((d) => d.code === 'bad-prop' || d.code === 'invalid-color')).toBe(true);
+    expect(inst.diagnostics.some((d) => d.code === 'bad-style-value' || d.code === 'bad-prop' || d.code === 'invalid-color')).toBe(true);
   });
   it('tooltip, labels, options and errors are text, never HTML', async () => {
     const { root } = mountDoc('@state o = [{ label: "<img src=x onerror=alert(1)>", value: 1 }]\n@button("<b>x</b>", tooltip="<script>alert(1)</script>")\n@select("<i>s</i>", options=o, bind=v, error="<u>bad</u>")\n@state v = 1');

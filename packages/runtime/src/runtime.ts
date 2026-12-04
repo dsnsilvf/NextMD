@@ -1,4 +1,4 @@
-import type { AnimationDef, Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
+import type { AnimationDef, DesignMode, DocSheet, StylingConfig, Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
 import { DEFAULT_POLICY, OPEN_GATE, rawUiEvent, resolveCapabilities } from '@nextmd/core';
 import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
@@ -35,6 +35,8 @@ export interface RuntimeOptions {
   gate?: Gate;
   /** Treat DOM events the browser did not mark `isTrusted` (synthetic) as user gestures. Test environments only. */
   trustSyntheticEvents?: boolean;
+  /** Visual customization policy and design system chosen by the host (Phase 2.5). */
+  styling?: StylingConfig;
   /** Event rate limits, coalescing, depth and circuit breaker (host-controlled). */
   dispatch?: Partial<DispatchLimits>;
   /** Shared time authority of the host (timers, action timeouts). Without one the runtime makes a private scheduler. */
@@ -68,7 +70,7 @@ export function compileAst(ast: Document, syntax: Diagnostic[], registry: Regist
 }
 
 const NO_TARGETS: ReadonlySet<string> = new Set();
-export interface RenderResult { nodes: RNode[]; theme: ThemeSet; animations: Record<string, AnimationDef>; /** ids targeted by @timeline steps (only these get a marker in the DOM) */ targets: ReadonlySet<string>; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
+export interface RenderResult { nodes: RNode[]; theme: ThemeSet; /** the document's own themes/styles (top level) */ sheet: DocSheet; /** how the renderer treats its built-in decoration */ stylingMode: DesignMode; animations: Record<string, AnimationDef>; /** ids targeted by @timeline steps (only these get a marker in the DOM) */ targets: ReadonlySet<string>; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
 
 /** Reactive runtime: state, selective re-resolution, external-action bridge. One instance = one isolated document. */
 export class Runtime {
@@ -80,6 +82,8 @@ export class Runtime {
   private resolver: Resolver;
   private eventDiags: Diagnostic[] = [];
   private last: RenderResult | null = null;
+  private styling: StylingConfig = {};
+  private stylingVersion = 0;
   private listeners = new Set<Listener>();
   private tick = 0;
   private reqs = new Map<string, Req>();
@@ -94,6 +98,9 @@ export class Runtime {
   private _mounted = true;
   /** Suspended documents (off-screen / paused by the host) never start external actions; renderers pause animations and media. */
   get suspended(): boolean { return this._suspended; }
+  /** Replaces the host styling configuration (design system, mode, policy). Documents keep their state, identity and focus: only styles are recomputed. */
+  setStyling(cfg: StylingConfig): void { this.styling = { ...cfg }; this.stylingVersion++; this.changed(true); }
+  getStyling(): Readonly<StylingConfig> { return this.styling; }
   setSuspended(v: boolean): void {
     if (this._suspended === v || this.destroyed) return;
     if (v) this.fireDocEvent('suspend', {}, 'lifecycle');                 // runs while still active (a suspended document starts nothing)
@@ -156,6 +163,7 @@ export class Runtime {
     this.limits = { ...DEFAULT_LIMITS, ...options.limits };
     this.policy = { ...DEFAULT_POLICY, ...options.resources };
     this.caps = resolveCapabilities(options.capabilities);
+    this.styling = { ...options.styling };
     this.gate = options.gate ?? OPEN_GATE;
     this.scheduler = options.scheduler ?? new Scheduler();
     this.meter = options.meter ?? new Governor().register(options.id ?? 'runtime');
@@ -169,7 +177,7 @@ export class Runtime {
     this.store.sync(document, options.preserve?.store.exportForPreserve());
     this.store.subscribe(() => this.changed(true));
     this.resolver = new Resolver({
-      registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
+      styling: { get: () => this.styling, version: () => this.stylingVersion }, registry, store: this.store, limits: this.limits, policy: this.policy, caps: this.caps,
       onEventError: (d) => { this.eventDiags.push(d); this.changed(false); },
       gate: this.gate, dispatcher: this.dispatcher, origin: () => this.currentOrigin, onBlocked: (e, span) => this.blocked(e, span),
     });
@@ -264,7 +272,7 @@ export class Runtime {
     if (this.last) return this.last;
     const r = this.resolver.run();
     if (this.timers.size || this.resolver.hasTimers) this.syncTimers(r.nodes);      // before the diagnostics are collected (limit notes)
-    this.last = { nodes: r.nodes, theme: r.theme, animations: r.animations, targets: this.resolver.hasTimelines ? timelineTargets(r.nodes) : NO_TARGETS, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
+    this.last = { nodes: r.nodes, theme: r.theme, sheet: r.sheet, stylingMode: r.stylingMode as DesignMode, animations: r.animations, targets: this.resolver.hasTimelines ? timelineTargets(r.nodes) : NO_TARGETS, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
     return this.last;
   }
   subscribe(l: Listener): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }

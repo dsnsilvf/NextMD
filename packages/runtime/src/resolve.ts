@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import { BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -11,12 +11,15 @@ import type { Deps, Store } from './store';
 const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
   gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
 };
+const ORIGINS = new Set(['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right']);
+const STYLE_DECLS = new Set<string>(['style', 'variant', 'useTheme', ...STATE_ORDER]);
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
-export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void; dispatcher: Dispatcher }
+export interface StylingHolder { get(): StylingConfig; version(): number }
+export interface ResolveCtx { styling: StylingHolder; registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void; dispatcher: Dispatcher }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
-interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean }
+interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean; th?: string }
 
-export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
+export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; sheet: DocSheet; stylingMode: string; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
 const containsEl = (ns: Node[], name: string): boolean => ns.some((n) => (n.type === 'Element' && n.name === name) || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsEl(n.children, name) : n.type === 'If' ? n.branches.some((b) => containsEl(b.children, name)) : false));
 const clampN = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined; };
@@ -50,6 +53,13 @@ export class Resolver {
   private misses = 0;
   private lastPrune = 0;
   private doc!: Document;
+  private sheet: DocSheet = { base: emptyThemeDef(), themes: {} };
+  private sheetDeps: Deps = new Map();
+  private sheetKey: { doc: Document; decl: number; ver: number } | undefined;
+  private themeStack: (string | undefined)[] = [];
+  private known = new Set<string>();
+  private stylingVer = -1;
+  private inTheme = 0;
 
   private guard: GuardedHost;
   constructor(private cx: ResolveCtx) { this.guard = new GuardedHost(cx.store, cx.gate, cx.origin); }
@@ -68,6 +78,7 @@ export class Resolver {
   run(): ResolveResult {
     this.ops = new Budget(this.cx.limits.maxOperations);
     this.gen++; this.diags = []; this.nodes = 0; this.iterations = 0; this.hits = 0; this.misses = 0; this.kidStack = [[]]; this.slots = []; this.noCache = 0; this.lock = 0;
+    this.prepareSheet();
     const all = this.nodesOf(this.doc.children, null, 'r', 0);
     const theme = emptyTheme();
     const nodes: RNode[] = [];
@@ -77,13 +88,14 @@ export class Resolver {
       if (n.type === 'element' && n.name === 'theme' && n.theme) { theme.base = { ...theme.base, ...n.theme.base }; theme.light = { ...theme.light, ...n.theme.light }; theme.dark = { ...theme.dark, ...n.theme.dark }; theme.mode = n.theme.mode ?? theme.mode; }
       else nodes.push(n);
     }
+    const finalTheme = this.finalTheme(theme);
     this.maybePrune();
     const MAXD = 500;
     if (this.diags.length > MAXD) {
       const extra = this.diags.length - MAXD;
       this.diags = [...this.diags.slice(0, MAXD), { severity: 'warning', code: 'diagnostics-truncated', message: `${extra} more diagnostics were omitted`, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }];
     }
-    return { nodes, theme, animations, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses, operations: this.ops.steps } };
+    return { nodes, theme: finalTheme, sheet: this.sheet, stylingMode: this.cx.styling.get().mode ?? 'extend', animations, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses, operations: this.ops.steps } };
   }
   dispose() { this.cache.clear(); }
 
@@ -152,7 +164,7 @@ export class Resolver {
       const sig = scopeSig(scope);
       const cacheable = this.noCache === 0;
       const hit = cacheable ? this.cache.get(k) : undefined;
-      if (hit && hit.node === n && hit.decl === store.declVersion && sigEq(hit.sig, sig) && hit.lock === (this.lock > 0) && store.depsValid(hit.deps)) {
+      if (hit && hit.node === n && hit.decl === store.declVersion && sigEq(hit.sig, sig) && hit.lock === (this.lock > 0) && hit.th === this.themeStack.at(-1) && store.depsValid(hit.deps)) {
         hit.gen = this.gen; this.hits++;
         store.note(hit.deps); // the enclosing node depends on whatever this cached child depends on (regression: stale children)
         out.push(...hit.out); this.diags.push(...hit.diags); this.nodes += hit.count;
@@ -166,7 +178,7 @@ export class Resolver {
       const kids = this.kidStack.pop()!;
       // never cache a result produced after the operation budget ran out: a later render (new budget) must be able to recover
       if (cacheable && this.ops.steps <= this.ops.max) {
-        this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids, lock: this.lock > 0 });
+        this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids, lock: this.lock > 0, th: this.themeStack.at(-1) });
         this.kidStack.at(-1)!.push(k);
       }
       out.push(...result);
@@ -257,6 +269,8 @@ export class Resolver {
     if (user) return this.userComponent(user, n, scope, key, depth);
     const spec = this.cx.registry.get(n.name);
     if (!spec) return [this.err(key, `Unknown component "@${n.name}"`, n.nameSpan)];
+    if (STYLE_DECLS.has(n.name)) { if (!/^r(\.\d+|#[\w.-]+)$/.test(key) && this.inTheme === 0) this.diags.push({ severity: 'info', code: 'style-misplaced', message: `@${n.name} only counts at the top level of the document (or inside @theme)`, span: n.nameSpan, phase: 'runtime' }); return []; }
+    if (n.name === 'theme') { const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value); if (nm && nm !== 'light' && nm !== 'dark') return []; }
     if (!componentAllowed(spec, this.cx.caps)) {
       this.diags.push({ severity: 'info', code: 'capability-degraded', message: `@${n.name} is not supported by this client; showing its content only`, span: n.nameSpan, phase: 'runtime' });
       const kids = this.nodesOf(n.children, scope, key, depth);
@@ -274,18 +288,33 @@ export class Resolver {
       if (p) exprs.set(p.name, a.value);
       else if (a.name && nearest(a.name, ['disabled', 'readonly', 'loading'])) typoGuard = true; // `disable=…` must never leave a control enabled
     }
-    // Own props first (defaults included); universal props (presentation, motion, events) only when the document wrote them.
+    // Own props first (defaults included); universal props (presentation, motion, events, style) only when the document wrote them.
+    let variantRef: unknown;
     for (const p of ix.own) {
       const e = exprs.get(p.name);
+      if (p.name === 'variant' && p.type === 'enum' && e) {
+        // a component's built-in variants (primary, ghost…) stay as they are; any other name is a custom @variant of this component
+        const raw = this.bare(e, scope);
+        if (typeof raw === 'string' && !p.values!.includes(raw)) { variantRef = raw; props.variant = p.default; continue; }
+      }
       props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
       if (p.required && props[p.name] === undefined && p.type === 'string') props[p.name] = '';
     }
-    // Universal props leave `props` and travel as `deco` (rendered by a stable wrapper) or `events`.
+    // Universal props leave `props`: motion and visibility travel as `deco`, handlers as `events`, typed style properties go through the cascade.
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
+    let inline: Record<string, unknown> | undefined;
+    let styleRef: unknown;
+    const reactiveOk = this.cx.styling.get().allowReactiveStyles !== false;
     for (const [name, e] of exprs) {
       const u = ix.universal.get(name);
       if (!u || ix.byName.get(name) !== u) continue;                    // a component's own prop of the same name wins
+      if (name === 'style' || name === 'variant' || isStyleProp(name)) {
+        if (!reactiveOk && !this.staticExpr(e, scope)) { this.diags.push({ severity: 'warning', code: 'reactive-style-denied', message: `"${name}" depends on state; the host only allows static styles`, span: e.span, phase: 'runtime' }); continue; }
+        const v = this.bare(e, scope);
+        if (name === 'style') styleRef = v; else if (name === 'variant') variantRef = v; else (inline ??= {})[name] = v;
+        continue;
+      }
       const v = STATE_FLAGS.has(u.name) && u.type === 'boolean' ? this.flag(u.name, e, scope) : this.prop(u, e, scope, n.name, key);
       if (u.type === 'action') { if (typeof v === 'function') (events ??= {})[u.name] = v as EventHandler; continue; }
       deco ??= {}; const d = this.deco(u.name, v, e.span); if (d !== undefined) (deco as Record<string, unknown>)[u.name] = d;
@@ -314,13 +343,17 @@ export class Resolver {
     const body = isMotionTimeline(n) ? 'nodes' : spec.body ?? 'nodes';
     const kidNodes = n.children.filter((c) => !(c.type === 'Element' && c.name === 'emit' && emitKids.length));
     const isData = body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config';
-    const structural = body === 'nodes' ? kidNodes : isData ? [] : kidNodes.filter((c) => c.type !== 'Markdown');
+    const structural = body === 'nodes' ? kidNodes : isData ? [] : body === 'sheet' ? kidNodes.filter((c) => c.type === 'Element') : kidNodes.filter((c) => c.type !== 'Markdown');
     const locks = n.name === 'form' && props.disabled === true;
     if (locks) this.lock++;
+    const scoped = n.name === 'scope' ? this.scopeTheme(props.theme) : undefined;
+    if (n.name === 'scope') this.themeStack.push(scoped);
+    if (n.name === 'theme') this.inTheme++;
     let children: RNode[];
-    try { children = this.nodesOf(structural, scope, key, depth); } finally { if (locks) this.lock--; }
+    try { children = this.nodesOf(structural, scope, key, depth); } finally { if (locks) this.lock--; if (n.name === 'scope') this.themeStack.pop(); if (n.name === 'theme') this.inTheme--; }
     let data: DataBody | undefined;
-    if (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config') {
+    if (body === 'sheet') data = { kind: 'config', entries: this.config(this.dataLines(n.children, scope).join('\n'), scope) };
+    else if (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config') {
       const text = this.dataLines(n.children, scope).join('\n');
       data = body === 'config' ? { kind: 'config', entries: this.config(text, scope) } : parseData(body, text);
     }
@@ -337,7 +370,171 @@ export class Resolver {
       });
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
-    return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco, events }];
+    if (n.name === 'scope') { const st = scoped ? this.sheet.themes[scoped] : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
+    const sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef);
+    return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco, events, sx }];
+  }
+
+  // ---------------------------------------------------------------- styling (Phase 2.5)
+  /** Name written as an argument: `button`, `button.neon`, `"x"` are names, never evaluated (so `@variant(button.neon)` needs no state called button). */
+  private nameArg(x: Expr | undefined): string | undefined {
+    if (!x) return undefined;
+    if (x.type === 'Literal') return typeof x.value === 'string' ? x.value : undefined;
+    const parts: string[] = [];
+    let c: Expr = x;
+    while (c.type === 'Member') { parts.unshift(c.property); c = c.object; }
+    if (c.type === 'Identifier') { parts.unshift(c.name); return parts.join('.'); }
+    return undefined;
+  }
+  /** A literal, or a list / negation of literals / bare names that are not state: nothing that can change by itself. */
+  private staticExpr(x: Expr, scope: Scope | null): boolean {
+    switch (x.type) {
+      case 'Literal': return true;
+      case 'Identifier': { try { return !lookup(this.env(scope), x.name).found; } catch { return false; } }
+      case 'Array': return x.items.every((i) => this.staticExpr(i, scope));
+      case 'Unary': return this.staticExpr(x.arg, scope);
+      default: return false;
+    }
+  }
+  private scopeTheme(v: unknown): string | undefined {
+    if (typeof v !== 'string' || !v) return undefined;
+    const cfg = this.cx.styling.get();
+    if (cfg.allowDocumentThemes === false) return undefined;
+    return Object.hasOwn(this.sheet.themes, v) ? v : undefined;
+  }
+  private styleCtx(): StyleCtx {
+    const cfg = this.cx.styling.get();
+    return {
+      tokenVar: (n) => (this.known.has(n) ? tokenVarName(n) : Object.hasOwn(BUILTIN_TOKEN_VARS, n) ? BUILTIN_TOKEN_VARS[n] : undefined),
+      fonts: cfg.fonts?.length ? new Set(cfg.fonts) : undefined, protectedProps: cfg.protectedProps?.length ? new Set(cfg.protectedProps) : undefined,
+      warn: (code, message) => { this.styleDiag(code, message); },
+    };
+  }
+  private styleSpan: Span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
+  private styleDiag(code: string, message: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleSpan, phase: 'runtime' }); }
+
+  private sources(): [string, ThemeDef][] {
+    const cfg = this.cx.styling.get();
+    const out: [string, ThemeDef][] = [];
+    if (cfg.designSystem) out.push(['host design system', cfg.designSystem]);
+    if (cfg.surfaceTheme) out.push(['surface theme', cfg.surfaceTheme]);
+    if (cfg.allowDocumentThemes !== false) {
+      out.push(['document theme', this.sheet.base]);
+      const act = this.themeStack.at(-1) ?? this.sheet.active;
+      if (act && Object.hasOwn(this.sheet.themes, act)) out.push(['document theme', this.sheet.themes[act]!]);
+    }
+    return out;
+  }
+  private pushDef(layers: Layer[], origin: string, d: StyleDef | undefined, src: [string, ThemeDef][], depth = 0) {
+    if (!d || depth > 6) return;
+    for (const ex of d.extends ?? []) for (const [, t] of src) this.pushDef(layers, origin, t.styles[ex], src, depth + 1);
+    layers.push({ origin, props: d.props, states: d.states });
+  }
+  /** The cascade for one element. Returns undefined when nothing styles it (the common case costs two property reads). */
+  private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown): Sx | undefined {
+    const cfg = this.cx.styling.get();
+    const src = this.sources();
+    if (!inline && styleRef === undefined && variantRef === undefined && !src.some(([, t]) => t.components[comp])) return undefined;
+    const layers: Layer[] = [];
+    let used = false;
+    for (const [o, t] of src) if (t.components[comp]) { this.pushDef(layers, o, t.components[comp], src); used = o === 'document theme' || used; }
+    if (typeof variantRef === 'string' && cfg.allowComponentVariants !== false) {
+      const key = `${comp}.${variantRef}`;
+      let found = false;
+      for (const [o, t] of src) if (Object.hasOwn(t.variants, key)) { this.pushDef(layers, `variant (${o})`, t.variants[key], src); found = true; used = true; }
+      if (!found) this.styleDiag('unknown-variant', `@${comp} has no variant "${variantRef}"`);
+    } else if (variantRef !== undefined && cfg.allowComponentVariants === false) this.styleDiag('variants-denied', 'component variants are not allowed here');
+    if (typeof styleRef === 'string') {
+      for (const nm of styleRef.split(/\s+/).filter(Boolean).slice(0, 8)) {
+        let found = false;
+        for (const [o, t] of src) if (Object.hasOwn(t.styles, nm)) { this.pushDef(layers, `named style (${o})`, t.styles[nm], src); found = true; used = true; }
+        if (!found) this.styleDiag('unknown-style', `Unknown style "${nm.slice(0, 30)}"`);
+      }
+    }
+    if (used) this.cx.store.note(this.sheetDeps);
+    if (inline) layers.push({ origin: 'component properties', props: inline });
+    return cascade(layers, this.styleCtx(), { trace: cfg.trace, supported: supportedStates(this.cx.registry.get(comp)!) });
+  }
+
+  /** Collects the document's own `@theme` / `@style` / `@variant` / `@useTheme` declarations (top level). Cached; depends on whatever state they read. */
+  private prepareSheet() {
+    const cfg = this.cx.styling.get();
+    const store = this.cx.store, ver = this.cx.styling.version();
+    if (ver !== this.stylingVer) { this.cache.clear(); this.sheetKey = undefined; this.stylingVer = ver; }
+    const k = this.sheetKey;
+    if (!(k && k.doc === this.doc && k.decl === store.declVersion && k.ver === ver && store.depsValid(this.sheetDeps))) {
+      const { result, deps } = store.track(() => this.collectSheet(cfg));
+      this.sheet = result; this.sheetDeps = deps; this.sheetKey = { doc: this.doc, decl: store.declVersion, ver };
+      this.known = new Set<string>();
+      const add = (t: ThemeDef | undefined) => { if (t) for (const m of [t.tokens.base, t.tokens.light, t.tokens.dark]) for (const n of Object.keys(m)) if (n.includes('.')) this.known.add(n); };
+      add(cfg.designSystem); add(cfg.surfaceTheme); add(result.base); for (const t of Object.values(result.themes)) add(t);
+    }
+    for (const d of this.sheetDiags) this.diags.push(d);
+  }
+  private sheetDiags: Diagnostic[] = [];
+  private collectSheet(cfg: StylingConfig): DocSheet {
+    const sheet: DocSheet = { base: emptyThemeDef(), themes: {} };
+    this.sheetDiags = [];
+    const d0 = this.diags; this.diags = this.sheetDiags;
+    const allowDoc = cfg.allowDocumentThemes !== false;
+    try {
+      for (const n of this.doc.children) {
+        if (n.type !== 'Element') continue;
+        if (!['theme', 'style', 'variant', 'useTheme'].includes(n.name)) continue;
+        if (!allowDoc) { this.diags.push({ severity: 'info', code: 'document-themes-denied', message: `@${n.name} ignored: the host does not allow document themes`, span: n.nameSpan, phase: 'runtime' }); continue; }
+        if (n.name === 'useTheme') { const a = n.args[0]; if (a) { const v = this.bare(a.value, null); if (typeof v === 'string') sheet.active = v; } continue; }
+        if (n.name === 'style' || n.name === 'variant') { this.defineStyle(n, sheet.base); continue; }
+        const name = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
+        const target = name ? (sheet.themes[name] ??= emptyThemeDef(name)) : sheet.base;
+        if (name && Object.keys(sheet.themes).length > 20) { this.diags.push({ severity: 'warning', code: 'limit-themes', message: 'At most 20 named themes per document', span: n.span, phase: 'runtime' }); continue; }
+        // tokens: named themes here; the base theme's tokens (and light/dark scheme tokens) also flow through the classic path
+        target.tokens = mergeThemes(target.tokens, this.tokensOfNode(n, !name || name === 'light' || name === 'dark'));
+        for (const c of n.children) if (c.type === 'Element' && (c.name === 'style' || c.name === 'variant')) this.defineStyle(c, target);
+      }
+    } finally { this.diags = d0; }
+    return sheet;
+  }
+  private tokensOfNode(n: ElementNode, quiet: boolean): ThemeSet {
+    const props: Record<string, unknown> = {};
+    for (const a of n.args) { if (!a.name || a.name === 'name') continue; props[a.name] = this.bare(a.value, null); }
+    const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
+    if (nm === 'light' || nm === 'dark') props.scheme ??= nm;
+    return this.themeOf(props, { kind: 'config', entries: this.config(this.dataLines(n.children, null).join('\n'), null) }, n, quiet);
+  }
+  private defineStyle(n: ElementNode, into: ThemeDef) {
+    const cfg = this.cx.styling.get();
+    const name = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
+    if (!name) { this.diags.push({ severity: 'warning', code: 'style-name', message: `@${n.name} needs a name`, span: n.nameSpan, phase: 'runtime' }); return; }
+    if (n.name === 'variant' && cfg.allowComponentVariants === false) { this.diags.push({ severity: 'info', code: 'variants-denied', message: 'component variants are not allowed here', span: n.nameSpan, phase: 'runtime' }); return; }
+    const body = (x: ElementNode) => this.styleValues(x, cfg.allowReactiveStyles !== false);
+    const states: StyleDef['states'] = {};
+    for (const c of n.children) if (c.type === 'Element' && isVisualState(c.name)) states[c.name] = body(c);
+    const ext = n.args.find((a) => a.name === 'extends'); const exv = ext ? this.bare(ext.value, null) : undefined;
+    const sd: StyleDef = { props: body(n), states, extends: typeof exv === 'string' ? exv.split(/\s+/).filter(Boolean).slice(0, 4) : undefined };
+    const bucket = n.name === 'variant' ? into.variants : this.cx.registry.get(name) ? into.components : into.styles;
+    if (Object.keys(bucket).length < 200) bucket[name] = sd; else this.diags.push({ severity: 'warning', code: 'limit-styles', message: 'Too many style definitions', span: n.span, phase: 'runtime' });
+  }
+  private styleValues(n: ElementNode, reactive: boolean): Record<string, unknown> {
+    const text = this.dataLines(n.children, null).join('\n');
+    if (!reactive) {
+      const keep: string[] = [];
+      for (const line of text.split('\n')) { const i = line.indexOf(':'); if (i <= 0) continue; try { if (this.staticExpr(parseExpression(line.slice(i + 1).trim()), null)) keep.push(line); else this.diags.push({ severity: 'warning', code: 'reactive-style-denied', message: `"${line.slice(0, i).trim()}" depends on state; the host only allows static styles`, span: n.span, phase: 'runtime' }); } catch { /* unparsable: dropped */ } }
+      return this.config(keep.join('\n'), null);
+    }
+    return this.config(text, null);
+  }
+  /** Design tokens of the whole view: host design system < surface theme < document base theme < active named theme (host-protected tokens cannot be set by documents). */
+  private finalTheme(docBase: ThemeSet): ThemeSet {
+    const cfg = this.cx.styling.get();
+    let t = emptyTheme();
+    if (cfg.designSystem) t = mergeThemes(t, cfg.designSystem.tokens);
+    if (cfg.surfaceTheme) t = mergeThemes(t, cfg.surfaceTheme.tokens);
+    if (cfg.allowDocumentThemes !== false) {
+      t = mergeThemes(t, docBase);
+      const act = this.sheet.active;
+      if (act && Object.hasOwn(this.sheet.themes, act)) { const at = this.sheet.themes[act]!.tokens; t = mergeThemes(t, at); if (!at.mode && (act === 'light' || act === 'dark')) t.mode = act; }
+    }
+    return t;
   }
 
   private config(text: string, scope: Scope | null): Record<string, unknown> {
@@ -357,16 +554,25 @@ export class Resolver {
     return entries;
   }
 
-  private themeOf(props: Record<string, unknown>, data: DataBody | undefined, n: ElementNode): ThemeSet {
+  private themeOf(props: Record<string, unknown>, data: DataBody | undefined, n: ElementNode, quiet = false): ThemeSet {
     const t = emptyTheme();
-    const scheme = props.scheme === 'dark' ? 'dark' : props.scheme === 'light' ? 'light' : 'base';
-    const merged: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(props)) if (k !== 'scheme' && k !== 'id' && v !== undefined) merged[k] = v;
-    if (data?.kind === 'config') Object.assign(merged, data.entries);
-    for (const [k, v] of Object.entries(merged)) {
-      if (!isTokenName(k)) { this.diags.push({ severity: 'warning', code: 'unknown-token', message: `Unknown theme token "${k}"`, span: n.span, phase: 'runtime' }); continue; }
+    const cfg = this.cx.styling.get();
+    const warn = (code: string, message: string) => { if (!quiet) this.diags.push({ severity: 'warning', code, message, span: n.span, phase: 'runtime' }); };
+    if (cfg.allowDocumentThemes === false) { if (!quiet) this.diags.push({ severity: 'info', code: 'document-themes-denied', message: '@theme ignored: the host does not allow document themes', span: n.span, phase: 'runtime' }); return t; }
+    const sch = props.scheme ?? props.name;
+    const scheme = sch === 'dark' ? 'dark' : sch === 'light' ? 'light' : 'base';
+    const raw: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(props)) if (k !== 'scheme' && k !== 'id' && k !== 'name' && v !== undefined) raw[k] = v;
+    if (data?.kind === 'config') Object.assign(raw, data.entries);
+    if (Object.keys(raw).length > 200) { warn('limit-tokens', 'At most 200 tokens per @theme'); for (const k of Object.keys(raw).slice(200)) delete raw[k]; }
+    const prot = cfg.protectedTokens?.length ? new Set(cfg.protectedTokens) : undefined;
+    const { values, errors } = resolveTokenRefs(raw, (x) => isTokenName(x) && !Object.hasOwn(raw, x));
+    for (const e of errors) warn('token-cycle', `@theme: ${e.message}`);
+    for (const [k, v] of Object.entries(values)) {
+      if (prot?.has(k)) { warn('protected-token', `Token "${k}" is protected by the host and was ignored`); continue; }
+      if (!isTokenName(k)) { warn('unknown-token', `Unknown theme token "${k}"`); continue; }
       const r = checkToken(k, v);
-      if (!r.ok) { this.diags.push({ severity: 'warning', code: 'bad-token', message: `@theme: ${r.error}`, span: n.span, phase: 'runtime' }); continue; }
+      if (!r.ok) { warn('bad-token', `@theme: ${r.error}`); continue; }
       if (k === 'mode') t.mode = r.value as ThemeSet['mode']; else t[scheme][k] = r.value;
     }
     return t;
@@ -447,21 +653,15 @@ export class Resolver {
   private deco(name: string, v: unknown, span: Span): unknown {
     if (v === undefined || v === null) return name === 'visible' ? true : undefined;
     switch (name) {
-      case 'pad': return Math.min(12, Math.max(0, Number(v)));
       case 'scale': return clampN(v, 0, 4);
       case 'rotate': return clampN(v, -3600, 3600);
+      case 'skew': return clampN(v, -60, 60);
       case 'dx': case 'dy': return clampN(v, -300, 300);
       case 'transition': case 'delay': return clampN(v, 0, 5000);
       case 'ease': return typeof v === 'string' ? v : undefined;
+      case 'origin': return typeof v === 'string' && ORIGINS.has(v) ? v : undefined;
       case 'animate': return typeof v === 'string' && /^[A-Za-z][\w-]{0,39}$/.test(v) ? v : undefined;
       case 'opacity': return Math.min(1, Math.max(0, Number(v)));
-      case 'w': case 'h': {
-        if (v === 'full') return 'full';
-        const n = Number(v);
-        if (Number.isFinite(n) && n >= 0 && n <= 4000) return n;
-        this.diags.push({ severity: 'warning', code: 'bad-prop', message: `"${name}" expects pixels (0–4000) or "full"`, span, phase: 'runtime' });
-        return undefined;
-      }
       default: return v;
     }
   }

@@ -5,6 +5,7 @@ import { baseRenderers, type RenderContext, type Renderer, type RendererMap } fr
 import { extraRenderers } from './extra';
 import { EventBoundary, inField, keyEv } from './events';
 import { AnimationStyles, Decorated, Timeline } from './motion';
+import { StyleRegistry, StyleSheet } from './styles';
 import { renderMarkdown } from './markdown';
 
 const classicTimeline = { ...baseRenderers, ...extraRenderers }.timeline;
@@ -57,12 +58,13 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   useSyncExternalStore(subscribe, () => runtime.getVersion(), () => runtime.getVersion());
   const host = useSyncExternalStore(subscribeHost, hostSnapshot, () => 0);
   const map = useMemo<RendererMap>(() => ({ ...defaultRenderers, ...renderers }), [renderers]);
-  const { nodes, theme } = runtime.render();
+  const { nodes, theme, stylingMode } = runtime.render();
   const dark = resolveScheme(theme.mode, { mode: colorScheme, lock: lockTheme, hostDark: hostDark ?? (host & 1) === 1, systemDark: (host & 2) === 2 });
+  const sheet = useMemo(() => new StyleRegistry(`nmd-${uid.replace(/[^a-z0-9]/gi, '').toLowerCase()}-`), [uid]);
   const ctx = useMemo<RenderContext>(() => {
-    const c: RenderContext = { uid, animations: () => runtime.render().animations, acquireAnimation: () => runtime.meter.acquire('animations'), live: { subscribe: runtime.subscribe.bind(runtime), version: () => runtime.getVersion() }, suspended: () => runtime.suspended, isTarget: (id) => runtime.render().targets.has(id), gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
+    const c: RenderContext = { uid, styles: sheet, animations: () => runtime.render().animations, acquireAnimation: () => runtime.meter.acquire('animations'), live: { subscribe: runtime.subscribe.bind(runtime), version: () => runtime.getVersion() }, suspended: () => runtime.suspended, isTarget: (id) => runtime.render().targets.has(id), gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
-  }, [runtime, map, dark, overlays]);
+  }, [runtime, map, dark, overlays, sheet]);
   const mark = (e?: { nativeEvent?: Event }) => { gesture.current = runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true) ? Date.now() : -Infinity; };
   const locked = runtime.gate.locked;
   // Locked = safe static preview. The gate already refuses every operation; this stops the UI from pretending to be interactive.
@@ -89,7 +91,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const wantsKeys = runtime.hasDocEvent('keyDown') || runtime.hasDocEvent('keyUp');
   const onKey = (type: 'keyDown' | 'keyUp') => (e: KeyboardEvent<HTMLDivElement>) => { if (!locked && !inField(e.target)) runtime.fireDocEvent(type, keyEv(e, type)); };
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} data-nmd-ds={stylingMode !== 'extend' ? stylingMode : undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} /><StyleSheet ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {
@@ -103,9 +105,9 @@ const Item = memo(function Item({ node: n, map, ctx }: { node: RNode; map: Rende
   const R: Renderer | undefined = Object.hasOwn(map, n.name) ? map[n.name] : undefined;
   const inner = !R ? <div className="rounded-md border border-dashed border-line p-3 text-sm text-muted">No renderer for @{n.name}</div> : <R node={n} ctx={ctx}>{renderNodes(n.children, map, ctx)}</R>;
   const body = n.events ? <EventBoundary node={n} ctx={ctx}>{inner}</EventBoundary> : inner;
-  const themed = n.theme ? <div style={{ display: 'contents', ...(themeVars(n.theme as ThemeSet, ctx.dark) as CSSProperties) }}>{body}</div> : <Fragment>{body}</Fragment>;
-  const marked = n.id && ctx.isTarget?.(n.id) ? <div data-nmd-id={n.id} style={{ display: 'contents' }}>{themed}</div> : themed;
-  return n.deco ? <Decorated deco={n.deco} ctx={ctx} id={n.id} events={n.events}>{marked}</Decorated> : marked;
+  const themed = n.theme ? <div data-nmd-pass="" style={{ display: 'contents', ...(themeVars(n.theme as ThemeSet, ctx.dark) as CSSProperties) }}>{body}</div> : <Fragment>{body}</Fragment>;
+  const marked = n.id && ctx.isTarget?.(n.id) ? <div data-nmd-id={n.id} data-nmd-pass="" style={{ display: 'contents' }}>{themed}</div> : themed;
+  return n.deco || n.sx ? <Decorated deco={n.deco} sx={n.sx} ctx={ctx} id={n.id} events={n.events}>{marked}</Decorated> : marked;
 });
 
 const noopSub = () => () => undefined;

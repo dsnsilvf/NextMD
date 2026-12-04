@@ -1,4 +1,5 @@
 import { UNIVERSAL_EVENT_PROPS } from './events';
+import { STYLE_PROP_LIST, type VisualState } from './style';
 export type PropType = 'string' | 'number' | 'boolean' | 'color' | 'enum' | 'any' | 'array' | 'bind' | 'action' | 'url';
 export interface PropSpec {
   name: string;
@@ -14,7 +15,7 @@ export interface PropSpec {
   /** For `bind` props: the kind of value the control can hold. Incompatible bindings are diagnosed, never rendered wrong. */
   bindsTo?: 'scalar' | 'boolean' | 'list';
 }
-export type BodyKind = 'nodes' | 'pairs' | 'rows' | 'lines' | 'config' | 'none';
+export type BodyKind = 'nodes' | 'pairs' | 'rows' | 'lines' | 'config' | 'sheet' | 'none';
 export interface ComponentSpec {
   name: string;
   category: string;
@@ -35,18 +36,21 @@ export interface ComponentSpec {
   aliases?: Record<string, string>;
   /** Opt out of the universal presentation props (visible, tooltip, bg, …). */
   noUniversal?: boolean;
+  /** Visual states this component can show (hover, pressed, focus, disabled…). Defaults to the interactive set + whatever its props imply (see supportedStates). */
+  states?: VisualState[];
+  /** Named regions (`@slot(name)`/`@header`…) the component accepts, for editors. */
+  slots?: string[];
 }
 
 /** Presentation/behaviour props every visual component accepts. All take reactive expressions and are typed/validated — never raw CSS. */
 export const UNIVERSAL_PROPS: PropSpec[] = [
+  ...STYLE_PROP_LIST.map((d): PropSpec => ({ name: d.name, type: 'any', positional: false, universal: true, doc: d.doc })),
+  { name: 'style', type: 'any', positional: false, universal: true, doc: 'Named style(s) from @style / the design system: `style=card` or `style="a b"` (later wins).' },
+  { name: 'variant', type: 'string', positional: false, universal: true, doc: 'Component variant from @variant / the design system (`@button(variant="neon")`).' },
+  { name: 'skew', type: 'number', positional: false, universal: true, doc: 'Visual skew in degrees (−60…60).' },
+  { name: 'origin', type: 'enum', values: ['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right'], positional: false, universal: true, doc: 'Transform origin.' },
   { name: 'visible', type: 'boolean', positional: false, universal: true, doc: 'false hides the component but keeps it mounted (internal state and focus survive). Use @if to remove it from the tree.' },
   { name: 'tooltip', type: 'string', positional: false, universal: true, doc: 'Hover/focus hint text.' },
-  { name: 'bg', type: 'color', positional: false, universal: true, doc: 'Background: palette name, semantic token (primary, success, warning, danger, info, muted, surface) or color.' },
-  { name: 'border', type: 'color', positional: false, universal: true, doc: 'Border color (adds a 1px border).' },
-  { name: 'rounded', type: 'enum', values: ['none', 'sm', 'md', 'lg', 'full'], positional: false, universal: true, doc: 'Corner radius.' },
-  { name: 'pad', type: 'number', positional: false, universal: true, doc: 'Padding on the spacing scale, 0–12 (×4px).' },
-  { name: 'w', type: 'any', positional: false, universal: true, doc: 'Width: pixels (0–4000) or "full".' },
-  { name: 'h', type: 'any', positional: false, universal: true, doc: 'Height: pixels (0–4000) or "full".' },
   { name: 'opacity', type: 'number', positional: false, universal: true, doc: '0–1.' },
   { name: 'scale', type: 'number', positional: false, universal: true, doc: 'Visual scale 0–4 (1 = normal). Does not change layout.' },
   { name: 'rotate', type: 'number', positional: false, universal: true, doc: 'Visual rotation in degrees (−3600…3600).' },
@@ -140,3 +144,24 @@ function distance(a: string, b: string): number {
 
 /** `@timeline` is both the classic vertical timeline (data lines) and the motion timeline (`@animate` / `@parallel` children). */
 export const isMotionTimeline = (n: { name: string; children: { type: string; name?: string }[] }): boolean => n.name === 'timeline' && n.children.some((c) => c.type === 'Element' && (c.name === 'animate' || c.name === 'parallel'));
+
+const stateSets = new WeakMap<ComponentSpec, ReadonlySet<VisualState>>();
+/** Visual states a component can show. Explicit `spec.states` wins; otherwise derived from the props it has. Schemas expose this to editors. */
+export function supportedStates(spec: ComponentSpec): ReadonlySet<VisualState> {
+  let s = stateSets.get(spec);
+  if (!s) {
+    const names = new Set(spec.props.map((p) => p.name));
+    const out = new Set<VisualState>(spec.states ?? ['hover', 'pressed', 'focus', 'focusVisible', 'active', 'dragging', 'locked']);
+    if (!spec.states) {
+      if (names.has('disabled')) out.add('disabled');
+      if (names.has('readonly')) out.add('readonly');
+      if (names.has('loading')) out.add('loading');
+      if (names.has('error') || names.has('valid') || names.has('required')) out.add('invalid');
+      if (names.has('selected') || /^(tab|chip|option|navitem|item)$/.test(spec.name)) out.add('selected');
+      if (spec.props.some((p) => p.type === 'bind' && p.bindsTo === 'boolean') || /^(switch|checkbox|radio)$/.test(spec.name)) out.add('checked');
+      if (/^(accordion|dropdown|menu|drawer|collapse|sidebar|details)$/.test(spec.name)) out.add('expanded');
+    }
+    stateSets.set(spec, s = out);
+  }
+  return s;
+}

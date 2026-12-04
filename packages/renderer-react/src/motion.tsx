@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type AnimationEvent as RAnimationEvent } from 'react';
-import { paletteColor, rawUiEvent, type AnimationDef, type Deco, type EventHandler, type RElement } from '@nextmd/core';
+import { paletteColor, rawUiEvent, type AnimationDef, type Deco, type EventHandler, type RElement, type Sx } from '@nextmd/core';
+import { selfTransition, useStyleClass } from './styles';
 import type { RenderContext } from './components';
 
 /**
@@ -7,7 +8,7 @@ import type { RenderContext } from './components';
  * the strings written here are built only from numbers, allowlisted keywords and palette colors — never from document text.
  * Every animation is gated: it needs the `animation` permission, a governor lease, honors reduced motion, stops on lock / revoke / suspend.
  */
-const RADII: Record<string, string> = { none: '0', sm: '4px', md: '8px', lg: '16px', full: '9999px' };
+const NO_DECO: Deco = {};
 const EASE: Record<string, string> = { linear: 'linear', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' };
 /** Motion may move content only inside the message: the root clips as soon as any element moves or animates (styled by `.nmd-root[data-nmd-motion]`). */
 export const confineMotion = (el: Element | null | undefined): void => { el?.closest('.nmd-root')?.setAttribute('data-nmd-motion', ''); };
@@ -68,38 +69,35 @@ export function AnimationStyles({ ctx }: { ctx: RenderContext }) {
  * Wrapper for the universal props. It exists whenever one of them is written in the source (static), so toggling
  * `visible` never changes the React tree shape: hidden components stay mounted and keep their state and focus.
  */
-export function Decorated({ deco, ctx, id, events, children }: { deco: Deco; ctx: RenderContext; id?: string; events?: Record<string, EventHandler>; children: ReactNode }) {
+export function Decorated({ deco, sx, ctx, id, events, children }: { deco?: Deco; sx?: Sx; ctx: RenderContext; id?: string; events?: Record<string, EventHandler>; children: ReactNode }) {
+  deco ??= NO_DECO;
   useGate(ctx);
   const motion = deco.transition !== undefined || deco.animate !== undefined || deco.delay !== undefined;
   useLive(ctx, motion);
-  const moving = deco.scale !== undefined || deco.rotate !== undefined || deco.dx !== undefined || deco.dy !== undefined;
-  const boxed = deco.bg !== undefined || deco.border !== undefined || deco.rounded !== undefined || deco.pad !== undefined || deco.w !== undefined || deco.h !== undefined || deco.opacity !== undefined || moving || deco.animate !== undefined;
+  const moving = deco.scale !== undefined || deco.rotate !== undefined || deco.dx !== undefined || deco.dy !== undefined || deco.skew !== undefined;
+  const box = sx?.box;
+  const boxed = deco.opacity !== undefined || moving || deco.animate !== undefined || !!box;
   const style: CSSProperties = {};
   if (!boxed) style.display = 'contents';
   else {
-    if (deco.bg !== undefined) style.background = paletteColor(deco.bg);
-    if (deco.border !== undefined) { style.border = `1px solid ${paletteColor(deco.border)}`; }
-    if (deco.rounded !== undefined) style.borderRadius = RADII[deco.rounded] ?? undefined;
-    if (deco.pad !== undefined) style.padding = `calc(${deco.pad} * var(--nmd-space, 4px))`;
-    if (deco.w !== undefined) style.width = deco.w === 'full' ? '100%' : `${deco.w}px`;
-    if (deco.h !== undefined) style.height = deco.h === 'full' ? '100%' : `${deco.h}px`;
+    if (box) Object.assign(style, box);
     if (deco.opacity !== undefined) style.opacity = deco.opacity;
-    if (moving) style.transform = `translate(${n2(deco.dx ?? 0)}px, ${n2(deco.dy ?? 0)}px) rotate(${n2(deco.rotate ?? 0)}deg) scale(${n2(deco.scale ?? 1)})`;
+    if (moving) style.transform = `translate(${n2(deco.dx ?? 0)}px, ${n2(deco.dy ?? 0)}px) rotate(${n2(deco.rotate ?? 0)}deg) ${deco.skew !== undefined ? `skewX(${n2(deco.skew)}deg) ` : ''}scale(${n2(deco.scale ?? 1)})`;
+    if (moving && deco.origin) style.transformOrigin = deco.origin;
   }
   const allowed = !ctx.gate || ctx.gate.can('animation');
   const calm = reducedMotion();
   // transitions: reactive changes of typed props animate for `transition` ms
-  if (boxed && deco.transition && deco.transition > 0 && allowed && !calm) {
+  const trOk = !!(deco.transition && deco.transition > 0 && allowed && !calm);
+  if (boxed && trOk) {
     const props: string[] = [];
     if (deco.opacity !== undefined) props.push('opacity');
     if (moving) props.push('transform');
-    if (deco.bg !== undefined) props.push('background-color');
-    if (deco.border !== undefined) props.push('border-color');
-    if (deco.w !== undefined) props.push('width');
-    if (deco.h !== undefined) props.push('height');
-    if (deco.rounded !== undefined) props.push('border-radius');
+    if (box?.width !== undefined) props.push('width');
+    if (box?.height !== undefined) props.push('height');
     if (props.length) style.transition = props.map((p) => `${p} ${Math.round(deco.transition!)}ms ${ease(deco.ease)} ${Math.round(deco.delay ?? 0)}ms`).join(', ');
   }
+  const cls = useStyleClass(ctx, sx, trOk ? selfTransition(sx?.self, deco.transition!, ease(deco.ease), deco.delay ?? 0) : undefined);
   // keyframe animation by name
   const name = deco.animate && deco.animate !== 'none' ? deco.animate : undefined;
   const def = name ? own(ctx.animations?.(), name) : undefined;
@@ -121,7 +119,7 @@ export function Decorated({ deco, ctx, id, events, children }: { deco: Deco; ctx
   const ev = (k: string) => events?.[k];
   const fire = (k: string, e: RAnimationEvent) => { const h = ev(k); if (h && e.target === e.currentTarget) { const raw = rawUiEvent({ type: k, id, animation: name }); if (ctx.withOrigin) ctx.withOrigin('animation', () => h(raw)); else h(raw); } };
   const ref = useRef<HTMLDivElement>(null);
-  const confine = moving || deco.animate !== undefined;
+  const confine = moving || deco.animate !== undefined || !!sx?.box || sx?.self?.boxShadow !== undefined || sx?.self?.outlineColor !== undefined || !!sx?.states;
   useLayoutEffect(() => { if (confine) confineMotion(ref.current); }, [confine]);
   useEffect(() => {
     const el = ref.current;
@@ -131,8 +129,7 @@ export function Decorated({ deco, ctx, id, events, children }: { deco: Deco; ctx
     return () => el.removeEventListener('animationcancel', on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, name]);
-  return <div ref={ref} style={style} hidden={hidden} title={deco.tooltip} data-nmd-deco="" data-nmd-animated={run || undefined}
-    className={run && builtin ? `nmd-anim-${builtin}` : undefined}
+  return <div ref={ref} style={style} hidden={hidden} title={deco.tooltip} className={(cls ?? "") + (run && builtin ? ` nmd-anim-${builtin}` : "") || undefined} data-nmd-deco="" data-nmd-animated={run || undefined}
     onAnimationStart={ev('animationStart') ? (e) => fire('animationStart', e) : undefined} onAnimationEnd={ev('animationEnd') ? (e) => fire('animationEnd', e) : undefined}
     onAnimationIteration={ev('animationIteration') ? (e) => fire('animationIteration', e) : undefined}>{children}</div>;
 }

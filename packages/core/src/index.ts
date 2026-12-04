@@ -6,3 +6,4 @@ export * from './theme';
 export * from './capabilities';
 export * from './permissions';
 export * from './events';
+export * from './style';

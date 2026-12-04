@@ -1,4 +1,5 @@
 import { extraSpecs, INTERACTIVE_COMPONENTS, CHILD_RULES } from './extra';
+import { styleSpecs } from './style';
 import { e, field, named, p } from './shared';
 export { controlProps, field } from './shared';
 import { Registry, type BodyKind, type ComponentSpec, type PropSpec } from '@nextmd/core';
@@ -99,9 +100,10 @@ export const logicDocs = [
   { name: 'nextmd', syntax: '@nextmd 0.1', doc: 'Optional spec version pragma.' },
 ];
 
-const replaced = new Set(extraSpecs.map((s) => s.name));
+const replaced = new Set([...extraSpecs, ...styleSpecs].map((s) => s.name));
 export const allSpecs: ComponentSpec[] = [
   ...nativeSpecs.filter((s) => !replaced.has(s.name)).map((s) => ({ ...s, ...(INTERACTIVE_COMPONENTS.includes(s.name) ? { requires: 'interactive' as const } : {}), ...(CHILD_RULES[s.name] ? { allowChildren: CHILD_RULES[s.name] } : {}) })),
   ...extraSpecs,
+  ...styleSpecs,
 ];
 export function createDefaultRegistry(): Registry { return new Registry(allSpecs.filter((s) => s.name !== 'slot')); }

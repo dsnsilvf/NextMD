@@ -85,3 +85,6 @@ export function paletteColor(c: string): string {
   const k = c.toLowerCase();
   return Object.hasOwn(SEMANTIC, k) ? SEMANTIC[k]! : Object.hasOwn(PALETTE, k) ? PALETTE[k]! : c;
 }
+
+/** Names usable as bare color words inside expressions (`color=ok ? green : red`): palette and semantic names. Variables with the same name win. */
+export const isColorWord = (n: string): boolean => Object.hasOwn(PALETTE, n) || Object.hasOwn(SEMANTIC, n);

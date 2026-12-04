@@ -69,9 +69,13 @@
 
 /* A contained modal/drawer needs room inside the message: grow the view while one is open. */
 .nmd-root[data-nmd-motion] { overflow: clip; }
+/* Design-system modes. `replace` / `unstyled`: the renderer's decoration is reset so only the host design system (or nothing) decorates. Structure, behavior,
+   focus indicators and invalid markers are kept. Specificity (0,2,0) beats utility classes and loses to generated document/design-system rules. */
+.nmd-root[data-nmd-ds] :where(*:not(:focus-visible):not([aria-invalid="true"]):not(svg *):not(svg)) { background: none; border-width: 0; border-radius: 0; box-shadow: none; color: inherit; }
 .nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }
 
 /* Suspended documents (off-screen / paused by the host) stop all CSS animation and transition work. */
-.nmd-root[data-nmd-locked] :is(button, input, select, textarea, summary, a, video, audio, [role=button], [role=tab], [role=switch]) { pointer-events: none; opacity: .75; }
+.nmd-root[data-nmd-locked] :is(button, input, select, textarea, summary, a, video, audio, [role=button], [role=tab], [role=switch]) { pointer-events: none !important; opacity: .75 !important; }
+.nmd-root :is(:disabled, [aria-disabled="true"]) { cursor: not-allowed !important; }
 .nmd-root[data-nmd-locked], .nmd-root[data-nmd-locked] * { animation-play-state: paused !important; }
 .nmd-root[data-nmd-suspended], .nmd-root[data-nmd-suspended] * { animation-play-state: paused !important; transition: none !important; }

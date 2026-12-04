@@ -131,11 +131,12 @@ describe('universal props', () => {
   it('bg / border / rounded / pad / w / opacity are typed and applied; garbage is rejected', () => {
     const { root, inst } = mountDoc('@card("x", bg="success", border="primary", rounded="lg", pad=4, w=200, opacity=0.5)');
     const d = root.querySelector('[data-nmd-deco]') as HTMLElement;
-    expect(d.style.width).toBe('200px'); expect(d.style.opacity).toBe('0.5'); expect(d.style.borderRadius).toBe('16px');
-    expect(d.style.background).toContain('--nmd-ok');
+    expect(d.style.width).toBe('200px'); expect(d.style.opacity).toBe('0.5');                    // box properties: the component's outer box
+    const css = root.querySelector('style[data-nmd-styles]')!.textContent!;                          // appearance: a generated rule for the component itself
+    expect(css).toContain('border-radius:16px'); expect(css).toContain('--nmd-ok'); expect(css).toContain('padding:calc(4 * var(--nmd-space, 4px))');
     const bad = mountDoc('@card("x", w="url(javascript:1)")');
-    expect(bad.inst.diagnostics.some((x) => x.code === 'bad-prop')).toBe(true);
-    expect((bad.root.querySelector('[data-nmd-deco]') as HTMLElement).style.width).toBe('');
+    expect(bad.inst.diagnostics.some((x) => x.code === 'bad-style-value')).toBe(true);
+    expect((bad.root.querySelector('[data-nmd-deco]') as HTMLElement | null)?.style.width ?? '').toBe('');
     void inst;
   });
 });

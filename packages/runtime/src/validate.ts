@@ -1,6 +1,6 @@
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
-import { isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
@@ -122,6 +122,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     w(e);
   };
   const undefinedVar = (name: string, span: Span, scope: Set<string>) => {
+    if (isColorWord(name)) return;
     const s = nearest(name, [...scope, ...globals]);
     add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : undefined);
   };
@@ -277,6 +278,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     const given = new Set<string>();
     for (const a of n.args) {
       const prop = a.name ? findProp(spec, a.name!) : pos[pi++];
+      // `@style(button)`, `@variant(button.neon)`, `@theme(midnight)`: the name argument is a name, never an expression
+      if (prop?.name === 'name' && (n.name === 'style' || n.name === 'variant' || n.name === 'theme')) { given.add('name'); continue; }
       if (a.name && !prop) {
         const s = nearest(a.name, spec.props.map((p) => p.name));
         const guardTypo = !!nearest(a.name, ['disabled', 'readonly', 'loading']);
@@ -287,7 +290,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
       if (given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);
       given.add(prop.name);
-      const bare = prop.type === 'string' || prop.type === 'color' || prop.type === 'enum' || prop.type === 'url';
+      const bare = prop.type === 'string' || prop.type === 'color' || prop.type === 'enum' || prop.type === 'url' || (!!prop.universal && (prop.name === 'style' || prop.name === 'variant' || isStyleProp(prop.name)));
       if (prop.type === 'bind') {
         let root: Expr = a.value;
         while (root.type === 'Member' || root.type === 'Index') root = root.object;
@@ -311,7 +314,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const lit = v.type === 'Literal' ? v.value : v.name;
         if (prop.type === 'number' && typeof lit !== 'number') add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span);
         if (prop.type === 'boolean' && typeof lit !== 'boolean') add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span);
-        if (prop.type === 'enum' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span);
+        if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span);
         if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
       }
     }

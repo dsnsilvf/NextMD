@@ -16,7 +16,8 @@ function assertSafeDom(root: HTMLElement, label = '') {
     // The ONLY <style> NextMD ever draws: generated @keyframes (typed numbers, keywords, palette colors) with the renderer's own marker.
     if (tag === 'style') {
       const css = el.textContent ?? '';
-      const ok = el.hasAttribute('data-nmd-keyframes') && /^(@keyframes nmd-[\w-]+\{(\d+(\.\d+)?%\{[a-z-]+:[^;{}<>]*(;[a-z-]+:[^;{}<>]*)*\})+\})+$/.test(css) && !/(url\(|@import|expression\(|javascript:|behavior:|-moz-binding|<)/i.test(css);
+      const sheetOk = el.hasAttribute('data-nmd-styles') && css.split('\n').filter(Boolean).every((rule) => /^[^{}<;"'\\@]+\{([a-z]+(?:[A-Z]?[a-z-]*)*|[a-z-]+):[\w\s.,%#()/+*:-]{1,240}(;[a-z-]+:[\w\s.,%#()/+*:-]{1,240})*\}$/.test(rule)) && !/(url\(|@import|expression\(|javascript:|behavior:|-moz-binding|<)/i.test(css);
+      const ok = sheetOk || el.hasAttribute('data-nmd-keyframes') && /^(@keyframes nmd-[\w-]+\{(\d+(\.\d+)?%\{[a-z-]+:[^;{}<>]*(;[a-z-]+:[^;{}<>]*)*\})+\})+$/.test(css) && !/(url\(|@import|expression\(|javascript:|behavior:|-moz-binding|<)/i.test(css);
       if (!ok) bad.push('<style>');
     }
     for (const a of Array.from(el.attributes)) {

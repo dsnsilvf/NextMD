@@ -1,5 +1,5 @@
 import type { Expr, Span } from '@nextmd/core';
-import { BLOCKED_KEYS } from '@nextmd/core';
+import { BLOCKED_KEYS, isColorWord } from '@nextmd/core';
 import { FnError, GLOBAL_FUNCTIONS, NAMESPACES, NativeFn } from './functions';
 
 export interface Limits {
@@ -97,6 +97,7 @@ export function evaluate(e: Expr, env: Env, depth = 0): unknown {
       if (r.found) return r.value;
       if (e.name in GLOBAL_FUNCTIONS && Object.hasOwn(GLOBAL_FUNCTIONS, e.name)) return GLOBAL_FUNCTIONS[e.name];
       if (Object.hasOwn(NAMESPACES, e.name)) return NAMESPACES[e.name];
+      if (isColorWord(e.name)) return e.name;                  // `bg=ok ? green : red`: palette / semantic color words are plain strings
       throw new EvalError(`Undefined variable "${e.name}"`, e.span, 'undefined-variable');
     }
     case 'Member': {

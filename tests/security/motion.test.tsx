@@ -97,7 +97,8 @@ describe('transition=', () => {
   it('adds a validated CSS transition for the properties that are set, only with the animation permission', () => {
     const m = mountDoc(SRC, sec());
     const t = box(m).style.transition;
-    expect(t).toContain('opacity 300ms ease-out 50ms'); expect(t).toContain('transform 300ms ease-out 50ms'); expect(t).toContain('background-color 300ms');
+    expect(t).toContain('opacity 300ms ease-out 50ms'); expect(t).toContain('transform 300ms ease-out 50ms');
+    expect(m.container.querySelector('style[data-nmd-styles]')!.textContent).toContain('transition:background 300ms ease-out 50ms');      // appearance transitions live in the component's own rule
     const u = mountDoc(SRC, { security: { profile: 'untrusted', interactionLock: 'unlocked' } });
     expect(box(u).style.transition).toBe('');
     expect(box(u).style.transform).toContain('scale(');           // the (static) look is unaffected; only the motion is denied

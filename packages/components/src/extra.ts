@@ -6,7 +6,8 @@ const mk = (category: string, name: string, doc: string, props: PropSpec[], exam
 const series = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' })];
 
 const themeProps: PropSpec[] = [
-  e('scheme', ['light', 'dark'], 'Applies the tokens only to this color scheme (omit = both)', undefined),
+  p('name', 'string', 'Theme name. Omitted = the document\'s base theme. `light` / `dark` also apply their tokens to that color scheme only. Any name can be selected with @useTheme(name) or @scope(theme=name).', { positional: true }),
+  e('scheme', ['light', 'dark'], 'Applies the tokens only to this color scheme (omit = both)', undefined, named),
   ...TOKEN_DEFS.map((d) => d.type === 'color' ? p(d.name, 'color', d.doc, named) : d.type === 'number' ? p(d.name, 'number', d.doc, named)
     : d.type === 'font' ? p(d.name, 'string', d.doc, named) : e(d.name, [...d.values!], d.doc, undefined, named)),
 ];
@@ -14,7 +15,7 @@ const themeProps: PropSpec[] = [
 import { controlSpecs } from './controls';
 export const extraSpecs: ComponentSpec[] = [
   ...controlSpecs,
-  mk('Theme', 'theme', 'Design tokens. Top level = whole document; nested = that component subtree. Body lines are `token: value` (values may be expressions/state).', themeProps, '@theme\n  primary: #6366f1\n  radius: 12\n  density: comfortable\n@theme dark\n  background: #09090b', { body: 'config', feature: 'theme' }),
+  mk('Theme', 'theme', 'Design tokens. Top level = whole document; nested = that component subtree. Body lines are `token: value` (values may be expressions/state).', themeProps, '@theme\n  primary: #6366f1\n  radius: 12\n  density: comfortable\n@theme dark\n  background: #09090b', { body: 'sheet', feature: 'theme', allowChildren: ['style', 'variant'] }),
   mk('Layout', 'container', 'Centered max-width wrapper.', [p('maxWidth', 'number', 'Max width in px', { default: 960 }), p('padding', 'number', 'Padding (1 = 4px)', { default: 0 })], '@container(600)\n  Texto'),
   mk('Layout', 'overlay', 'Layers its children on top of each other (first = bottom).', [p('height', 'number', 'Height in px')], '@overlay(120)\n  @skeleton(1)\n  @badge("Sobreposto")'),
   mk('Security', 'permissions', 'Declares what this document would like to use (request only, never a grant): one permission per line, optionally `name: value, value` (event names / URL origins) and ` -- reason`. The host decides; unknown names are ignored. Renders nothing.', [], '@permissions\n  state.write\n  events.external: "chat.send" -- sends your message\n  resources.external: "https://cdn.example.com"', { body: 'lines', noUniversal: true }),

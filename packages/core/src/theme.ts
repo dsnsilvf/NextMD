@@ -1,4 +1,5 @@
 import { paletteColor, sanitizeColor } from './security';
+import { checkFamilyToken, TOKEN_NAME_RE, tokenCssValue, tokenFamily, tokenVarName } from './style';
 
 export type ThemeMode = 'light' | 'dark' | 'auto' | 'inherit';
 export type Tokens = Record<string, string | number>;
@@ -38,12 +39,12 @@ export const TOKEN_DEFS: TokenDef[] = [
   { name: 'shadow', type: 'enum', values: ['none', 'sm', 'md', 'lg'], doc: 'Elevation of cards.' },
 ];
 const BY_NAME = new Map(TOKEN_DEFS.map((d) => [d.name, d]));
-export const isTokenName = (n: string) => BY_NAME.has(n);
+export const isTokenName = (n: string) => BY_NAME.has(n) || (TOKEN_NAME_RE.test(n) && tokenFamily(n) !== undefined);
 
 /** Validates one token value; returns the normalized value or an error message. */
 export function checkToken(name: string, v: unknown): { ok: true; value: string | number } | { ok: false; error: string } {
   const d = BY_NAME.get(name);
-  if (!d) return { ok: false, error: `unknown theme token "${name}"` };
+  if (!d) return name.includes('.') && TOKEN_NAME_RE.test(name) ? checkFamilyToken(name, v) : { ok: false, error: `unknown theme token "${name}"` };
   switch (d.type) {
     case 'color': { const c = sanitizeColor(v); return c ? { ok: true, value: paletteColor(c) } : { ok: false, error: `"${String(v)}" is not a valid color` }; }
     case 'number': { const n = typeof v === 'string' ? Number(v) : v; return typeof n === 'number' && Number.isFinite(n) && n >= d.min! && n <= d.max! ? { ok: true, value: n } : { ok: false, error: `${name} must be a number between ${d.min} and ${d.max}` }; }
@@ -81,6 +82,7 @@ export function themeVars(t: ThemeSet, dark: boolean): Record<string, string> {
   if (k.fontSize !== undefined) v['--nmd-font-size'] = `${k.fontSize}px`;
   if (k.font !== undefined) v['--nmd-font'] = `"${String(k.font)}", ui-sans-serif, system-ui, sans-serif`;
   if (k.shadow !== undefined) v['--nmd-shadow'] = { none: 'none', sm: '0 1px 2px rgb(0 0 0/.08)', md: '0 4px 12px rgb(0 0 0/.12)', lg: '0 12px 32px rgb(0 0 0/.18)' }[String(k.shadow)] ?? 'none';
+  for (const [name, val] of Object.entries(k)) { if (!name.includes('.')) continue; const css = tokenCssValue(name, val); if (css !== undefined) v[tokenVarName(name)] = css; }
   return v;
 }
 
