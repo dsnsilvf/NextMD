@@ -36,3 +36,10 @@ I1 isolated document cannot reach host `window`, `document`, cookies, storage. I
 
 ## Assumptions
 Browser enforces `sandbox`/CSP/permissions policy. Host configures a mode explicitly. Host-side resolvers (proxy) handle SSRF. Not covered: side channels, speculative-execution attacks, browser zero-days, GPU DoS.
+
+## Addendum — Worker architecture and final review
+* **New boundary:** shell ⇄ Worker (blob Worker inside the opaque iframe). The Worker has no DOM, no network (CSP inherited; probe-verified), and receives only validated messages; the shell receives only a validated tree with function stubs. Either side being killed does not require cooperation.
+* **Engine asymmetry:** Firefox/WebKit run iframes on the host's process/thread budget (frozen host ≈2.5 s when the iframe main thread spins). Mitigation: interpreter in Worker; residual: renderer cost.
+* **Reference integration** (`createMessagingSurface`): grants are created only from a trusted click on host UI; mapping instance→message is host-side; events outside the allowlist are denied by guest gate and again by the broker.
+* **Test hooks:** `IsolatedView.__testRawPost` (host-side raw post) and `setUnsafeUnisolatedDefault` (global test switch) exist; both require host-realm code, which already holds full authority. Not reachable from documents.
+* See `docs/phase-2.6/adversarial-review.md` (internal review, not an independent audit).
