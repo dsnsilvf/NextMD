@@ -170,12 +170,14 @@ All of the following are additive: Phase-1 documents parse and render unchanged.
   Jan: 12000
   Fev: 18000
 
-@patch(base=3)                                          // block form; all ops or none
+@patch(base=3) {                                        // block form; all ops or none
   @set("revenue", title="T")
-  @insert(after="clients")
+  @insert(after="clients") {
     @metric("Novo", 99, id="new")
+  }
   @move("end", before="revenue")
   @remove("clients")
+}
 ```
 
 Ops: `set data replace insert remove move`. Patches are applied to the *pre-link AST*, addressed by `id`, **atomically**: if the result would add errors (unknown target, unknown component, bad prop, undefined variable…) nothing changes. The host adds versioning (`base=N` → `conflict` if the document moved on), history and `undo`. State and untouched nodes survive a patch.

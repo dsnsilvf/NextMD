@@ -1729,8 +1729,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @star(50, 50, 30, fill=orange)
+}
 ```
 
 ### `@ngon`
@@ -1772,8 +1773,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @ngon(50, 50, 30, fill=orange)
+}
 ```
 
 ### `@triangle`
@@ -1814,8 +1816,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @triangle(50, 50, 30, fill=orange)
+}
 ```
 
 ### `@diamond`
@@ -1856,8 +1859,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @diamond(50, 50, 30, fill=orange)
+}
 ```
 
 ### `@arc`
@@ -1899,8 +1903,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @arc(50, 50, 30, sweep=120, fill=teal)
+}
 ```
 
 ### `@sector`
@@ -1942,8 +1947,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @sector(50, 50, 30, sweep=120, fill=teal)
+}
 ```
 
 ### `@ring`
@@ -1986,8 +1992,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @ring(50, 50, 30, sweep=120, fill=teal)
+}
 ```
 
 ### `@arrow`

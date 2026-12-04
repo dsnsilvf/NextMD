@@ -27,3 +27,13 @@ Sem CSS/HTML/JS/SVG bruto. Allowlist tipada (`safeDecl`) como última barreira. 
 
 ## Migração
 Propriedades de aparência (`bg`, `border`, `radius`, `padding`, `w`, `h`) agora atuam no elemento do próprio componente via regras geradas; `Deco` do renderer foi reduzido. `@theme dark|light` mantém o significado legado de esquema.
+
+
+## Fase 2.7 — caixa unificada, propriedades, responsividade e temas de demonstração
+* **Caixa unificada.** Tamanho (`w h minw maxw minh maxh`), margem, `grow` e posicionamento descrevem a caixa; aparência (`bg border rounded pad shadow overflow items justify`) descreve **o mesmo elemento visível**. Um círculo 40×40 com ícone é `@box(w=40, h=40, bg="#6366f1", rounded=full, items=center, justify=center) { @glyph("user", size=20) }`. `grow=1` num contêiner o faz preencher a superfície (com `justify=center` centraliza na vertical). Veja ADR-2.7-03.
+* **Propriedades universais adicionadas:** `rounded=[tl,tr,br,bl]`, `tt`, `clamp`, `fblur`, `backdrop`, `gapx`, `gapy`, `mx`, `my` (`mx=auto`), `pos` (`relative|absolute|sticky`) com `top right bottom left`. Larguras de borda por lado: `bt br bb bl` (ex.: `border="#ccc", bw=0, bb=1`). Valores com custo (`fblur`, `backdrop`, `clamp`, deslocamentos) são limitados; valores inválidos geram diagnóstico; nenhum chega ao CSS sem passar pela lista de permissões.
+* **Responsividade:** argumentos com prefixo de breakpoint (`md.cols=2`, `sm.visible=false`) sobre a largura da **superfície**; `sm ≤ 640`, `md ≤ 1024`, `lg ≤ 1280`. Veja ADR-2.7-04.
+* **Gráficos:** `aspect color colors stroke grid axes legend labels markers tooltip ymin ymax ticks curve gradient radius`, todas limitadas; cores passam pelo mesmo filtro de segurança.
+* **Temas de demonstração:** `/themes/{saas,mono,devtools,editorial,enterprise}.nmdtheme`, usando apenas `@theme/@style/@variant`. Contraste AA verificado sobre os tokens declarados. Nomes de tema são de uma palavra.
+* **Fundo da superfície:** o token `background` pinta toda a superfície, não só a altura do conteúdo.
+* **Estado bloqueado:** antes de o host liberar o documento, todo controle aparece com opacidade .75 (decisão do host, não defeito de estilo).

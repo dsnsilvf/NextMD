@@ -1,0 +1,117 @@
+{
+ "label": "v2.7",
+ "node": "v26.13.1",
+ "docs": {
+  "b03": {
+   "bytes": 2109,
+   "parse": {
+    "median": 0.26,
+    "p90": 0.437
+   },
+   "compile": {
+    "median": 0.42,
+    "p90": 0.626
+   },
+   "resolve": {
+    "median": 0.401,
+    "p90": 0.519
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.054
+   },
+   "reactive": null,
+   "heapMBper100": 4.36
+  },
+  "dashboard": {
+   "bytes": 640,
+   "parse": {
+    "median": 0.145,
+    "p90": 0.153
+   },
+   "compile": {
+    "median": 0.32,
+    "p90": 0.365
+   },
+   "resolve": {
+    "median": 0.114,
+    "p90": 0.253
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.006
+   },
+   "reactive": null,
+   "heapMBper100": 1.28
+  },
+  "diagram": {
+   "bytes": 1062,
+   "parse": {
+    "median": 0.456,
+    "p90": 0.598
+   },
+   "compile": {
+    "median": 0.474,
+    "p90": 0.728
+   },
+   "resolve": {
+    "median": 0.225,
+    "p90": 0.413
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.004
+   },
+   "reactive": null,
+   "heapMBper100": 1.75
+  },
+  "simulator": {
+   "bytes": 774,
+   "parse": {
+    "median": 0.267,
+    "p90": 0.311
+   },
+   "compile": {
+    "median": 0.448,
+    "p90": 0.514
+   },
+   "resolve": {
+    "median": 0.148,
+    "p90": 0.213
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.007
+   },
+   "reactive": {
+    "median": 0.004,
+    "p90": 0.019
+   },
+   "heapMBper100": 1.23
+  },
+  "todo": {
+   "bytes": 513,
+   "parse": {
+    "median": 0.162,
+    "p90": 0.194
+   },
+   "compile": {
+    "median": 0.224,
+    "p90": 0.294
+   },
+   "resolve": {
+    "median": 0.105,
+    "p90": 0.177
+   },
+   "responsive": {
+    "median": 0.002,
+    "p90": 0.008
+   },
+   "reactive": {
+    "median": 0.072,
+    "p90": 0.08
+   },
+   "heapMBper100": 1.64
+  }
+ }
+}

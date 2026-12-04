@@ -43,3 +43,13 @@ Browser enforces `sandbox`/CSP/permissions policy. Host configures a mode explic
 * **Reference integration** (`createMessagingSurface`): grants are created only from a trusted click on host UI; mapping instance→message is host-side; events outside the allowlist are denied by guest gate and again by the broker.
 * **Test hooks:** `IsolatedView.__testRawPost` (host-side raw post) and `setUnsafeUnisolatedDefault` (global test switch) exist; both require host-realm code, which already holds full authority. Not reachable from documents.
 * See `docs/phase-2.6/adversarial-review.md` (internal review, not an independent audit).
+
+## Addendum — Phase 2.7 (what changed, what did not)
+**Unchanged and re-verified by the full suite after the last change:** iframe `sandbox="allow-scripts"` only (browser test I1, three engines), opaque origin, broker protocol, budgets, fuzzers (28 tests, also at 2000 and 1000 runs with another seed).
+**New surfaces and their controls:**
+* *New grammar (`{ }` blocks):* limits `maxDepth 40`, `maxNodes 20000`, `maxLineLength 4000`, `maxBlockChildren 20000`; property-based fuzz of unbalanced/hostile input (`tests/fuzz/blocks.fuzz.test.ts`).
+* *`@link`:* never navigates by itself; external destinations are requests (`link.open`), denied by default; relative references rejected; no interactive content inside links (`tests/syntax-links.test.tsx`).
+* *New CSS properties and chart options:* pass the same allow-list (`safeDecl`); costly ones are clamped; hostile values (`url()`, `;}`, `</style>`) are dropped (`tests/style/new-props.test.tsx`, `tests/charts-custom.test.tsx`).
+* *Responsive arguments:* surface width is rounded to 8 px and rate-limited (`surface-rate`) so resizing is neither a precise side channel nor an unbounded CPU lever.
+* *`complete()` / "did you mean":* pure functions over the registry and the author's own text; they read no host state.
+**Not claimed:** production readiness with hostile content. No new external penetration review was done in this phase.
