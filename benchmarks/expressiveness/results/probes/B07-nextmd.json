@@ -1,9 +1,9 @@
 {
  "desktop": {
   "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
-  "elements": 48,
+  "elements": 64,
   "interactive": 13,
-  "svgs": 0,
+  "svgs": 4,
   "scrollW": 1440,
   "scrollH": 900,
   "colors": [
@@ -25,14 +25,14 @@
    "14px/600",
    "28.5px/600"
   ],
-  "loadMs": 1550,
+  "loadMs": 2044,
   "diagnostics": "[[]]"
  },
  "tablet": {
   "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
-  "elements": 48,
+  "elements": 64,
   "interactive": 13,
-  "svgs": 0,
+  "svgs": 4,
   "scrollW": 768,
   "scrollH": 1024,
   "colors": [
@@ -54,16 +54,16 @@
    "14px/600",
    "28.5px/600"
   ],
-  "loadMs": 1547,
+  "loadMs": 2041,
   "diagnostics": "[[]]"
  },
  "mobile": {
   "text": "Profile Notifications Appearance Security Settings Profile Your public information Full name* Email Enter a valid email address Language English Português Español Bio Preferences Email notifications Beta features (unavailable) Use dark appearance Cancel Save changes",
-  "elements": 48,
+  "elements": 64,
   "interactive": 13,
-  "svgs": 0,
+  "svgs": 4,
   "scrollW": 390,
-  "scrollH": 914,
+  "scrollH": 844,
   "colors": [
    "bg:oklab(0.510554 0.0279175 -0.228344 / 0.15)",
    "bg:rgb(227, 231, 238)",
@@ -83,7 +83,7 @@
    "14px/600",
    "28.5px/600"
   ],
-  "loadMs": 1544,
+  "loadMs": 2040,
   "diagnostics": "[[]]"
  }
 }

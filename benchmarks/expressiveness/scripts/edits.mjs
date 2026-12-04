@@ -13,13 +13,13 @@ const ops = {
     if (t === 'tailwind') return s.replace('</section>\n<section class="rounded-xl', `<div class="rounded-xl border border-line bg-panel p-4"><div class="flex justify-between text-muted">Refunds${ICON('arrow', 'size-[18px] flex-none')}</div><div class="my-1.5 text-[26px] font-bold">$1,120</div><div class="text-xs font-semibold text-ok">▲ +0.9%</div></div></section>\n<section class="rounded-xl`);
     if (t === 'bootstrap') return s.replace('</div>\n<section class="nx-panel p-3 mb-3">', `<div class="col-12 col-sm-6 col-xl-3"><div class="nx-panel p-3 h-100"><div class="d-flex justify-content-between text-secondary">Refunds${ICON('arrow', 'nx-i')}</div><div class="fs-3 fw-bold my-1">$1,120</div><div class="small fw-semibold" style="color:#22c55e">▲ +0.9%</div></div></div></div>\n<section class="nx-panel p-3 mb-3">`);
     if (f.endsWith('data.json')) return s.replace('["Active sessions", "1,024", "+18.6%", "globe"]', '["Active sessions", "1,024", "+18.6%", "globe"], ["Refunds", "$1,120", "+0.9%", "arrow"]');
-    if (t === 'nextmd') return s.replace('        @metric("Active sessions", "1,024", trend="+18.6%")\n', '        @metric("Active sessions", "1,024", trend="+18.6%")\n      @card(style=panel)\n        @metric("Refunds", "$1,120", trend="+0.9%")\n');
+    if (t === 'nextmd') return s.replace('["Active sessions", "1,024", "+18.6%", "globe"]]', '["Active sessions", "1,024", "+18.6%", "globe"], ["Refunds", "$1,120", "+0.9%", "arrow"]]');   // 2.7 source is data-driven (@state kpis + @for)
     return s;
   },
   E3: (t, f, s) => {
     if (['html-css', 'tailwind', 'bootstrap'].includes(t)) return s.replace(/<a [^>]*>(?:(?!<\/a>).)*?Billing<\/a>/, '');
     if (f.endsWith('data.json')) return s.replace(' ["database", "Billing"],', '');
-    if (t === 'nextmd') return s.replace('      @navitem("Billing", icon="database")\n', '');
+    if (t === 'nextmd') return s.replace(', ["database", "Billing"]', '');
     return s;
   },
 };

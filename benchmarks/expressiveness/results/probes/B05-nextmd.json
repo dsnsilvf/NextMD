@@ -1,0 +1,94 @@
+{
+ "desktop": {
+  "text": "R N D + Relay Channels # general # design # random # dev # general AL Ana Lima 10:02 Morning team! Standup in 10. BR Bruno Reis 10:05 On my way. Pushed the new theme. CD Carla Dias 10:11 Looks great. Merging after lunch. DS Davi Souza 10:20 Can someone review the geometry PR? AL Ana Lima 10:24 I'll take it. Members AL Ana Lima Online BR Bruno Reis Online CD Carla Dias Offline DS Davi Souza Offline",
+  "elements": 107,
+  "interactive": 7,
+  "svgs": 0,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:oklab(0.577419 0.0140623 -0.208604 / 0.15)",
+   "bg:rgb(30, 31, 34)",
+   "bg:rgb(43, 45, 49)",
+   "bg:rgb(49, 51, 56)",
+   "bg:rgb(88, 101, 242)",
+   "rgb(148, 155, 164)",
+   "rgb(219, 222, 225)",
+   "rgb(255, 255, 255)",
+   "rgb(35, 165, 90)",
+   "rgb(88, 101, 242)"
+  ],
+  "fonts": [
+   "12.8px/600",
+   "12px/400",
+   "14px/400",
+   "14px/600",
+   "15px/400",
+   "16.5px/600",
+   "16px/600",
+   "18.75px/600"
+  ],
+  "loadMs": 2046,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "R N D + Relay Channels # general # design # random # dev # general AL Ana Lima 10:02 Morning team! Standup in 10. BR Bruno Reis 10:05 On my way. Pushed the new theme. CD Carla Dias 10:11 Looks great. Merging after lunch. DS Davi Souza 10:20 Can someone review the geometry PR? AL Ana Lima 10:24 I'll take it.",
+  "elements": 80,
+  "interactive": 7,
+  "svgs": 0,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:oklab(0.577419 0.0140623 -0.208604 / 0.15)",
+   "bg:rgb(30, 31, 34)",
+   "bg:rgb(43, 45, 49)",
+   "bg:rgb(49, 51, 56)",
+   "bg:rgb(88, 101, 242)",
+   "rgb(148, 155, 164)",
+   "rgb(219, 222, 225)",
+   "rgb(255, 255, 255)",
+   "rgb(88, 101, 242)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/600",
+   "15px/400",
+   "16.5px/600",
+   "16px/600",
+   "18.75px/600"
+  ],
+  "loadMs": 2041,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "R N D + Relay Channels # general # design # random # dev # general AL Ana Lima 10:02 Morning team! Standup in 10. BR Bruno Reis 10:05 On my way. Pushed the new theme. CD Carla Dias 10:11 Looks great. Merging after lunch. DS Davi Souza 10:20 Can someone review the geometry PR? AL Ana Lima 10:24 I'll take it.",
+  "elements": 80,
+  "interactive": 7,
+  "svgs": 0,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:oklab(0.577419 0.0140623 -0.208604 / 0.15)",
+   "bg:rgb(30, 31, 34)",
+   "bg:rgb(43, 45, 49)",
+   "bg:rgb(49, 51, 56)",
+   "bg:rgb(88, 101, 242)",
+   "rgb(148, 155, 164)",
+   "rgb(219, 222, 225)",
+   "rgb(255, 255, 255)",
+   "rgb(88, 101, 242)"
+  ],
+  "fonts": [
+   "12px/400",
+   "14px/400",
+   "14px/600",
+   "15px/400",
+   "16.5px/600",
+   "16px/600",
+   "18.75px/600"
+  ],
+  "loadMs": 2041,
+  "diagnostics": "[[]]"
+ }
+}

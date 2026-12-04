@@ -1,0 +1,64 @@
+@theme(shelf) {
+  primary: "#0f766e"
+  background: "#ffffff"
+  surface: "#f8fafc"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 12
+}
+@useTheme("shelf")
+@state q = ""
+@state cat = "All"
+@state onlyStock = false
+@state page = 1
+@state cats = ["All", "Shoes", "Bags", "Watches"]
+@state items = [["Trail Runner", "Shoes", 89, 4.5, 128, true, false, "#99f6e4"], ["City Sneaker", "Shoes", 64, 4, 86, true, true, "#fecaca"], ["Weekender", "Bags", 120, 4.8, 54, true, false, "#fde68a"], ["Daypack", "Bags", 59, 4.2, 210, false, false, "#bfdbfe"], ["Field Watch", "Watches", 149, 4.7, 31, true, false, "#ddd6fe"], ["Dive Watch", "Watches", 219, 4.9, 12, true, false, "#fbcfe8"], ["Court Classic", "Shoes", 72, 3.9, 67, true, false, "#bbf7d0"], ["Tote", "Bags", 45, 4.1, 99, true, true, "#fed7aa"]]
+@column(gap=0) {
+  @row(justify=between, items=center, pad=4, border="#e2e8f0", bw=0, bb=1, gap=4) {
+    @heading("Shelf", level=3, fs=20)
+    @input("", placeholder="Search products", bind=q, w=360)
+    @button("Cart (2)", variant=ghost)
+  }
+  @row(items=start, gap=6, pad=6) {
+    @column(w=220, gap=3, md.visible=false) {
+      @heading("Categories", level=4, fs=14)
+      @for c in cats key=c {
+        @navitem(c, active=c == cat, click=cat = c)
+      }
+      @toggle("In stock only", bind=onlyStock)
+    }
+    @column(grow=1, gap=4) {
+      @grid(cols=4, lg.cols=3, md.cols=2, sm.cols=1, gap=4) {
+        @for it in items key=it[0] {
+          @if (cat == "All" || it[1] == cat) && (!onlyStock || it[5]) && str.includes(str.lower(it[0]), str.lower(q)) {
+            @box(border="#e2e8f0", rounded=12, bg="#f8fafc", overflow=hidden) {
+              @box(h=140, bg=it[7])
+              @column(pad=4, gap=2) {
+                @row(justify=between, items=center) {
+                  @heading(it[0], level=4, fs=15)
+                  @if it[6] {
+                    @badge("Sale", color=red)
+                  }
+                }
+                @caption(it[1])
+                @caption(str.slice("★★★★★", 0, round(it[3])) + " (" + it[4] + ")", fg="#f59e0b")
+                @row(justify=between, items=center) {
+                  @heading("$" + it[2], level=4, fs=18)
+                  @if it[5] {
+                    @button("Add to cart", size=sm)
+                  } @else {
+                    @badge("Sold out", color=gray)
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      @row(justify=center) {
+        @pagination(total=48, pageSize=8, bind=page)
+      }
+    }
+  }
+}

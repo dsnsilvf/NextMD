@@ -1,0 +1,15 @@
+# Module: syntax
+Document = Markdown + directives. `@name(args) { children }`. A line is a directive only when `@` is its first non-space character. `}` first on a line closes the innermost block. Leaf components have no block. `@if cond { … } @else { … }`, `@for i, x in list key=x.id { … }`, `@component Name(a, b: number = 1, act: action, v: binding) { … @slot }`, `@state x = 0`, `@computed y = x * 2`. Comments `// …` (own line). Args: positional first, then `name=value`; strings quoted; bare words only for names (color=green); hex colors quoted. Escape a Markdown line that starts with `@` or `}` with a backslash. Fenced code (``` or ~~~) is opaque.
+```mdx2
+@state n = 0
+@computed double = n * 2
+@card("Counter") {
+  Value {{ n }} (double {{ double }})
+  @button("+1", click=n++)
+  @if n > 3 {
+    @badge("high", color=orange)
+  } @else {
+    @badge("low")
+  }
+}
+```

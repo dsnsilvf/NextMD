@@ -1,0 +1,98 @@
+{
+ "desktop": {
+  "text": "Forge WORKSPACE Overview Orders Settings AL Overview Region eu us apac New order Revenue $48,250 +12.8% Open orders 128 +4.1% Refunds 3 -0.4% Latest orders Order Customer Qty Status #1042 Acme 3 Open #1041 Globex 1 Shipped #1040 Initech 7 Open",
+  "elements": 105,
+  "interactive": 6,
+  "svgs": 8,
+  "scrollW": 1440,
+  "scrollH": 900,
+  "colors": [
+   "bg:color(srgb 0.120471 0.167294 0.178588 / 0.5)",
+   "bg:color(srgb 0.120471 0.167294 0.178588)",
+   "bg:oklab(0.784511 -0.132418 -0.00440872 / 0.15)",
+   "bg:rgb(12, 20, 22)",
+   "bg:rgb(18, 30, 33)",
+   "bg:rgb(45, 212, 191)",
+   "rgb(138, 164, 168)",
+   "rgb(230, 241, 242)",
+   "rgb(255, 255, 255)",
+   "rgb(45, 212, 191)"
+  ],
+  "fonts": [
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600"
+  ],
+  "loadMs": 2048,
+  "diagnostics": "[[]]"
+ },
+ "tablet": {
+  "text": "Forge WORKSPACE Overview Orders Settings AL Overview Region eu us apac New order Revenue $48,250 +12.8% Open orders 128 +4.1% Refunds 3 -0.4% Latest orders Order Customer Qty Status #1042 Acme 3 Open #1041 Globex 1 Shipped #1040 Initech 7 Open",
+  "elements": 105,
+  "interactive": 6,
+  "svgs": 8,
+  "scrollW": 768,
+  "scrollH": 1024,
+  "colors": [
+   "bg:color(srgb 0.120471 0.167294 0.178588 / 0.5)",
+   "bg:color(srgb 0.120471 0.167294 0.178588)",
+   "bg:oklab(0.784511 -0.132418 -0.00440872 / 0.15)",
+   "bg:rgb(12, 20, 22)",
+   "bg:rgb(18, 30, 33)",
+   "bg:rgb(45, 212, 191)",
+   "rgb(138, 164, 168)",
+   "rgb(230, 241, 242)",
+   "rgb(255, 255, 255)",
+   "rgb(45, 212, 191)"
+  ],
+  "fonts": [
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600"
+  ],
+  "loadMs": 2041,
+  "diagnostics": "[[]]"
+ },
+ "mobile": {
+  "text": "Forge WORKSPACE Overview Orders Settings AL Overview Region eu us apac New order Revenue $48,250 +12.8% Open orders 128 +4.1% Refunds 3 -0.4% Latest orders Order Customer Qty Status #1042 Acme 3 Open #1041 Globex 1 Shipped #1040 Initech 7 Open",
+  "elements": 105,
+  "interactive": 6,
+  "svgs": 8,
+  "scrollW": 390,
+  "scrollH": 844,
+  "colors": [
+   "bg:color(srgb 0.120471 0.167294 0.178588 / 0.5)",
+   "bg:color(srgb 0.120471 0.167294 0.178588)",
+   "bg:oklab(0.784511 -0.132418 -0.00440872 / 0.15)",
+   "bg:rgb(12, 20, 22)",
+   "bg:rgb(18, 30, 33)",
+   "bg:rgb(45, 212, 191)",
+   "rgb(138, 164, 168)",
+   "rgb(230, 241, 242)",
+   "rgb(255, 255, 255)",
+   "rgb(45, 212, 191)"
+  ],
+  "fonts": [
+   "11px/400",
+   "12.8px/600",
+   "12px/400",
+   "14px/400",
+   "14px/500",
+   "14px/600",
+   "18.75px/600",
+   "22.5px/600"
+  ],
+  "loadMs": 2040,
+  "diagnostics": "[[]]"
+ }
+}

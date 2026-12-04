@@ -16,7 +16,7 @@
 @state kpis = [["Total revenue", "$48,250", "+12.8%", "chart"], ["Customers", "2,845", "+8.2%", "user"], ["Conversion", "4.82%", "+1.4%", "bolt"], ["Active sessions", "1,024", "+18.6%", "globe"]]
 @state tx = [["#TX-1041", "Olivia Martin", "$1,999.00", "Paid"], ["#TX-1040", "Jackson Lee", "$39.00", "Pending"], ["#TX-1039", "Isabella Nguyen", "$299.00", "Paid"], ["#TX-1038", "William Kim", "$99.00", "Failed"], ["#TX-1037", "Sofia Davis", "$450.00", "Paid"], ["#TX-1036", "Noah Patel", "$120.00", "Pending"]]
 @state tone = { Paid: "green", Pending: "orange", Failed: "red" }
-@shell {
+@shell(grow=1) {
   @sidebar(w=220) {
     @row(gap=2, items=center) {
       @box(w=32, h=32, bg="#6366f1", rounded=8, items=center, justify=center) {

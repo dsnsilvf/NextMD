@@ -1,0 +1,11 @@
+{
+ "id": "B05",
+ "title": "Messaging application (Relay)",
+ "category": "application",
+ "design": {
+  "theme": "dark: bg #1e1f22, rail #1e1f22, channels #2b2d31, chat #313338, members #2b2d31, text #dbdee1, muted #949ba4, accent #5865f2, online #23a55a",
+  "layout": "desktop: server rail 72px + channel sidebar 240px + chat (header 48px, messages scroll, composer) + member list 240px; tablet: member list hidden; mobile: rail + chat only"
+ },
+ "requiredText": ["Relay", "# general", "Channels", "Members", "Message #general", "Online", "Offline"],
+ "status": "NextMD 2.7 only. NO baselines for the other five technologies in this round."
+}

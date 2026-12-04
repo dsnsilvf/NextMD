@@ -1,0 +1,135 @@
+@theme(forge) {
+  mode: dark
+  primary: "#2dd4bf"
+  background: "#0c1416"
+  surface: "#121e21"
+  text: "#e6f1f2"
+  muted: "#8aa4a8"
+  border: "#1d2f33"
+  radius: 10
+  @style(panel) {
+    bg: "#121e21"
+    border: "#1d2f33"
+    rounded: 12
+  }
+  @variant(button.primary) {
+    bg: "#2dd4bf"
+    fg: "#04201c"
+  }
+}
+@useTheme("forge")
+@component Stat(label, value, delta, pts) {
+  @card(style=panel, gap=2) {
+    @caption(label)
+    @heading(value, level=2, fs=24)
+    @row(justify=between, items=center) {
+      @caption(delta, fg="#2dd4bf")
+      @canvas(80, 24, padding=0) {
+        @path(pts, stroke="#2dd4bf", strokeWidth=2, fill="none")
+      }
+    }
+  }
+}
+@state page = "overview"
+@state newOpen = false
+@state name = ""
+@state qty = 1
+@state notify = true
+@state region = "eu"
+@state orders = [["#1042", "Acme", 3, "Open"], ["#1041", "Globex", 1, "Shipped"], ["#1040", "Initech", 7, "Open"], ["#1039", "Umbrella", 2, "Shipped"]]
+@shell(grow=1) {
+  @sidebar(w=220) {
+    @row(gap=2, items=center) {
+      @box(w=28, h=28, bg="#2dd4bf", rounded=8, items=center, justify=center) {
+        @glyph("bolt", size=16, color="#04201c")
+      }
+      @heading("Forge", level=3, fs=18)
+    }
+    @caption("WORKSPACE", fs=11)
+    @navigation {
+      @navitem("Overview", icon="home", active=page == "overview", click=page = "overview")
+      @navitem("Orders", icon="file", active=page == "orders", click=page = "orders")
+      @navitem("Settings", icon="settings", active=page == "settings", click=page = "settings")
+    }
+  }
+  @main(pad=0, gap=0) {
+    @row(pad=4, justify=between, items=center, border="#1d2f33", bw=0, bb=1, w=full) {
+      @input("", placeholder="Search…", w=320)
+      @avatar("Ana Lima", 32)
+    }
+    @row(pad=4, justify=between, items=center, w=full) {
+      @heading(page == "overview" ? "Overview" : page == "orders" ? "Orders" : "Settings", level=2, fs=20)
+      @row(gap=2) {
+        @select("Region", bind=region, options=["eu", "us", "apac"])
+        @button("New order", icon="star", click=newOpen = true)
+      }
+    }
+    @column(pad=4, gap=4) {
+      @outlet(page=page)
+    }
+  }
+}
+@page(overview) {
+  @grid(cols=3, md.cols=1, gap=4) {
+    @Stat("Revenue", "$48,250", "+12.8%", "M0 20 L20 14 L40 16 L60 8 L80 2")
+    @Stat("Open orders", "128", "+4.1%", "M0 18 L20 12 L40 14 L60 10 L80 6")
+    @Stat("Refunds", "3", "-0.4%", "M0 4 L20 8 L40 6 L60 14 L80 18")
+  }
+  @card("Latest orders", style=panel) {
+    @table {
+      Order | Customer | Qty | Status
+      #1042 | Acme | 3 | Open
+      #1041 | Globex | 1 | Shipped
+      #1040 | Initech | 7 | Open
+    }
+  }
+}
+@page(orders) {
+  @card(style=panel) {
+    @table {
+      @thead {
+        @tr {
+          @th("Order")
+          @th("Customer")
+          @th("Qty", align=right)
+          @th("Status")
+          @th("")
+        }
+      }
+      @tbody {
+        @for o in orders key=o[0] {
+          @tr {
+            @td(o[0])
+            @td(o[1])
+            @td(o[2], align=right)
+            @td {
+              @badge(o[3], color=o[3] == "Open" ? "orange" : "green")
+            }
+            @td {
+              @button("Details", variant=ghost, size=sm)
+            }
+          }
+        }
+      }
+    }
+  }
+}
+@page(settings) {
+  @card("Preferences", style=panel, gap=3) {
+    @input("Workspace name", bind=name)
+    @select("Region", bind=region, options=["eu", "us", "apac"])
+    @toggle("Email notifications", bind=notify)
+    @row(gap=2) {
+      @button("Save")
+      @button("Cancel", variant=ghost)
+    }
+  }
+}
+@modal(bind=newOpen, title="New order") {
+  @input("Customer", bind=name)
+  @input("Quantity", type=number, bind=qty)
+  @row(gap=2, justify=end) {
+    @button("Cancel", variant=ghost, click=newOpen = false)
+    @button("Save", click=newOpen = false)
+  }
+}

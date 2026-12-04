@@ -154,10 +154,10 @@
   "edit": "E1",
   "applied": true,
   "changedFiles": 1,
-  "changedLines": 2,
-  "diffTokens": 19,
-  "regenTokens": 670,
-  "ratioPct": 2.8
+  "changedLines": 4,
+  "diffTokens": 78,
+  "regenTokens": 967,
+  "ratioPct": 8.1
  },
  {
   "tech": "nextmd",
@@ -165,18 +165,18 @@
   "applied": true,
   "changedFiles": 1,
   "changedLines": 2,
-  "diffTokens": 28,
-  "regenTokens": 670,
-  "ratioPct": 4.2
+  "diffTokens": 164,
+  "regenTokens": 967,
+  "ratioPct": 17
  },
  {
   "tech": "nextmd",
   "edit": "E3",
   "applied": true,
   "changedFiles": 1,
-  "changedLines": 1,
-  "diffTokens": 12,
-  "regenTokens": 670,
-  "ratioPct": 1.8
+  "changedLines": 2,
+  "diffTokens": 65,
+  "regenTokens": 967,
+  "ratioPct": 6.7
  }
 ]

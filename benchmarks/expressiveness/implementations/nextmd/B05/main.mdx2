@@ -1,0 +1,75 @@
+@theme(relay) {
+  mode: dark
+  primary: "#5865f2"
+  background: "#313338"
+  surface: "#2b2d31"
+  text: "#dbdee1"
+  muted: "#949ba4"
+  border: "#1e1f22"
+  radius: 8
+}
+@useTheme("relay")
+@state servers = ["R", "N", "D", "+"]
+@state channels = ["general", "design", "random", "dev"]
+@state members = [["Ana Lima", true], ["Bruno Reis", true], ["Carla Dias", false], ["Davi Souza", false]]
+@state msgs = [["Ana Lima", "10:02", "Morning team! Standup in 10."], ["Bruno Reis", "10:05", "On my way. Pushed the new theme."], ["Carla Dias", "10:11", "Looks great. Merging after lunch."], ["Davi Souza", "10:20", "Can someone review the geometry PR?"], ["Ana Lima", "10:24", "I'll take it."]]
+@state current = "general"
+@state draft = ""
+@row(gap=0, grow=1, items=stretch) {
+  @column(w=72, bg="#1e1f22", items=center, pad=3, gap=3) {
+    @for s in servers key=s {
+      @box(w=48, h=48, bg="#313338", rounded=16, items=center, justify=center) {
+        @heading(s, level=4, fs=16)
+      }
+    }
+  }
+  @column(w=240, bg="#2b2d31", gap=0) {
+    @row(pad=4, border="#1e1f22", bw=0, bb=1, items=center) {
+      @heading("Relay", level=3, fs=16)
+    }
+    @scrollarea(direction=y) {
+      @column(pad=3, gap=1) {
+        @caption("Channels", fs=12)
+        @for c in channels key=c {
+          @navitem("# " + c, active=c == current, click=current = c)
+        }
+      }
+    }
+  }
+  @column(grow=1, gap=0, bg="#313338") {
+    @row(pad=4, border="#1e1f22", bw=0, bb=1, items=center, gap=2) {
+      @heading("# " + current, level=3, fs=16)
+    }
+    @scrollarea(direction=y, height=1200, grow=1) {
+      @column(pad=4, gap=4) {
+        @for m in msgs key=m[1] {
+          @row(gap=3, items=start) {
+            @avatar(m[0], 40)
+            @column(gap=1) {
+              @row(gap=2, items=center) {
+                @heading(m[0], level=4, fs=15)
+                @caption(m[1], fs=12)
+              }
+              {{ m[2] }}
+            }
+          }
+        }
+      }
+    }
+    @row(pad=4) {
+      @input("", placeholder="Message #" + current, bind=draft, w=full)
+    }
+  }
+  @column(w=240, bg="#2b2d31", pad=3, gap=2, md.visible=false) {
+    @caption("Members", fs=12)
+    @for m in members key=m[0] {
+      @row(gap=2, items=center) {
+        @avatar(m[0], 32)
+        @column(gap=0) {
+          {{ m[0] }}
+          @caption(m[1] ? "Online" : "Offline", fs=12, fg=m[1] ? "#23a55a" : "#949ba4")
+        }
+      }
+    }
+  }
+}

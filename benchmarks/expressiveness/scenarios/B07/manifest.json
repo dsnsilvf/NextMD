@@ -1,0 +1,9 @@
+{
+ "id": "B07",
+ "title": "Settings application",
+ "category": "application",
+ "requirements": ["side navigation", "sections", "text inputs", "selects", "checkboxes", "toggles", "disabled states", "validation messages", "visual preferences", "action buttons", "reusable components"],
+ "design": { "theme": "neutral light application, accent #2563eb", "layout": "sidebar with sections (Profile, Notifications, Appearance); content shows the selected section; responsive: sidebar collapses above the content on narrow surfaces" },
+ "requiredText": ["Settings", "Profile", "Notifications", "Appearance", "Save", "Cancel"],
+ "note": "Feasibility only in round 1 (NextMD, no baselines)."
+}

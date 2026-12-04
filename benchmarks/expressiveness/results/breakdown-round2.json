@@ -1,0 +1,136 @@
+{
+ "rows": [
+  {
+   "scenario": "B01",
+   "total": 255,
+   "theme": 0,
+   "styleArgs": 111,
+   "defaultDesign": 144,
+   "modeB": 255
+  },
+  {
+   "scenario": "B02",
+   "total": 390,
+   "theme": 23,
+   "styleArgs": 134,
+   "defaultDesign": 233,
+   "modeB": 367
+  },
+  {
+   "scenario": "B03",
+   "total": 967,
+   "theme": 104,
+   "styleArgs": 68,
+   "defaultDesign": 795,
+   "modeB": 863
+  },
+  {
+   "scenario": "B04",
+   "total": 1223,
+   "theme": 163,
+   "styleArgs": 185,
+   "defaultDesign": 875,
+   "modeB": 1060
+  },
+  {
+   "scenario": "B05",
+   "total": 845,
+   "theme": 76,
+   "styleArgs": 187,
+   "defaultDesign": 582,
+   "modeB": 769
+  },
+  {
+   "scenario": "B06",
+   "total": 879,
+   "theme": 72,
+   "styleArgs": 107,
+   "defaultDesign": 700,
+   "modeB": 807
+  },
+  {
+   "scenario": "B07",
+   "total": 380,
+   "theme": 0,
+   "styleArgs": 11,
+   "defaultDesign": 369,
+   "modeB": 380
+  },
+  {
+   "scenario": "B08",
+   "total": 318,
+   "theme": 0,
+   "styleArgs": 22,
+   "defaultDesign": 296,
+   "modeB": 318
+  },
+  {
+   "scenario": "B09",
+   "total": 457,
+   "theme": 221,
+   "styleArgs": 4,
+   "defaultDesign": 232,
+   "modeB": 236
+  },
+  {
+   "scenario": "B10",
+   "total": 1290,
+   "theme": 139,
+   "styleArgs": 115,
+   "defaultDesign": 1036,
+   "modeB": 1151
+  }
+ ],
+ "reuse": {
+  "componentDecl": 110,
+  "calls": 3,
+  "callTokens": 109,
+  "withComponent": 219,
+  "writtenOut": 361,
+  "breakEvenInstances": 2
+ },
+ "syntaxOnly": [
+  {
+   "name": "benchmark B01",
+   "tokens26syntax": 241,
+   "tokens27syntax": 255,
+   "syntaxCost": 14,
+   "pct": 5.8
+  },
+  {
+   "name": "benchmark B02",
+   "tokens26syntax": 346,
+   "tokens27syntax": 360,
+   "syntaxCost": 14,
+   "pct": 4
+  },
+  {
+   "name": "benchmark B03",
+   "tokens26syntax": 670,
+   "tokens27syntax": 720,
+   "syntaxCost": 50,
+   "pct": 7.5
+  },
+  {
+   "name": "benchmark B07",
+   "tokens26syntax": 362,
+   "tokens27syntax": 380,
+   "syntaxCost": 18,
+   "pct": 5
+  },
+  {
+   "name": "benchmark B08",
+   "tokens26syntax": 313,
+   "tokens27syntax": 318,
+   "syntaxCost": 5,
+   "pct": 1.6
+  },
+  {
+   "name": "benchmark B09",
+   "tokens26syntax": 424,
+   "tokens27syntax": 457,
+   "syntaxCost": 33,
+   "pct": 7.8
+  }
+ ]
+}

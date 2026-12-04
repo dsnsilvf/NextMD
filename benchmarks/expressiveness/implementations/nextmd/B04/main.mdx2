@@ -27,7 +27,7 @@
 @state plans = [["Starter", "$0", ["1 project", "Community support"], false], ["Pro", "$29", ["Unlimited projects", "Priority support", "Custom themes"], true], ["Team", "$79", ["Everything in Pro", "SSO", "Audit log"], false]]
 @state faq = [["Can I cancel anytime?", "Yes. Plans are month to month."], ["Is there a free plan?", "Starter is free forever."], ["Do you offer discounts?", "Yearly billing saves 20%."], ["Where is my data stored?", "In the region you choose."]]
 @column(gap=0) {
-  @row(justify=between, items=center, pad=4, border="#e2e8f0") {
+  @row(justify=between, items=center, pad=4, border="#e2e8f0", bw=0, bb=1) {
     @row(gap=2, items=center) {
       @box(w=28, h=28, bg="#4f46e5", rounded=8, items=center, justify=center) {
         @glyph("bolt", size=16, color="#ffffff")
@@ -103,7 +103,7 @@
       }
     }
   }
-  @row(justify=between, pad=6, border="#e2e8f0") {
+  @row(justify=between, pad=6, border="#e2e8f0", bw=0, bt=1) {
     @caption("© 2026 Orbit, Inc.")
     @row(gap=4) {
       @link("Privacy", href="#privacy")

@@ -1,0 +1,9 @@
+{
+ "id": "B09",
+ "title": "Custom design system",
+ "category": "design system",
+ "requirements": ["custom palette", "typography", "spacing", "borders", "shadows", "visual states", "custom components", "variants", "light and dark themes"],
+ "design": { "theme": "an identity clearly different from every technology's default look", "layout": "a showcase page: buttons (solid/ghost/danger, hover/disabled), a card, an input with error, a badge, in light and dark" },
+ "requiredText": [],
+ "note": "Measures efficiency when the author does NOT want the default design."
+}

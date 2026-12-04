@@ -44,5 +44,5 @@ for (const sc of SCS) for (const tech of [...TECHS, 'nextmd']) {
   const dist = join(d, 'dist'); const files = tech === 'nextmd' ? [join(d, 'main.mdx2')] : readdirSync(dist).filter((f) => f !== 'icons.svg' && /\.(html|css|js)$/.test(f)).map((f) => join(dist, f));
   const b = files.reduce((a, f) => a + gz(readFileSync(f)), 0); const raw = files.reduce((a, f) => a + statSync(f).size, 0);
   (out.transfer[sc] ??= {})[tech] = { files: files.length, rawBytes: raw, gzipBytes: b, includes: tech === 'nextmd' ? 'document only (runtime shared; see runtimeBundles)' : 'html+css+js produced by the build (no icon sprite; sprite gz is ' + gz(readFileSync(join(ROOT, 'scenarios/icons.svg'))) + ' B)' }; }
-out.runtimeBundles = 'NextMD runtime transfer is NOT per-document: approved Phase 2.6 budgets (gzip KiB) isolated 13.6 + guest 170.9 + worker 87.2 = 271.8 (untrusted aggregate; see benchmarks/results/bundle-budget-check.md)';
+out.runtimeBundles = 'NextMD runtime transfer is NOT per-document: approved budgets, MEASURED at 2.7 (gzip KiB): isolated 14.4 + guest 173.4 + worker 91.7 = 280 (budget 285; see benchmarks/results/bundle-budget-check.md)';
 writeFileSync(join(ROOT, 'results/perf.json'), JSON.stringify(out, null, 1)); console.log('perf done'); process.exit(0);

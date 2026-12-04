@@ -146,6 +146,8 @@ function Avatar({ node, ctx }: RendererProps) {
 }
 
 /** Component default gaps, unless the document set `gapx` / `gapy` (class rules cannot beat inline styles, so the default must step aside). */
+/** The component's built-in padding, unless the author's style declares any padding (inline styles beat class rules, so the default must not be emitted then). */
+const padOf = (node: RElement, v: unknown): string | undefined => (Object.keys(node.sx?.self ?? {}).some((k) => k.startsWith('padding')) ? undefined : gap(v));
 const gaps = (node: RElement, v: unknown): CSSProperties => ({ columnGap: node.sx?.self?.columnGap !== undefined ? undefined : gap(v), rowGap: node.sx?.self?.rowGap !== undefined ? undefined : gap(v) });
 
 export const baseRenderers: RendererMap = {
@@ -161,7 +163,7 @@ export const baseRenderers: RendererMap = {
   divider: ({ node }) => P(node).label ? <div className="flex items-center gap-3 text-xs text-muted"><hr className="flex-1 border-line" />{s(P(node).label)}<hr className="flex-1 border-line" /></div> : <hr className="w-full border-line" />,
 
   card: ({ node, children }) => (
-    <section data-nmd-box="" className="rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]" style={{ padding: gap(4) }}>
+    <section data-nmd-box="" className="rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]" style={{ padding: padOf(node, 4) }}>
       {P(node).title ? <h3 className="m-0 text-sm font-semibold">{s(P(node).title)}</h3> : null}
       {P(node).subtitle ? <p className="m-0 mt-0.5 text-xs text-muted">{s(P(node).subtitle)}</p> : null}
       <div className={`flex flex-col gap-3 ${P(node).title ? 'mt-3' : ''}`}>{children}</div>

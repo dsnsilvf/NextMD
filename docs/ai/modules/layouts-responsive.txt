@@ -1,0 +1,25 @@
+# Module: layouts & responsiveness
+Containers: @row @column @grid(cols=) @box @card @stack @shell/@sidebar/@header/@main/@footer @scrollarea(direction=y, height=) @outlet(page=)+@page(name). `items`/`justify` align children; `grow=1` fills remaining space and centres children when combined with `justify=center`. Responsive: prefix ANY argument with a breakpoint (`sm`≤640, `md`≤1024, `lg`≤1280 px of the surface): `@grid(cols=4, lg.cols=3, md.cols=2, sm.cols=1)`, `md.visible=false`, `sm.pad=2`. `surface.width` is readable in expressions.
+```mdx2
+@shell(grow=1) {
+  @sidebar(w=200) {
+    @navigation {
+      @navitem("Home", icon="home", active=true)
+      @navitem("Reports", icon="chart")
+    }
+  }
+  @main(pad=4) {
+    @grid(cols=3, md.cols=1, gap=4) {
+      @card("A") {
+        one
+      }
+      @card("B") {
+        two
+      }
+      @card("C") {
+        three
+      }
+    }
+  }
+}
+```

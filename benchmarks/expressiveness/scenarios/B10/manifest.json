@@ -1,0 +1,11 @@
+{
+ "id": "B10",
+ "title": "Complex application shell (Forge)",
+ "category": "application",
+ "design": {
+  "theme": "custom dark-teal: bg #0c1416, panel #121e21, border #1d2f33, text #e6f1f2, muted #8aa4a8, accent #2dd4bf, warn #f59e0b",
+  "layout": "header (brand, search, avatar); sidebar with sections and internal navigation (Overview, Orders, Settings); toolbar above content (filters + New order action); Overview: 3 reusable stat cards + geometric sparkline + table; Orders: table with row actions; Settings: form; New order opens a modal overlay with a form; nested layouts"
+ },
+ "requiredText": ["Forge", "Overview", "Orders", "Settings", "New order", "Revenue", "Open orders", "Save", "Cancel"],
+ "status": "NextMD 2.7 only. NO baselines for the other five technologies in this round."
+}

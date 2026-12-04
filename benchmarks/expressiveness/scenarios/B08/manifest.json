@@ -1,0 +1,9 @@
+{
+ "id": "B08",
+ "title": "Advanced geometry",
+ "category": "graphics",
+ "requirements": ["geometric shapes", "paths", "transforms", "groups", "shadows", "clipping", "masks", "layers", "hit-testing where equivalent", "free positioning"],
+ "design": { "theme": "free: a composed illustration on a 640x400 surface; no simplified shapes", "layout": "single composition that scales with the viewport" },
+ "requiredText": [],
+ "note": "Competing technologies use SVG or an equivalent mechanism. Do not simplify the shapes."
+}

@@ -12,7 +12,7 @@
   "fonts": [
    "14px/700"
   ],
-  "loadMs": 1547,
+  "loadMs": 2044,
   "diagnostics": "[[]]"
  },
  "tablet": {
@@ -28,7 +28,7 @@
   "fonts": [
    "14px/700"
   ],
-  "loadMs": 1543,
+  "loadMs": 2039,
   "diagnostics": "[[]]"
  },
  "mobile": {
@@ -44,7 +44,7 @@
   "fonts": [
    "14px/700"
   ],
-  "loadMs": 1539,
+  "loadMs": 2040,
   "diagnostics": "[[]]"
  }
 }

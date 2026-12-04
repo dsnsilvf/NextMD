@@ -1,0 +1,12 @@
+{
+ "id": "B06",
+ "title": "E-commerce catalog (Shelf)",
+ "category": "commerce",
+ "design": {
+  "theme": "light: bg #ffffff, panel #f8fafc, text #0f172a, muted #64748b, border #e2e8f0, accent #0f766e, sale #dc2626",
+  "layout": "header (brand, search, cart); sidebar filters (categories, price, in-stock toggle) + product grid 4/3/2/1 columns by width; pagination; one product sold out (disabled button + badge)"
+ },
+ "requiredText": ["Shelf", "Search products", "Categories", "In stock only", "Add to cart", "Sold out", "Sale", "Page"],
+ "assetsNote": "Product images are the SAME flat colour placeholders in every technology (the isolated NextMD surface denies external images by default).",
+ "status": "NextMD 2.7 only. NO baselines for the other five technologies in this round."
+}

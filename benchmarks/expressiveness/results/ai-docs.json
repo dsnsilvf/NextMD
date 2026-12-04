@@ -1,13 +1,17 @@
 {
  "tokens": {
-  "full": 4470,
+  "full": 4895,
   "catalogOnly": 2963,
-  "guideOnly": 1487,
+  "guideOnly": 1912,
   "modules": {
    "canvas-geometry.txt": 304,
    "components-slots.txt": 145,
    "forms.txt": 159,
-   "state-events.txt": 177
+   "layouts-responsive.txt": 279,
+   "state-events.txt": 177,
+   "styles-themes.txt": 294,
+   "syntax.txt": 276,
+   "tables-links-charts.txt": 316
   },
   "fullSpecSpecMd": 6958,
   "fullComponentsMd": 38569
@@ -56,11 +60,39 @@
    "tokens": 77
   },
   {
+   "file": "modules/layouts-responsive.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 116
+  },
+  {
    "file": "modules/state-events.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
    "tokens": 38
+  },
+  {
+   "file": "modules/styles-themes.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 106
+  },
+  {
+   "file": "modules/syntax.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 74
+  },
+  {
+   "file": "modules/tables-links-charts.txt",
+   "ok": true,
+   "diagnostics": [],
+   "err": "",
+   "tokens": 112
   }
  ],
  "allExamplesValid": true

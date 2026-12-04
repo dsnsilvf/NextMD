@@ -1,0 +1,26 @@
+# Module: tables, links, charts
+Text table: `@table { Name | Qty ⏎ Ana | 3 }` (first row = header). Rich table (real <table>): `@table { @thead { @tr { @th("Name") @th("Status", align=center) } } @tbody { @for r in rows key=r[0] { @tr { @td(r[0]) @td(align=center) { @badge(r[1], color=green) } } } } }`. Links: `@link("Docs", href="https://example.com")` (asks the host; denied unless allowed) or `href="#id"` (scrolls inside the document); content form `@link(href="#x") { @glyph("arrow") Next }`. Charts: pair lines `label: value`; options `aspect color colors stroke grid axes legend labels markers tooltip ymin ymax ticks curve gradient radius`.
+```mdx2
+@table {
+  @thead {
+    @tr {
+      @th("Customer")
+      @th("Status")
+    }
+  }
+  @tbody {
+    @tr {
+      @td("Ana")
+      @td {
+        @badge("Paid", color=green)
+      }
+    }
+  }
+}
+@link("Docs", href="https://example.com/docs")
+@chart.line(aspect=3, curve=true, markers=false, gradient=true) {
+  Jan: 3
+  Feb: 5
+  Mar: 4
+}
+```

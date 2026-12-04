@@ -13,6 +13,7 @@ const P = (n: RElement) => n.props;
 const s = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
 const bind = (n: RElement) => n.props.bind as Binding | undefined;
 const act = (n: RElement, k: string) => (typeof n.props[k] === 'function' ? (n.props[k] as () => void) : undefined);
+const padOf = (node: RElement, v: unknown): string | undefined => (Object.keys(node.sx?.self ?? {}).some((k) => k.startsWith('padding')) ? undefined : gap(v));   // see components.tsx
 const gap = (v: unknown) => `calc(${Number(v) || 0} * var(--nmd-space, 4px) * var(--nmd-density, 1))`;
 const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25';
 const Field = ({ label, children }: { label?: unknown; children: ReactNode }) => (
@@ -122,7 +123,7 @@ const Gallery: Renderer = ({ node, children, ctx }) => {
 import { overlayRenderers } from './overlays';
 import { controlRenderers } from './controls';
 const baseExtra: RendererMap = {
-  container: ({ node, children }) => <div className="mx-auto flex w-full flex-col gap-4" style={{ maxWidth: Number(P(node).maxWidth) || 960, padding: gap(P(node).padding) }}>{children}</div>,
+  container: ({ node, children }) => <div className="mx-auto flex w-full flex-col gap-4" style={{ maxWidth: Number(P(node).maxWidth) || 960, padding: padOf(node, P(node).padding) }}>{children}</div>,
   overlay: ({ node, children }) => <div className="nmd-overlay" style={{ minHeight: P(node).height ? Number(P(node).height) : undefined }}>{children}</div>,
   button: ({ node, children }) => <Btn {...btnProps(node)} content={node.children.length ? <span className="nmd-btn-content">{children}</span> : undefined} onClick={act(node, 'click')} />,
   glyph: ({ node }) => <Gly name={s(P(node).name)} size={Number(P(node).size) || 20} color={P(node).color ? s(P(node).color) : undefined} />,

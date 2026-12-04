@@ -209,3 +209,39 @@ d(`L7/L12 root cause: the LOCKED preview (real ${ENGINE})`, { timeout: 40000 }, 
     const r = await op(); expect(r[0]!.op).toBe('1'); expect(Number(r[1]!.op)).toBeLessThan(0.6);
   });
 });
+
+d(`benchmark B10 shell, interactions (real ${ENGINE})`, { timeout: 60000 }, () => {
+  const { readFileSync } = require('node:fs') as typeof import('node:fs');
+  const src = () => readFileSync(`${process.cwd()}/benchmarks/expressiveness/implementations/nextmd/B10/main.mdx2`, 'utf8');
+  const clickText = (t: string) => frame().evaluate((txt) => { const el = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === txt) as HTMLElement | undefined; el?.click(); return !!el; }, t);
+  it('internal navigation swaps the page, the rich table renders badges, and the modal overlay opens and closes', async () => {
+    await mount(src(), 1440, 900);
+    expect(await frame().evaluate(() => document.body.innerText.includes('Latest orders'))).toBe(true);        // overview first
+    expect(await clickText('Orders')).toBe(true); await env.page.waitForTimeout(300);
+    const orders = await frame().evaluate(() => ({ table: document.querySelectorAll('table tbody tr').length, badges: document.querySelectorAll('table td span').length, overview: document.body.innerText.includes('Latest orders') }));
+    expect(orders).toMatchObject({ table: 4, overview: false }); expect(orders.badges).toBeGreaterThanOrEqual(4);
+    expect(await clickText('New order')).toBe(true); await env.page.waitForTimeout(300);
+    expect(await frame().evaluate(() => !!document.querySelector('[role=dialog][aria-modal=true]'))).toBe(true);
+    expect(await clickText('Cancel')).toBe(true); await env.page.waitForTimeout(300);
+    expect(await frame().evaluate(() => !!document.querySelector('[role=dialog]'))).toBe(false);              // negative control: closed again
+  });
+  it('the shell fills the whole surface (`grow=1`) and the stat component is reused three times', async () => {
+    await mount(src(), 1440, 900);
+    const r = await frame().evaluate(() => { const s = document.querySelector('.nmd-shell') as HTMLElement; return { h: Math.round(s.getBoundingClientRect().height), stats: [...document.querySelectorAll('.nmd-root *')].filter((e) => e.textContent === 'Revenue' || e.textContent === 'Open orders' || e.textContent === 'Refunds').length }; });
+    expect(r.h).toBeGreaterThanOrEqual(890); expect(r.stats).toBeGreaterThanOrEqual(3);
+  });
+});
+
+d(`card padding (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const pad = () => frame().evaluate(() => { const s = document.querySelector('section') as HTMLElement; const c = getComputedStyle(s); const inner = s.firstElementChild as HTMLElement; const ci = getComputedStyle(inner); return { section: c.paddingTop + '/' + c.paddingLeft, inner: ci.paddingTop + '/' + ci.paddingLeft, imgX: Math.round((s.querySelector('[data-probe]') as HTMLElement).getBoundingClientRect().x - s.getBoundingClientRect().x) }; });
+  it('`pad=0` on a card removes ALL the inner spacing, so edge-to-edge media is possible (found in B06)', async () => {
+    await mount('@card(pad=0) {\n  @box(h=40, bg="#ef4444", id=img)\n}', 600, 400);
+    await frame().evaluate(() => document.querySelector('section [data-nmd-box]')?.setAttribute('data-probe', ''));
+    const r = await pad(); expect(r.imgX).toBeLessThanOrEqual(2);
+  });
+  it('control: a plain card keeps its default padding', async () => {
+    await mount('@card {\n  @box(h=40, bg="#ef4444", id=img)\n}', 600, 400);
+    await frame().evaluate(() => document.querySelector('section [data-nmd-box]')?.setAttribute('data-probe', ''));
+    expect((await pad()).imgX).toBeGreaterThanOrEqual(8);
+  });
+});
