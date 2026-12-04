@@ -4,7 +4,7 @@ Rendered inside the sandbox. Name = approximate accessible-name computation (ari
 
 | example | interactive | unnamed | text runs checked | low contrast | tab stops | stops w/o indicator | heading skips | img w/o alt |
 |---|---:|---:|---:|---:|---:|---:|---|---:|
-| examples/button-states.mdx2 | 12 | 0 | 19 | 0 | 13 | 0 | yes | 0 |
+| examples/button-states.mdx2 | 12 | 0 | 19 | 0 | 11 | 0 | yes | 0 |
 | examples/calculator.mdx2 | 5 | 0 | 19 | 0 | 6 | 0 | yes | 0 |
 | examples/carousel.mdx2 | 8 | 0 | 26 | 0 | 9 | 0 | yes | 0 |
 | examples/collections.mdx2 | 4 | 0 | 37 | 0 | 5 | 0 | — | 0 |

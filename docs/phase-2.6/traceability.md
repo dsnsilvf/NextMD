@@ -61,3 +61,14 @@ Audit baseline (start of 2.6, branch `phase-2.5-styling` @ c02ec26): see "Initia
 | R24 | BLOCKED (needs maintainer decision) | check:bundle fails against original budget; proposal in bundle-analysis.md; budget file untouched |
 | R25 | IMPLEMENTED | contracts.ts, tests/contracts |
 | R26 | IMPLEMENTED | ADR-2.6-1…13, spec §30, isolation guide, threat model, this matrix, report |
+
+## Update — final acceptance pass
+| ID | Status | Evidence |
+|---|---|---|
+| R12 | IMPLEMENTED | `tests/universal-props-audit.test.tsx`: every registered component × every universal prop × hostile values (no throw, no script/handler/javascript: URL, bounded DOM, all combinations executed) |
+| R17 | IMPLEMENTED | `inspectStyle().reactive` = reactive dependencies + per-node steps/nodes vs limits; `tests/introspect-reactive.test.tsx` (static node depends on nothing; heavier node costs more; deps follow state changes) |
+| R23 | PARTIALLY_IMPLEMENTED (external/authorization limits) | memory benchmarks implemented with PSS/CDP/controls in 3 engines (`memory.md`); **open:** boundedness on Firefox/WebKit not established; official Claude token counts need an API key/network (`tokens-official.ts`, not run) |
+| R24 | IMPLEMENTED | approved per-module/aggregate budgets enforced by `check:bundle`; ADR-2.6-14; methodology in `bundle-analysis.md` |
+| R04/R13/R18 (renderer) | IMPLEMENTED | `renderer-limits.md`, ADR-2.6-15, `tests/browser/renderer-limits.test.ts`, geometry 5000 stress |
+| R16 | IMPLEMENTED (automated) / PENDING (assistive technology) | `a11y-audit-*.md`, `a11y-manual-protocol.md` |
+| R21 | IMPLEMENTED | 3 engines on the dev machine and in the official image |
