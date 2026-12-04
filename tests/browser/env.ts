@@ -16,6 +16,8 @@ export function chromiumPath(): string | undefined {
 export const ENGINE = (process.env.NMD_BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit';
 const has = (p: string) => existsSync(CACHE) && readdirSync(CACHE).some((d) => d.startsWith(p + '-'));
 export const hasBrowser = ENGINE === 'chromium' ? !!chromiumPath() : has(ENGINE);
+// When an engine is explicitly requested (NMD_BROWSER, as in CI and `npm run test:browsers`) a missing browser is a hard FAILURE, never a silent skip.
+if (process.env.NMD_BROWSER && !hasBrowser) throw new Error(`NMD_BROWSER=${ENGINE} requested but the ${ENGINE} browser is not installed under ${CACHE}: refusing to skip the browser suites silently`);
 
 export interface Env { browser: Browser; page: Page; guest: string; guestCss: string; worker: string; server: Server; origin: string; hits: string[]; close(): Promise<void> }
 /** Starts a host page on http://127.0.0.1 that records every request it receives (to prove nothing leaks to the host origin). */

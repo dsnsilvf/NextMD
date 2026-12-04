@@ -9,6 +9,21 @@
 | **5. Readiness for production with third-party content** | **NOT READY** | independent audit missing; assistive-technology validation pending; Firefox/WebKit renderer stall risk and memory retention unbounded-ness not excluded; no long-run soak; no real-user telemetry | see release gates |
 | **6. Independent audit** | **NOT DONE — remains a release gate** | The internal adversarial review (`adversarial-review.md`) is a self-review and **does not substitute** for it | external security review of: sandbox/CSP/Worker configuration, broker + protocol, resource broker (SSRF/DNS rebinding in host resolvers), message-size/rate limits, renderer limits |
 
+## Closing verifications (maintainer review, 2026-12-04)
+1. Vitest 714 → 692 is a reorganisation, not lost coverage: test-by-test comparison of `cd6c97f` vs HEAD shows the only removals from the default run are 39 real-browser tests (isolated 30, exhaustion 2, a11y-protocol 7), which moved to the separate `npm run test:browsers` / `browsers` workflow (89 tests on Chromium); 17 new tests were added (universal-props 2, introspect-reactive 3, geometry-stress 5, render-guard 7). 714 − 39 + 17 = 692.
+2. Browser suites run as their own job (`.github/workflows/browsers.yml`, triggers: pull_request, push, nightly) and cannot be skipped silently: a missing engine throws when `NMD_BROWSER` is set (`tests/browser/env.ts`), and `scripts/check-browser-run.mjs` fails the job on failures, fewer than 85 passed, more than 1 skipped (the documented I5 watchdog case on Firefox/WebKit) or any suite without a passing test. Marking the `browsers` jobs as *required* status checks is a repository setting the maintainer must apply on GitHub (not executable from here).
+3. `tests/universal-props-audit.test.tsx` now has positive functional controls (benign values must take effect: opacity, visible, tooltip, transform, style rule, and a hostile value must not disable the benign one) in addition to the adversarial matrix.
+
+## Operational risk to investigate in parallel with later phases
+* **Firefox/WebKit retain memory after document destroy** (growth across create/destroy cycles; partly reproduced by inert controls in Firefox; ≈2 MiB/doc unexplained in WebKit). Boundedness is not established. Treat as an operational risk: cap churn/live documents, monitor process memory, investigate with a native WebKit soak.
+
+## Explicit pending verification / production items
+* Dark-theme contrast audit (palette tuned and audited for light; dark only checked for ≥ 3:1 non-text).
+* Screen-reader / assistive-technology testing (manual protocol, PENDING).
+* Long-duration (hours) soak tests on Firefox and WebKit.
+* Independent security audit (release gate; internal review does not replace it).
+* Production with hostile third-party content: NOT READY. No claim of absolute security.
+
 ## Release gates for production with third-party content
 1. Independent security audit of the isolation architecture (item 6).
 2. Manual assistive-technology pass (`a11y-manual-protocol.md`) with fixes for any failure.

@@ -1,6 +1,8 @@
 name: browsers
-# Real-browser suites (Chromium, Firefox, WebKit) on the OS Playwright supports. Not part of the default `ci` job because it downloads browsers.
+# REQUIRED check (pull_request + push + nightly): real-browser suites (Chromium, Firefox, WebKit) run as their own job because they download browsers and are timing-sensitive.
+# The job fails if a browser is missing or if the run executed fewer tests than expected (see scripts/check-browser-run.mjs) — suites cannot be skipped silently.
 on:
+  pull_request:
   workflow_dispatch:
   push:
     branches: [phase-2.6-isolation]
@@ -20,7 +22,10 @@ jobs:
       - run: npx playwright install --with-deps ${{ matrix.engine }}
       - run: npm run build:guest
       - name: Browser suites (${{ matrix.engine }})
-        run: NMD_BROWSER=${{ matrix.engine }} npx vitest run tests/browser
+        run: |
+          NMD_BROWSER=${{ matrix.engine }} npx vitest run tests/browser --reporter=default --reporter=json --outputFile=browser-run.json
+      - name: Guard against silently skipped browser tests
+        run: node scripts/check-browser-run.mjs browser-run.json
       - name: Memory + isolated-mode benchmarks (informational)
         if: always()
         run: |

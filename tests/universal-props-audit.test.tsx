@@ -41,3 +41,24 @@ describe('R12: universal props on every component', () => {
     expect(n).toBe(comps.length * universal.size * 2);   // control: every combination actually executed
   }, 600000);
 });
+
+// Positive controls: the same props with BENIGN values must have their documented effect (so the adversarial matrix above cannot pass vacuously by the props doing nothing).
+describe('R12 positive controls: universal props take effect', () => {
+  const h = createHost({ security: { profile: 'trusted' } } as never);
+  const html = (src: string) => { const inst = h.create({ source: src } as never); const { container } = render(createElement(NextMDView, { runtime: inst.runtime, allowUnisolated: true } as never)); return container; };
+  const comps = ['card', 'badge', 'row', 'heading'];
+  const body = (c: string) => (c === 'badge' || c === 'heading' ? '  AUDIT_MARK' : '  AUDIT_MARK');
+  for (const c of comps) {
+    it(`@${c}: opacity, visible, tooltip, transform and a style rule are applied`, () => {
+      expect((html(`@${c}(opacity=0.4)\n${body(c)}`).querySelector('[data-nmd-deco]') as HTMLElement).style.opacity).toBe('0.4'); cleanup();
+      const hid = html(`@${c}(visible=false)\n${body(c)}`).querySelector('[data-nmd-deco]') as HTMLElement; expect(hid.hidden).toBe(true); expect(hid.style.display).toBe('none'); cleanup();
+      expect(html(`@${c}(tooltip="tip-text")\n${body(c)}`).querySelector('[title="tip-text"]')).not.toBeNull(); cleanup();
+      const t = (html(`@${c}(scale=1.5, rotate=10, dx=5)\n${body(c)}`).querySelector('[data-nmd-deco]') as HTMLElement).style.transform; expect(t).toContain('rotate(10deg)'); expect(t).toContain('scale(1.5)'); expect(t).toContain('translate(5px'); cleanup();
+      const css = html(`@${c}(bg=red)\n${body(c)}`).querySelector('style[data-nmd-styles]')?.textContent ?? ''; expect(css).toMatch(/background:\s*#dc2626/i); cleanup();
+    });
+  }
+  it('a hostile value is rejected while the benign one is applied (no silent global failure)', () => {
+    const c = html('@card(opacity="javascript:alert(1)")\n  AUDIT_MARK'); expect(c.textContent).toContain('AUDIT_MARK'); expect((c.querySelector('[data-nmd-deco]') as HTMLElement | null)?.style.opacity ?? '').not.toContain('javascript'); cleanup();
+    expect((html('@card(opacity=0.25)\n  AUDIT_MARK').querySelector('[data-nmd-deco]') as HTMLElement).style.opacity).toBe('0.25');
+  });
+});
