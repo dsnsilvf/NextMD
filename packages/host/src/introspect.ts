@@ -49,7 +49,7 @@ export function inspectNode(nodes: RNode[], target: string, registry: Registry, 
   for (const [k, v] of Object.entries(theme?.vars ?? {})) if (k.startsWith('--nmd-')) tokens[k] = v;
   return {
     found: true, key: e.key, id: e.id, component: e.name, schema: spec ? componentSchema(spec) : undefined,
-    props: { accepted: given.filter((k) => names.has(k)), unknown: given.filter((k) => !names.has(k)) },
+    props: { accepted: [...new Set([...given.filter((k) => names.has(k)), ...Object.entries(sx.origins ?? {}).filter(([, o]) => o === 'component properties').map(([k]) => k.replace(/^.*:/, ''))])], unknown: given.filter((k) => !names.has(k)) },
     style: { box: { ...(sx.box ?? {}) }, self: { ...(sx.self ?? {}) }, states: Object.fromEntries(Object.entries(sx.states ?? {}).map(([k, v]) => [k, { ...v }])) },
     origins: { ...(sx.origins ?? {}) },
     variant: Object.values(sx.origins ?? {}).find((o) => /^variant/.test(o)), namedStyle: Object.values(sx.origins ?? {}).find((o) => /^named style/.test(o)),
