@@ -1,6 +1,6 @@
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
-import { componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
@@ -318,7 +318,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
     if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
     if (spec.body === 'none' && n.children.length) add('warning', 'unexpected-body', `@${n.name} does not take an indented body`, n.span);
-    if (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config') {
+    if (!isMotionTimeline(n) && (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config')) {
       // Data bodies are text lines; @for / @if may generate them, components may not.
       const scan = (ns: Node[]): void => ns.forEach((c) => {
         if (c.type === 'Element') add('error', 'invalid-child', `@${c.name} cannot be used inside the data body of @${n.name} (only text lines, @for and @if)`, c.nameSpan);

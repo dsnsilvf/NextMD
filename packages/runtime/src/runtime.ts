@@ -1,4 +1,4 @@
-import type { Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
+import type { AnimationDef, Capabilities, CapabilityInput, Diagnostic, Document, Gate, GateEvent, Origin, Registry, ResourcePolicy, RNode, ThemeSet } from '@nextmd/core';
 import { DEFAULT_POLICY, OPEN_GATE, rawUiEvent, resolveCapabilities } from '@nextmd/core';
 import { parse, type ParseOptions } from '@nextmd/parser';
 import { DEFAULT_LIMITS, type Limits } from './evaluate';
@@ -67,7 +67,8 @@ export function compileAst(ast: Document, syntax: Diagnostic[], registry: Regist
   return { ast, document: linked.document, diagnostics, mode, ok: !diagnostics.some((d) => d.severity === 'error') };
 }
 
-export interface RenderResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
+const NO_TARGETS: ReadonlySet<string> = new Set();
+export interface RenderResult { nodes: RNode[]; theme: ThemeSet; animations: Record<string, AnimationDef>; /** ids targeted by @timeline steps (only these get a marker in the DOM) */ targets: ReadonlySet<string>; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
 
 /** Reactive runtime: state, selective re-resolution, external-action bridge. One instance = one isolated document. */
 export class Runtime {
@@ -251,7 +252,7 @@ export class Runtime {
     if (this.last) return this.last;
     const r = this.resolver.run();
     if (this.timers.size || this.resolver.hasTimers) this.syncTimers(r.nodes);      // before the diagnostics are collected (limit notes)
-    this.last = { nodes: r.nodes, theme: r.theme, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
+    this.last = { nodes: r.nodes, theme: r.theme, animations: r.animations, targets: this.resolver.hasTimelines ? timelineTargets(r.nodes) : NO_TARGETS, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
     return this.last;
   }
   subscribe(l: Listener): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }
@@ -346,4 +347,10 @@ export class Runtime {
   }
 }
 
+function timelineTargets(nodes: RNode[]): ReadonlySet<string> {
+  const out = new Set<string>();
+  const walk = (l: RNode[]) => { for (const n of l) { if (n.type !== 'element') continue; if (n.name === 'animate' && typeof n.props.target === 'string') out.add(n.props.target); if (n.children.length) walk(n.children); } };
+  walk(nodes);
+  return out;
+}
 export function createRuntime(document: Document, registry: Registry, options?: RuntimeOptions): Runtime { return new Runtime(document, registry, options); }

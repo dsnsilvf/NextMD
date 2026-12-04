@@ -8,7 +8,7 @@ interface Rec {
   kids?: Rec[]; content?: Box; // container: children (final, local coords) and their bbox
   autoNode?: boolean;
 }
-export interface BuildOptions { uid?: string; maxItems?: number; /** Shapes that may animate at once (the rest are drawn static). Default 100. */ maxAnimated?: number }
+export interface BuildOptions { uid?: string; maxItems?: number; /** Shapes that may animate at once (the rest are drawn static). Default 100. */ maxAnimated?: number; /** false: no CSS transitions (the host denied the `animation` permission). Default true. */ transitions?: boolean }
 
 const num = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v !== '' ? v : undefined);
@@ -28,6 +28,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   let itemCount = 0;
   const maxItems = opts.maxItems ?? 5000;
   const maxAnimated = opts.maxAnimated ?? 100;
+  const transitions = opts.transitions !== false;
   let animated = 0, animNote = false;
 
   // ---------- helpers ----------
@@ -52,7 +53,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
       if (animated < maxAnimated) { animated++; s.anim = p.animate; }
       else if (!animNote) { animNote = true; diagnostics.push(`Animation limit (${maxAnimated}) exceeded: further shapes are drawn static`); }
     }
-    if (typeof p.transition === 'number' && p.transition > 0) s.transition = Math.min(p.transition, 5);
+    if (transitions && typeof p.transition === 'number' && p.transition > 0) s.transition = Math.min(p.transition, 5);   // seconds (legacy canvas semantics)
     if (typeof p.rotate === 'number' && p.rotate !== 0) s.rotate = { deg: p.rotate, cx: box.x + box.w / 2, cy: box.y + box.h / 2 };
     if (p.fill === undefined && defaults.fill === undefined && !s.stroke) s.fill = 'var(--nmd-accent, #6366f1)';
     return s;
@@ -221,7 +222,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
         const kids = byZ(r.kids ?? []).flatMap((k) => emit(k, ox + r.dx + tx, oy + r.dy + ty));
         const c = r.content ?? nat;
         const o = Array.isArray(p.origin) && typeof p.origin[0] === 'number' && typeof p.origin[1] === 'number' ? (p.origin as number[]) : null;
-        return [{ kind: 'group', tx: tx + r.dx, ty: ty + r.dy, rotate: num(p.rotate, 0), scale: num(p.scale, 1), cx: o ? o[0]! : c.x + c.w / 2, cy: o ? o[1]! : c.y + c.h / 2, opacity: num(p.opacity, 1), children: kids, id, handler: handlerOf(p), transition: num(p.transition, 0) || undefined }];
+        return [{ kind: 'group', tx: tx + r.dx, ty: ty + r.dy, rotate: num(p.rotate, 0), scale: num(p.scale, 1), cx: o ? o[0]! : c.x + c.w / 2, cy: o ? o[1]! : c.y + c.h / 2, opacity: num(p.opacity, 1), children: kids, id, handler: handlerOf(p), transition: transitions ? num(p.transition, 0) || undefined : undefined }];
       }
     }
     const h = handlerOf(p);

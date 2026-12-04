@@ -48,6 +48,14 @@ export const UNIVERSAL_PROPS: PropSpec[] = [
   { name: 'w', type: 'any', positional: false, universal: true, doc: 'Width: pixels (0–4000) or "full".' },
   { name: 'h', type: 'any', positional: false, universal: true, doc: 'Height: pixels (0–4000) or "full".' },
   { name: 'opacity', type: 'number', positional: false, universal: true, doc: '0–1.' },
+  { name: 'scale', type: 'number', positional: false, universal: true, doc: 'Visual scale 0–4 (1 = normal). Does not change layout.' },
+  { name: 'rotate', type: 'number', positional: false, universal: true, doc: 'Visual rotation in degrees (−3600…3600).' },
+  { name: 'dx', type: 'number', positional: false, universal: true, doc: 'Visual horizontal offset in px (−300…300). Does not change layout.' },
+  { name: 'dy', type: 'number', positional: false, universal: true, doc: 'Visual vertical offset in px (−300…300). Does not change layout.' },
+  { name: 'transition', type: 'number', positional: false, universal: true, doc: 'Milliseconds (0–5000) to animate changes of opacity, scale, rotate, dx, dy, bg, border, w, h when their (reactive) values change. Needs the `animation` permission; honors reduced motion.' },
+  { name: 'delay', type: 'number', positional: false, universal: true, doc: 'Milliseconds (0–5000) before a transition / animation starts.' },
+  { name: 'ease', type: 'enum', values: ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'], positional: false, universal: true, doc: 'Easing of transitions and of `animate`.' },
+  { name: 'animate', type: 'string', positional: false, universal: true, doc: 'Name of an @animation of this document (or a built-in: pulse, fade, spin, draw). `none` stops it. Needs the `animation` permission; honors reduced motion.' },
 ];
 const NO_UNIVERSAL_CATEGORIES = new Set(['Drawing']);
 const NO_UNIVERSAL = new Set(['theme', 'emit', 'tab', 'step']);
@@ -111,3 +119,6 @@ function distance(a: string, b: string): number {
       dp[i]![j] = Math.min(dp[i - 1]![j]! + 1, dp[i]![j - 1]! + 1, dp[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
   return dp[a.length]![b.length]!;
 }
+
+/** `@timeline` is both the classic vertical timeline (data lines) and the motion timeline (`@animate` / `@parallel` children). */
+export const isMotionTimeline = (n: { name: string; children: { type: string; name?: string }[] }): boolean => n.name === 'timeline' && n.children.some((c) => c.type === 'Element' && (c.name === 'animate' || c.name === 'parallel'));

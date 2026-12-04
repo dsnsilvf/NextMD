@@ -28,7 +28,7 @@ const LINE_NOTE = /\s+--\s+(.*)$/;
 const URLISH = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 const IMG = /!\[[^\]]*\]\(\s*<?([^)\s>]+)/g;
 const ANIM_PROPS = new Set(['animate', 'transition', 'animation']);
-const ANIM_ELEMS = new Set(['animation', 'keyframe', 'timeline', 'animate']);
+const ANIM_ELEMS = new Set(['animation', 'keyframe', 'animate']);
 const TIMER_ELEMS = new Set(['timer']);
 const OVERLAYS = new Set(['modal', 'drawer']);
 

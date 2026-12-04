@@ -149,6 +149,8 @@ export class PermissionManager {
   private denials = new Map<string, { count: number; until: number }>();
   private askStamps: number[] = [];
   private openRequests = new Set<string>();
+  /** Permissions the host revoked: even when the policy says `allow`, they need a new explicit grant. */
+  private revoked = new Set<PermissionId>();
   readonly now: () => number;
   constructor(private o: ManagerOptions) {
     this.policy = { ...o.policy };
@@ -159,7 +161,7 @@ export class PermissionManager {
   policyOf(p: PermissionId): PolicyRule { return this.policy[p] ?? this.o.defaultPolicy; }
   /** The host wrote an explicit `deny` for it (nothing overrides that). */
   isHardDenied(p: PermissionId): boolean { return this.ruleFor(p).hard; }
-  setPolicy(p: PermissionId, rule: PolicyRule): void { this.policy[p] = rule; this.log('policy', { permission: p, detail: JSON.stringify(rule) }); this.emit({ type: 'policy', permission: p }); }
+  setPolicy(p: PermissionId, rule: PolicyRule): void { this.policy[p] = rule; this.revoked.delete(p); this.log('policy', { permission: p, detail: JSON.stringify(rule) }); this.emit({ type: 'policy', permission: p }); }
   setOnRequest(f: ManagerOptions['onRequest']): void { this.o.onRequest = f; }
   setOnAudit(f: ManagerOptions['onAudit']): void { this.o.onAudit = f; }
 
@@ -192,8 +194,8 @@ export class PermissionManager {
     if (hard) return { effect: 'deny', permission: p, reason: 'denied-by-policy' };
     const g = this.findGrant(p, scope);
     if (g) return { effect: 'allow', permission: p, reason: 'granted', grantId: g.id };
-    if (pol === 'allow') return { effect: 'allow', permission: p, reason: 'policy-allow' };
-    if (pol === 'deny') return { effect: 'deny', permission: p, reason: 'not-granted' };
+    if (pol === 'allow' && !this.revoked.has(p)) return { effect: 'allow', permission: p, reason: 'policy-allow' };
+    if (pol === 'deny' || pol === 'allow') return { effect: 'deny', permission: p, reason: 'not-granted' };
     return { effect: 'ask', permission: p, reason: 'not-granted' };
   }
   private findGrant(p: PermissionId, scope?: Scope): Grant | undefined {
@@ -223,6 +225,7 @@ export class PermissionManager {
     const t = this.now();
     const g: Grant = { id: `g${++grantSeq}`, permission: p, at: t, resources: o.resources, events: o.events, expiresAt: o.ttlMs !== undefined ? t + o.ttlMs : undefined, uses: o.uses, session: o.session, by: o.by, revision: o.revision, basis: o.basis };
     this.grants.push(g);
+    this.revoked.delete(p);
     this.denials.delete(p);
     this.log('grant', { permission: p, scope: { resource: o.resources?.join(','), event: o.events?.join(',') }, detail: `ttl=${o.ttlMs ?? '-'} uses=${o.uses ?? '-'}` });
     this.emit({ type: 'granted', permission: p });
@@ -233,6 +236,7 @@ export class PermissionManager {
     const had = this.grants.some((g) => g.permission === p);
     this.grants = this.grants.filter((g) => g.permission !== p);
     if (o.deny) this.policy[p] = 'deny';
+    this.revoked.add(p);
     this.log('revoke', { permission: p, reason: o.reason });
     this.emit({ type: 'revoked', permission: p });
     return had;
@@ -240,8 +244,9 @@ export class PermissionManager {
   revokeAll(o: { session?: string } = {}): void {
     const ps = new Set(this.grants.filter((g) => !o.session || g.session === o.session).map((g) => g.permission));
     this.grants = this.grants.filter((g) => o.session && g.session !== o.session);
+    if (!o.session) for (const p of AVAILABLE_PERMISSIONS) if (p !== 'render') this.revoked.add(p);
     this.log('revoke', { reason: o.session ? `session ${o.session}` : 'all' });
-    for (const p of ps) this.emit({ type: 'revoked', permission: p });
+    for (const p of o.session ? ps : AVAILABLE_PERMISSIONS.filter((x) => x !== 'render')) this.emit({ type: 'revoked', permission: p });
   }
   /** Removes grants whose expiry passed; returns the permissions affected. Call from the scheduler at `nextExpiry()`. */
   sweep(): PermissionId[] {

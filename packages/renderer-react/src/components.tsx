@@ -1,9 +1,10 @@
 import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
-import type { Binding, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
+import type { AnimationDef, Binding, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
 import { paletteColor, rawUiEvent } from '@nextmd/core';
 import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
 import { Bar, Donut, Line, Radar, Scatter } from './charts';
+import { useGate } from './motion';
 
 export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
   /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
@@ -13,7 +14,18 @@ export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNod
   /** Read-only authorization questions (media.play, overlay.viewport, animation…). Absent = everything allowed (renderer used without a host). */
   gate?: Gate;
   /** Runs `fn` with an explicit action origin (lifecycle / reactive events never count as user gestures). */
-  withOrigin?: <T>(o: Origin, fn: () => T) => T }
+  withOrigin?: <T>(o: Origin, fn: () => T) => T;
+  /** Per-document prefix for generated keyframe names. */
+  uid?: string;
+  /** The validated `@animation` definitions of the document (latest render). */
+  animations?: () => Record<string, AnimationDef>;
+  /** Governor lease for one running animation; `null` = refused. */
+  acquireAnimation?: () => { release(): void } | null;
+  /** Lets animated nodes follow runtime changes (they sit behind a memoized boundary). */
+  live?: { subscribe: (l: () => void) => () => void; version: () => number };
+  suspended?: () => boolean;
+  /** Is this component id the target of a @timeline step? (then it gets a `data-nmd-id` marker) */
+  isTarget?: (id: string) => boolean }
 export interface RendererProps { node: RElement; children: ReactNode; ctx: RenderContext }
 export type Renderer = ComponentType<RendererProps>;
 export type RendererMap = Record<string, Renderer>;
@@ -60,9 +72,11 @@ const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surfac
 const opts = (n: RElement): string[] => (Array.isArray(P(n).options) ? (P(n).options as unknown[]).map(s) : []);
 const setB = (n: RElement, v: unknown) => { bind(n)?.set(v); act(n, 'change')?.(); };
 
-function CanvasView({ node }: RendererProps) {
+function CanvasView({ node, ctx }: RendererProps) {
   const uid = useId().replace(/:/g, '');
-  const scene = buildScene(node as unknown as ShapeInput, { uid });
+  useGate(ctx);
+  const anim = !ctx.gate || ctx.gate.can('animation');                 // drawings animate only with the `animation` permission
+  const scene = buildScene(node as unknown as ShapeInput, { uid, maxAnimated: anim ? undefined : 0, transitions: anim });
   const v = sceneToV(scene);
   return (
     <div className="nmd-canvas overflow-hidden rounded-lg">
@@ -108,7 +122,8 @@ function TreeView({ node }: RendererProps) {
 }
 export const baseRenderers: RendererMap = {
   events: () => null,
-  timer: () => null,                                    // scheduled by the runtime, never by the renderer                                   // document-level handlers (@events) draw nothing
+  timer: () => null,
+  animation: () => null, keyframe: () => null, animate: () => null, parallel: () => null,                                    // scheduled by the runtime, never by the renderer                                   // document-level handlers (@events) draw nothing
   grid: ({ node, children }) => <div className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
   row: ({ node, children }) => <div className="flex" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
   column: ({ node, children }) => <div className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,

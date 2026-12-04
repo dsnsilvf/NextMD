@@ -58,8 +58,11 @@ export class Lexer {
     if ((t[p] === 'e' || t[p] === 'E') && (isDigit(t[p + 1]) || ((t[p + 1] === '+' || t[p + 1] === '-') && isDigit(t[p + 2])))) {
       p += 2; while (p < this.limit && isDigit(t[p])) p++;
     }
+    const value = Number(t.slice(start, p));
+    // `50%` as a keyframe offset: a percent sign directly followed (after spaces) by `,` `)` `]` or the end of the line belongs to the number
+    if (t[p] === '%') { let q = p + 1; while (q < this.limit && (t[q] === ' ' || t[q] === '\t')) q++; if (q >= this.limit || t[q] === ',' || t[q] === ')' || t[q] === ']' || t[q] === '\n') p++; }
     this.pos = p;
-    return { kind: 'num', value: Number(t.slice(start, p)), start, end: p };
+    return { kind: 'num', value, start, end: p };
   }
 
   private string(start: number, q: string): Token {

@@ -1,5 +1,5 @@
-import type { Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { EVENT_CATALOG, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
+import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
+import { EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, positionalProps, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -16,9 +16,10 @@ export interface ResolveCtx { registry: Registry; store: Store; limits: Limits; 
 type ComponentNode = Extract<Node, { type: 'Component' }>;
 interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean }
 
-export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
+export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
-const containsTimer = (ns: Node[]): boolean => ns.some((n) => (n.type === 'Element' && n.name === 'timer') || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsTimer(n.children) : n.type === 'If' ? n.branches.some((b) => containsTimer(b.children)) : false));
+const containsEl = (ns: Node[], name: string): boolean => ns.some((n) => (n.type === 'Element' && n.name === name) || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsEl(n.children, name) : n.type === 'If' ? n.branches.some((b) => containsEl(b.children, name)) : false));
+const clampN = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined; };
 const staticId = (n: Node): string | undefined => {
   if (n.type !== 'Element') return undefined;
   const a = n.args.find((x) => x.name === 'id');
@@ -55,9 +56,11 @@ export class Resolver {
 
   /** The document contains `@timer` somewhere (any branch): only then does the runtime scan rendered nodes for timers. */
   hasTimers = false;
+  hasTimelines = false;
   setDocument(doc: Document) {
     this.doc = doc;
-    this.hasTimers = containsTimer(doc.children);
+    this.hasTimers = containsEl(doc.children, 'timer');
+    this.hasTimelines = containsEl(doc.children, 'timeline');
     this.components.clear();
     if (has(this.cx.caps, 'userComponents')) for (const n of doc.children) if (n.type === 'Component' && !this.components.has(n.name)) this.components.set(n.name, n);
   }
@@ -68,7 +71,9 @@ export class Resolver {
     const all = this.nodesOf(this.doc.children, null, 'r', 0);
     const theme = emptyTheme();
     const nodes: RNode[] = [];
+    const animations: Record<string, AnimationDef> = {};
     for (const n of all) {
+      if (n.type === 'element' && n.name === 'animation') { const d = this.animDef(n); if (d && Object.keys(animations).length < 50) animations[d.name] = d; continue; }
       if (n.type === 'element' && n.name === 'theme' && n.theme) { theme.base = { ...theme.base, ...n.theme.base }; theme.light = { ...theme.light, ...n.theme.light }; theme.dark = { ...theme.dark, ...n.theme.dark }; theme.mode = n.theme.mode ?? theme.mode; }
       else nodes.push(n);
     }
@@ -78,9 +83,35 @@ export class Resolver {
       const extra = this.diags.length - MAXD;
       this.diags = [...this.diags.slice(0, MAXD), { severity: 'warning', code: 'diagnostics-truncated', message: `${extra} more diagnostics were omitted`, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }];
     }
-    return { nodes, theme, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses, operations: this.ops.steps } };
+    return { nodes, theme, animations, diagnostics: this.diags, stats: { hits: this.hits, misses: this.misses, operations: this.ops.steps } };
   }
   dispose() { this.cache.clear(); }
+
+  /** `@animation` + `@keyframe` → a validated definition. Only typed, clamped values survive; the renderer never sees document strings except the name and palette colors. */
+  private animDef(n: Extract<RNode, { type: 'element' }>): AnimationDef | null {
+    const p = n.props;
+    const name = typeof p.name === 'string' ? p.name : '';
+    const span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
+    if (!/^[A-Za-z][\w-]{0,39}$/.test(name)) { this.diags.push({ severity: 'warning', code: 'bad-animation', message: `@animation name must be an identifier (letters, digits, - _; ≤ 40 chars)`, span, phase: 'runtime' }); return null; }
+    const repeatRaw = String(p.repeat ?? '1').trim().toLowerCase();
+    const repeat = repeatRaw === 'infinite' ? 'infinite' as const : clampN(repeatRaw, 1, 1000) ?? 1;
+    const kfs: AnimationDef['keyframes'] = [];
+    for (const k of n.children) {
+      if (k.type !== 'element' || k.name !== 'keyframe' || kfs.length >= 20) continue;
+      const props: AnimationDef['keyframes'][number]['props'] = {};
+      const num = (key: 'opacity' | 'scale' | 'rotate' | 'dx' | 'dy' | 'w' | 'h', lo: number, hi: number) => { if (k.props[key] !== undefined && k.props[key] !== null) { const v = clampN(k.props[key], lo, hi); if (v !== undefined) props[key] = v; } };
+      num('opacity', 0, 1); num('scale', 0, 4); num('rotate', -3600, 3600); num('dx', -300, 300); num('dy', -300, 300); num('w', 0, 4000); num('h', 0, 4000);
+      for (const c of ['bg', 'border'] as const) { const v = k.props[c]; if (typeof v === 'string' && v) props[c] = v; }
+      kfs.push({ offset: clampN(k.props.offset, 0, 100) ?? 0, props });
+    }
+    kfs.sort((a, b) => a.offset - b.offset);
+    if (!kfs.length) { this.diags.push({ severity: 'warning', code: 'bad-animation', message: `@animation ${name} has no @keyframe`, span, phase: 'runtime' }); return null; }
+    const e = (v: unknown, ok: string[], d: string) => (typeof v === 'string' && ok.includes(v) ? v : d);
+    return {
+      name, duration: clampN(p.duration, 16, 60_000) ?? 1000, delay: clampN(p.delay, 0, 10_000) ?? 0, repeat,
+      easing: e(p.easing, ['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out'], 'ease'), direction: e(p.direction, ['normal', 'reverse', 'alternate', 'alternate-reverse'], 'normal'), fill: e(p.fill, ['none', 'forwards', 'backwards', 'both'], 'none'), keyframes: kfs,
+    };
+  }
 
   private maybePrune() {
     if (this.cache.size < 200 || this.cache.size < this.lastPrune * 2) return;
@@ -277,7 +308,7 @@ export class Resolver {
     }
     if (spec.name === 'canvas' || spec.category === 'Drawing') { if (!has(this.cx.caps, 'animations') && 'animate' in props) props.animate = 'none'; }
 
-    const body = spec.body ?? 'nodes';
+    const body = isMotionTimeline(n) ? 'nodes' : spec.body ?? 'nodes';
     const kidNodes = n.children.filter((c) => !(c.type === 'Element' && c.name === 'emit' && emitKids.length));
     const isData = body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config';
     const structural = body === 'nodes' ? kidNodes : isData ? [] : kidNodes.filter((c) => c.type !== 'Markdown');
@@ -414,6 +445,12 @@ export class Resolver {
     if (v === undefined || v === null) return name === 'visible' ? true : undefined;
     switch (name) {
       case 'pad': return Math.min(12, Math.max(0, Number(v)));
+      case 'scale': return clampN(v, 0, 4);
+      case 'rotate': return clampN(v, -3600, 3600);
+      case 'dx': case 'dy': return clampN(v, -300, 300);
+      case 'transition': case 'delay': return clampN(v, 0, 5000);
+      case 'ease': return typeof v === 'string' ? v : undefined;
+      case 'animate': return typeof v === 'string' && /^[A-Za-z][\w-]{0,39}$/.test(v) ? v : undefined;
       case 'opacity': return Math.min(1, Math.max(0, Number(v)));
       case 'w': case 'h': {
         if (v === 'full') return 'full';

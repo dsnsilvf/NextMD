@@ -1,12 +1,17 @@
-import { Fragment, memo, useCallback, type KeyboardEvent, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useId, type KeyboardEvent, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { paletteColor, resolveScheme, themeVars, type Deco, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
 import type { Runtime } from '@nextmd/runtime';
 import { baseRenderers, type RenderContext, type Renderer, type RendererMap } from './components';
 import { extraRenderers } from './extra';
 import { EventBoundary, inField, keyEv } from './events';
+import { AnimationStyles, Decorated, Timeline } from './motion';
 import { renderMarkdown } from './markdown';
 
-export const defaultRenderers: RendererMap = { ...baseRenderers, ...extraRenderers };
+const classicTimeline = { ...baseRenderers, ...extraRenderers }.timeline;
+/** `@timeline` with data lines is the vertical timeline; with @animate/@parallel children it is the motion timeline. */
+const Classic = classicTimeline;
+const timelineOrMotion: Renderer = (p) => (p.node.data || !Classic ? (Classic ? <Classic {...p} /> : null) : <Timeline node={p.node} ctx={p.ctx} />);
+export const defaultRenderers: RendererMap = { ...baseRenderers, ...extraRenderers, timeline: timelineOrMotion };
 
 export interface NextMDViewProps {
   runtime: Runtime; renderers?: RendererMap; className?: string;
@@ -46,6 +51,7 @@ const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.docu
 
 export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
   const gesture = useRef(0);
+  const uid = useId().replace(/[^\w]/g, '');
   const rootEl = useRef<HTMLDivElement>(null);
   const subscribe = useCallback((l: () => void) => runtime.subscribe(l), [runtime]);
   useSyncExternalStore(subscribe, () => runtime.getVersion(), () => runtime.getVersion());
@@ -54,7 +60,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const { nodes, theme } = runtime.render();
   const dark = resolveScheme(theme.mode, { mode: colorScheme, lock: lockTheme, hostDark: hostDark ?? (host & 1) === 1, systemDark: (host & 2) === 2 });
   const ctx = useMemo<RenderContext>(() => {
-    const c: RenderContext = { gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
+    const c: RenderContext = { uid, animations: () => runtime.render().animations, acquireAnimation: () => runtime.meter.acquire('animations'), live: { subscribe: runtime.subscribe.bind(runtime), version: () => runtime.getVersion() }, suspended: () => runtime.suspended, isTarget: (id) => runtime.render().targets.has(id), gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
   }, [runtime, map, dark, overlays]);
   const mark = (e?: { nativeEvent?: Event }) => { gesture.current = Date.now(); runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true); };
@@ -82,7 +88,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const wantsKeys = runtime.hasDocEvent('keyDown') || runtime.hasDocEvent('keyUp');
   const onKey = (type: 'keyDown' | 'keyUp') => (e: KeyboardEvent<HTMLDivElement>) => { if (!locked && !inField(e.target)) runtime.fireDocEvent(type, keyEv(e, type)); };
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}>{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {
@@ -97,31 +103,9 @@ const Item = memo(function Item({ node: n, map, ctx }: { node: RNode; map: Rende
   const inner = !R ? <div className="rounded-md border border-dashed border-line p-3 text-sm text-muted">No renderer for @{n.name}</div> : <R node={n} ctx={ctx}>{renderNodes(n.children, map, ctx)}</R>;
   const body = n.events ? <EventBoundary node={n} ctx={ctx}>{inner}</EventBoundary> : inner;
   const themed = n.theme ? <div style={{ display: 'contents', ...(themeVars(n.theme as ThemeSet, ctx.dark) as CSSProperties) }}>{body}</div> : <Fragment>{body}</Fragment>;
-  return n.deco ? <Decorated deco={n.deco}>{themed}</Decorated> : themed;
+  const marked = n.id && ctx.isTarget?.(n.id) ? <div data-nmd-id={n.id} style={{ display: 'contents' }}>{themed}</div> : themed;
+  return n.deco ? <Decorated deco={n.deco} ctx={ctx} id={n.id} events={n.events}>{marked}</Decorated> : marked;
 });
-
-const RADII: Record<string, string> = { none: '0', sm: '4px', md: '8px', lg: '16px', full: '9999px' };
-/**
- * Wrapper for the universal props. It exists whenever one of them is written in the source (static), so toggling
- * `visible` never changes the React tree shape: hidden components stay mounted and keep their state and focus.
- */
-function Decorated({ deco, children }: { deco: Deco; children: ReactNode }) {
-  const boxed = deco.bg !== undefined || deco.border !== undefined || deco.rounded !== undefined || deco.pad !== undefined || deco.w !== undefined || deco.h !== undefined || deco.opacity !== undefined;
-  const style: CSSProperties = {};
-  if (!boxed) style.display = 'contents';
-  else {
-    if (deco.bg !== undefined) style.background = paletteColor(deco.bg);
-    if (deco.border !== undefined) { style.border = `1px solid ${paletteColor(deco.border)}`; }
-    if (deco.rounded !== undefined) style.borderRadius = RADII[deco.rounded] ?? undefined;
-    if (deco.pad !== undefined) style.padding = `calc(${deco.pad} * var(--nmd-space, 4px))`;
-    if (deco.w !== undefined) style.width = deco.w === 'full' ? '100%' : `${deco.w}px`;
-    if (deco.h !== undefined) style.height = deco.h === 'full' ? '100%' : `${deco.h}px`;
-    if (deco.opacity !== undefined) style.opacity = deco.opacity;
-  }
-  const hidden = deco.visible === false;
-  if (hidden) { style.display = 'none'; }
-  return <div style={style} hidden={hidden} title={deco.tooltip} data-nmd-deco="">{children}</div>;
-}
 
 const noopSub = () => () => undefined;
 /**
