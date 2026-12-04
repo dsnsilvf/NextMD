@@ -48,7 +48,7 @@ function start(port: MessagePort, inst: string) {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
     try { worker = new Worker(url); } catch (e) { send({ t: 'violation', kind: 'worker-create-failed', detail: String(e).slice(0, 200) }); URL.revokeObjectURL(url); return; }
     URL.revokeObjectURL(url);
-    remote = new RemoteRuntime(toWorker, { https: resolver, http: resolver, attachment: resolver, asset: resolver }, cfg.allowedHosts ?? []);
+    remote = new RemoteRuntime(toWorker, { https: resolver, http: resolver, attachment: resolver, asset: resolver }, cfg.allowedHosts ?? [], cfg.render, (kind, detail) => send({ t: 'violation', kind: `render-limit:${kind}`, detail }));
     worker.onerror = (e) => killWorker(`worker error: ${e.message}`);
     worker.onmessage = (ev: MessageEvent<WorkerOut>) => {
       const m = ev.data;

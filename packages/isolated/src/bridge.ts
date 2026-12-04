@@ -18,6 +18,7 @@ export type WorkerIn =
   | { t: 'respond'; requestId: string; data?: unknown; error?: string }
   | { t: 'lock'; locked: boolean } | { t: 'suspend'; on: boolean } | { t: 'mounted'; on: boolean }
   | { t: 'surface'; width: number; height: number }
+  | { t: 'rendered'; version: number }   // shell committed (or rejected) the tree of this version: backpressure ack
   | { t: 'ping'; n: number } | { t: 'destroy' };
 export type WorkerOut =
   | { t: 'tree'; version: number; ack: number; tree: unknown; gate: GateSnapshot; docEvents: string[]; suspended: boolean; budget: { animations: number } }

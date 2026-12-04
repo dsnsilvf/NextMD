@@ -30,6 +30,8 @@ export interface IsolatedOptions {
   /** Heartbeat: if the guest does not answer within `timeoutMs` the host terminates it. Watchdog, not a real-time guarantee. */
   watchdog?: { intervalMs: number; timeoutMs: number };
   maxMessagesPerSecond?: number; maxViolations?: number;
+  /** Host-side backpressure towards the guest: `update()` is coalesced to the newest source at most this many times per second (default 20); `patch()` is queued (≤ maxQueuedPatches, default 200, overflow dropped and reported as `host:patch-queue-full`) and delivered at most this many per second (default 60). */
+  maxUpdatesPerSecond?: number; maxPatchesPerSecond?: number; maxQueuedPatches?: number;
   onTerminated?: (reason: string) => void;
   onViolation?: (kind: string, detail: string) => void;
   onDiagnostics?: (items: { severity: string; message: string }[]) => void;
@@ -67,9 +69,22 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
   const ctx: CapContext = { documentId, instanceId, userId: o.userId, lifecycle: () => state };
   const send = (m: HostToGuest, transfer: Transferable[] = []) => { if (port && state !== 'destroyed') port.postMessage({ v: PROTOCOL_VERSION, inst: instanceId, seq: ++outSeq, ...m }, transfer); };
 
+  // ---- host → guest pacing (update coalescing, bounded patch queue)
+  const maxUpd = o.maxUpdatesPerSecond ?? 20, maxPat = o.maxPatchesPerSecond ?? 60, maxQ = o.maxQueuedPatches ?? 200;
+  let updLast = 0, updPending: string | undefined, updTimer: ReturnType<typeof setTimeout> | undefined; const patchQ: string[] = []; let patchTimer: ReturnType<typeof setInterval> | undefined;
+  const pacedUpdate = (source: string) => {
+    const wait = updLast + 1000 / maxUpd - Date.now();
+    if (wait <= 0) { updLast = Date.now(); updPending = undefined; send({ t: 'update', source }); return; }
+    updPending = source; updTimer ??= setTimeout(() => { updTimer = undefined; if (updPending !== undefined) { const src = updPending; updPending = undefined; updLast = Date.now(); send({ t: 'update', source: src }); } }, wait);
+  };
+  const pacedPatch = (text: string) => {
+    if (patchQ.length >= maxQ) { o.onViolation?.('host:patch-queue-full', `dropped (queue ${maxQ})`); return; }
+    patchQ.push(text);
+    patchTimer ??= setInterval(() => { const t = patchQ.shift(); if (t === undefined) { clearInterval(patchTimer); patchTimer = undefined; return; } send({ t: 'patch', text: t }); }, Math.max(1, Math.round(1000 / maxPat)));
+  };
   const terminate = (reason = 'terminated') => {
     if (state === 'destroyed') return;
-    state = 'destroyed';
+    state = 'destroyed'; if (updTimer) clearTimeout(updTimer); if (patchTimer) clearInterval(patchTimer); patchQ.length = 0;
     if (wd) clearInterval(wd);
     try { port?.postMessage({ v: PROTOCOL_VERSION, inst: instanceId, seq: ++outSeq, t: 'destroy' }); } catch { /* ignore */ }
     try { port?.close(); } catch { /* ignore */ }
@@ -124,7 +139,7 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
     instanceId, iframe,
     get state() { return state; },
     __testRawPost: (raw) => { if (port && state !== 'destroyed') port.postMessage(raw); },
-    update: (source) => send({ t: 'update', source }), patch: (text) => send({ t: 'patch', text }),
+    update: pacedUpdate, patch: pacedPatch,
     lock: () => { if (state === 'active') state = 'locked'; send({ t: 'lock', locked: true }); },
     unlock: () => { if (state === 'locked') state = 'active'; send({ t: 'lock', locked: false }); },
     suspend: () => { if (state === 'active' || state === 'locked') { state = 'suspended'; send({ t: 'suspend' }); } },

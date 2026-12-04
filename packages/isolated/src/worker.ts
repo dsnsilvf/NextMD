@@ -9,11 +9,15 @@ import type { GuestConfig } from './protocol';
 
 declare const self: { postMessage(m: WorkerOut): void; onmessage: ((e: MessageEvent<WorkerIn>) => void) | null; close(): void };
 const PERMS = ['render', 'state.write', 'events.local', 'events.external', 'animation', 'timer', 'media.play', 'resources.external', 'resources.attachment', 'overlay.viewport'];
-let ack = 0, inst: Instance | undefined, table = new Map<string, (...a: unknown[]) => unknown>(), prevTable = new Map<string, (...a: unknown[]) => unknown>(), scheduled = false, dead = false;
+let inflight = 0, dirty = false, lastPush = 0, maxInflight = 2, minInterval = 33, timer: ReturnType<typeof setTimeout> | undefined, ack = 0, inst: Instance | undefined, table = new Map<string, (...a: unknown[]) => unknown>(), prevTable = new Map<string, (...a: unknown[]) => unknown>(), scheduled = false, dead = false;
 const post = (m: WorkerOut) => { if (!dead) self.postMessage(m); };
 
 function pushTree() {
   scheduled = false; if (!inst || dead) return;
+  // Backpressure: never more than `maxInflight` trees unacknowledged by the shell, and at most one tree per `minInterval` (trailing edge keeps the latest state). Intermediate states are dropped, never queued.
+  if (inflight >= maxInflight) { dirty = true; return; }
+  const wait = lastPush + minInterval - Date.now(); if (wait > 0) { dirty = true; if (!timer) timer = setTimeout(() => { timer = undefined; if (dirty) { dirty = false; pushTree(); } }, wait); return; }
+  dirty = false; lastPush = Date.now(); inflight++;
   const rt = inst.runtime, r = rt.render();
   prevTable = table; table = new Map();
   const tree = encode({ nodes: r.nodes, theme: r.theme, sheet: r.sheet, stylingMode: r.stylingMode, animations: r.animations, targets: [...r.targets], diagnostics: r.diagnostics.slice(0, 200).map((d) => ({ severity: d.severity, code: d.code, message: String(d.message).slice(0, 300) })) }, table);
@@ -32,6 +36,7 @@ function start(source: string, cfg: GuestConfig) {
     designSystem: cfg.designMode ? { mode: cfg.designMode } : undefined,
     onSecurityViolation: (v: unknown) => post({ t: 'violation', kind: 'security', detail: JSON.stringify(v).slice(0, 400) }),
   } as never);
+  maxInflight = cfg.render?.maxInflight ?? 2; minInterval = Math.round(1000 / (cfg.render?.maxTreesPerSecond ?? 30));
   const surface = host.createSurface({ type: cfg.surface.type, maxWidth: cfg.surface.width, maxHeight: cfg.surface.height });
   inst = host.create({ source, surface, onEvent: (ev) => post({ t: 'emit', requestId: ev.requestId, name: ev.name, payload: ev.payload }) });
   inst.runtime.setSurface({ width: cfg.surface.width, height: cfg.surface.height } as never);
@@ -63,6 +68,7 @@ self.onmessage = (e) => {
       case 'suspend': inst?.runtime.setSuspended(m.on); schedule(); break;
       case 'mounted': inst?.runtime.setMounted(m.on); schedule(); break;
       case 'surface': inst?.runtime.setSurface({ width: m.width, height: m.height } as never); break;
+      case 'rendered': inflight = Math.max(0, inflight - 1); if (dirty) schedule(); break;
       case 'ping': post({ t: 'pong', n: m.n }); break;
       case 'destroy': dead = true; try { inst?.destroy(); } catch { /* ignore */ } self.close(); break;
     }

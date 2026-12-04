@@ -28,10 +28,15 @@ export type GuestToHost =
   | { t: 'violation'; kind: string; detail: string }
   | { t: 'pong'; n: number }
   | { t: 'destroyed' };
+/** Limits on what the shell will render. A tree over a limit is REJECTED (the last good tree stays) and reported as a violation `render-limit`. */
+export interface RenderLimits { maxNodes?: number; maxDepth?: number; maxStyleDecls?: number; maxDeclsPerNode?: number; maxCanvasItems?: number; maxTreesPerSecond?: number; maxInflight?: number }
+export const DEFAULT_RENDER_LIMITS: Required<RenderLimits> = { maxNodes: 20000, maxDepth: 120, maxStyleDecls: 150000, maxDeclsPerNode: 400, maxCanvasItems: 20000, maxTreesPerSecond: 30, maxInflight: 2 };
 export interface GuestConfig {
   profile: 'untrusted' | 'preview';
   surface: { type: 'inline' | 'panel' | 'application' | 'canvas'; width: number; height: number };
   maxNodes?: number; maxSourceBytes?: number; allowedEvents?: string[];
+  /** Renderer-side limits (enforced in the shell on every tree before it is committed; host-configurable, never document-configurable). */
+  render?: RenderLimits;
   /** Local-only permissions the guest's own gate may allow (cheap, sandbox-contained). Outward effects are never decided in the guest. */ /** Hosts the guest's own URL check lets through to the host's Resource Broker (which remains the authority). */ allowedHosts?: string[]; allow?: ('animation' | 'timer' | 'media.play')[]; highContrast?: boolean; reducedMotion?: boolean; designMode?: 'extend' | 'replace' | 'unstyled';
 }
 export type Envelope<M> = { v: typeof PROTOCOL_VERSION; inst: string; seq: number } & M;
@@ -80,6 +85,7 @@ export function validateConfig(c: unknown): Verdict {
   const s = o.surface as Record<string, unknown> | undefined;
   if (!s || !SURF.has(s.type as string) || !num(s.width, 0, 10000) || !num(s.height, 0, 10000)) return bad('surface');
   for (const k of ['maxNodes', 'maxSourceBytes']) if (o[k] !== undefined && !num(o[k], 1, 1e7)) return bad(k);
+  if (o.render !== undefined) { const r = o.render as Record<string, unknown>; if (!r || typeof r !== 'object' || Array.isArray(r) || Object.keys(r).some((k) => !(k in DEFAULT_RENDER_LIMITS)) || Object.values(r).some((x) => !num(x, 1, 1e7))) return bad('render'); }
   if (o.allowedEvents !== undefined && (!Array.isArray(o.allowedEvents) || o.allowedEvents.length > 200 || !o.allowedEvents.every((x) => str(x, 100)))) return bad('allowedEvents');
   if (o.allowedHosts !== undefined && (!Array.isArray(o.allowedHosts) || o.allowedHosts.length > 100 || !o.allowedHosts.every((x) => str(x, 253)))) return bad('allowedHosts');
   if (o.allow !== undefined && (!Array.isArray(o.allow) || !o.allow.every((x) => x === 'animation' || x === 'timer' || x === 'media.play'))) return bad('allow');

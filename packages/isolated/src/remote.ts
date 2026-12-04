@@ -1,9 +1,33 @@
 /** Shell-side stand-in for `Runtime`: mirrors the Worker's resolved tree and forwards every interaction as data. Implements exactly the surface NextMDView uses. */
 import { decode, plainArgs, type GateSnapshot, type WorkerIn, type WorkerOut } from './bridge';
 import { ResourceManager, type ResourceResolver } from '@nextmd/runtime';
+import { DEFAULT_RENDER_LIMITS, type RenderLimits } from './protocol';
 import { DEFAULT_POLICY, type Gate, type GateEvent, type ResourcePolicy } from '@nextmd/core';
 
 type Listener = () => void;
+/** Shell-side admission control for a decoded tree: node count, depth, style declarations (total and per node) and canvas items. Iterative, cycle-safe, stops early. */
+export function checkTree(nodes: unknown, L: Required<RenderLimits>): { ok: true; nodes: number; decls: number } | { ok: false; kind: string; detail: string } {
+  let count = 0, decls = 0; const seen = new Set<object>(); const stack: [unknown, number, number][] = [[nodes, 0, -1]];   // [value, depth, canvasIndex]
+  const canvasItems: number[] = [];
+  while (stack.length) {
+    const [v, depth, cv] = stack.pop()!;
+    if (Array.isArray(v)) { for (const x of v) stack.push([x, depth, cv]); continue; }
+    if (!v || typeof v !== 'object') { if (typeof v === 'string') { if (++count > L.maxNodes) return { ok: false, kind: 'nodes', detail: `more than ${L.maxNodes} nodes` }; } continue; }
+    const n = v as { type?: string; name?: string; children?: unknown; sx?: Record<string, unknown>; props?: Record<string, unknown> };
+    if (seen.has(n)) return { ok: false, kind: 'cycle', detail: 'cyclic tree' }; seen.add(n);
+    if (++count > L.maxNodes) return { ok: false, kind: 'nodes', detail: `more than ${L.maxNodes} nodes` };
+    if (depth > L.maxDepth) return { ok: false, kind: 'depth', detail: `deeper than ${L.maxDepth}` };
+    let own = Object.keys(n.props ?? {}).length;
+    const sx = n.sx as { box?: object; self?: object; states?: Record<string, object> } | undefined;
+    if (sx) { own += Object.keys(sx.box ?? {}).length + Object.keys(sx.self ?? {}).length; for (const st of Object.values(sx.states ?? {})) own += Object.keys(st).length; }
+    if (own > L.maxDeclsPerNode) return { ok: false, kind: 'declarations-per-node', detail: `${own} declarations on one node (max ${L.maxDeclsPerNode})` };
+    if (decls += own, decls > L.maxStyleDecls) return { ok: false, kind: 'declarations', detail: `more than ${L.maxStyleDecls} declarations` };
+    let c = cv; if (n.name === 'canvas') { c = canvasItems.push(0) - 1; }
+    if (c >= 0 && n.name !== 'canvas' && ++canvasItems[c]! > L.maxCanvasItems) return { ok: false, kind: 'canvas-items', detail: `more than ${L.maxCanvasItems} canvas items` };
+    if (n.children !== undefined) stack.push([n.children, depth + 1, c]);
+  }
+  return { ok: true, nodes: count, decls };
+}
 export class RemoteRuntime {
   private listeners = new Set<Listener>(); private gateListeners = new Set<(e: GateEvent) => void>();
   private last: Record<string, unknown> | undefined; private ver = 0; private cseq = 0; private origin: string | undefined;
@@ -13,13 +37,26 @@ export class RemoteRuntime {
   readonly resources: ResourceManager; readonly policy: ResourcePolicy = { ...DEFAULT_POLICY, allowExternal: true, allowedHosts: [] };
   readonly renderTrust = 'isolated-shell' as const;
   readonly diagnosticsSeen: { severity: string; message: string }[] = [];
-  constructor(private send: (m: WorkerIn) => void, resolvers: Record<string, ResourceResolver>, allowedHosts: string[] = []) {
+  private queued: Extract<WorkerOut, { t: 'tree' }> | undefined; private commitTimer: ReturnType<typeof setTimeout> | undefined;
+  readonly stats = { received: 0, committed: 0, superseded: 0, rejected: 0 };
+  private L: Required<RenderLimits>;
+  constructor(private send: (m: WorkerIn) => void, resolvers: Record<string, ResourceResolver>, allowedHosts: string[] = [], limits: RenderLimits = {}, private onLimit: (kind: string, detail: string) => void = () => undefined) {
+    this.L = { ...DEFAULT_RENDER_LIMITS, ...limits };
     this.policy.allowedHosts = allowedHosts;
     this.resources = new ResourceManager(this.policy, resolvers, {});
     this.bindGate(); this.resources.setGate(this.gate);
   }
   /** Called with a `tree` message from the Worker. */
   onTree(m: Extract<WorkerOut, { t: 'tree' }>) {
+    // Coalescing: if a tree is already waiting, it is superseded (the newest one is a full snapshot). Every received tree is acknowledged exactly once (backpressure).
+    this.stats.received++;
+    if (this.queued) { this.stats.superseded++; this.send({ t: 'rendered', version: this.queued.version }); }
+    this.queued = m;
+    this.commitTimer ??= setTimeout(() => { this.commitTimer = undefined; const q = this.queued; this.queued = undefined; if (q) this.commit(q); }, 0);
+  }
+  private commit(m: Extract<WorkerOut, { t: 'tree' }>) {
+    const verdict = checkTree((m.tree as { nodes?: unknown }).nodes, this.L);
+    if (!verdict.ok) { this.stats.rejected++; this.onLimit(verdict.kind, verdict.detail); this.send({ t: 'rendered', version: m.version }); return; }   // the last good tree stays on screen
     const invoke = (id: string, args: unknown[]) => { this.send({ t: 'call', id, args: plainArgs(args), trusted: this.trusted, origin: this.origin, cseq: ++this.cseq }); return undefined; };
     const tree = decode(m.tree, invoke) as Record<string, unknown>;
     // bindings: local optimistic value until the Worker has acknowledged the write
@@ -29,7 +66,9 @@ export class RemoteRuntime {
     this.ver = m.version; this.animMax = m.budget.animations;
     const prevLocked = this.snap.locked; this.snap = m.gate; this.docEvents = new Set(m.docEvents); this._suspended = m.suspended;
     if (prevLocked !== this.snap.locked) this.gateListeners.forEach((l) => l({ type: this.snap.locked ? 'lock' : 'unlock' }));
+    this.stats.committed++;
     this.listeners.forEach((l) => l());
+    setTimeout(() => this.send({ t: 'rendered', version: m.version }), 0);   // after React had its chance to apply the update
   }
   private trusted = false;
   private patchBindings(ns: unknown[], invoke: (id: string, args: unknown[]) => unknown) {
