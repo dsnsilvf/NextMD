@@ -1,6 +1,6 @@
 {
-  "note": "gzip bytes of the playground build; allowed growth in percent | 2.5: raised deliberately (+5.2% js vs 2.4) for style engine, layouts, surfaces, geometry shapes",
+  "note": "gzip bytes of the playground build; allowed growth in percent",
   "allowedGrowthPercent": 5,
-  "js": 380380,
-  "css": 8010
+  "js": 361411,
+  "css": 7770
 }
