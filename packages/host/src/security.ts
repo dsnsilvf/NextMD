@@ -71,7 +71,8 @@ export interface SecurityState {
   /** `false`: the host passed no `security` option: legacy trusted behaviour. Hosts handling user content must set `profile`. */
   configured: boolean;
   lock: { mode: LockMode; locked: boolean; lockable: boolean };
-  lifecycle: 'active' | 'suspended' | 'destroyed';
+  /** locked < active; suspended / unmounted / destroyed are progressively more restrictive (see docs/security/lifecycle.md) */
+  lifecycle: 'locked' | 'active' | 'suspended' | 'unmounted' | 'destroyed';
   grants: Grant[];
   openRequests: number;
   violations: { total: number; byReason: Record<string, number>; recent: SecurityViolation[] };
@@ -89,7 +90,7 @@ export function fingerprint(text: string): string {
 
 export interface ControllerEnv {
   docId: string;
-  lifecycle: () => { streaming: boolean; suspended: boolean; destroyed: boolean };
+  lifecycle: () => { streaming: boolean; suspended: boolean; destroyed: boolean; mounted: boolean; /** chunks arrived since the last capability analysis */ stale: boolean };
   version: () => number;
   fp: () => string;
   requested: () => PermissionId[];
@@ -183,6 +184,9 @@ export class SecurityController {
     // A locked document is a static preview. Host attachments (already mediated by the host's resolver and policy) are the one exception.
     if (this.lockedFlag && p !== 'resources.attachment') return { effect: 'deny', permission: p, reason: 'locked' };
     if (lc.suspended) return { effect: 'deny', permission: p, reason: 'suspended' };
+    if (!lc.mounted) return { effect: 'deny', permission: p, reason: 'unmounted' };
+    // while text is still arriving, grants cannot be trusted to cover what has been received since the last analysis
+    if (lc.streaming && lc.stale && (p === 'resources.external' || p === 'resources.attachment')) return { effect: 'deny', permission: p, reason: 'streaming' };
     if (lc.streaming && (p === 'events.external' || p === 'timer' || origin === 'lifecycle')) return { effect: 'deny', permission: p, reason: 'streaming' };
     // Only `gesture` carries user-gesture privileges (prompts, viewport overlays). Synthetic events (untrusted by the browser) count as automatic.
     if (p === 'overlay.viewport' && origin !== 'gesture') return { effect: 'deny', permission: p, reason: 'needs-gesture' };
@@ -231,7 +235,7 @@ export class SecurityController {
     return {
       profile: this.profile, configured: this.configured,
       lock: { mode: this.mode, locked: this.lockedFlag, lockable: !this.frozen },
-      lifecycle: lc.destroyed ? 'destroyed' : lc.suspended ? 'suspended' : 'active',
+      lifecycle: lc.destroyed ? 'destroyed' : !lc.mounted ? 'unmounted' : lc.suspended ? 'suspended' : this.lockedFlag ? 'locked' : 'active',
       grants: this.manager.list(), openRequests: this.manager.openRequestCount,
       violations: { total: this.viol.total, byReason: { ...this.viol.byReason }, recent: [...this.viol.recent] },
       audit: this.manager.auditLog().slice(-50),

@@ -81,8 +81,9 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   useEffect(() => { if (suspended) rootEl.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach((m) => m.pause()); });
   // document-level lifecycle: `mount` once the view is on screen, `unmount` when it goes away (automatic origins: never user gestures)
   useEffect(() => {
+    runtime.setMounted(true);
     runtime.fireDocEvent('mount', {}, 'lifecycle');
-    return () => runtime.fireDocEvent('unmount', {}, 'lifecycle');
+    return () => { runtime.fireDocEvent('unmount', {}, 'lifecycle'); runtime.setMounted(false); };
   }, [runtime]);
   // keyboard: only while this document has focus (the root is focusable only when the document asked for keys); never a global listener
   const wantsKeys = runtime.hasDocEvent('keyDown') || runtime.hasDocEvent('keyUp');

@@ -87,8 +87,11 @@ export class Runtime {
   private reqSeq = 0;
   private destroyed = false;
   /** While true, external actions are suppressed (document still being received). */
-  streaming = false;
+  private _streaming = false;
+  get streaming(): boolean { return this._streaming; }
+  set streaming(v: boolean) { if (this._streaming !== v) { this._streaming = v; this.gateVersion++; } }
   private _suspended = false;
+  private _mounted = true;
   /** Suspended documents (off-screen / paused by the host) never start external actions; renderers pause animations and media. */
   get suspended(): boolean { return this._suspended; }
   setSuspended(v: boolean): void {
@@ -98,6 +101,15 @@ export class Runtime {
     if (v) this.scheduler.suspendOwner(this.owner); else this.scheduler.resumeOwner(this.owner);
     this.gateVersion++; this.changed(false);
     if (!v) this.fireDocEvent('resume', {}, 'lifecycle');
+  }
+  /** False once the view that showed this document is gone (the host kept the instance): nothing with effects runs until a view mounts again. Headless use starts mounted. */
+  get mounted(): boolean { return this._mounted; }
+  setMounted(v: boolean): void {
+    if (this._mounted === v || this.destroyed) return;
+    this._mounted = v;
+    this.gateVersion++;
+    if (!v) { this.stopTimers(); this.dispatcher.cancelPending(); this.resources.setPaused(true); } else if (!this._suspended) this.resources.setPaused(false);
+    this.changed(false);
   }
   /** Document-level handlers (`@events(...)`). The origin is never `gesture`: lifecycle, permission and visibility events are automatic. */
   fireDocEvent(type: string, extra: Record<string, unknown> = {}, origin?: Origin): void {

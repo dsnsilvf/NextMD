@@ -56,7 +56,7 @@ export interface Scope { resource?: string; event?: string }
 export type Reason =
   | 'allowed' | 'granted' | 'policy-allow'
   | 'denied-by-policy' | 'not-granted' | 'ask-pending' | 'ask-suppressed' | 'scope-mismatch'
-  | 'locked' | 'suspended' | 'streaming' | 'destroyed' | 'needs-gesture' | 'unavailable' | 'capability-missing' | 'budget' | 'blocked-origin';
+  | 'locked' | 'suspended' | 'unmounted' | 'streaming' | 'destroyed' | 'needs-gesture' | 'unavailable' | 'capability-missing' | 'budget' | 'blocked-origin';
 export interface Decision { effect: 'allow' | 'ask' | 'deny'; permission: PermissionId; reason: Reason; grantId?: string }
 
 export interface Grant {

@@ -22,7 +22,8 @@ export interface EventSchema {
 }
 /** Which external events a document may emit. A list (names) or a map (name → schema). With a policy set, anything not listed is refused. */
 export type EventPolicy = string[] | Record<string, EventSchema | true>;
-export type Lifecycle = 'active' | 'suspended' | 'destroyed';
+/** locked: static preview (Interaction Lock). active: normal. suspended: kept in memory, paused. unmounted: its view is gone. destroyed: released. */
+export type Lifecycle = 'locked' | 'active' | 'suspended' | 'unmounted' | 'destroyed';
 
 /** Every budget the host controls. A document can never raise them. Unset values use safe defaults. */
 export interface HostLimits extends Partial<Limits>, Partial<ParseLimits> {
@@ -134,6 +135,7 @@ export class Instance {
   readonly security: SecurityController;
   private analysis: Analysis;
   private lastAnalysis = 0;
+  private analysisStale = false;
   private secDiags: Diagnostic[] = [];
   private requested = (): PermissionId[] => requestedOf(this.analysis).map((r) => r.permission);
 
@@ -152,7 +154,7 @@ export class Instance {
     const sec = opts.security || host.security ? { ...host.security, ...opts.security } : undefined;
     this.security = new SecurityController(sec, {
       docId: this.id,
-      lifecycle: () => ({ streaming: !!this.runtime?.streaming, suspended: !!this.runtime?.suspended, destroyed: this.destroyed }),
+      lifecycle: () => ({ streaming: !!this.runtime?.streaming, suspended: !!this.runtime?.suspended, destroyed: this.destroyed, mounted: this.runtime ? this.runtime.mounted : true, stale: this.analysisStale }),
       version: () => this.version, fp: () => fingerprint(this.exportSource()), requested: () => this.requested(),
       keysFor: (p) => this.analysis.keys[p] ?? [],
       scopesFor: (p) => { const r = requestedOf(this.analysis).find((x) => x.permission === p); return { events: r?.events ?? [], resources: r?.resources ?? [], dynamic: !!r?.dynamic, note: r?.note }; },
@@ -190,7 +192,7 @@ export class Instance {
   private onEmit(e: EmitEvent) {
     const refuse = (code: string, message: string) => { this.runtime.reject(e.requestId, code, message); };
     if (this.destroyed) return;
-    if (this.lifecycle !== 'active') return refuse('suspended', 'document is not active');
+    if (this.lifecycle === 'suspended' || this.lifecycle === 'unmounted') return refuse('suspended', 'document is not active');
     const policy = this.opts.events ?? this.host.events;
     let schema: EventSchema | undefined;
     // Deny by default: with an explicit `security` configuration, no allowlist means no external event (legacy instances keep "everything allowed").
@@ -214,7 +216,7 @@ export class Instance {
   }
 
   /** `active`: normal. `suspended`: kept in memory but off-screen/paused — no external events, animations and media paused, no new resource loads. `destroyed`: released. (An unmounted view is a host decision: `suspend()` it, or `getState()` + `destroy()` to restore later.) */
-  get lifecycle(): Lifecycle { return this.destroyed ? 'destroyed' : this.runtime.suspended ? 'suspended' : 'active'; }
+  get lifecycle(): Lifecycle { return this.destroyed ? 'destroyed' : !this.runtime.mounted ? 'unmounted' : this.runtime.suspended ? 'suspended' : this.security.locked ? 'locked' : 'active'; }
   // ---- security SDK (host-only)
   getPermissions(): PermissionInfoView[] { return this.security.permissions(new Set(this.requested())); }
   /** What the document declared (`@permissions`) and what the static analysis found it uses, with scopes. Untrusted text (`note`) is data: show it as text only. */
@@ -251,6 +253,7 @@ export class Instance {
   private reanalyze(c: Compiled) {
     const before = this.analysis;
     this.analysis = analyze(c.document, this.registry);
+    this.analysisStale = false;
     this.lastAnalysis = Date.now();
     this.secDiags = secDiagsOf(this.analysis);
     const dropped = this.security.reconcile(this.analysis.keys);
@@ -282,6 +285,7 @@ export class Instance {
 
   /** Applies a textual or structured patch atomically. `@patch(base=N)` conflicts when N ≠ current version. */
   applyPatch(patch: string | Patch): ApplyResult {
+    if (this.destroyed) return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'destroyed', message: 'The document was destroyed', span: ZERO, phase: 'runtime' }] };
     if (!this.capabilities.features.has('patches')) return { ok: false, version: this.version, diagnostics: [{ severity: 'error', code: 'capability-denied', message: 'Patches are not enabled for this instance', span: ZERO, phase: 'semantic' }] };
     const tooMany = (code: string, message: string): ApplyResult => ({ ok: false, version: this.version, diagnostics: [{ severity: 'error', code, message, span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' }] });
     if (typeof patch === 'string' && patch.length > (this.hl.maxPatchBytes ?? 20_000)) return tooMany('limit-patch-size', `Patch exceeds ${this.hl.maxPatchBytes ?? 20_000} characters`);
@@ -331,6 +335,7 @@ export class Instance {
     this.runtime.streaming = streaming;
     const t = Date.now();
     if (!streaming || t - this.lastAnalysis > 120) this.reanalyze(c);       // progressive re-evaluation while streaming (throttled), always at the end
+    else this.analysisStale = true;                                          // …and until it runs, resource loads from bound grants wait
     this.text = null; this.compiled = c; this.runtime.update(streaming ? c.document : this.shown(c)); this.applyPending();
     if (!streaming) { this.version++; }
   }
