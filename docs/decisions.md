@@ -186,3 +186,13 @@ independent AI experiment is closed by the schema rule alone, with tests (tests/
 **ADR-2.7-07 — Editor tooling is a library function, not a host method (Phase 2.7).** `complete(registry, source, offset)` is exported but is not a method of the host class, because a class method cannot be tree-shaken and pushed the untrusted worker over its approved 92 KiB budget (92.9 KiB measured). Budgets were not raised. "Did you mean" is shared through one helper in the validator.
 
 **ADR-2.7-08 — Benchmark harness captures the UNLOCKED state (Phase 2.7).** The isolated surface starts locked and dims every control (`opacity: .75 !important`); round-1 screenshots were taken in that state, which produced the false limitations L7 and L12. Captures now unlock first; 2.6 results are preserved untouched for historical comparison.
+
+## ADR-2.7.1-01 — Escape / lost-input failure: root cause and fix
+
+**Symptom (pre-existing since 2.6, Chromium Escape modal test failing 5/6; the same defect lost keystrokes in input bursts in all engines).**
+**Investigation.** Instrumented the whole flow (keydown → guest→worker `call` → worker state → tree push → guest commit). Findings: no event was lost and there was no rate limiting; the worker applied `open=false` and pushed a correct tree. The defect was in the guest's `RemoteRuntime`:
+1. `commit()` adopted the Worker's version number verbatim while optimistic local writes also incremented the same counter, so a commit could repeat the number React already held (`ver=5 → new=5`) and `useSyncExternalStore` skipped it.
+2. `setLocal()` mutated binding objects in place, but the renderer memoizes subtrees by node identity, so the optimistic value never re-rendered (controlled inputs reverted to the stale value: `abcdefghij` became `j`).
+**Fix.** `ver = max(ver+1, m.version)` (strictly increasing) and an immutable `setLocal` that clones only the path to the binding. Backpressure, rate limits and the call protocol are untouched.
+**Regressions.** `tests/browser/escape.test.ts` (Chromium, Firefox, WebKit; no sleeps): Escape right after typing ×5, after a 10-character burst (value preserved), after a focus change, plus a negative control. Probe kept at `benchmarks/escape-probe.ts`.
+Not yet covered: Escape during streaming, nested modals, near the rate limit (tracked in the Stage D streaming work).

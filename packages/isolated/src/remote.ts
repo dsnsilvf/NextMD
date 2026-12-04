@@ -65,7 +65,8 @@ export class RemoteRuntime {
     for (const [path, p] of [...this.pending]) if (p.seq <= m.ack) this.pending.delete(path);
     this.patchBindings(tree.nodes as unknown[], invoke);
     this.last = { ...tree, targets: new Set(tree.targets as string[]), version: m.version, stats: { hits: 0, misses: 0 } };
-    this.ver = m.version; this.animMax = m.budget.animations;
+    this.ver = Math.max(this.ver + 1, m.version);   // strictly increasing: optimistic local writes also bump `ver`, so adopting the Worker's number verbatim could repeat it and React would skip the commit (Escape-after-typing bug)
+    this.animMax = m.budget.animations;
     const prevLocked = this.snap.locked; this.snap = m.gate; this.docEvents = new Set(m.docEvents); this._suspended = m.suspended;
     if (prevLocked !== this.snap.locked) this.gateListeners.forEach((l) => l({ type: this.snap.locked ? 'lock' : 'unlock' }));
     this.stats.committed++;
@@ -86,9 +87,18 @@ export class RemoteRuntime {
     };
     void invoke; ns.forEach((n) => walk(n));
   }
+  /** Optimistic local write. Immutable: every object on the way to the binding is cloned, because the renderer memoizes subtrees by node identity (an in-place mutation re-rendered nothing: lost keystrokes and a modal that ignored Escape). */
   private setLocal(path: string, x: unknown) {
-    const walk = (v: unknown, d = 0) => { if (!v || typeof v !== 'object' || d > 60) return; const o = v as Record<string, unknown>; if (o.path === path && 'value' in o && typeof o.set === 'function') o.value = x; for (const k of Object.keys(o)) walk(o[k], d + 1); };
-    walk(this.last?.nodes); this.ver++; this.listeners.forEach((l) => l());
+    const upd = (v: unknown, d: number): unknown => {
+      if (!v || typeof v !== 'object' || d > 60) return v;
+      if (Array.isArray(v)) { let out: unknown[] | undefined; v.forEach((c, i) => { const n = upd(c, d + 1); if (n !== c) (out ??= [...v])[i] = n; }); return out ?? v; }
+      const o = v as Record<string, unknown>; let out: Record<string, unknown> | undefined;
+      if (o.path === path && 'value' in o && typeof o.set === 'function') (out ??= { ...o }).value = x;
+      for (const k of Object.keys(o)) { const n = upd(o[k], d + 1); if (n !== o[k]) (out ??= { ...o })[k] = n; }
+      return out ?? v;
+    };
+    if (this.last) this.last = { ...this.last, nodes: upd(this.last.nodes, 0) };
+    this.ver++; this.listeners.forEach((l) => l());
   }
   // ---- Runtime surface used by NextMDView / renderers
   render() { return (this.last ?? { nodes: [], theme: {}, sheet: { base: { tokens: { base: {}, light: {}, dark: {} }, styles: {}, variants: {} }, themes: {} }, stylingMode: 'extend', animations: {}, targets: new Set(), diagnostics: [], version: 0, stats: { hits: 0, misses: 0 } }) as never; }
