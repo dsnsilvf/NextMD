@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createHost, validateEnvelope, stateId, parseStateId, nodeId, SCOPE_INFO, AVAILABLE_SCOPES } from '@nextmd/host';
 
 describe('Phase 3.0 contracts (contracts only: nothing syncs or persists)', () => {
-  const inst = createHost({ legacyUnrestricted: true }).create({ source: '@state n = 3\n@state name = "x"\n@card(id=c)\n  @button("go", id=b, click=n = n + 1)', id: 'doc-1' });
+  const mk = () => createHost({ legacyUnrestricted: true }).create({ source: '@state n = 3\n@state name = "x"\n@card(id=c)\n  @button("go", id=b, click=n = n + 1)', id: 'doc-1' });
+  let inst = mk(); beforeEach(() => { inst = mk(); });
   it('snapshots are versioned envelopes; every state is local and the envelope validates', () => {
     const s = inst.snapshot();
     expect(s.contract).toBe(1); expect(s.ref.documentId).toBe('doc-1'); expect(s.payload.state.n).toEqual({ value: 3, scope: 'local' });
