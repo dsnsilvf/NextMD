@@ -49,7 +49,13 @@ function structuralInvariants(root: HTMLElement) {
       if (['href', 'src', 'action', 'formaction', 'xlink:href'].includes(a.name)) expect(/^\s*(javascript|data|vbscript):/i.test(a.value), `${el.tagName}[${a.name}=${a.value}]`).toBe(false);
     }
   }
-  for (const st of Array.from(root.querySelectorAll('style'))) expect(st.hasAttribute('data-nmd-keyframes'), 'unexpected <style>').toBe(true);
+  for (const st of Array.from(root.querySelectorAll('style'))) {
+    expect(st.hasAttribute('data-nmd-keyframes') || st.hasAttribute('data-nmd-styles'), 'unexpected <style>').toBe(true);
+    // The typed style sheet (2.5+) is generated from validated values only: no url(), @import, expression, markup, escapes or script schemes may ever appear in it.
+    const css = st.textContent ?? '';
+    expect(/url\s*\(|@import|expression\s*\(|<|\\|javascript:|behavior\s*:|-moz-binding/i.test(css), `unsafe CSS: ${css.slice(0, 120)}`).toBe(false);
+    for (const sel of css.split('{').filter((_, i, a) => i < a.length - 1).map((x) => x.split('}').pop()!.trim()).filter((x) => x && !x.startsWith('@') && !/^[\d.%]+(,\s*[\d.%]+)*$|^from$|^to$/.test(x))) expect(/^[.\[]/.test(sel) || /^(from|to|[\d.%\s,]+)$/.test(sel), `selector outside the document root: ${sel.slice(0, 80)}`).toBe(true);
+  }
 }
 
 describe('security fuzz', () => {

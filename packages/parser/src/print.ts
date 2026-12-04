@@ -60,7 +60,11 @@ const param = (p: Param) => `${p.name}${p.type ? `: ${p.type}` : ''}${p.default 
 
 function printNodes(nodes: Node[], ind: string, out: string[]): void {
   const pad = (s: string) => (s === '' ? '' : ind + s);
+  let prev: Node | undefined;
   for (const n of nodes) {
+    // An indented markdown line right after a directive would be re-parsed as that directive's indented body (comments are not printed): an empty comment line keeps it a sibling (as the original comment did).
+    if (n.type === 'Markdown' && prev && prev.type !== 'Markdown' && /^\s/.test(n.raw)) out.push(ind + '//');
+    prev = n;
     switch (n.type) {
       case 'Markdown': for (const l of n.raw.split('\n')) out.push(pad(l)); break;
       case 'State': out.push(pad(`@state ${n.name} = ${printExpr(n.init)}`)); break;

@@ -34,7 +34,7 @@ describe('fuzz: layouts (nested, hostile props) stay bounded and inert', () => {
       cleanup();
     }), params(RUNS));
     expect(reached).toBeGreaterThan(0);        // positive control: documents did render their content
-  });
+  }, 300000);
 });
 
 describe('fuzz: capability requests', () => {

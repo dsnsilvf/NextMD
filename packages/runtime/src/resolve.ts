@@ -21,6 +21,8 @@ interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNo
 
 export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; sheet: DocSheet; stylingMode: string; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
+/** String conversion that cannot throw (objects with a hostile `toString` such as `{ toString: false }` made `String()` throw during render). */
+const sstr = (x: unknown): string => { try { return typeof x === 'object' && x !== null ? show(x) : String(x); } catch { return ''; } };
 const MAX_STYLE_LAYERS = 64, MAX_STYLE_DEFS = 600, MAX_THEME_TOKENS = 500;
 const containsEl = (ns: Node[], name: string): boolean => ns.some((n) => (n.type === 'Element' && n.name === name) || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsEl(n.children, name) : n.type === 'If' ? n.branches.some((b) => containsEl(b.children, name)) : false));
 const clampN = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined; };
@@ -786,7 +788,7 @@ export class Resolver {
     if (raw === null || raw === undefined) return p.default;
     switch (p.type) {
       case 'any': return raw;
-      case 'string': return typeof raw === 'object' ? show(raw) : String(raw);
+      case 'string': return typeof raw === 'object' ? show(raw) : sstr(raw);
       case 'number': {
         const v = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
         if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`"${p.name}" expects a number`);
@@ -803,13 +805,13 @@ export class Resolver {
       }
       case 'boolean': return typeof raw === 'boolean' ? raw : bad(`"${p.name}" expects true or false`);
       case 'array': return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list`);
-      case 'enum': return p.values!.includes(String(raw)) ? String(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`);
+      case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`);
       case 'color': {
         if (typeof raw === 'object' && (raw as { type?: string }).type === 'gradient') return raw;
-        return sanitizeColor(raw) ?? bad(`"${String(raw)}" is not a valid color`);
+        return sanitizeColor(raw) ?? bad(`"${sstr(raw)}" is not a valid color`);
       }
       case 'url': {
-        const r = checkUrl(String(raw), p.name === 'href' ? 'link' : 'media', this.cx.policy);
+        const r = checkUrl(sstr(raw), p.name === 'href' ? 'link' : 'media', this.cx.policy);
         return r.ok ? r.url : (this.diags.push({ severity: 'warning', code: 'resource-blocked', message: `@${comp}: ${r.reason}`, span, phase: 'runtime' }), undefined);
       }
     }
