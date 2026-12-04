@@ -58,13 +58,14 @@ d(`accessibility audit of examples in the sandbox (real ${ENGINE})`, { timeout: 
         return { interactive: els.length, unnamed, contrastChecked: checked, lowContrast: bad.slice(0, 8), lowContrastCount: bad.length, headingSkips: skipped, imgsNoAlt };
       });
       // keyboard: Tab through the document; every focus stop must stay inside the sandbox and show an indicator
-      const kb = { stops: 0, noIndicator: 0, escaped: false };
+      const kb = { stops: 0, noIndicator: 0, escaped: false, bad: [] as string[] };
       await env.page.locator('#host-input').focus(); await env.page.keyboard.press('Tab');           // first Tab leaves the host input into the iframe
       for (let i = 0; i < Math.min(40, res.interactive + 2); i++) {
+        await env.page.waitForTimeout(260);   // let focus transitions (150–200 ms) finish: computed styles mid-transition can still read 'none'
         const info = await frame().evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a); const ringOf = (e: Element, c: CSSStyleDeclaration) => (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || c.boxShadow !== 'none';
           let ring = ringOf(a, cs); for (let p: Element | null = a.parentElement, k = 0; !ring && p && k < 4; p = p.parentElement, k++) if (p.matches(':focus-within') && ringOf(p, getComputedStyle(p))) ring = true;   // indicator delegated to a focus-within container (combobox pattern)
-          return { tag: a.tagName, ring, focusVisible: a.matches(':focus-visible') }; });
-        if (info) { kb.stops++; if (!info.ring && info.focusVisible) kb.noIndicator++; }
+          return { dbg: `${cs.outlineStyle}/${cs.outlineWidth}/${cs.outlineColor}/${cs.boxShadow.slice(0, 40)}/fv=${a.matches(':focus-visible')}/f=${a.matches(':focus')}`, tag: a.tagName + '.' + String(a.getAttribute('class') ?? '').slice(0, 60) + '[' + (a.getAttribute('type') ?? '') + ']', ring, focusVisible: a.matches(':focus-visible') }; });
+        if (info) { kb.stops++; if (!info.ring && info.focusVisible) { kb.noIndicator++; kb.bad.push(info.tag.slice(0, 20) + ' ' + info.dbg); } }
         const hostActive = await env.page.evaluate(() => document.activeElement?.id === 'host-input');
         if (hostActive && i > 0) { kb.escaped = true; break; }
         await env.page.keyboard.press('Tab');
@@ -73,7 +74,7 @@ d(`accessibility audit of examples in the sandbox (real ${ENGINE})`, { timeout: 
       if (res.lowContrastCount) report.push(`|  ↳ low contrast samples | ${res.lowContrast.join(' ; ').replace(/\|/g, '/')} | | | | | | | |`);
       expect(res.unnamed, 'interactive elements without an accessible name').toEqual([]);
       expect(res.imgsNoAlt).toBe(0);
-      expect(kb.noIndicator, 'focus stops without a visible indicator').toBe(0);
+      expect(kb.noIndicator, `focus stops without a visible indicator: ${kb.bad.join(' ; ')}`).toBe(0);
       expect(kb.stops).toBeGreaterThanOrEqual(Math.min(res.interactive, 1));        // activation proof: the keyboard really reached controls
       expect(res.lowContrastCount, `contrast samples: ${res.lowContrast.join(' ; ')}`).toBe(0);
     });

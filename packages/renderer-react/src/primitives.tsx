@@ -74,7 +74,7 @@ export function Shell({ f, label, inline, children, group }: { f: ReturnType<typ
     </div>
   );
 }
-export const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-err disabled:cursor-not-allowed';
+export const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent transition focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-err disabled:cursor-not-allowed';
 
 
 /**
