@@ -1,0 +1,38 @@
+@theme(devtools) {
+  mode: dark
+  primary: "#22d3ee"
+  secondary: "#a78bfa"
+  background: "#0b0f14"
+  surface: "#121821"
+  text: "#e6edf3"
+  muted: "#9aa7b4"
+  border: "#263241"
+  radius: 6
+  shadow: none
+  font: "JetBrains Mono"
+  @style(card) {
+    bg: "#121821"
+    border: "#263241"
+    rounded: 6
+  }
+  @style(button) {
+    bg: "#22d3ee"
+    fg: "#04141a"
+    rounded: 6
+    @hover {
+      bg: "#67e8f9"
+    }
+    @disabled {
+      opacity: 0.45
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#22d3ee"
+    border: "#263241"
+  }
+  @variant(button.danger) {
+    bg: "#f87171"
+    fg: "#1a0505"
+  }
+}

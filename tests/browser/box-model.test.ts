@@ -153,3 +153,35 @@ d(`chart customization (real ${ENGINE})`, { timeout: 40000 }, () => {
     expect(r).toEqual({ ratio: 2, stroke: '#ff0000', grad: true, circles: 0 });
   });
 });
+
+d(`theme consistency regressions L7/L12 (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const styles = () => frame().evaluate(() => [...document.querySelectorAll('button')].map((b) => { const c = getComputedStyle(b); return { t: b.textContent, bg: c.backgroundColor, fg: c.color, op: c.opacity, cur: c.cursor, dis: b.disabled }; }));
+  it('L7: a primary button with bg= renders EXACTLY the declared colour (not paler), enabled or disabled-dimmed only by opacity', async () => {
+    await mount('@button("Sign in", block=true, bg="#4f46e5", fg="#ffffff", rounded=8)\n@button("SSO", block=true, disabled=true, bg="#4f46e5", fg="#ffffff")');
+    const [a, b] = await styles();
+    expect(a).toMatchObject({ bg: 'rgb(79, 70, 229)', fg: 'rgb(255, 255, 255)', op: '1' });
+    expect(b).toMatchObject({ bg: 'rgb(79, 70, 229)', dis: true });
+    expect(Number(b!.op)).toBeLessThan(0.6);
+  });
+  it('L12: a disabled navitem is visibly disabled (dimmed, not-allowed cursor) and an enabled one is not', async () => {
+    await mount('@navigation {\n  @navitem("A")\n  @navitem("B", disabled=true)\n}');
+    const [a, b] = await styles();
+    expect(a).toMatchObject({ op: '1', dis: false }); expect(b).toMatchObject({ cur: 'not-allowed', dis: true });
+    expect(Number(b!.op)).toBeLessThan(0.7);
+  });
+});
+
+d(`demonstration themes in a real browser (${ENGINE})`, { timeout: 60000 }, () => {
+  const { readFileSync } = require('node:fs') as typeof import('node:fs');
+  const THEMES: Record<string, { btn: string; fg: string }> = { saas: { btn: 'rgb(79, 70, 229)', fg: 'rgb(255, 255, 255)' }, mono: { btn: 'rgb(17, 17, 17)', fg: 'rgb(255, 255, 255)' }, devtools: { btn: 'rgb(34, 211, 238)', fg: 'rgb(4, 20, 26)' }, editorial: { btn: 'rgb(154, 52, 18)', fg: 'rgb(255, 253, 248)' }, enterprise: { btn: 'rgb(15, 118, 110)', fg: 'rgb(255, 255, 255)' } };
+  for (const [name, want] of Object.entries(THEMES)) {
+    it(`${name}: the .nmdtheme file alone restyles buttons (solid + ghost variant) with no renderer code`, async () => {
+      const file = readFileSync(`${process.cwd()}/themes/${name}.nmdtheme`, 'utf8');
+      await mount(`${file}\n@useTheme("${name}")\n@card {\n  @button("Solid")\n  @button("Ghost", variant="ghost")\n}`, 600, 400);
+      const r = await frame().evaluate(() => [...document.querySelectorAll('button')].map((b) => { const c = getComputedStyle(b); return { t: b.textContent, bg: c.backgroundColor, fg: c.color }; }));
+      expect(r[0]).toMatchObject({ t: 'Solid', bg: want.btn, fg: want.fg });
+      expect(r[1]!.bg).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+      expect(r[1]!.bg).not.toBe(r[0]!.bg);
+    });
+  }
+});

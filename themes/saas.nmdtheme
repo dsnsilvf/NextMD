@@ -1,0 +1,37 @@
+@theme(saas) {
+  primary: "#4f46e5"
+  secondary: "#0ea5e9"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  muted: "#475569"
+  border: "#e2e8f0"
+  radius: 12
+  shadow: md
+  font: Inter
+  @style(card) {
+    bg: "#ffffff"
+    border: "#e2e8f0"
+    rounded: 16
+  }
+  @style(button) {
+    bg: "#4f46e5"
+    fg: "#ffffff"
+    rounded: 10
+    @hover {
+      bg: "#4338ca"
+    }
+    @disabled {
+      opacity: 0.5
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#4f46e5"
+    border: "#c7d2fe"
+  }
+  @variant(button.danger) {
+    bg: "#dc2626"
+    fg: "#ffffff"
+  }
+}

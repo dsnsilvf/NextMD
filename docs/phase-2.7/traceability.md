@@ -24,8 +24,8 @@ Nothing marked Not started should be read as done anywhere in the docs.
 | 13 | Rich semantic tables | **Partial** | `@table { @thead/@tbody/@tfoot/@tr/@th/@td }` renders a real `<table>`; cells hold any component; align, colspan, striping, hover, overflow scroll; `@for` generates rows. **Not done:** resizable columns, row selection, sticky headers, per-row states; the compact `a | b` text form is the data-oriented shortcut that already existed |
 | 14 | `@link` with policy | **Done** for anchors, external, mailto/tel | `#id` stays inside the document; external goes to the host as `link.open` (deny-by-default under a security profile); relative/`javascript:`/`data:`/`file:`/protocol-relative are blocked with a diagnostic. **Not done:** navigation between NextMD pages (`@page/@outlet` integration) |
 | 15 | Chart customization | **Partial** — aspect, color(s), stroke, grid, axes, legend (donut), labels, markers, tooltip, ymin/ymax, ticks, curve, gradient, radius on bar/line/area/scatter/donut/pie/radar; options bounded and colors sanitized. **Not done:** multi-series legend for line/bar, per-axis titles, log/time scales, stacked bars, gauge options | `tests/charts-custom.test.tsx`, browser `chart customization` |
-| 16 | Theme consistency (L7, L8, L12) | **Partial** — L8 fixed with regression test; L7/L12 still need a minimal repro | `tests/style/variant-parity.test.tsx` |
-| 17 | Default design system + five demonstration themes | **Not started** | |
+| 16 | Theme consistency (L7, L8, L12) | **Done as far as reproducible** — L8 fixed (root cause: built-in variant names). L7 and L12 do **not reproduce** on the current build (exact colour `#4f46e5` rendered; disabled navitem has opacity .5 + not-allowed); cause of the original reports not identified — plausibly fixed by the unified box model, unconfirmed. Locked with regression tests | `tests/style/variant-parity.test.tsx`, browser `theme consistency regressions L7/L12` |
+| 17 | Default design system + five demonstration themes | **Partial** — five themes (`themes/saas, mono, devtools, editorial, enterprise .nmdtheme`) use only `@theme/@style/@variant`; no renderer code mentions them; AA contrast checked on declared tokens; applied in 3 real engines. **Not done:** redesign of the built-in default look; themes cover buttons/cards/tokens only (no per-theme table/nav styling); theme names cannot contain `-` (parsed as an expression, confusing diagnostic — DX finding) | `tests/style/demo-themes.test.tsx`, browser `demonstration themes` |
 | 18 | Advanced component authoring | Not started (existing slots/params preserved and still passing) | |
 | 19 | Preserve reactivity | Done | all 697 pre-existing unit tests + 89 Chromium browser tests pass after migration; reactive behaviour unchanged |
 | 20 | Security invariants | Preserved for what changed | isolation/CSP/broker/limits untouched; parser limits kept and tested. New visual properties: n/a (none added) |
@@ -50,8 +50,8 @@ Nothing marked Not started should be read as done anywhere in the docs.
 | L-shell | `@shell` header becomes a third column | **Fixed** (test; legacy header-in-main shape still tested) |
 | L-table | table cells text only | **Fixed** (rich table tests) |
 | L-link | no link component | **Fixed** (link tests, 3 engines) |
-| L7 | B02 primary button paler than reference | Not started (needs minimal repro) |
+| L7 | B02 primary button paler than reference | **Does not reproduce** on the current build; regression test added; cause unconfirmed |
 | L8 | `@variant(button.ghost)` works in `.nmdtheme` but not inline `@theme` | **Fixed**. Real root cause: built-in variant names (not inline vs external). Regression: `tests/style/variant-parity.test.tsx`. L7 and L12 remain open. |
-| L12 | disabled navitem not visually disabled | Not started |
+| L12 | disabled navitem not visually disabled | **Does not reproduce** on the current build; regression test added; cause unconfirmed |
 | responsive | breakpoints only via `surface.width` ternaries | **Fixed** (prefixed args + resize test) |
 | ambiguity | `type=email` with `@state email` (independent experiment) | **Fixed** with regression test and a negative/positive control |

@@ -1,0 +1,38 @@
+@theme(editorial) {
+  primary: "#9a3412"
+  secondary: "#1e3a5f"
+  background: "#fbf7f0"
+  surface: "#fffdf8"
+  text: "#1c1917"
+  muted: "#57534e"
+  border: "#e7dccb"
+  radius: 2
+  shadow: sm
+  font: Georgia
+  fontSize: 17
+  @style(card) {
+    bg: "#fffdf8"
+    border: "#e7dccb"
+    rounded: 2
+  }
+  @style(button) {
+    bg: "#9a3412"
+    fg: "#fffdf8"
+    rounded: 2
+    @hover {
+      bg: "#7c2d12"
+    }
+    @disabled {
+      opacity: 0.5
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#9a3412"
+    border: "#e7dccb"
+  }
+  @variant(button.danger) {
+    bg: "#7f1d1d"
+    fg: "#fffdf8"
+  }
+}
