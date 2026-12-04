@@ -266,17 +266,18 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     return out;
   }
 
-  const idNodes = new Map<string, ShapeInput>();
-  (function index(ns: ShapeInput[]) { for (const n of ns) { const id = str(n.props.id); if (id && !idNodes.has(id)) idNodes.set(id, n); index(n.children ?? []); } })(canvas.children ?? []);
+  let idNodes: Map<string, ShapeInput> | undefined;
+  const nodeById = (id: string): ShapeInput | undefined => { if (!idNodes) { const m = idNodes = new Map<string, ShapeInput>(); (function index(ns: ShapeInput[]) { for (const n of ns) { const k = str(n.props.id); if (k && !m.has(k)) m.set(k, n); index(n.children ?? []); } })(canvas.children ?? []); } return idNodes.get(id); };
   /** Depth guard + clip/mask wrapping around every emitted shape. */
   function emit(r: Rec, ox: number, oy: number): SceneItem[] {
     if (depth >= GL.maxGroupDepth) { if (depth === GL.maxGroupDepth) diagnostics.push(`Group depth limit (${GL.maxGroupDepth}) exceeded: deeper content is not drawn`); return []; }
     depth++; let out: SceneItem[];
     try { out = emitInner(r, ox, oy); } finally { depth--; }
-    const p = r.node.props, ref = (k: 'clip' | 'mask') => { const v = str(p[k]); if (!v || inClip || !out.length) return undefined; return v; };
+    const p = r.node.props; if (p.clip === undefined && p.mask === undefined) return out;
+    const ref = (k: 'clip' | 'mask') => { const v = str(p[k]); if (!v || inClip || !out.length) return undefined; return v; };
     for (const kind of ['clip', 'mask'] as const) {
       const id = ref(kind); if (!id) continue;
-      const target = idNodes.get(id);
+      const target = nodeById(id);
       if (!target || target === r.node || !['rect', 'circle', 'ellipse', 'polygon', 'path', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'].includes(target.name)) { diagnostics.push(`${kind}="${id}" does not name a geometry shape`); continue; }
       if (clips.length >= GL.maxClips) { diagnostics.push(`Clip/mask limit (${GL.maxClips}) exceeded`); continue; }
       inClip = true; let cItems: SceneItem[] = []; try { cItems = emitInner(measure(target), 0, 0); } finally { inClip = false; }
