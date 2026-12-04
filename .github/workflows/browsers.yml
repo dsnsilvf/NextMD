@@ -1,0 +1,31 @@
+name: browsers
+# Real-browser suites (Chromium, Firefox, WebKit) on the OS Playwright supports. Not part of the default `ci` job because it downloads browsers.
+on:
+  workflow_dispatch:
+  push:
+    branches: [phase-2.6-isolation]
+  schedule: [{ cron: '0 5 * * *' }]
+jobs:
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { engine: [chromium, firefox, webkit] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build:guest
+      - name: Browser suites (${{ matrix.engine }})
+        run: NMD_BROWSER=${{ matrix.engine }} npx vitest run tests/browser
+      - name: Memory + isolated-mode benchmarks (informational)
+        if: always()
+        run: |
+          NMD_BROWSER=${{ matrix.engine }} npx tsx benchmarks/isolated-modes.ts ci 3
+          NMD_BROWSER=${{ matrix.engine }} npx tsx benchmarks/memory.ts ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-${{ matrix.engine }}, path: benchmarks/results/*-ci.md }
