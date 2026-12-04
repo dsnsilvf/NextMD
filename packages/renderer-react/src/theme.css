@@ -79,3 +79,6 @@
 .nmd-root :is(:disabled, [aria-disabled="true"]) { cursor: not-allowed !important; }
 .nmd-root[data-nmd-locked], .nmd-root[data-nmd-locked] * { animation-play-state: paused !important; }
 .nmd-root[data-nmd-suspended], .nmd-root[data-nmd-suspended] * { animation-play-state: paused !important; transition: none !important; }
+
+/* @shell on a narrow surface: the sidebar stacks on top (viewport media query; use `surface.width` for exact, surface-based control) */
+@media (max-width: 480px) { .nmd-shell { flex-direction: column; } .nmd-shell > .nmd-sidebar { width: auto !important; border-right: 0; border-bottom: 1px solid var(--nmd-border); } }

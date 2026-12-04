@@ -5,6 +5,7 @@ import { ICONS } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
 import { Donut, Gauge, Heatmap, Line } from './charts';
 import type { Renderer, RendererMap, RendererProps } from './components';
+import { layoutRenderers } from './layout';
 import { Btn, btnProps, Gly } from './primitives';
 export { Gly };
 
@@ -151,4 +152,4 @@ const baseExtra: RendererMap = {
 };
 
 /** Specialised renderers (controlled overlays, form controls, new buttons) override the simple ones above. */
-export const extraRenderers: RendererMap = { ...baseExtra, ...overlayRenderers, ...controlRenderers };
+export const extraRenderers: RendererMap = { ...baseExtra, ...overlayRenderers, ...controlRenderers, ...layoutRenderers };
