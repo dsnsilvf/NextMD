@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { bundleProject, mapLine, unpackBundle } from '@nextmd/parser';
+import { bundleProject, formatSource, mapLine, unpackBundle } from '@nextmd/parser';
 import { createDefaultRegistry } from '@nextmd/components';
 import type { Diagnostic, RElement } from '@nextmd/core';
 import { dedupeDiagnostics, SPEC_VERSION } from '@nextmd/core';
@@ -11,6 +11,7 @@ const HELP = `nextmd ${SPEC_VERSION} — Write less. Render more.
 
 Usage:
   nextmd check <file.mdx2> [--strict]  Validate; prints diagnostics (exit 1 on errors). --strict: every warning is an error
+  nextmd fmt <file.mdx2> [--write|--check]  Canonical formatting (stdout by default; --check exits 1 if the file would change)
   nextmd ast <file.mdx2>         Print the typed AST as JSON
   nextmd tree <file.mdx2>        Print the resolved render tree as JSON
   nextmd svg <file.mdx2> [n]     Export the n-th @canvas (default 1) as SVG
@@ -38,7 +39,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   const oi = argv.indexOf('-o');
   const output = oi >= 0 ? argv[oi + 1] : undefined;
   const strict = argv.includes('--strict');
-  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && (i !== oi && i !== oi + 1 || oi < 0));
+  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && a !== '--write' && a !== '--check' && (i !== oi && i !== oi + 1 || oi < 0));
   if (cmd === 'bundle' && file) {
     const r = bundleProject(readDir(file));
     r.problems.forEach((p) => out(`warning: ${p}`));
@@ -50,6 +51,14 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
     const dir = output ?? 'unpacked';
     for (const [path, text] of Object.entries(files)) { const full = join(dir, path); mkdirSync(dirname(full), { recursive: true }); writeFileSync(full, text); out(`wrote ${full}`); }
     return 0;
+  }
+  if (cmd === 'fmt' && file) {
+    const src = readFileSync(file, 'utf8');
+    const r = formatSource(src);
+    if (!r.ok) { r.diagnostics.filter((d) => d.severity === 'error').forEach((d) => out(fmt(file, d))); out('✖ not formatted: fix the syntax errors first'); return 1; }
+    if (argv.includes('--check')) { out(r.text === src ? '✔ formatted' : `✖ ${file} is not formatted`); return r.text === src ? 0 : 1; }
+    if (argv.includes('--write')) { if (r.text !== src) writeFileSync(file, r.text); out(r.text === src ? 'unchanged' : `formatted ${file}`); return 0; }
+    out(r.text.replace(/\n$/, '')); return 0;
   }
   if (!cmd || cmd === '--help' || cmd === '-h') { out(HELP); return 0; }
   if (!file) { out(HELP); return 2; }

@@ -39,5 +39,5 @@ Rendered inside the sandbox. Name = approximate accessible-name computation (ari
 | examples/style/11-modo-unstyled.mdx2 | 2 | 0 | 3 | 0 | 3 | 0 | — | 0 |
 | examples/style/12-estados-reativos.mdx2 | 2 | 0 | 2 | 0 | 3 | 0 | — | 0 |
 | examples/style/13-canvas-interativo.mdx2 | 3 | 0 | 2 | 0 | 3 | 0 | — | 0 |
-| examples/style/14-alto-contraste-e-execucao-isolada.mdx2 | 2 | 0 | 4 | 0 | 2 | 0 | — | 0 |
+| examples/style/14-alto-contraste-e-execucao-isolada.mdx2 | 2 | 0 | 4 | 0 | 3 | 0 | — | 0 |
 | examples/style/usa-tema-externo.mdx2 | 2 | 0 | 6 | 0 | 3 | 0 | — | 0 |

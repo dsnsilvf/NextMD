@@ -1,0 +1,512 @@
+[
+ {
+  "name": "benchmark B01",
+  "old": {
+   "o200k": 241,
+   "cl100k": 242,
+   "bytes": 631,
+   "lines": 12
+  },
+  "neu": {
+   "o200k": 255,
+   "cl100k": 256,
+   "bytes": 667,
+   "lines": 17
+  }
+ },
+ {
+  "name": "benchmark B02",
+  "old": {
+   "o200k": 346,
+   "cl100k": 349,
+   "bytes": 1055,
+   "lines": 21
+  },
+  "neu": {
+   "o200k": 360,
+   "cl100k": 363,
+   "bytes": 1091,
+   "lines": 26
+  }
+ },
+ {
+  "name": "benchmark B03",
+  "old": {
+   "o200k": 670,
+   "cl100k": 671,
+   "bytes": 1961,
+   "lines": 63
+  },
+  "neu": {
+   "o200k": 720,
+   "cl100k": 721,
+   "bytes": 2109,
+   "lines": 81
+  }
+ },
+ {
+  "name": "benchmark B07",
+  "old": {
+   "o200k": 362,
+   "cl100k": 363,
+   "bytes": 1326,
+   "lines": 30
+  },
+  "neu": {
+   "o200k": 380,
+   "cl100k": 381,
+   "bytes": 1374,
+   "lines": 37
+  }
+ },
+ {
+  "name": "benchmark B08",
+  "old": {
+   "o200k": 313,
+   "cl100k": 312,
+   "bytes": 689,
+   "lines": 12
+  },
+  "neu": {
+   "o200k": 318,
+   "cl100k": 317,
+   "bytes": 699,
+   "lines": 14
+  }
+ },
+ {
+  "name": "benchmark B09",
+  "old": {
+   "o200k": 424,
+   "cl100k": 420,
+   "bytes": 1161,
+   "lines": 54
+  },
+  "neu": {
+   "o200k": 457,
+   "cl100k": 453,
+   "bytes": 1241,
+   "lines": 67
+  }
+ },
+ {
+  "name": "example button-states.mdx2",
+  "old": {
+   "o200k": 312,
+   "cl100k": 327,
+   "bytes": 1053,
+   "lines": 26
+  },
+  "neu": {
+   "o200k": 320,
+   "cl100k": 335,
+   "bytes": 1071,
+   "lines": 30
+  }
+ },
+ {
+  "name": "example calculator.mdx2",
+  "old": {
+   "o200k": 251,
+   "cl100k": 255,
+   "bytes": 840,
+   "lines": 28
+  },
+  "neu": {
+   "o200k": 264,
+   "cl100k": 268,
+   "bytes": 876,
+   "lines": 33
+  }
+ },
+ {
+  "name": "example carousel.mdx2",
+  "old": {
+   "o200k": 233,
+   "cl100k": 239,
+   "bytes": 676,
+   "lines": 26
+  },
+  "neu": {
+   "o200k": 250,
+   "cl100k": 256,
+   "bytes": 720,
+   "lines": 33
+  }
+ },
+ {
+  "name": "example collections.mdx2",
+  "old": {
+   "o200k": 368,
+   "cl100k": 374,
+   "bytes": 1105,
+   "lines": 32
+  },
+  "neu": {
+   "o200k": 374,
+   "cl100k": 380,
+   "bytes": 1123,
+   "lines": 36
+  }
+ },
+ {
+  "name": "example components.mdx2",
+  "old": {
+   "o200k": 176,
+   "cl100k": 179,
+   "bytes": 517,
+   "lines": 24
+  },
+  "neu": {
+   "o200k": 191,
+   "cl100k": 194,
+   "bytes": 557,
+   "lines": 31
+  }
+ },
+ {
+  "name": "example controlled-modals.mdx2",
+  "old": {
+   "o200k": 228,
+   "cl100k": 234,
+   "bytes": 726,
+   "lines": 36
+  },
+  "neu": {
+   "o200k": 251,
+   "cl100k": 257,
+   "bytes": 780,
+   "lines": 47
+  }
+ },
+ {
+  "name": "example custom-params.mdx2",
+  "old": {
+   "o200k": 245,
+   "cl100k": 245,
+   "bytes": 824,
+   "lines": 30
+  },
+  "neu": {
+   "o200k": 261,
+   "cl100k": 261,
+   "bytes": 864,
+   "lines": 38
+  }
+ },
+ {
+  "name": "example dashboard.mdx2",
+  "old": {
+   "o200k": 242,
+   "cl100k": 248,
+   "bytes": 604,
+   "lines": 36
+  },
+  "neu": {
+   "o200k": 262,
+   "cl100k": 268,
+   "bytes": 654,
+   "lines": 45
+  }
+ },
+ {
+  "name": "example diagram.mdx2",
+  "old": {
+   "o200k": 407,
+   "cl100k": 411,
+   "bytes": 1056,
+   "lines": 27
+  },
+  "neu": {
+   "o200k": 410,
+   "cl100k": 414,
+   "bytes": 1064,
+   "lines": 29
+  }
+ },
+ {
+  "name": "example external-states.mdx2",
+  "old": {
+   "o200k": 345,
+   "cl100k": 362,
+   "bytes": 1185,
+   "lines": 21
+  },
+  "neu": {
+   "o200k": 350,
+   "cl100k": 367,
+   "bytes": 1197,
+   "lines": 24
+  }
+ },
+ {
+  "name": "example form-events.mdx2",
+  "old": {
+   "o200k": 156,
+   "cl100k": 164,
+   "bytes": 574,
+   "lines": 20
+  },
+  "neu": {
+   "o200k": 170,
+   "cl100k": 178,
+   "bytes": 608,
+   "lines": 26
+  }
+ },
+ {
+  "name": "example forms-advanced.mdx2",
+  "old": {
+   "o200k": 322,
+   "cl100k": 327,
+   "bytes": 1114,
+   "lines": 27
+  },
+  "neu": {
+   "o200k": 328,
+   "cl100k": 333,
+   "bytes": 1126,
+   "lines": 30
+  }
+ },
+ {
+  "name": "example markdown-mix.mdx2",
+  "old": {
+   "o200k": 202,
+   "cl100k": 217,
+   "bytes": 689,
+   "lines": 41
+  },
+  "neu": {
+   "o200k": 220,
+   "cl100k": 235,
+   "bytes": 739,
+   "lines": 49
+  }
+ },
+ {
+  "name": "example modules.mdx2",
+  "old": {
+   "o200k": 116,
+   "cl100k": 120,
+   "bytes": 360,
+   "lines": 24
+  },
+  "neu": {
+   "o200k": 130,
+   "cl100k": 134,
+   "bytes": 402,
+   "lines": 32
+  }
+ },
+ {
+  "name": "example multiselect.mdx2",
+  "old": {
+   "o200k": 323,
+   "cl100k": 333,
+   "bytes": 1067,
+   "lines": 28
+  },
+  "neu": {
+   "o200k": 344,
+   "cl100k": 354,
+   "bytes": 1119,
+   "lines": 36
+  }
+ },
+ {
+  "name": "example seg-01-calculadora-bloqueada.mdx2",
+  "old": {
+   "o200k": 403,
+   "cl100k": 410,
+   "bytes": 1235,
+   "lines": 27
+  },
+  "neu": {
+   "o200k": 411,
+   "cl100k": 418,
+   "bytes": 1257,
+   "lines": 31
+  }
+ },
+ {
+  "name": "example seg-02-formulario-eventos-externos.mdx2",
+  "old": {
+   "o200k": 169,
+   "cl100k": 180,
+   "bytes": 689,
+   "lines": 24
+  },
+  "neu": {
+   "o200k": 178,
+   "cl100k": 189,
+   "bytes": 709,
+   "lines": 29
+  }
+ },
+ {
+  "name": "example seg-03-dashboard-transicoes.mdx2",
+  "old": {
+   "o200k": 221,
+   "cl100k": 225,
+   "bytes": 633,
+   "lines": 23
+  },
+  "neu": {
+   "o200k": 230,
+   "cl100k": 234,
+   "bytes": 663,
+   "lines": 29
+  }
+ },
+ {
+  "name": "example seg-04-desenho-animado.mdx2",
+  "old": {
+   "o200k": 239,
+   "cl100k": 244,
+   "bytes": 665,
+   "lines": 22
+  },
+  "neu": {
+   "o200k": 257,
+   "cl100k": 262,
+   "bytes": 709,
+   "lines": 30
+  }
+ },
+ {
+  "name": "example seg-05-simulador-movimento.mdx2",
+  "old": {
+   "o200k": 227,
+   "cl100k": 232,
+   "bytes": 644,
+   "lines": 22
+  },
+  "neu": {
+   "o200k": 234,
+   "cl100k": 239,
+   "bytes": 662,
+   "lines": 26
+  }
+ },
+ {
+  "name": "example seg-06-jogo-da-velha.mdx2",
+  "old": {
+   "o200k": 464,
+   "cl100k": 465,
+   "bytes": 1187,
+   "lines": 29
+  },
+  "neu": {
+   "o200k": 473,
+   "cl100k": 474,
+   "bytes": 1209,
+   "lines": 33
+  }
+ },
+ {
+  "name": "example seg-07-carrossel-eventos.mdx2",
+  "old": {
+   "o200k": 352,
+   "cl100k": 358,
+   "bytes": 956,
+   "lines": 29
+  },
+  "neu": {
+   "o200k": 374,
+   "cl100k": 380,
+   "bytes": 1016,
+   "lines": 39
+  }
+ },
+ {
+  "name": "example seg-08-permissoes-revogadas.mdx2",
+  "old": {
+   "o200k": 210,
+   "cl100k": 221,
+   "bytes": 712,
+   "lines": 25
+  },
+  "neu": {
+   "o200k": 213,
+   "cl100k": 224,
+   "bytes": 720,
+   "lines": 27
+  }
+ },
+ {
+  "name": "example seg-09-patch-capacidade-extra.mdx2",
+  "old": {
+   "o200k": 119,
+   "cl100k": 128,
+   "bytes": 454,
+   "lines": 13
+  },
+  "neu": {
+   "o200k": 122,
+   "cl100k": 131,
+   "bytes": 462,
+   "lines": 15
+  }
+ },
+ {
+  "name": "example service-orders.mdx2",
+  "old": {
+   "o200k": 1706,
+   "cl100k": 1741,
+   "bytes": 5757,
+   "lines": 111
+  },
+  "neu": {
+   "o200k": 1756,
+   "cl100k": 1792,
+   "bytes": 5893,
+   "lines": 135
+  }
+ },
+ {
+  "name": "example simulator.mdx2",
+  "old": {
+   "o200k": 293,
+   "cl100k": 296,
+   "bytes": 762,
+   "lines": 23
+  },
+  "neu": {
+   "o200k": 299,
+   "cl100k": 302,
+   "bytes": 776,
+   "lines": 26
+  }
+ },
+ {
+  "name": "example themed.mdx2",
+  "old": {
+   "o200k": 270,
+   "cl100k": 276,
+   "bytes": 816,
+   "lines": 36
+  },
+  "neu": {
+   "o200k": 284,
+   "cl100k": 290,
+   "bytes": 856,
+   "lines": 43
+  }
+ },
+ {
+  "name": "example todo.mdx2",
+  "old": {
+   "o200k": 140,
+   "cl100k": 148,
+   "bytes": 488,
+   "lines": 21
+  },
+  "neu": {
+   "o200k": 147,
+   "cl100k": 155,
+   "bytes": 514,
+   "lines": 26
+  }
+ }
+]

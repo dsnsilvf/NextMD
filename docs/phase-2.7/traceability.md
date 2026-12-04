@@ -1,0 +1,56 @@
+# Phase 2.7 — traceability matrix (honest status)
+
+Branch `phase-2.7-design-language`, baseline `fd261cc` (benchmark) on top of `1e0d649` (Phase 2.6 closed). Status vocabulary: **Done** (implemented, tests pass), **Partial** (some of the section, listed), **Not started**.
+Nothing marked Not started should be read as done anywhere in the docs.
+
+## Requirements
+
+| § | Requirement | Status | Evidence / what is missing |
+|---|---|---|---|
+| 3 | Audit, branch, baseline, matrix | Done | this file; branch created; historical benchmark results untouched |
+| 4 | Explicit `{ }` blocks, no indentation structure, one parser | **Done** | `packages/parser/src/parser.ts`; legacy parser removed from the product; `tests/syntax-blocks.test.ts` |
+| 4.1 | Leaf components without blocks; formal rule when a block is required | Done (syntax) / Partial (schema) | `docs/language/grammar.md` §2; the schema-level `body` kind already drives the `unexpected-body` warning; no new per-component "block required" flag |
+| 4.2 | Structural directives share the syntax (`@if/@else/@for/@component/@slot/@theme/@style…`) | Done | all use the same block rule |
+| 4.3 | Markdown compatibility, fences, braces in strings/URLs, escapes, incomplete blocks, formal grammar | Done | grammar §3–§5, hand-written scanner, tests + fuzz |
+| 4.4 | Compact one-line blocks | Done | `@row { @glyph("x") @caption("y") }`; components only |
+| 5 | Identifier/string ambiguity | Partial | ADR-2.7-02 + `tests/syntax-identifiers.test.tsx` (enum props). `string`/`color`/`url` shadowing diagnostic **not** implemented |
+| 6 | Parser/AST/printer/formatter/diagnostics/highlighting/limits/round-trip/fuzz | Done (syntax scope) | `formatSource`, `nextmd fmt`, `tests/fuzz/blocks.fuzz.test.ts`; playground highlighter patched for `{ }` (not visually re-verified in the browser). **Editor error recovery beyond the existing diagnostics: not started** |
+| 7 | Unified box model (size + appearance on one box; 40×40 circle) | **Not started** | benchmark limitation L-box |
+| 8 | Design primitives (`@box @text @link @image @stack…`, consolidation audit) | **Not started** | |
+| 9 | Universal visual properties (dimensions, spacing sides, gradients, per-corner radius, typography, positioning, transforms, filters…) | **Not started** | existing universal props unchanged |
+| 10 | Surface background; `@shell` regions (header not a 3rd column) | **Not started** | benchmark L-bg, L-shell |
+| 11 | Container-based responsiveness (breakpoints, `md.cols`) | **Not started** | only `surface.width` expressions exist |
+| 12 | Rich composition (buttons/links/badges/nav items with children) | **Not started** | |
+| 13 | Rich semantic tables | **Not started** | |
+| 14 | `@link` with policy | **Not started** | |
+| 15 | Chart customization | **Not started** | |
+| 16 | Theme consistency (inline vs external `ghost` variant, L8) | **Not started** — minimal repro still required first | |
+| 17 | Default design system + five demonstration themes | **Not started** | |
+| 18 | Advanced component authoring | Not started (existing slots/params preserved and still passing) | |
+| 19 | Preserve reactivity | Done | all 697 pre-existing unit tests + 89 Chromium browser tests pass after migration; reactive behaviour unchanged |
+| 20 | Security invariants | Preserved for what changed | isolation/CSP/broker/limits untouched; parser limits kept and tested. New visual properties: n/a (none added) |
+| 21 | Developer experience (formatter, diagnostics, autocomplete, "did you mean") | Partial | formatter + precise block diagnostics done; typo suggestions, introspection UI, computed-style inspector **not started** |
+| 22 | Token impact measured | Done | `docs/phase-2.7/token-impact.md` (+4.5 % o200k on 34 documents) |
+| 23 | Playground redesign | Not started (the existing playground loads the migrated examples) | |
+| 24 | Dogfooding site rebuilt | Not started (the existing prototype was migrated to the new syntax, still passes its build) | |
+| 25 | Second benchmark round, B04–B10, nextmd-2.6 vs 2.7 | Not started | only the syntax token comparison exists |
+| 26 | Benchmark limitations as regression tests | Partial | ambiguity (enum) done; the others not started |
+| 27 | AI package | Partial | `docs/ai/llms.txt` regenerated, 7/7 examples validated by the real runtime (4 166 tokens); independent package ZIP **not rebuilt** |
+| 28 | Testing (Firefox/WebKit, etc.) | Partial | 727 unit tests pass; Firefox 88 pass/1 skipped and WebKit 88 pass/1 skipped (suite guard satisfied); Chromium 88/89: the test `a11y-protocol › modal: opens… Escape closes it` is **intermittent on this machine** — it fails identically on the untouched baseline `fd261cc` (2 failures in the full file, 6/6 when run alone), so it is not caused by the syntax change; root cause not investigated, recorded as an open environmental issue |
+| 29 | Performance / budgets | Partial | no budget changed; incremental parser re-parses only the open top-level item (no nested memo): a single very large top-level block costs O(size) per chunk — **to be measured** against Phase 2.6 numbers |
+| 30 | Documentation | Partial | spec §1–§2, grammar, philosophy, ADR-2.7-01/02, token impact; `docs/styling.md` and security docs still describe unchanged behaviour |
+| 33 | Final report | Not started | |
+
+## Benchmark limitations (from `docs/relatorio-expressividade.md`)
+
+| id | Limitation | Status |
+|---|---|---|
+| L-box | size on wrapper, appearance on inner element | Not started |
+| L-bg | `background` token does not paint the surface | Not started |
+| L-shell | `@shell` header becomes a third column | Not started |
+| L-table | table cells text only | Not started |
+| L-link | no link component | Not started |
+| L7 | B02 primary button paler than reference | Not started (needs minimal repro) |
+| L8 | `@variant(button.ghost)` works in `.nmdtheme` but not inline `@theme` | Not started (needs minimal repro) |
+| L12 | disabled navitem not visually disabled | Not started |
+| ambiguity | `type=email` with `@state email` (independent experiment) | **Fixed** with regression test and a negative/positive control |

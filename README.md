@@ -18,7 +18,7 @@
 | Package | Role | Depends on DOM/React? |
 |---|---|---|
 | `@nextmd/core` | AST, diagnostics, component registry/schemas, security helpers | no |
-| `@nextmd/parser` | line/indent parser, expression lexer + Pratt parser, streaming mode | no |
+| `@nextmd/parser` | explicit-block (`{ }`) parser, expression lexer + Pratt parser, formatter, streaming mode | no |
 | `@nextmd/runtime` | semantic validation, reactive store, safe interpreter, resolver | no |
 | `@nextmd/components` | native component specs (schema, defaults, docs, examples) | no |
 | `@nextmd/canvas` | vector scene engine (layout, connectors, gradients, SVG) | no |

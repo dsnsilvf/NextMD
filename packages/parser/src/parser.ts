@@ -28,10 +28,13 @@ export interface ParseOptions {
   limits?: Partial<ParseLimits>;
   /** Added to every reported line number (used by the incremental parser). */
   lineOffset?: number;
+  /** Collect `//` comments (offsets) so the formatter can keep them. */
+  comments?: boolean;
 }
 /** Extent of a top-level node in the parsed text (offsets), used by the incremental parser and the bundler. */
 export interface TopLevelExtent { start: number; end: number }
-export interface ParseResult { /** Source extent of every parsed node (offsets in the parsed text). */ extents?: WeakMap<object, TopLevelExtent>; document: Document; diagnostics: Diagnostic[]; tops: TopLevelExtent[]; /** Offset of the first directive whose header failed to parse (what follows may be an artifact of truncated input). */ failedAt?: number }
+export interface CommentExtent { start: number; end: number }
+export interface ParseResult { comments?: CommentExtent[]; /** Source extent of every parsed node (offsets in the parsed text). */ extents?: WeakMap<object, TopLevelExtent>; document: Document; diagnostics: Diagnostic[]; tops: TopLevelExtent[]; /** Offset of the first directive whose header failed to parse (what follows may be an artifact of truncated input). */ failedAt?: number }
 
 export function fenceOpen(t: string): string | null {
   const c = t[0];
@@ -58,11 +61,13 @@ class Parser {
   tops: TopLevelExtent[] = [];
   failedAt: number | undefined;
   ext = new WeakMap<object, TopLevelExtent>();
+  comments: CommentExtent[] | undefined;
   private off: number;
 
   constructor(private text: string, private opts: ParseOptions) {
     this.lim = { ...DEFAULT_PARSE_LIMITS, ...opts.limits };
     this.off = opts.lineOffset ?? 0;
+    if (opts.comments) this.comments = [];
     for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) this.lineStarts.push(i + 1);
     let last = 0;
     for (let k = this.lineStarts.length - 1; k >= 0; k--) {
@@ -134,7 +139,7 @@ class Parser {
         this.diag('error', 'unmatched-brace', 'Unmatched "}"', this.sp(q, q + 1), 'There is no open block to close here. To write a literal brace at the start of a line, escape it: \\}');
         this.p = q + 1; continue;
       }
-      if (c === '/' && text[q + 1] === '/') { this.p = this.eol(q); continue; }
+      if (c === '/' && text[q + 1] === '/') { const ce = this.eol(q); this.comments?.push({ start: q, end: this.lineEnd(q, ce) }); this.p = ce; continue; }
       const e = this.eol(q);
       if (e - ls > this.lim.maxLineLength) {
         this.diag('error', 'line-too-long', `Line exceeds ${this.lim.maxLineLength} characters`, this.sp(ls, ls + 1));
@@ -152,7 +157,7 @@ class Parser {
           const prev = nodes.at(-1);
           if (prev?.type !== 'If' || prev.branches.at(-1)!.test === null) {
             this.diag('error', 'orphan-else', '@else without a matching @if', node.span, 'An @else must directly follow the closing brace of an @if (or @else if): } @else { … }');
-          } else { prev.branches.push({ test: node.test, children: node.children, span: node.span }); if (track?.length) track[track.length - 1]!.end = this.p; }
+          } else { const br = { test: node.test, children: node.children, span: node.span }; prev.branches.push(br); this.ext.set(br, { start, end: this.p }); const pe = this.ext.get(prev); if (pe) pe.end = this.p; if (track?.length) track[track.length - 1]!.end = this.p; }
           continue;
         }
         this.nodeCount++;
@@ -288,7 +293,9 @@ class Parser {
         const e = ep.parse();
         const span = this.sp(start, headerEnd());
         const at = this.expectBlock(lx, '@if');
-        return { type: 'If', branches: [{ test: e, children: open(at, 'if'), span }], span } satisfies IfNode;
+        const br = { test: e, children: open(at, 'if'), span };
+        this.ext.set(br, { start, end: this.p });
+        return { type: 'If', branches: [br], span } satisfies IfNode;
       }
       case 'else': {
         let test: Expr | null = null;
@@ -428,5 +435,5 @@ export function parse(source: string, options: ParseOptions = {}): ParseResult {
   }
   const p = new Parser(source, options);
   const document = p.parseDocument();
-  return { document, diagnostics: p.diags, tops: p.tops, failedAt: p.failedAt, extents: p.ext };
+  return { document, diagnostics: p.diags, tops: p.tops, failedAt: p.failedAt, extents: p.ext, comments: p.comments };
 }

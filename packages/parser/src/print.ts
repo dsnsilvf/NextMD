@@ -58,25 +58,45 @@ export function printExpr(e: Expr): string {
 const args = (a: Arg[]) => a.map((x) => (x.name ? `${x.name}=${printExpr(x.value)}` : printExpr(x.value)));
 const param = (p: Param) => `${p.name}${p.type ? `: ${p.type}` : ''}${p.default ? ` = ${printExpr(p.default)}` : ''}`;
 
-function printNodes(nodes: Node[], ind: string, out: string[]): void {
+/** Source information that lets the formatter keep comments and single blank lines (absent for plain AST printing). */
+export interface FormatContext { text: string; ext: WeakMap<object, { start: number; end: number }>; comments: { start: number; end: number }[]; next: number }
+
+function printNodes(nodes: Node[], ind: string, out: string[], cx?: FormatContext, upTo?: number): void {
   const pad = (s: string) => (s === '' ? '' : ind + s);
+  let prevEnd = -1;
+  /** Emits the comments that sit before `limit` (offset), keeping one blank line where the source had one. */
+  const comments = (limit: number) => {
+    while (cx && cx.next < cx.comments.length && cx.comments[cx.next]!.start < limit) {
+      const c = cx.comments[cx.next++]!;
+      if (prevEnd >= 0 && /\n[ \t\r]*\n/.test(cx.text.slice(prevEnd, c.start))) out.push('');
+      out.push(pad(cx.text.slice(c.start, c.end).trimEnd())); prevEnd = c.end;
+    }
+  };
   for (const n of nodes) {
+    const e = cx?.ext.get(n);
+    if (cx && e) {
+      comments(e.start);
+      if (prevEnd >= 0 && /\n[ \t\r]*\n/.test(cx.text.slice(prevEnd, e.start))) out.push('');
+      prevEnd = e.end;
+    }
     switch (n.type) {
       case 'Markdown': for (const l of n.raw.split('\n')) out.push(pad(l)); break;
       case 'State': out.push(pad(`@state ${n.name} = ${printExpr(n.init)}`)); break;
       case 'Computed': out.push(pad(`@computed ${n.name} = ${printExpr(n.expr)}`)); break;
-      case 'Component': out.push(pad(`@component ${n.name}${n.params.length ? `(${n.params.map(param).join(', ')})` : ''} {`)); printNodes(n.children, ind + '  ', out); out.push(pad('}')); break;
+      case 'Component': out.push(pad(`@component ${n.name}${n.params.length ? `(${n.params.map(param).join(', ')})` : ''} {`)); printNodes(n.children, ind + '  ', out, cx, e?.end); out.push(pad('}')); break;
       case 'If': {
         n.branches.forEach((b, i) => {
           const head = i === 0 ? `@if ${printExpr(b.test!)} {` : b.test ? `} @else if ${printExpr(b.test)} {` : '} @else {';
-          out.push(pad(head)); printNodes(b.children, ind + '  ', out);
+          const be = cx?.ext.get(b);
+          if (i > 0) { /* comments before `} @else` belong to the previous body */ }
+          out.push(pad(head)); printNodes(b.children, ind + '  ', out, cx, be?.end);
         });
         out.push(pad('}'));
         break;
       }
       case 'For':
         out.push(pad(`@for ${n.index ? `${n.index}, ` : ''}${n.item} in ${printExpr(n.iterable)}${n.key ? ` key=${printExpr(n.key)}` : ''} {`));
-        printNodes(n.children, ind + '  ', out); out.push(pad('}')); break;
+        printNodes(n.children, ind + '  ', out, cx, e?.end); out.push(pad('}')); break;
       case 'Element': {
         const a = args(n.args), block = n.children.length > 0;
         // a component without arguments and without a body keeps its parentheses (`@spacer()`); with a body they are dropped (`@card {`)
@@ -84,16 +104,19 @@ function printNodes(nodes: Node[], ind: string, out: string[]): void {
         if (one.length > 160 && a.length > 1 && a.length <= 38) {
           out.push(pad(`@${n.name}(`)); a.forEach((x, i) => out.push(`${ind}  ${x}${i < a.length - 1 ? ',' : ''}`)); out.push(pad(block ? ') {' : ')'));
         } else out.push(pad(block ? `${one} {` : one));
-        if (block) { printNodes(n.children, ind + '  ', out); out.push(pad('}')); }
+        if (block) { printNodes(n.children, ind + '  ', out, cx, e?.end); out.push(pad('}')); }
         break;
       }
     }
   }
+  // comments that trail the last item of a block (before its closing brace) or of the document
+  if (cx) comments(upTo === undefined ? Infinity : upTo - 1);
 }
 
-export function printDocument(doc: Document): string {
+export function printDocument(doc: Document, cx?: FormatContext): string {
   const out: string[] = [];
   if (doc.version !== SPEC_VERSION) out.push(`@nextmd ${doc.version}`);
-  printNodes(doc.children, '', out);
+  printNodes(doc.children, '', out, cx);
+  while (out.length && out.at(-1) === '') out.pop();
   return out.join('\n') + '\n';
 }

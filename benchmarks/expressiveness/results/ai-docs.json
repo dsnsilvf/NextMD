@@ -1,16 +1,16 @@
 {
  "tokens": {
-  "full": 4078,
-  "catalogOnly": 2895,
-  "guideOnly": 1163,
+  "full": 4166,
+  "catalogOnly": 2905,
+  "guideOnly": 1241,
   "modules": {
-   "canvas-geometry.txt": 302,
-   "components-slots.txt": 133,
-   "forms.txt": 157,
-   "state-events.txt": 176
+   "canvas-geometry.txt": 304,
+   "components-slots.txt": 145,
+   "forms.txt": 159,
+   "state-events.txt": 177
   },
-  "fullSpecSpecMd": 6732,
-  "fullComponentsMd": 34827
+  "fullSpecSpecMd": 6958,
+  "fullComponentsMd": 35007
  },
  "examples": [
   {
@@ -18,49 +18,49 @@
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 57
+   "tokens": 59
   },
   {
    "file": "llms.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 63
+   "tokens": 65
   },
   {
    "file": "llms.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 120
+   "tokens": 133
   },
   {
    "file": "modules/canvas-geometry.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 112
+   "tokens": 114
   },
   {
    "file": "modules/components-slots.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 46
+   "tokens": 58
   },
   {
    "file": "modules/forms.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 75
+   "tokens": 77
   },
   {
    "file": "modules/state-events.txt",
    "ok": true,
    "diagnostics": [],
    "err": "",
-   "tokens": 37
+   "tokens": 38
   }
  ],
  "allExamplesValid": true

@@ -788,7 +788,10 @@ export class Resolver {
         return b;
       } catch (e) { this.warn(e, span); return undefined; }
     }
-    const raw = p.type === 'string' || p.type === 'color' || p.type === 'enum' || p.type === 'url' ? this.bare(x, scope) : this.safeEval(x, scope);
+    // Literal-vs-reference rule (ADR-2.7-02): in an `enum` prop a bare identifier that is one of the declared values is ALWAYS that literal, even when a
+    // state variable has the same name (`type=email` with `@state email`). Any other identifier is read as a reference to state.
+    const literalEnum = p.type === 'enum' && x.type === 'Identifier' && p.values?.includes(x.name);
+    const raw = literalEnum ? (x as { name: string }).name : p.type === 'string' || p.type === 'color' || p.type === 'enum' || p.type === 'url' ? this.bare(x, scope) : this.safeEval(x, scope);
     const bad = (msg: string) => { this.diags.push({ severity: 'warning', code: 'bad-prop', message: `@${comp}: ${msg}`, span, phase: 'runtime' }); return p.default; };
     if (raw === null || raw === undefined) return p.default;
     switch (p.type) {

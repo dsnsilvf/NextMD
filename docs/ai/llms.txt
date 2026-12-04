@@ -1,6 +1,6 @@
 # NextMD — compact reference for AI authors (generated; see docs/ai/README.md)
 
-NextMD 0.1 (profile: full). Output a .mdx2 document: Markdown + @components. Indentation = children; no closing tags.
+NextMD 0.1 (profile: full). Output a .mdx2 document: Markdown + @components. Children go inside { … } blocks (indentation is cosmetic); leaf components take no block.
 Args: positional in listed order or name=value; bare words are strings (color=blue). {{expr}} interpolates; // comment.
 Language: @state x = v · @computed y = expr · @if cond / @else · @for i, x in list · @component Name(a, v: binding, act: action, n: number = 1) + @slot (binding = writable ref to caller state, action = run later) · @for x in list key=x.id · @module m / @use m.Name / @render m / @main · @theme (primary, radius, density, font, mode…; also `@theme dark`)
 Interaction: bind=stateVar on inputs; click=n++ / n = expr; click=emit("name", {data}, "intoVar", {policy: drop|replace|parallel|queue, timeout: ms}) or child @emit(...) sends an event to the host; the target holds {status: idle|pending|success|error} (idle(), busy(x)).
@@ -27,7 +27,7 @@ Logic: @emit(name, payload?, into=)
 Style: @style(name, extends=)  @variant(name, extends=)  @useTheme(name)  @scope(theme=)  @hover()  @focus()  @focusVisible()  @active()  @selected()  @checked()  @expanded()  @pressed()  @invalid()  @dragging()  @loading()  @readonly()  @disabled()  @locked()
 
 ## Authoring guide (verified against the real runtime)
-Document = Markdown + directives. `@name(args)` then indented children (2 spaces). Strings/colors in args: quote hex ("#4f46e5"); bare words only for names (color=green).
+Document = Markdown + directives. `@name(args)` then an explicit block `{ … }` for children (indentation is cosmetic; leaf components take no block: `@badge("x")`; `@if`/`@for`/`@component` always need one). A Markdown line that starts with `}` or `@` must be escaped (`\\}`, `\\@`). Strings/colors in args: quote hex ("#4f46e5"); bare words only for names (color=green).
 Text: put prose as Markdown lines inside containers, or use @heading("text", level=1) / @caption("text"). Spacing props `pad gap m*` use the 4px scale (pad=6 → 24px); sizes `w h maxw minw minh fs rounded` are px; `w="full"`, "50%" also valid.
 Universal style props (all visual components): w h minw maxw minh maxh m mt mr mb ml pad pt pr pb pl gap bg fg border bw rounded shadow(sm|md|lg|[x,y,blur,color]) opacity font fs weight lh ls ta decor flex items justify wrap tracks grow place order colspan z visible tooltip style variant scale rotate dx dy transition animate. There is NO mx/my/auto margin: center a child with `place=center` (+ `maxw=`), or `items=center` on a parent column.
 Size props (w, h, maxw, minh…) size the component's OUTER wrapper; appearance props (bg, border, rounded) paint the inner element, so a box that must be exactly W×H with a background needs content that fills it (or draw it with @canvas).
@@ -39,7 +39,7 @@ Icons: `@glyph("chart", 20, color="#4f46e5")` in flow; inside @canvas `@icon(x, 
 Forms: `@input("Label", bind=var, error=cond ? "msg" : "")`, `@checkbox("Label", bind=flag)`, `@switch`, `@select("Label", bind=v, options=["a","b"])`, `@button("Text", block=true, disabled=cond, click=n++)`. There is no link component: a link-like action is a @button.
 State: `@state n = 0` (top level) then `{{ n }}` or expressions; two-way `bind=`; actions `click=n++`.
 Theming: `@theme(name)` tokens (primary background surface text muted border radius font…) + nested `@style(name)` (bg fg border rounded shadow pad + states @hover @focus @disabled…) and `@variant(button.danger)`; activate with `@useTheme("name")`; use `style=name` on components.
-Common mistakes: unknown prop → warning (e.g. mx, bgcolor); @icon args are x, y, name, size (not name first); @input/@checkbox need `bind` to be editable; `@else` must follow its `@if` at the same indent; no raw HTML/CSS/JS; every hex color quoted.
+Common mistakes: unknown prop → warning (e.g. mx, bgcolor); @icon args are x, y, name, size (not name first); @input/@checkbox need `bind` to be editable; `@else` goes on the closing brace: `} @else {`; no raw HTML/CSS/JS; every hex color quoted.
 
 ## Examples (each one is parsed, compiled and rendered by the real runtime in CI of this repo)
 ```mdx2

@@ -7,35 +7,40 @@ Markdown and is handed to a CommonMark renderer unchanged (after `{{ }}` interpo
 
 ## 1. Lexical structure
 
-* **Directive line**: first non-blank character is `@` immediately followed by a letter or `_`. To start a prose line with a literal `@`, write `\@` (CommonMark renders it as `@`), or use a code fence.
-* **Comment line**: first non-blank characters are `//`. Ignored (also not rendered).
-* **Indentation** defines hierarchy. Any consistent increase opens a child block (2 spaces recommended). A tab counts as 2 columns.
-  Blank lines never end a block. There are no closing tags.
-* **Code fences** (```` ``` ```` or `~~~`) are opaque: no directives, comments or interpolation inside.
+The complete, normative description of the structural grammar is `docs/language/grammar.md`; this section is its summary.
+
+* **Block**: hierarchy is expressed ONLY by explicit braces: `@name(args) { … }`. Indentation has no structural meaning (two spaces per level is the formatter's layout).
+* **Directive**: `@` immediately followed by a letter or `_`, at the start of a line or after a completed component on the same line (compact form, `@row { @glyph("x") @caption("y") }`). To start a prose line with a literal `@`, write `\@`.
+* **Closing brace**: a `}` that is the first non-blank character of a line, or follows a completed component on the same line, closes the innermost open block. To start a prose line with a literal `}`, write `\}`. Braces anywhere else in Markdown text are plain text.
+* **Comment**: `//` at the start of a line or after a component; ignored (also not rendered).
+* **Code fences** (```` ``` ```` or `~~~`) are opaque: no directives, braces, comments or interpolation inside.
 * **Interpolation**: `{{ expression }}` inside Markdown text. `\{{` yields a literal `{{`.
+* Braces inside strings and inside expressions (object literals) are consumed by the expression lexer and are never structural.
+* Leaf components take no block (`@badge("Paid")`); `@if`, `@for` and `@component` require one; other components accept one when their schema has a node body.
 
 ## 2. Grammar (EBNF)
 
 ```
-document     = { pragma | block-item } ;
+document     = { pragma | item } ;
 pragma       = "@nextmd" version ;                   (* e.g. @nextmd 0.1 *)
-block-item   = directive-line [ INDENT block DEDENT ] | markdown-lines ;
-directive-line =
+item         = directive | markdown-lines | comment ;
+directive    = header [ block ] ;
+block        = "{" { item | directive-on-same-line } "}" ;
+header       =
       "@state" ident "=" expr
     | "@computed" ident "=" expr
-    | "@component" Ident [ "(" [ param { "," param } ] ")" ]
-    | "@if" expr | "@else" [ "if" expr ]
-    | "@for" ident [ "," ident ] "in" expr
+    | "@component" Ident [ "(" [ param { "," param } ] ")" ]          (* block required *)
+    | "@if" expr                                                       (* block required; continued by `} @else if expr {` / `} @else {` *)
+    | "@for" ident [ "," ident ] "in" expr [ "key" "=" expr ]          (* block required *)
     | "@slot"
-    | "@" name [ "(" [ arg { "," arg } ] ")" ] ;     (* native or user component *)
+    | "@" name [ "(" [ arg { "," arg } ] ")" ] ;                       (* native or user component *)
 name         = ident { "." ident } ;
-param        = ident [ "=" expr ] ;
+param        = ident [ ":" type ] [ "=" expr ] ;
 arg          = [ ident "=" ] expr ;                  (* positional or named *)
 ```
 
-Hierarchy rules: a directive owns every following line that is indented deeper than itself. Plain text lines never own children
-(deeper-indented plain text is part of the same Markdown block, so nested lists keep working). `@else` must directly follow
-an `@if`/`@else if` at the same indentation.
+Hierarchy rules: a directive owns exactly the items between its `{` and the matching `}`. Plain text lines never own children. `@else` must follow
+the closing brace of an `@if`/`@else if` (same line or the next directive). Compact blocks (items on the opening line) hold components only.
 
 ### Expressions
 
@@ -63,7 +68,7 @@ Strings use `'` or `"` with `\n \t \\ \uXXXX` escapes. There are no template lit
   conditional of those. Only `@state` roots are assignable; loop variables and parameters are read-only.
 * **Conditionals / loops**: `@if/@else`, `@for item in list` (lists, objects → values, numbers → `1..n`).
 * **Components**: `@component Name(a, b=1)` defines a lexically-scoped component (body only sees its parameters, state and built-ins).
-  `@slot` renders the caller's indented children.
+  `@slot` renders the caller's block children.
 * **Data bodies**: some components interpret their text body instead of child nodes: `pairs` (`label: v1, v2`), `rows` (`a | b | c`), `lines`.
 
 ## 4. Canvas

@@ -1,6 +1,6 @@
 # Architecture decisions
 
-**ADR-001 — Line/indent-based hand-written parser.** Hierarchy comes from indentation, directives from a leading `@`. The parser is a line
+**ADR-001 — Hand-written parser. (Hierarchy by indentation: SUPERSEDED by ADR-2.7-01; the rest stands.)** Hierarchy comes from indentation, directives from a leading `@`. The parser is a line
 scanner + a hand-written lexer/Pratt expression parser (no regex-driven grammar; the only regexes are character-class checks and the editor tooling).
 Gives exact line/column spans, error recovery per line, and a trivially streamable design.
 
@@ -159,3 +159,18 @@ primitives, then to a tiny virtual element tree that React renders (escaped by c
 * **ADR-2.6-16 Default colors meet WCAG AA.** The automated accessibility audit found the named palette and default theme tokens below 4.5:1 (blue 3.7, green 3.3, red 3.8, orange, yellow, indigo 4.47, muted on tinted surfaces 4.16). Palette names now map to the 600/700-level values (≥ 4.5:1 as text on white and under white text); `--nmd-accent/info/ok/warn/muted` darkened in the light theme; dark theme unchanged. Visual change, no capability removed; authors can still use any hex color. Examples with failing author colors were corrected.
 * **ADR-2.6-17 Browser verification environments.** Results on a machine with substituted system libraries (WebKit) are development evidence only. Supported-condition evidence comes from the official Playwright image (`scripts/browsers-docker.sh`) and the `browsers` GitHub workflow. See `docs/phase-2.6/browser-verification.md`.
 * **ADR-2.6-18 Memory evidence without per-iframe heap APIs.** Process-tree PSS (direct for the browser, indirect per document), Chromium CDP per-target JS heap and target counts, DOM counts, controls with the same churn shape and a noise floor; Firefox/WebKit retain memory of destroyed iframes lazily (partly reproduced by inert controls); boundedness there is **not** established. `docs/phase-2.6/memory.md`.
+
+**ADR-2.7-01 — Explicit blocks replace structural indentation (Phase 2.7).** Hierarchy is `{ … }` and nothing else. Why: (1) indentation made
+generation by language models fragile (one wrong space re-parents a subtree) and made documents impossible to paste, template or embed without re-indenting;
+(2) indentation was entangled with Markdown, where indentation is itself meaningful (nested lists, indented code); (3) streaming needed line-level look-ahead
+heuristics (continuation lines, fence ownership by indent). Alternatives rejected: keeping both syntaxes (two parsers, contradictory documentation — forbidden by the
+phase brief), closing tags (more tokens, HTML-like), `end` keywords (ambiguous with Markdown prose). Consequences: one parser, one printer; a `}` that starts a Markdown
+line must be escaped (`\}`); `@else` joins the closing brace (`} @else {`); `@if/@for/@component` require a block, leaf components forbid nothing but need none; compact one-line
+blocks reuse the same grammar and contain components only. Cost measured in tokens: see docs/phase-2.7/token-impact.md. Single-pass migration of the repository was verified AST-by-AST
+(old parser vs new parser on every `.mdx2` file and every embedded source), then the old parser was removed from the product.
+
+**ADR-2.7-02 — Literals and references (Phase 2.7).** The existence of a variable must never change the meaning of a literal. Decision: resolution is driven by the component schema.
+In an `enum` property a bare identifier that is one of the declared values is that literal, always (`@input("E", bind=email, type=email)` is `type: "email"` even when `@state email` exists);
+any other bare identifier in an enum property is a reference to state. In `string`/`color`/`url` properties the existing rule stays (a bare identifier that is not a variable is its own name;
+quote the value for an unconditional literal). Numbers, booleans, arrays, objects and expressions are unambiguous by syntax. No sigils were added to ordinary arguments: the regression found by the
+independent AI experiment is closed by the schema rule alone, with tests (tests/syntax-identifiers.test.tsx). Remaining ambiguity (a `string`-typed prop named like a variable) is documented in the grammar and flagged as a pending design item.

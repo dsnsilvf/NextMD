@@ -321,7 +321,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     }
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
     if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
-    if (spec.body === 'none' && n.children.length) add('warning', 'unexpected-body', `@${n.name} does not take an indented body`, n.span);
+    if (spec.body === 'none' && n.children.length) add('warning', 'unexpected-body', `@${n.name} does not take a block body`, n.span);
     if (!isMotionTimeline(n) && (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config')) {
       // Data bodies are text lines; @for / @if may generate them, components may not.
       const scan = (ns: Node[]): void => ns.forEach((c) => {
