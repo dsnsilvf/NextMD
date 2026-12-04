@@ -4,7 +4,8 @@ import { mergeStyling, type DesignSystemOption, type StylingConfig } from '@next
 import { intersectCapabilities, Surface, SURFACE_LIMITS, type SurfaceConfig } from './surface';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { Governor, Scheduler, analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type DocLimits, type EmitEvent, type GlobalLimits, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
-import { componentSchemas, type ComponentSchema } from './introspect';
+import { componentSchemas, inspectNode, type ComponentSchema, type StyleInspection } from './introspect';
+import { accessibilityReport, type A11yOptions, type A11yReport } from './a11y';
 import { describeCapabilities, type CatalogOptions } from './catalog';
 import { fingerprint, SecurityController, type RequestHandler, type SecurityConfig, type SecurityState, type SecurityViolation, type PermissionInfoView } from './security';
 import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sanitize';
@@ -13,6 +14,7 @@ export { describeCapabilities, sanitizeData };
 export * from './security';
 export * from './surface';
 export * from './introspect';
+export * from './a11y';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -384,6 +386,16 @@ export class Instance {
   }
   /** The effective visual policy and design system in force for this document. */
   getStyling(): Readonly<StylingConfig> { return this.stylingNow; }
+  /** Author-level inspection of one node (by `id=` or key): schema, accepted/unknown props, effective style and the origin layer of each declaration. */
+  inspectStyle(nodeId: string): StyleInspection {
+    // Origin tracing costs time, so it is a transient diagnostic pass (views re-render once before and once after).
+    const cfg = this.runtime.getStyling(); this.runtime.setStyling({ ...cfg, trace: true });
+    try { const r = this.runtime.render(); return inspectNode(r.nodes, nodeId, this.registry, r.theme as never); } finally { this.runtime.setStyling(cfg); }
+  }
+  /** HOST-level inspection: author view + effective policy, security state, mode, limits and lifecycle. Never hand this to the document or to other users. */
+  inspectPrivileged(nodeId?: string) { return { style: nodeId ? this.inspectStyle(nodeId) : undefined, styling: this.stylingNow, security: this.getSecurityState(), surface: this.surface?.info(), lifecycle: this.lifecycle, limits: this.hl }; }
+  /** Static accessibility diagnostics (contrast of static colors, accessible names). Not a conformance statement. */
+  accessibilityReport(opts?: A11yOptions): A11yReport { return accessibilityReport(this.runtime.render().nodes, opts); }
   /** Inspection snapshot: surface, effective styling policy and document theme/style names. No document content is returned. */
   inspect() { return { surface: this.surface?.info(), styling: this.stylingNow, themes: Object.keys(this.runtime.render().sheet.themes) }; }
   destroy(): void {

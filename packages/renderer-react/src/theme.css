@@ -86,3 +86,11 @@
 
 /* @shell on a narrow surface: the sidebar stacks on top (viewport media query; use `surface.width` for exact, surface-based control) */
 @media (max-width: 480px) { .nmd-shell { flex-direction: column; } .nmd-shell > .nmd-sidebar { width: auto !important; border-right: 0; border-bottom: 1px solid var(--nmd-border); } }
+
+/* Host-imposed high contrast (invariant: documents, themes and design modes cannot override it). System colors only; focus ring always visible. */
+.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root { forced-color-adjust: none; }
+.nmd-root[data-nmd-hc] *:not(svg *):not(svg), [data-nmd-hc] .nmd-root *:not(svg *):not(svg) { background-image: none !important; box-shadow: none !important; text-shadow: none !important; color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+.nmd-root[data-nmd-hc] a, [data-nmd-hc] .nmd-root a { color: LinkText !important; text-decoration: underline !important; }
+.nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea), [data-nmd-hc] .nmd-root :is(button, [role=button], input, select, textarea) { border: 2px solid CanvasText !important; }
+.nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea, a, summary, [tabindex]):focus-visible, [data-nmd-hc] .nmd-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+.nmd-root[data-nmd-hc] :is(:disabled, [aria-disabled="true"]), [data-nmd-hc] .nmd-root :is(:disabled, [aria-disabled="true"]) { color: GrayText !important; border-style: dashed !important; }

@@ -50,7 +50,7 @@ function start(port: MessagePort, inst: string) {
     instance = host.create({ source, surface, onEvent: (ev) => send({ t: 'emit', requestId: ev.requestId, name: ev.name, payload: ev.payload }) });
     instance.runtime.setSurface({ width: cfg.surface.width, height: cfg.surface.height } as never);
     root = createRoot(mount);
-    root.render(createElement(NextMDView, { runtime: instance.runtime, overlays: 'contained' }));
+    root.render(createElement(NextMDView, { runtime: instance.runtime, overlays: 'contained', highContrast: !!cfg.highContrast }));
     send({ t: 'ready', diagnostics: instance.diagnostics.length });
     send({ t: 'diagnostics', items: instance.diagnostics.slice(0, 100).map((d) => ({ severity: String(d.severity), message: String(d.message).slice(0, 500) })) });
   };

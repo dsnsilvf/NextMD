@@ -188,3 +188,17 @@ d('design modes (real Chromium computed styles)', { timeout: 60000 }, () => {
     expect(own.button!.backgroundColor).toBe('rgb(255, 0, 0)'); expect(own.button!.borderTopLeftRadius).toBe('20px');
   });
 });
+
+d('host-imposed high contrast (real Chromium)', { timeout: 60000 }, () => {
+  it('overrides document colors and shadows with system colors (host-imposed)', async () => {
+    await env.page.evaluate(async ({ guest, guestCss }) => {
+      const NM = (window as any).NM; const container = document.getElementById('app')!; container.innerHTML = '';
+      (window as any).__view = NM.createIsolatedView({ container, source: '@style(pretty)\n  bg: "#ff00ff"\n  fg: "#ffff00"\n  shadow: glow\n@card(style=pretty)\n  @button("Go", style=pretty)', guestScript: guest, guestCss, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 300, height: 200 }, highContrast: true } });
+      await new Promise((r) => setTimeout(r, 800));
+    }, { guest: env.guest, guestCss: env.guestCss });
+    const f = env.page.frames().filter((x) => x !== env.page.mainFrame() && !x.isDetached()).slice(-1)[0]!;
+    const cs = await f.evaluate(() => { const b = document.querySelector('button')!; const c = getComputedStyle(b); return { bg: c.backgroundColor, color: c.color, shadow: c.boxShadow, bw: c.borderTopWidth, hc: document.documentElement.hasAttribute('data-nmd-hc') || !!document.querySelector('[data-nmd-hc]') }; });
+    expect(cs.hc).toBe(true);
+    expect(cs.bg).not.toBe('rgb(255, 0, 255)'); expect(cs.color).not.toBe('rgb(255, 255, 0)'); expect(cs.shadow).toBe('none'); expect(cs.bw).toBe('2px');
+  });
+});

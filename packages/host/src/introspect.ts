@@ -20,3 +20,40 @@ export function componentSchema(spec: ComponentSpec): ComponentSchema {
 export function componentSchemas(registry: Registry, category?: string): ComponentSchema[] {
   return registry.all().filter((s) => !category || s.category === category).map(componentSchema);
 }
+
+import type { RElement, RNode, Sx } from '@nextmd/core';
+/** What an AUTHOR may see about a node: its schema, accepted/rejected props, effective style and where each declaration came from. No host policy, no other documents. */
+export interface StyleInspection {
+  found: boolean; key?: string; id?: string; component?: string;
+  schema?: ComponentSchema;
+  props: { accepted: string[]; unknown: string[] };
+  style: { box: Record<string, unknown>; self: Record<string, unknown>; states: Record<string, Record<string, unknown>> };
+  /** declaration → layer that won ("host design system", "document theme", "variant", "named style", "component property"…) */
+  origins: Record<string, string>;
+  /** Origin label of the variant / named-style layer when one contributed (the layer, not the author's name for it). */
+  variant?: string; namedStyle?: string;
+  /** CSS-variable tokens visible to this node (names only → resolved values). */
+  tokens: Record<string, string>;
+  activeStates: string[];
+  stats: { nodes: number };
+}
+const flat = (ns: RNode[], out: RElement[] = []): RElement[] => { for (const n of ns) if (n.type === 'element') { out.push(n); flat(n.children, out); } return out; };
+export function inspectNode(nodes: RNode[], target: string, registry: Registry, theme?: { vars?: Record<string, string> }): StyleInspection {
+  const all = flat(nodes), e = all.find((n) => n.id === target || n.key === target);
+  const empty: StyleInspection = { found: false, props: { accepted: [], unknown: [] }, style: { box: {}, self: {}, states: {} }, origins: {}, tokens: {}, activeStates: [], stats: { nodes: all.length } };
+  if (!e) return empty;
+  const spec = registry.get(e.name), sx: Sx = e.sx ?? {};
+  const names = new Set(spec?.props.map((p) => p.name) ?? []);
+  const given = Object.keys(e.props);
+  const tokens: Record<string, string> = {};
+  for (const [k, v] of Object.entries(theme?.vars ?? {})) if (k.startsWith('--nmd-')) tokens[k] = v;
+  return {
+    found: true, key: e.key, id: e.id, component: e.name, schema: spec ? componentSchema(spec) : undefined,
+    props: { accepted: given.filter((k) => names.has(k)), unknown: given.filter((k) => !names.has(k)) },
+    style: { box: { ...(sx.box ?? {}) }, self: { ...(sx.self ?? {}) }, states: Object.fromEntries(Object.entries(sx.states ?? {}).map(([k, v]) => [k, { ...v }])) },
+    origins: { ...(sx.origins ?? {}) },
+    variant: Object.values(sx.origins ?? {}).find((o) => /^variant/.test(o)), namedStyle: Object.values(sx.origins ?? {}).find((o) => /^named style/.test(o)),
+    tokens, activeStates: [e.props.disabled ? 'disabled' : '', e.props.loading ? 'loading' : '', e.props.checked ? 'checked' : '', e.props.selected ? 'selected' : ''].filter(Boolean),
+    stats: { nodes: all.length },
+  };
+}

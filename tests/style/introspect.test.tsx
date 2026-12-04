@@ -19,3 +19,27 @@ describe('introspection (Studio SDK metadata)', () => {
     expect(i.themes).toContain('dark');
   });
 });
+
+describe('inspectStyle (per node)', () => {
+  const h = createHost({ legacyUnrestricted: true });
+  const src = '@theme\n  primary: "#112233"\n@style(alerta)\n  bg: "#ff0000"\n  rounded: 4\n@variant(button.neon)\n  fg: "#00ff00"\n@card(id=c1, style=alerta, pad=8)\n  x\n@button("Go", id=b1, variant="neon", bg="#0000ff", bogus=1)';
+  it('returns effective style and the origin layer of each declaration', () => {
+    const i = h.create({ source: src }).inspectStyle('c1');
+    expect(i.found).toBe(true); expect(i.component).toBe('card'); expect(i.namedStyle).toMatch(/named style/);
+    const decls = { ...i.style.box, ...i.style.self };
+    expect(JSON.stringify(decls)).toContain('#ff0000');
+    expect(Object.values(i.origins).join('|')).toMatch(/named style/i);
+  });
+  it('shows which layer won when several define the same property (component property beats variant)', () => {
+    const i = h.create({ source: src }).inspectStyle('b1');
+    expect(JSON.stringify({ ...i.style.box, ...i.style.self })).toContain('#0000ff');
+    expect(i.variant).toMatch(/^variant/); expect(i.props.accepted).toContain('bg');
+    expect(Object.values(i.origins).some((o) => /component propert/i.test(o))).toBe(true);
+  });
+  it('unknown node → found:false; author view carries no host policy, privileged view does', () => {
+    const inst = h.create({ source: src });
+    expect(inst.inspectStyle('nope').found).toBe(false);
+    expect(Object.keys(inst.inspectStyle('c1'))).not.toContain('security');
+    const p = inst.inspectPrivileged('c1'); expect(p.security.profile).toBeDefined(); expect(p.style?.found).toBe(true);
+  });
+});

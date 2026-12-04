@@ -20,6 +20,8 @@ export interface NextMDViewProps {
   colorScheme?: ThemeMode;
   /** When true the document's own `mode` token is ignored (the host decides). */
   lockTheme?: boolean;
+  /** Host-imposed high contrast: overrides document and theme colors with system colors. A document cannot opt out. */
+  highContrast?: boolean;
   /** Tell the view whether the host app is dark. Default: detected from `<html class="dark">`. */
   hostDark?: boolean;
   /**
@@ -50,7 +52,7 @@ function subscribeHost(cb: () => void) {
 }
 const hostSnapshot = () => (typeof document === 'undefined' ? 0 : (document.documentElement.classList.contains('dark') ? 1 : 0) | (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 2 : 0));
 
-export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
+export function NextMDView({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, highContrast = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
   const gesture = useRef(0);
   const uid = useId().replace(/[^\w]/g, '');
   const rootEl = useRef<HTMLDivElement>(null);
@@ -91,7 +93,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
   const wantsKeys = runtime.hasDocEvent('keyDown') || runtime.hasDocEvent('keyUp');
   const onKey = (type: 'keyDown' | 'keyUp') => (e: KeyboardEvent<HTMLDivElement>) => { if (!locked && !inField(e.target)) runtime.fireDocEvent(type, keyEv(e, type)); };
   const vars = themeVars(theme, dark) as CSSProperties;
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} data-nmd-ds={stylingMode !== 'extend' ? stylingMode : undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} /><StyleSheet ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
+  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} data-nmd-hc={highContrast || undefined} data-nmd-ds={stylingMode !== 'extend' ? stylingMode : undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} /><StyleSheet ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {
