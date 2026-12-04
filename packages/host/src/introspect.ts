@@ -36,6 +36,8 @@ export interface StyleInspection {
   tokens: Record<string, string>;
   activeStates: string[];
   stats: { nodes: number };
+  /** Reactive dependencies and budget consumption of this node's last resolution (children included). `budget.limits` are the document's deterministic limits. Absent when the node is not cached. */
+  reactive?: { dependsOn: string[]; budget: { steps: number; nodes: number; limits: { maxSteps: number; maxNodes: number; maxOperations: number } } };
 }
 const flat = (ns: RNode[], out: RElement[] = []): RElement[] => { for (const n of ns) if (n.type === 'element') { out.push(n); flat(n.children, out); } return out; };
 export function inspectNode(nodes: RNode[], target: string, registry: Registry, theme?: { vars?: Record<string, string> }): StyleInspection {

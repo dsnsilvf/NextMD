@@ -17,7 +17,7 @@ const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pres
 export interface StylingHolder { get(): StylingConfig; version(): number }
 export interface ResolveCtx { styling: StylingHolder; registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void; dispatcher: Dispatcher }
 type ComponentNode = Extract<Node, { type: 'Component' }>;
-interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean; th?: string }
+interface Entry { steps?: number; node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNode[]; diags: Diagnostic[]; count: number; gen: number; kids: string[]; lock: boolean; th?: string }
 
 export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; sheet: DocSheet; stylingMode: string; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
@@ -175,13 +175,13 @@ export class Resolver {
         return;
       }
       this.misses++;
-      const d0 = this.diags.length, n0 = this.nodes;
+      const d0 = this.diags.length, n0 = this.nodes, s0 = this.ops.steps;
       this.kidStack.push([]);
       const { result, deps } = store.track(() => this.resolveNode(n, scope, k, depth));
       const kids = this.kidStack.pop()!;
       // never cache a result produced after the operation budget ran out: a later render (new budget) must be able to recover
       if (cacheable && this.ops.steps <= this.ops.max) {
-        this.cache.set(k, { node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids, lock: this.lock > 0, th: this.themeStack.at(-1) });
+        this.cache.set(k, { steps: this.ops.steps - s0, node: n, sig, deps, decl: store.declVersion, out: result, diags: this.diags.slice(d0), count: this.nodes - n0, gen: this.gen, kids, lock: this.lock > 0, th: this.themeStack.at(-1) });
         this.kidStack.at(-1)!.push(k);
       }
       out.push(...result);
@@ -482,6 +482,11 @@ export class Resolver {
     layers.push({ origin, props: d.props, states: d.states });
   }
   private layerNote = false;
+  /** Introspection (R17): reactive dependencies (state / computed names read while resolving the node, children included) and budget consumed by the node's last resolution (interpreter steps, nodes). Undefined when the node is not cached (e.g. inside slot content). */
+  nodeInfo(key: string): { deps: string[]; steps: number; nodes: number } | undefined {
+    const e = this.cache.get(key); if (!e) return undefined;
+    return { deps: [...e.deps.keys()].sort(), steps: e.steps ?? 0, nodes: e.count };
+  }
   /** The cascade for one element. Returns undefined when nothing styles it (the common case costs two property reads). */
   private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown): Sx | undefined {
     const cfg = this.cx.styling.get();

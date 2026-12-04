@@ -424,7 +424,12 @@ export class Instance {
   inspectStyle(nodeId: string): StyleInspection {
     // Origin tracing costs time, so it is a transient diagnostic pass (views re-render once before and once after).
     const cfg = this.runtime.getStyling(); this.runtime.setStyling({ ...cfg, trace: true });
-    try { const r = this.runtime.render(); return inspectNode(r.nodes, nodeId, this.registry, r.theme as never); } finally { this.runtime.setStyling(cfg); }
+    try {
+      const r = this.runtime.render(); const out = inspectNode(r.nodes, nodeId, this.registry, r.theme as never);
+      const info = out.found && out.key ? this.runtime.nodeInfo(out.key) : undefined; const L = this.runtime.limits;
+      if (info) out.reactive = { dependsOn: info.deps, budget: { steps: info.steps, nodes: info.nodes, limits: { maxSteps: L.maxSteps, maxNodes: L.maxNodes, maxOperations: L.maxOperations } } };
+      return out;
+    } finally { this.runtime.setStyling(cfg); }
   }
   /** HOST-level inspection: author view + effective policy, security state, mode, limits and lifecycle. Never hand this to the document or to other users. */
   inspectPrivileged(nodeId?: string) { return { style: nodeId ? this.inspectStyle(nodeId) : undefined, styling: this.stylingNow, security: this.getSecurityState(), surface: this.surface?.info(), lifecycle: this.lifecycle, limits: this.hl }; }

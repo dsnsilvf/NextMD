@@ -303,6 +303,8 @@ export class Runtime {
     this.last = { nodes: r.nodes, theme: r.theme, sheet: r.sheet, stylingMode: r.stylingMode as DesignMode, animations: r.animations, targets: this.resolver.hasTimelines ? timelineTargets(r.nodes) : NO_TARGETS, stats: r.stats, diagnostics: ((ds) => (this.options.mode === 'strict' ? strictify(ds) : ds))([...this.store.diagnostics, ...r.diagnostics, ...this.eventDiags]), version: this.store.version };
     return this.last;
   }
+  /** @see Resolver.nodeInfo */
+  nodeInfo(key: string) { return this.resolver.nodeInfo(key); }
   subscribe(l: Listener): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }
   getVersion(): number { return this.tick; }
   /**
