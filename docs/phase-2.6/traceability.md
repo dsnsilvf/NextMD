@@ -32,32 +32,32 @@ Audit baseline (start of 2.6, branch `phase-2.5-styling` @ c02ec26): see "Initia
 | R25 | Phase 3.0 contracts (§24) | NOT_IMPLEMENTED | core/identity.ts | ids, versioned msgs, state scopes | tests |
 | R26 | Docs/ADRs/specs (§25) | partial | docs | match behaviour | docs |
 
-## Final status (end of this execution)
-| ID | Status | Evidence / gap |
+## Final status (Phase 2.6 completion pass)
+| ID | Status | Evidence / residual |
 |---|---|---|
 | R01 | IMPLEMENTED | this file |
-| R02 | IMPLEMENTED | docs/security/threat-model-2.6.md |
-| R03 | PARTIALLY_IMPLEMENTED | iframe holds runtime+renderer, host terminates uncooperatively (browser test "infinite loop"); **no Worker** (ADR-2.6-1) |
-| R04 | PARTIALLY_IMPLEMENTED | deterministic budgets pre-existing; watchdog added; no new compile/eval time limits |
-| R05 | PARTIALLY_IMPLEMENTED | Chromium verified (tests/browser, 28 tests); Firefox/WebKit NOT_VERIFIED |
-| R06 | PARTIALLY_IMPLEMENTED | secure default + `legacyUnrestricted`; no single `renderMode` option object |
-| R07 | IMPLEMENTED | packages/isolated/src/protocol.ts, tests/isolated, hostile-guest browser test |
-| R08 | IMPLEMENTED | broker.ts, tests/isolated; trusted-mode permissions remain the 2.4 Gate |
-| R09 | PARTIALLY_IMPLEMENTED | ResourceBroker used by isolated mode; trusted mode still uses 2.4 ResourceManager |
-| R10 | PARTIALLY_IMPLEMENTED | adversarial+fuzz tests; no new variant-explosion / token-chain limits |
-| R11 | PARTIALLY_IMPLEMENTED | observable differences in Chromium; still a CSS reset over utility classes |
-| R12 | PARTIALLY_IMPLEMENTED | `opacity` in style blocks, `@anchor`; no audit of every component's universal props |
-| R13 | PARTIALLY_IMPLEMENTED | `@anchor`; overlay containment pre-existing, not re-tested in a real browser |
-| R14 | PARTIALLY_IMPLEMENTED | shapes, dash/cap/join/miter, shadow, clip, mask, hit-test/bbox/distance/toLocal, limits; 5000-item cost review not done |
-| R15 | IMPLEMENTED | tests/slots.test.tsx |
-| R16 | PARTIALLY_IMPLEMENTED | contrast/name diagnostics, host high contrast (Chromium-tested); focus order/overlay focus not extended |
-| R17 | PARTIALLY_IMPLEMENTED | inspectStyle/inspectPrivileged; no per-node budget consumption, reactive deps |
-| R18 | IMPLEMENTED | lifecycle + lazy/budget browser tests |
-| R19 | PARTIALLY_IMPLEMENTED | 4 labs build and typecheck; NOT exercised manually |
-| R20 | IMPLEMENTED | 14 examples + 2 theme files + usage example; jsdom and Chromium sandbox tests |
-| R21 | PARTIALLY_IMPLEMENTED | Chromium only |
-| R22 | PARTIALLY_IMPLEMENTED | fuzz added for style/geometry/path/protocol; none for layouts, capability requests, resource refs, event payloads |
-| R23 | PARTIALLY_IMPLEMENTED | phase26 + isolated benchmarks; token results with legacy Claude + OpenAI tokenizers only |
-| R24 | BLOCKED | build exceeds original budget; not raised (see report) |
-| R25 | IMPLEMENTED | contracts.ts, tests/contracts.test.tsx |
-| R26 | PARTIALLY_IMPLEMENTED | ADRs, spec §30, styling/isolation docs; not every spec doc rewritten |
+| R02 | IMPLEMENTED | threat-model-2.6.md + addendum; adversarial-review.md |
+| R03 | IMPLEMENTED | Worker (ADR-2.6-9); browser W-limits in 3 engines; uncooperative kill. Residual: renderer main thread (Firefox/WebKit) |
+| R04 | IMPLEMENTED | taxonomy ADR-2.6-13; deterministic limits + watchdogs + budgets; tests/browser/exhaustion.test.ts. No real-time guarantee claimed |
+| R05 | IMPLEMENTED | sandbox/CSP verified in Chromium, Firefox, WebKit |
+| R06 | IMPLEMENTED | secure default, `renderMode`, `renderTrust` gate, `legacyUnrestricted` deprecated (ADR-2.6-11); tests/isolation-default |
+| R07 | IMPLEMENTED | protocol.ts; fuzz in node + against a real guest (3 engines) |
+| R08 | IMPLEMENTED | broker.ts; capability fuzz with positive control; mutation-killed |
+| R09 | IMPLEMENTED | one ResourceBroker in core for both modes (ADR-2.6-10); tests/resource-unified; fuzz with URL-parser oracle |
+| R10 | IMPLEMENTED | token chain ≤16, style layers ≤64, defs ≤600, themes ≤20, tokens ≤500; tests/style/limits |
+| R11 | IMPLEMENTED | extend/replace/unstyled observable (Chromium, jsdom); still CSS-class based, documented |
+| R12 | PARTIALLY_IMPLEMENTED | universal props typed/limited; no per-component audit of every prop combination |
+| R13 | IMPLEMENTED | `@anchor`, clipped surfaces; overlays/focus verified in 3 engines (modal focus, Escape, no key leak) |
+| R14 | IMPLEMENTED | geometry + limits + hit-test; fuzz; regression fixed (geometry-regression.md). 5000-item stress not done |
+| R15 | IMPLEMENTED | tests/slots |
+| R16 | IMPLEMENTED | contrast/name diagnostics, host high contrast, focus/Escape/keyboard/aria snapshot in 3 engines. No screen-reader testing |
+| R17 | PARTIALLY_IMPLEMENTED | inspectStyle/inspectPrivileged; per-node budget consumption and reactive dependencies not exposed |
+| R18 | IMPLEMENTED | lifecycle, lazy/budget, 60-doc cycles, multi-document messaging benchmark |
+| R19 | IMPLEMENTED | 4 labs on public SDK; tests/labs (found and fixed a real crash); explicit trusted profile |
+| R20 | IMPLEMENTED | 14 examples render in sandbox in 3 engines |
+| R21 | IMPLEMENTED | `npm run test:browsers` (Chromium, Firefox, WebKit) |
+| R22 | IMPLEMENTED | fuzz: style/geometry/path/layout/capabilities/resources/events/protocol + real guest; seeds in report. Evidence = absence of failures for these generators |
+| R23 | PARTIALLY_IMPLEMENTED | benchmarks per engine/mode (init, suspend, resume, destroy, frames, multi-document); heap only Chromium host heap (inconclusive); tokenizers: OpenAI o200k/cl100k and legacy Claude tokenizer only — no official tokenizer for current Claude models, so token counts for Claude 5 are unknown |
+| R24 | BLOCKED (needs maintainer decision) | check:bundle fails against original budget; proposal in bundle-analysis.md; budget file untouched |
+| R25 | IMPLEMENTED | contracts.ts, tests/contracts |
+| R26 | IMPLEMENTED | ADR-2.6-1…13, spec §30, isolation guide, threat model, this matrix, report |
