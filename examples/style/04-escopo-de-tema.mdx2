@@ -1,9 +1,9 @@
 @theme(marca)
-  color.primary = #059669
-  radius.md = 16
+  primary: "#059669"
+  background: "#ecfdf5"
 
 @card
   Fora do escopo
-@scope(marca)
+@scope(theme="marca")
   @card
     Dentro do escopo

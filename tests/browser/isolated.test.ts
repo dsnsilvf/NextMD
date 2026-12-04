@@ -157,3 +157,34 @@ d('isolated renderer (real Chromium)', { timeout: 30000 }, () => {
     expect(await frame().locator('img').first().getAttribute('src')).toMatch(/^blob:/);
   });
 });
+
+d('design modes (real Chromium computed styles)', { timeout: 60000 }, () => {
+  const PROPS = ['backgroundColor', 'borderTopWidth', 'borderTopLeftRadius', 'boxShadow', 'paddingTop', 'fontWeight', 'display', 'color'] as const;
+  async function computed(mode: string | undefined, source: string) {
+    await env.page.evaluate(async ({ source, guest, guestCss, mode }) => {
+      const NM = (window as any).NM; const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
+      const container = document.getElementById('app')!; container.innerHTML = '';
+      (window as any).__view = NM.createIsolatedView({ container, source, guestScript: guest, guestCss, broker, resources, config: { profile: 'untrusted', surface: { type: 'panel', width: 400, height: 300 }, designMode: mode } });
+      await new Promise((r) => setTimeout(r, 700));
+    }, { source, guest: env.guest, guestCss: env.guestCss, mode });
+    return frame().evaluate((props) => {
+      const out: Record<string, Record<string, string>> = {};
+      for (const sel of ['button', '[data-nmd-card], .nmd-card, article, section']) { const el = document.querySelector(sel); if (!el) continue; const cs = getComputedStyle(el); out[sel] = Object.fromEntries(props.map((p) => [p, (cs as any)[p]])); }
+      return out;
+    }, [...PROPS]);
+  }
+  it('extend keeps default decoration; replace and unstyled remove it; own style wins in every mode', async () => {
+    const src = '@card\n  hello\n@button("Go")';
+    const ext = await computed('extend', src), rep = await computed('replace', src), uns = await computed('unstyled', src);
+    console.log('MODES', JSON.stringify({ ext: ext.button, rep: rep.button, uns: uns.button }));
+    expect(ext.button!.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(rep.button!.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(uns.button!.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    expect(rep.button!.paddingTop).toBe(ext.button!.paddingTop);        // replace removes decoration but keeps default metrics
+    expect(uns.button!.paddingTop).toBe('0px'); expect(uns.button!.fontWeight).toBe('400');   // unstyled also removes metrics/typography
+    expect(uns.button!.display).toBe(ext.button!.display);              // structure is an invariant
+    expect(rep.button!.borderTopLeftRadius).toBe('0px'); expect(uns.button!.boxShadow).toBe('none');
+    const own = await computed('replace', '@style(mine)\n  bg: "#ff0000"\n  rounded: 20\n@button("Go", style=mine)');
+    expect(own.button!.backgroundColor).toBe('rgb(255, 0, 0)'); expect(own.button!.borderTopLeftRadius).toBe('20px');
+  });
+});

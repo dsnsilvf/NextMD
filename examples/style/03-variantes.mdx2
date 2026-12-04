@@ -1,9 +1,9 @@
 @variant(button.perigo)
-  bg = #dc2626
-  color = white
-  radius = 6
+  bg: "#dc2626"
+  fg: white
+  rounded: 6
   @hover
-    bg = #b91c1c
+    bg: "#b91c1c"
 
 @row
   @button("Normal")

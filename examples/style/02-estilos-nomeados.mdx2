@@ -1,10 +1,10 @@
 @style(alerta)
-  bg = #fee2e2
-  color = #991b1b
-  radius = 8
-  padding = 12
+  bg: "#fee2e2"
+  fg: "#991b1b"
+  rounded: 8
+  pad: 12
   @hover
-    bg = #fecaca
+    bg: "#fecaca"
 
 @card(style=alerta)
   Algo precisa de atenção

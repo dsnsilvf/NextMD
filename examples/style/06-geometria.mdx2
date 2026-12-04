@@ -4,4 +4,4 @@
   @ngon(130, 60, 28, sides=6, fill=teal)
   @sector(210, 60, 30, sweep=240, fill=crimson)
   @ring(270, 60, 28, inner=14, sweep=300, fill=indigo)
-@slider(raio, min=10, max=40)
+@slider("Raio", bind=raio, min=10, max=40)

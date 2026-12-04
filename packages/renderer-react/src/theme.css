@@ -72,6 +72,10 @@
 /* Design-system modes. `replace` / `unstyled`: the renderer's decoration is reset so only the host design system (or nothing) decorates. Structure, behavior,
    focus indicators and invalid markers are kept. Specificity (0,2,0) beats utility classes and loses to generated document/design-system rules. */
 .nmd-root[data-nmd-ds] :where(*:not(:focus-visible):not([aria-invalid="true"]):not(svg *):not(svg)) { background: none; border-width: 0; border-radius: 0; box-shadow: none; color: inherit; }
+/* `unstyled` additionally removes default metrics and typography (padding, font, spacing of text); display/flex/grid structure, focus indicators,
+   invalid markers, locked/disabled indicators and hit areas are invariants and stay. Precedence: security/a11y invariants > functional structure >
+   default decoration (extend only) > host theme > document theme > component style > reactive state. */
+.nmd-root[data-nmd-ds="unstyled"] :where(*:not(svg *):not(svg):not([data-nmd-keep-metrics])) { padding: 0; font: inherit; letter-spacing: normal; text-transform: none; text-shadow: none; }
 .nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }
 
 /* Suspended documents (off-screen / paused by the host) stop all CSS animation and transition work. */

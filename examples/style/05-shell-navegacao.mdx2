@@ -1,14 +1,16 @@
 @state tela = "inicio"
+@page(inicio)
+  # Início
+  Bem-vindo
+@page(sobre)
+  # Sobre
+  Aplicação declarativa em um único arquivo.
 @shell
   @header
     # Meu app
-  @sidebar
+  @sidebar(w=180)
     @navigation
-      @navitem("Início", onClick=tela = "inicio")
-      @navitem("Sobre", onClick=tela = "sobre")
+      @navitem("Início", active=tela == "inicio", click=tela = "inicio")
+      @navitem("Sobre", active=tela == "sobre", click=tela = "sobre")
   @main
-    @outlet(tela)
-      @page(inicio)
-        Bem-vindo
-      @page(sobre)
-        Sobre o app
+    @outlet(page=tela)
