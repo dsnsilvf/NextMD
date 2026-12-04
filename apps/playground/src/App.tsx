@@ -3,7 +3,9 @@ import { SPEC_VERSION, resolveCapabilities, type CapabilityInput, type Diagnosti
 import { bundleProject, mapLine, unpackBundle } from '@nextmd/parser';
 import { createNextMD, type HostEvent, type Instance } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
+import { lazy, Suspense } from 'react';
 import { Chat } from './Chat';
+const Labs = lazy(() => import('./Labs'));
 import { DEFAULT_SEC, SecurityLab, type PendingRequest, type SecConfig } from './Security';
 import { Editor } from './Editor';
 import { examples } from './examples';
@@ -12,13 +14,13 @@ import { CapsPanel, EventMonitor, Explorer, PatchPanel, ThemePanel } from './Too
 import { listModules } from './util';
 import type { Symbols } from './language';
 
-type Tab = 'preview' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security';
-const TABS: [Tab, string][] = [['preview', 'Preview'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['patch', 'Patch'], ['caps', 'Capacidades']];
+type Tab = 'preview' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security' | 'labs';
+const TABS: [Tab, string][] = [['preview', 'Preview'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['labs', 'Labs'], ['patch', 'Patch'], ['caps', 'Capacidades']];
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 export function App() {
-  const nm = useMemo(() => createNextMD(), []);
+  const nm = useMemo(() => createNextMD({ legacyUnrestricted: true }), []);
   const [view, setView] = useState<'editor' | 'chat'>('editor');
   const [source, setSource] = useState(() => load('nextmd-source') ?? examples[0]?.source ?? '');
   const [project, setProject] = useState<Record<string, string> | null>(null);
@@ -172,6 +174,7 @@ export function App() {
               {tab === 'explorer' ? <Explorer registry={nm.registry} onInsert={insert} /> : null}
               {tab === 'events' ? <EventMonitor events={events} inst={shown} clear={() => setEvents([])} autoReply={autoReply} setAutoReply={setAutoReply} /> : null}
               {tab === 'security' ? <SecurityLab nm={nm} inst={shown} sec={sec} setSec={setSec} requests={requests.filter((r) => r.req.open)} resolve={(r) => setRequests((x) => x.filter((y) => y !== r))} preview={<NextMDView runtime={shown.runtime} />} /> : null}
+              {tab === 'labs' ? <Suspense fallback={null}><Labs /></Suspense> : null}
               {tab === 'patch' ? <PatchPanel inst={inst} source={fullText} /> : null}
               {tab === 'caps' ? <CapsPanel nm={nm} caps={resolved} setCaps={setCapsX} /> : null}
             </div>

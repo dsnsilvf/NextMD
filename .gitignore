@@ -11,3 +11,4 @@ coverage
 *.tmp.*
 benchmarks/results/*.tmp
 dist-lab
+apps/playground/src/guest.generated.*

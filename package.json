@@ -2,7 +2,7 @@
   "name": "nextmd",
   "private": true,
   "version": "0.1.0",
-  "description": "NextMD — Declarative Interface Language. Write less. Render more.",
+  "description": "NextMD \u2014 Declarative Interface Language. Write less. Render more.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w @nextmd/playground",
-    "build": "npm run build -w @nextmd/playground",
+    "build": "npm run build:guest && npm run build -w @nextmd/playground",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "bench": "tsx benchmarks/run.ts",
@@ -22,7 +22,8 @@
     "audit:deps": "npm audit --omit=dev --audit-level=high",
     "check:bundle": "tsx scripts/check-bundle.ts",
     "bench:streaming": "tsx benchmarks/streaming.ts run",
-    "ci": "npm run typecheck && npm test && npm run build && npm run check:bundle"
+    "ci": "npm run typecheck && npm test && npm run build && npm run check:bundle",
+    "build:guest": "tsx scripts/build-guest.ts apps/playground/src/guest.generated.js"
   },
   "devDependencies": {
     "@anthropic-ai/tokenizer": "^0.0.4",

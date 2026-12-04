@@ -190,7 +190,7 @@ export function SecurityLab({ nm, inst, sec, setSec, requests, resolve, preview 
 
 /** Three independent documents, three profiles, one host (one scheduler, one governor): a "conversation" where any member is a stranger. */
 function ConversationLab() {
-  const nm = useMemo(() => createHost({ trustSyntheticEvents: false }), []);
+  const nm = useMemo(() => createHost({ trustSyntheticEvents: false, legacyUnrestricted: true }), []);
   const [log, setLog] = useState<string[]>([]);
   const add = (s: string) => setLog((l) => [...l.slice(-19), s]);
   const insts = useRef<Instance[] | null>(null);

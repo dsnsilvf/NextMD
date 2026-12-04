@@ -17,4 +17,4 @@ export async function buildGuestFull(): Promise<{ js: string; css: string }> {
   return { js: outputs.find((o) => o.type === 'chunk')!.code!, css: String(outputs.find((o) => o.fileName.endsWith('.css'))?.source ?? '') };
 }
 export const buildGuest = async () => (await buildGuestFull()).js;
-if (process.argv[1]?.endsWith('build-guest.ts') && process.argv[2]) buildGuestFull().then(({ js, css }) => { writeFileSync(process.argv[2]!, js); writeFileSync(process.argv[2]! + '.css', css); console.log(`guest bundle: js ${(js.length / 1024).toFixed(0)} KiB, css ${(css.length / 1024).toFixed(0)} KiB`); });
+if (process.argv[1]?.endsWith('build-guest.ts') && process.argv[2]) buildGuestFull().then(({ js, css }) => { writeFileSync(process.argv[2]!, js); writeFileSync(process.argv[2]!.replace(/\.js$/, '.css'), css); console.log(`guest bundle: js ${(js.length / 1024).toFixed(0)} KiB, css ${(css.length / 1024).toFixed(0)} KiB`); });
