@@ -1,5 +1,5 @@
 export { compile, compileAst, createRuntime, Runtime } from './runtime';
-export type { Compiled, CompileOptions, EmitEvent, RenderResult, RuntimeOptions } from './runtime';
+export type { Compiled, CompileOptions, EmitEvent, RenderResult, RuntimeOptions, SurfaceInfo } from './runtime';
 export { validate } from './validate';
 export { link, pathOf } from './link';
 export { evaluate, execute, EvalError, Scope, Budget, DEFAULT_LIMITS, show, truthy } from './evaluate';
@@ -20,3 +20,5 @@ export { Dispatcher, DEFAULT_DISPATCH } from './dispatcher';
 export type { DispatchLimits, DispatchResult } from './dispatcher';
 export { Scheduler, Governor, DocMeter, realDriver, DEFAULT_GLOBAL_LIMITS, DEFAULT_DOC_LIMITS } from './scheduler';
 export type { Driver, Owner, TaskHandle, SchedulerOptions, GlobalLimits, DocLimits, Lease, Usage } from './scheduler';
+export { parseThemeFile } from './themefile';
+export type { ThemeFile } from './themefile';

@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import { TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -370,7 +370,7 @@ export class Resolver {
       });
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
-    if (n.name === 'scope') { const st = scoped ? this.sheet.themes[scoped] : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
+    if (n.name === 'scope') { const st = scoped ? this.themeNamed(scoped) : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
     const sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef);
     return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco, events, sx }];
   }
@@ -396,11 +396,17 @@ export class Resolver {
       default: return false;
     }
   }
+  /** A named theme of the document, or (only when the host allows external themes) one from the host's library. */
+  private themeNamed(name: string): ThemeDef | undefined {
+    if (Object.hasOwn(this.sheet.themes, name)) return this.sheet.themes[name];
+    const cfg = this.cx.styling.get();
+    return cfg.allowExternalThemes === true && cfg.library && Object.hasOwn(cfg.library, name) ? cfg.library[name] : undefined;
+  }
   private scopeTheme(v: unknown): string | undefined {
     if (typeof v !== 'string' || !v) return undefined;
     const cfg = this.cx.styling.get();
     if (cfg.allowDocumentThemes === false) return undefined;
-    return Object.hasOwn(this.sheet.themes, v) ? v : undefined;
+    return this.themeNamed(v) ? v : undefined;
   }
   private styleCtx(): StyleCtx {
     const cfg = this.cx.styling.get();
@@ -421,7 +427,8 @@ export class Resolver {
     if (cfg.allowDocumentThemes !== false) {
       out.push(['document theme', this.sheet.base]);
       const act = this.themeStack.at(-1) ?? this.sheet.active;
-      if (act && Object.hasOwn(this.sheet.themes, act)) out.push(['document theme', this.sheet.themes[act]!]);
+      const at = act ? this.themeNamed(act) : undefined;
+      if (at) out.push(['document theme', at]);
     }
     return out;
   }
@@ -491,6 +498,17 @@ export class Resolver {
         target.tokens = mergeThemes(target.tokens, this.tokensOfNode(n, !name || name === 'light' || name === 'dark'));
         for (const c of n.children) if (c.type === 'Element' && (c.name === 'style' || c.name === 'variant')) this.defineStyle(c, target);
       }
+      // @theme(a, extends="b"): start from another theme of this document (or the host library, when allowed)
+      for (const n of this.doc.children) {
+        if (n.type !== 'Element' || n.name !== 'theme') continue;
+        const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value), ex = n.args.find((a) => a.name === 'extends');
+        const exn = ex ? this.bare(ex.value, null) : undefined;
+        if (!nm || typeof exn !== 'string' || nm === exn) continue;
+        const parent = Object.hasOwn(sheet.themes, exn) ? sheet.themes[exn] : cfg.allowExternalThemes === true && cfg.library && Object.hasOwn(cfg.library, exn) ? cfg.library[exn] : undefined;
+        const me = sheet.themes[nm];
+        if (!parent || !me) { this.diags.push({ severity: 'warning', code: 'unknown-theme', message: `@theme(${nm}): cannot extend "${exn.slice(0, 30)}"`, span: n.span, phase: 'runtime' }); continue; }
+        sheet.themes[nm] = { name: nm, tokens: mergeThemes(parent.tokens, me.tokens), components: { ...parent.components, ...me.components }, styles: { ...parent.styles, ...me.styles }, variants: { ...parent.variants, ...me.variants } };
+      }
     } finally { this.diags = d0; }
     return sheet;
   }
@@ -498,7 +516,6 @@ export class Resolver {
     const props: Record<string, unknown> = {};
     for (const a of n.args) { if (!a.name || a.name === 'name') continue; props[a.name] = this.bare(a.value, null); }
     const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
-    if (nm === 'light' || nm === 'dark') props.scheme ??= nm;
     return this.themeOf(props, { kind: 'config', entries: this.config(this.dataLines(n.children, null).join('\n'), null) }, n, quiet);
   }
   private defineStyle(n: ElementNode, into: ThemeDef) {
@@ -532,7 +549,9 @@ export class Resolver {
     if (cfg.allowDocumentThemes !== false) {
       t = mergeThemes(t, docBase);
       const act = this.sheet.active;
-      if (act && Object.hasOwn(this.sheet.themes, act)) { const at = this.sheet.themes[act]!.tokens; t = mergeThemes(t, at); if (!at.mode && (act === 'light' || act === 'dark')) t.mode = act; }
+      const found = act ? this.themeNamed(act) : undefined;
+      if (act && !found) this.diags.push({ severity: 'warning', code: 'unknown-theme', message: `@useTheme: there is no theme "${act.slice(0, 30)}"`, span: this.styleSpan, phase: 'runtime' });
+      if (act && found) { const at = found.tokens; t = mergeThemes(t, at); if (!at.mode && (act === 'light' || act === 'dark')) t.mode = act; }
     }
     return t;
   }
@@ -670,6 +689,11 @@ export class Resolver {
   private bare(x: Expr, scope: Scope | null): unknown {
     if (x.type === 'Identifier') {
       try { if (!lookup(this.env(scope), x.name).found && !GLOBAL_NAMES.has(x.name)) return x.name; } catch (e) { this.warn(e, x.span); return null; }
+    }
+    if (x.type === 'Member') {            // `color.accent`: a dotted token name, unless its root is a variable
+      const nm = this.nameArg(x);
+      const root = nm?.split('.')[0];
+      if (nm && root && TOKEN_NAME_RE.test(nm) && !lookup(this.env(scope), root).found && !GLOBAL_NAMES.has(root)) return nm;
     }
     return this.safeEval(x, scope);
   }

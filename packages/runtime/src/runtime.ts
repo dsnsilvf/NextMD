@@ -37,6 +37,8 @@ export interface RuntimeOptions {
   trustSyntheticEvents?: boolean;
   /** Visual customization policy and design system chosen by the host (Phase 2.5). */
   styling?: StylingConfig;
+  /** Static facts about where the document is rendered (read by documents as `surface`). */
+  surface?: Partial<SurfaceInfo>;
   /** Event rate limits, coalescing, depth and circuit breaker (host-controlled). */
   dispatch?: Partial<DispatchLimits>;
   /** Shared time authority of the host (timers, action timeouts). Without one the runtime makes a private scheduler. */
@@ -70,6 +72,7 @@ export function compileAst(ast: Document, syntax: Diagnostic[], registry: Regist
 }
 
 const NO_TARGETS: ReadonlySet<string> = new Set();
+export interface SurfaceInfo { width: number | null; height: number | null; type: string; scheme: 'light' | 'dark'; reducedMotion: boolean; contrast: 'normal' | 'high' }
 export interface RenderResult { nodes: RNode[]; theme: ThemeSet; /** the document's own themes/styles (top level) */ sheet: DocSheet; /** how the renderer treats its built-in decoration */ stylingMode: DesignMode; animations: Record<string, AnimationDef>; /** ids targeted by @timeline steps (only these get a marker in the DOM) */ targets: ReadonlySet<string>; diagnostics: Diagnostic[]; version: number; stats: ResolveResult['stats'] }
 
 /** Reactive runtime: state, selective re-resolution, external-action bridge. One instance = one isolated document. */
@@ -101,6 +104,29 @@ export class Runtime {
   /** Replaces the host styling configuration (design system, mode, policy). Documents keep their state, identity and focus: only styles are recomputed. */
   setStyling(cfg: StylingConfig): void { this.styling = { ...cfg }; this.stylingVersion++; this.changed(true); }
   getStyling(): Readonly<StylingConfig> { return this.styling; }
+  private surfaceInfo: SurfaceInfo = { width: null, height: null, type: 'inline', scheme: 'light', reducedMotion: false, contrast: 'normal' };
+  private surfaceStamps: number[] = [];
+  get surface(): Readonly<SurfaceInfo> { return this.surfaceInfo; }
+  /**
+   * Updates what documents can read as `surface` (width, scheme, reduced motion…). Dimensions are rounded to 8 px and clamped; updates are limited to
+   * 12 per second (a layout that reacts to its own width cannot spin: the excess is dropped and reported once). Returns false when ignored.
+   */
+  setSurface(patch: Partial<SurfaceInfo>): boolean {
+    const next = { ...this.surfaceInfo, ...patch };
+    if (next.width !== null && next.width !== undefined) next.width = Math.max(0, Math.min(20_000, Math.round(next.width / 8) * 8));
+    if (next.height !== null && next.height !== undefined) next.height = Math.max(0, Math.min(20_000, Math.round(next.height / 8) * 8));
+    if (JSON.stringify(next) === JSON.stringify(this.surfaceInfo)) return true;
+    const now = nowMs();
+    this.surfaceStamps = this.surfaceStamps.filter((t) => now - t < 1000);
+    if (this.surfaceStamps.length >= 12) {
+      if (!this.eventDiags.some((d) => d.code === 'surface-rate')) this.eventDiags.push({ severity: 'warning', code: 'surface-rate', message: 'The surface size changes too often; updates are being dropped (a layout may be reacting to its own size)', span: { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } }, phase: 'runtime' });
+      return false;
+    }
+    this.surfaceStamps.push(now);
+    this.surfaceInfo = Object.freeze(next);
+    this.store.setHostVar('surface', this.surfaceInfo);
+    return true;
+  }
   setSuspended(v: boolean): void {
     if (this._suspended === v || this.destroyed) return;
     if (v) this.fireDocEvent('suspend', {}, 'lifecycle');                 // runs while still active (a suspended document starts nothing)
@@ -172,6 +198,8 @@ export class Runtime {
     this.resources = new ResourceManager(this.policy, options.resolvers, options.resourceLimits);
     this.resources.setGate(this.gate);
     this.store = new Store({ ...document, children: [] }, this.limits);
+    this.surfaceInfo = Object.freeze({ ...this.surfaceInfo, ...options.surface });
+    this.store.setHostVar('surface', this.surfaceInfo);
     this.store.stateAllowed = this.caps.features.has('state');
     this.store.onEmit = (r) => this.emit(r);
     this.store.sync(document, options.preserve?.store.exportForPreserve());

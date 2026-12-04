@@ -1,5 +1,7 @@
 import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
+import { mergeStyling, type DesignSystemOption, type StylingConfig } from '@nextmd/core';
+import { intersectCapabilities, Surface, SURFACE_LIMITS, type SurfaceConfig } from './surface';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { Governor, Scheduler, analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type DocLimits, type EmitEvent, type GlobalLimits, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
 import { describeCapabilities, type CatalogOptions } from './catalog';
@@ -8,6 +10,7 @@ import { DEFAULT_PAYLOAD_LIMITS, sanitizeData, type PayloadLimits } from './sani
 
 export { describeCapabilities, sanitizeData };
 export * from './security';
+export * from './surface';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -84,13 +87,30 @@ export interface InstanceOptions {
   onSecurityViolation?: (v: SecurityViolation) => void;
   /** Test environments only: count DOM events that are not `isTrusted` as user gestures. */
   trustSyntheticEvents?: boolean;
+  /** Visual customization policy (documents' themes, variants, reactive styles, protected tokens…). Merged with the host's and the surface's: it can only narrow. */
+  styling?: StylingConfig;
+  /** The design system (and how it combines with the renderer's defaults). */
+  designSystem?: DesignSystemOption;
+  /** Where this document is rendered (inline message, panel, application…). */
+  surface?: Surface;
 }
-export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange'> {
+export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange' | 'surface'> {
   registry?: Registry;
   /** Shared time authority for every document of this host. Default: a new Scheduler on the real clock. */
   scheduler?: Scheduler;
   /** Global and default per-document resource limits (timers, animations, document count, view updates). */
   governor?: { global?: Partial<GlobalLimits>; perDocument?: Partial<DocLimits> } | Governor;
+}
+/** Host → surface → instance styling, as one policy that can only narrow. A design system given as option wins over the one in `styling`. */
+function resolveStyling(host: HostOptions, surface: Surface | undefined, opts: InstanceOptions): StylingConfig {
+  const ds = (o: { designSystem?: DesignSystemOption; styling?: StylingConfig } | undefined): StylingConfig | undefined => (o?.designSystem ? { designSystem: o.designSystem.source, mode: o.designSystem.mode } : undefined);
+  return mergeStyling(host.styling, ds(host), surface?.config.styling, ds(surface?.config), opts.styling, ds(opts));
+}
+/** Numeric limits combine by minimum: a surface can make a document's budget smaller, never larger. */
+function applyLimits(base: HostLimits, ...over: (Partial<Limits> | undefined)[]): HostLimits {
+  const out: Record<string, unknown> = { ...base };
+  for (const o of over) if (o) for (const [k, v] of Object.entries(o)) if (typeof v === 'number') { const cur = out[k]; out[k] = typeof cur === 'number' ? Math.min(cur, v) : v; }
+  return out as HostLimits;
 }
 export interface ApplyResult { ok: boolean; version: number; diagnostics: Diagnostic[] }
 
@@ -120,6 +140,9 @@ export class Instance {
   readonly theme: ThemeHostOptions;
   readonly mode: 'tolerant' | 'strict';
   private hl: HostLimits;
+  readonly surface?: Surface;
+  private offSurface?: () => void;
+  private stylingNow: StylingConfig = {};
   readonly parseLimits: Partial<ParseLimits>;
   private patchStamps: number[] = [];
   version = 0;
@@ -142,10 +165,15 @@ export class Instance {
   constructor(private opts: InstanceOptions, private host: HostOptions & { registry: Registry; scheduler: Scheduler; governor: Governor; release?: (id: string) => void }) {
     this.id = opts.id ?? `nmd-${++seq}`;
     this.registry = host.registry.clone();
-    this.capabilities = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
+    const surface = opts.surface;
+    const docCaps = resolveCapabilities(opts.capabilities ?? host.capabilities ?? 'full');
+    // The surface decides what the document may use; a document (or the instance options) can narrow that but never widen it.
+    this.capabilities = surface ? resolveCapabilities(intersectCapabilities(docCaps, surface.capabilities)) : docCaps;
+    this.surface = surface;
     this.theme = { ...host.theme, ...opts.theme };
     this.mode = opts.mode ?? host.mode ?? 'tolerant';
     this.hl = { ...host.limits, ...opts.limits };
+    if (surface) this.hl = applyLimits(this.hl, SURFACE_LIMITS[surface.type], surface.config.limits);
     this.parseLimits = parseLimitsOf(this.hl);
     this.text = opts.source ?? '';
     this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
@@ -164,6 +192,7 @@ export class Instance {
     this.runtime = createRuntime(this.shown(this.compiled), this.registry, {
       capabilities: capsInput(this.capabilities), mode: this.mode,
       id: this.id, scheduler: host.scheduler, meter: host.governor.register(this.id, this.hl.governor),
+      styling: (this.stylingNow = resolveStyling(host, surface, opts)), surface: surface?.info(),
       gate: this.security.gate, trustSyntheticEvents: opts.trustSyntheticEvents ?? host.trustSyntheticEvents,
       limits: this.hl,
       resources: { ...host.resources, ...opts.resources },
@@ -173,6 +202,7 @@ export class Instance {
       onCancel: (id, why) => (this.opts.onCancel ?? this.host.onCancel)?.(id, why),
       actionTimeoutMs: this.opts.actionTimeoutMs ?? this.host.actionTimeoutMs,
     });
+    if (surface) this.offSurface = surface.subscribe(() => { this.runtime.setSurface(surface.info()); });
     this.runtime.subscribe(() => opts.onChange?.());
     this.pending = { ...(opts.restore?.state ?? {}), ...(opts.initialData ?? {}) };
     this.applyPending();
@@ -341,9 +371,19 @@ export class Instance {
   }
   /** @internal */ get _caps() { return this.capabilities; }
   /** @internal */ get _registry() { return this.registry; }
+  /** Replaces the styling configuration of this document (design system, mode, policy) without touching its state, identity or focus. */
+  setStyling(cfg: StylingConfig | { designSystem?: DesignSystemOption }): void {
+    const c = cfg as StylingConfig & { designSystem?: unknown };
+    const ds = c.designSystem && typeof c.designSystem === 'object' && 'source' in (c.designSystem as object) ? c.designSystem as DesignSystemOption : undefined;
+    this.opts = { ...this.opts, ...(ds ? { designSystem: ds } : {}), styling: ds ? this.opts.styling : c };
+    this.runtime.setStyling(this.stylingNow = resolveStyling(this.host, this.surface, this.opts));
+  }
+  /** The effective visual policy and design system in force for this document. */
+  getStyling(): Readonly<StylingConfig> { return this.stylingNow; }
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.offSurface?.();
     this.runtime.destroy();
     this.security.dispose();
     this.history = [];
@@ -389,6 +429,8 @@ export class NextMD {
     const g = options.governor;
     this.governor = g instanceof Governor ? g : new Governor(g?.global, g?.perDocument);
   }
+  /** A rendering area (inline message, panel, application, canvas…) with its own capabilities, limits and visual policy. Pass it to `create({ surface })`. */
+  createSurface(config: SurfaceConfig): Surface { return new Surface(config); }
   /** Registers an additional component (schema); pair it with a renderer in your UI layer. */
   registerComponent(spec: ComponentSpec): this { this.registry.register(spec); return this; }
   registerResolver(scheme: string, r: ResourceResolver): this { (this.options.resolvers ??= {})[scheme] = r; return this; }

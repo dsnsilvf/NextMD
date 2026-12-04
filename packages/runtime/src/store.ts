@@ -68,6 +68,15 @@ export class Store implements Host {
     else throw e;
   }
 
+  /** Read-only values provided by the host (e.g. `surface`). A document's own @state / @computed of the same name takes precedence. */
+  private hostVars = new Map<string, unknown>();
+  setHostVar(name: string, value: unknown): void {
+    if (this.hostVars.has(name) && JSON.stringify(this.hostVars.get(name)) === JSON.stringify(value)) return;
+    this.hostVars.set(name, value);
+    this.versions.set(name, (this.versions.get(name) ?? 0) + 1);
+    this.version++;
+    if (this.batching > 0) this.dirty = true; else this.listeners.forEach((l) => l());
+  }
   hasState(name: string) { return this.state.has(name); }
   stateNames() { return [...this.state.keys()]; }
   computedNames() { return [...this.computed.keys()]; }
@@ -92,7 +101,10 @@ export class Store implements Host {
       return { found: true, value: this.state.get(name) };
     }
     const expr = this.computed.get(name);
-    if (!expr) return { found: false };
+    if (!expr) {
+      if (this.hostVars.has(name)) { if (this.trackers.length) this.note(new Map([[name, this.versions.get(name) ?? 0]])); return { found: true, value: this.hostVars.get(name) }; }
+      return { found: false };
+    }
     const c = this.cache.get(name);
     if (c && c.decl === this.declVersion && this.depsValid(c.deps)) { this.note(c.deps); if (c.error) throw c.error; return { found: true, value: c.value }; }
     if (this.resolving.has(name)) throw new EvalError(`Circular reference: "${name}" depends on itself`, expr.span, 'circular');

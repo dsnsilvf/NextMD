@@ -1,13 +1,13 @@
 import type { ComponentSpec } from './registry';
 
 export type Profile = 'basic' | 'interactive' | 'full';
-export const FEATURES = ['markdown', 'theme', 'media', 'charts', 'canvas', 'state', 'interactive', 'forms', 'events', 'patches', 'modules', 'multifile', 'userComponents', 'animations'] as const;
+export const FEATURES = ['markdown', 'theme', 'media', 'charts', 'canvas', 'state', 'interactive', 'forms', 'events', 'patches', 'modules', 'multifile', 'userComponents', 'animations', 'layouts', 'navigation', 'sidebar'] as const;
 export type Feature = (typeof FEATURES)[number];
 export interface Capabilities { profile: Profile; features: ReadonlySet<Feature> }
 
 const BASIC: Feature[] = ['markdown', 'theme', 'media', 'charts', 'canvas'];
-const INTERACTIVE: Feature[] = [...BASIC, 'state', 'interactive', 'forms', 'events', 'patches'];
-const FULL: Feature[] = [...INTERACTIVE, 'modules', 'multifile', 'userComponents', 'animations'];
+const INTERACTIVE: Feature[] = [...BASIC, 'state', 'interactive', 'forms', 'events', 'patches', 'layouts'];
+const FULL: Feature[] = [...INTERACTIVE, 'modules', 'multifile', 'userComponents', 'animations', 'navigation', 'sidebar'];
 export const PROFILES: Record<Profile, readonly Feature[]> = { basic: BASIC, interactive: INTERACTIVE, full: FULL };
 
 export type CapabilityInput = Profile | Feature[] | { profile?: Profile; allow?: Feature[]; deny?: Feature[] };

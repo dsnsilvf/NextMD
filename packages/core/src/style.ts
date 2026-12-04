@@ -438,6 +438,9 @@ export interface StylingConfig {
   protectedProps?: string[];
   /** Font families documents may name besides sans/serif/mono/system. */
   fonts?: string[];
+  /** Themes the host registered by name. A document may select or extend them only when `allowExternalThemes` is true. */
+  library?: Record<string, ThemeDef>;
+  allowExternalThemes?: boolean;
   /** Force the high-contrast color scheme tokens of the design system. */
   highContrast?: boolean;
   /** Record which layer each effective value came from (inspector). */
@@ -452,3 +455,33 @@ export const BUILTIN_TOKEN_VARS: Readonly<Record<string, string>> = Object.freez
   'color.text': '--nmd-fg', 'color.text.muted': '--nmd-muted', 'color.border': '--nmd-border', 'color.success': '--nmd-ok', 'color.warning': '--nmd-warn', 'color.danger': '--nmd-err', 'color.info': '--nmd-info',
   'radius.md': '--nmd-radius', 'spacing.sm': '--nmd-t-spacing-sm', 'spacing.md': '--nmd-t-spacing-md', 'spacing.lg': '--nmd-t-spacing-lg', 'radius.sm': '--nmd-t-radius-sm', 'radius.lg': '--nmd-t-radius-lg', 'radius.full': '--nmd-t-radius-full',
 });
+
+/** What the host says about designing: a mode plus a source (a theme object, or the text of a `.nmdtheme` file loaded by the caller). */
+export interface DesignSystemOption { mode?: DesignMode; source?: ThemeDef }
+
+/**
+ * Combines styling policy from outer to inner levels (host → surface → document instance). A lower level can narrow permissions and add protections,
+ * never widen them: a `false` anywhere wins; protected names accumulate; font allowlists intersect.
+ */
+export function mergeStyling(...levels: (StylingConfig | undefined)[]): StylingConfig {
+  const ls = levels.filter((l): l is StylingConfig => !!l);
+  const out: StylingConfig = {};
+  const flag = (k: 'allowDocumentThemes' | 'allowComponentVariants' | 'allowReactiveStyles' | 'allowExternalThemes') => {
+    const vs = ls.map((l) => l[k]).filter((v) => v !== undefined);
+    if (vs.length) out[k] = vs.every((v) => v === true);
+  };
+  flag('allowDocumentThemes'); flag('allowComponentVariants'); flag('allowReactiveStyles'); flag('allowExternalThemes');
+  const union = (k: 'protectedTokens' | 'protectedProps') => { const u = [...new Set(ls.flatMap((l) => l[k] ?? []))]; if (u.length) out[k] = u; };
+  union('protectedTokens'); union('protectedProps');
+  const fonts = ls.map((l) => l.fonts).filter((f): f is string[] => !!f);
+  if (fonts.length) out.fonts = fonts.reduce((a, b) => a.filter((x) => b.includes(x)));
+  for (const l of ls) {
+    if (l.designSystem) out.designSystem = l.designSystem;
+    if (l.mode) out.mode = l.mode;
+    if (l.surfaceTheme) out.surfaceTheme = l.surfaceTheme;
+    if (l.library) out.library = { ...out.library, ...l.library };
+    if (l.highContrast !== undefined) out.highContrast = out.highContrast || l.highContrast;
+    if (l.trace !== undefined) out.trace = l.trace;
+  }
+  return out;
+}

@@ -21,7 +21,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       components.set(n.name, n);
     }
   }
-  const globals = new Set([...states, ...computeds.keys()]);
+  const globals = new Set([...states, ...computeds.keys(), 'surface']);
 
   // ---- static types (best effort; see types.ts) ----
   const stateT = new Map<string, T>();
