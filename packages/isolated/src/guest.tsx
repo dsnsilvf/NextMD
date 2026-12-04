@@ -1,3 +1,4 @@
+import './guest.css';
 /**
  * Guest entry: runs INSIDE the sandboxed iframe (opaque origin, no network, CSP default-src 'none'). It holds the document's runtime and
  * renderer; its only line to the world is the MessagePort the host transferred. It is treated as hostile by the host: the host re-validates

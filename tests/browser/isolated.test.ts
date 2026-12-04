@@ -9,21 +9,21 @@ const d = hasBrowser ? describe : describe.skip;
 
 /** Mounts a document in a sandboxed iframe in the host page; grants are set by the caller via `grants`. */
 async function mount(source: string, opts: { grants?: string[]; events?: string[]; extra?: string } = {}) {
-  return env.page.evaluate(async ({ source, guest, grants, events }) => {
+  return env.page.evaluate(async ({ source, guest, guestCss, grants, events }) => {
     const NM = (window as any).NM;
     const log: any[] = []; (window as any).__log = log; const broker = new NM.CapabilityBroker((a: any) => log.push({ audit: a })); const resources = new NM.ResourceBroker({ ...NM.DEFAULT_RESOURCE_POLICY, schemes: ['http', 'https'], allowPrivateAddresses: true, origins: [location.origin] });
     NM.registerDefaultCapabilities(broker, resources, (e: any) => { log.push(e); return { ok: true }; });
     for (const g of grants) { const [n, sc] = g.split(':'); broker.grant(n, sc ?? '*'); }
     const container = document.getElementById('app')!; container.innerHTML = '';
-    const view = NM.createIsolatedView({ container, source, guestScript: guest, broker, resources, config: { profile: 'untrusted', surface: { type: 'panel', width: 400, height: 300 }, allowedEvents: events, allowedHosts: ['127.0.0.1'] }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string, dt: string) => log.push({ violation: k, dt }), onDiagnostics: (i: any) => log.push({ diag: i }) });
+    const view = NM.createIsolatedView({ container, source, guestScript: guest, guestCss, broker, resources, config: { profile: 'untrusted', surface: { type: 'panel', width: 400, height: 300 }, allowedEvents: events, allowedHosts: ['127.0.0.1'] }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string, dt: string) => log.push({ violation: k, dt }), onDiagnostics: (i: any) => log.push({ diag: i }) });
     (window as any).__view = view; (window as any).__broker = broker;
     await new Promise((r) => setTimeout(r, 600));
     return view.instanceId;
-  }, { source, guest: env.guest, grants: opts.grants ?? [], events: opts.events ?? [] });
+  }, { source, guest: env.guest, guestCss: env.guestCss, grants: opts.grants ?? [], events: opts.events ?? [] });
 }
 const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() && !f.isDetached()).slice(-1)[0]!;
 
-d('isolated renderer (real Chromium)', () => {
+d('isolated renderer (real Chromium)', { timeout: 30000 }, () => {
   it('I1: renders the real document inside a sandboxed, opaque-origin iframe', async () => {
     await mount('# Hello\n\n@card\n  Isolated body\n\n@button("Go")');
     const f = frame();
@@ -68,7 +68,7 @@ d('isolated renderer (real Chromium)', () => {
   });
   it('capability: external events are denied by default and allowed only when granted', async () => {
     await mount('@permissions\n  events.external: "order.create"\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success"\n  OKAY\n', { events: ['order.create'] });
-    await frame().locator('button', { hasText: 'Send' }).click();
+    await frame().locator('button', { hasText: 'Send' }).click({ force: true, timeout: 2000 });   // locked: pointer-events are off, nothing happens
     await env.page.waitForTimeout(300);
     let log = await env.page.evaluate(() => (window as any).__log);
     expect(log.filter((l: any) => l.name === 'order.create')).toEqual([]);

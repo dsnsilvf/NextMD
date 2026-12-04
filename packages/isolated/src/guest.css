@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "../../renderer-react/src/theme.css";
+@source "../../renderer-react/src";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-bg: var(--nmd-bg); --color-surface: var(--nmd-surface); --color-surface2: var(--nmd-surface2);
+  --color-line: var(--nmd-border); --color-fg: var(--nmd-fg); --color-muted: var(--nmd-muted); --color-accent: var(--nmd-accent);
+  --color-ok: var(--nmd-ok); --color-warn: var(--nmd-warn); --color-err: var(--nmd-err); --color-info: var(--nmd-info);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+body { background: transparent; color: var(--nmd-fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }

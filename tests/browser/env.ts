@@ -3,7 +3,7 @@ import { createServer, type Server } from 'node:http';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
-import { bundle, buildGuest } from '../../scripts/build-guest';
+import { bundle, buildGuestFull } from '../../scripts/build-guest';
 
 export function chromiumPath(): string | undefined {
   const root = join(homedir(), '.cache/ms-playwright');
@@ -13,11 +13,11 @@ export function chromiumPath(): string | undefined {
 }
 export const hasBrowser = !!chromiumPath();
 
-export interface Env { browser: Browser; page: Page; guest: string; server: Server; origin: string; hits: string[]; close(): Promise<void> }
+export interface Env { browser: Browser; page: Page; guest: string; guestCss: string; server: Server; origin: string; hits: string[]; close(): Promise<void> }
 /** Starts a host page on http://127.0.0.1 that records every request it receives (to prove nothing leaks to the host origin). */
 export async function setup(): Promise<Env> {
   const hostJs = await bundle(new URL('./harness.ts', import.meta.url).pathname);
-  const guest = await buildGuest();
+  const { js: guest, css: guestCss } = await buildGuestFull();
   const hits: string[] = [];
   const server = createServer((req, res) => {
     hits.push(req.url ?? '');
@@ -31,5 +31,5 @@ export async function setup(): Promise<Env> {
   const page = await browser.newPage();
   await page.goto(origin + '/');
   await page.evaluate(() => { (window as any).__cookie = (document.cookie = 'secret=host-cookie'); localStorage.setItem('hostKey', 'host-secret'); });
-  return { browser, page, guest, server, origin, hits, close: async () => { await browser.close(); server.close(); } };
+  return { browser, page, guest, guestCss, server, origin, hits, close: async () => { await browser.close(); server.close(); } };
 }
