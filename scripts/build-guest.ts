@@ -16,5 +16,7 @@ export async function buildGuestFull(): Promise<{ js: string; css: string }> {
   const outputs = (Array.isArray(out) ? out[0]! : out).output;
   return { js: outputs.find((o) => o.type === 'chunk')!.code!, css: String(outputs.find((o) => o.fileName.endsWith('.css'))?.source ?? '') };
 }
+/** The Dedicated Worker bundle: parser + compiler + runtime + host policy. No React, no DOM. */
+export const buildWorker = () => bundle(new URL('../packages/isolated/src/worker.ts', import.meta.url).pathname);
 export const buildGuest = async () => (await buildGuestFull()).js;
-if (process.argv[1]?.endsWith('build-guest.ts') && process.argv[2]) buildGuestFull().then(({ js, css }) => { writeFileSync(process.argv[2]!, js); writeFileSync(process.argv[2]!.replace(/\.js$/, '.css'), css); console.log(`guest bundle: js ${(js.length / 1024).toFixed(0)} KiB, css ${(css.length / 1024).toFixed(0)} KiB`); });
+if (process.argv[1]?.endsWith('build-guest.ts') && process.argv[2]) Promise.all([buildGuestFull(), buildWorker()]).then(([{ js, css }, wk]) => { writeFileSync(process.argv[2]!.replace(/\.js$/, '.worker.js'), wk); writeFileSync(process.argv[2]!, js); writeFileSync(process.argv[2]!.replace(/\.js$/, '.css'), css); console.log(`worker bundle: ${(wk.length / 1024).toFixed(0)} KiB; guest bundle: js ${(js.length / 1024).toFixed(0)} KiB, css ${(css.length / 1024).toFixed(0)} KiB`); });

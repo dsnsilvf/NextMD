@@ -401,12 +401,15 @@ export function tokenCssValue(name: string, v: string | number): string | undefi
  * Resolves references between tokens (`color.surface.hover: surface`). A string value that names another token is a reference. Cycles and dangling
  * references are reported and the offending tokens dropped. `known` are tokens that exist outside this table (legacy names, host tokens).
  */
+/** Longest allowed chain of token → token references. */
+export const MAX_TOKEN_CHAIN = 16;
 export function resolveTokenRefs(raw: Record<string, unknown>, isKnown: (n: string) => boolean = () => false): { values: Record<string, string | number>; errors: { token: string; message: string }[] } {
   const values: Record<string, string | number> = {};
   const errors: { token: string; message: string }[] = [];
-  const state = new Map<string, 0 | 1 | 2>();
+  const state = new Map<string, 0 | 1 | 2>(), depth = new Map<string, number>();
   const visit = (name: string, chain: string[]): string | number | undefined => {
     if (Object.hasOwn(values, name)) return values[name];
+    if (chain.length >= MAX_TOKEN_CHAIN) { errors.push({ token: name, message: `token reference chain longer than ${MAX_TOKEN_CHAIN}` }); return undefined; }
     if (state.get(name) === 1) { errors.push({ token: name, message: `circular token reference: ${[...chain, name].join(' → ')}` }); return undefined; }
     if (!Object.hasOwn(raw, name)) return undefined;
     state.set(name, 1);
@@ -414,6 +417,7 @@ export function resolveTokenRefs(raw: Record<string, unknown>, isKnown: (n: stri
     let out: string | number | undefined;
     if (typeof v === 'string' && v !== name && (Object.hasOwn(raw, v) || isKnown(v)) && !/^#|^[a-z]+\(/.test(v)) {
       out = Object.hasOwn(raw, v) ? visit(v, [...chain, name]) : undefined;
+      if (Object.hasOwn(raw, v)) { const d = (depth.get(v) ?? 0) + 1; depth.set(name, d); if (d > MAX_TOKEN_CHAIN) { errors.push({ token: name, message: `token reference chain longer than ${MAX_TOKEN_CHAIN}` }); state.set(name, 2); return undefined; } }
       if (out === undefined && !Object.hasOwn(raw, v)) out = v;                  // reference to a token defined elsewhere: keep the name, resolved by the caller
       if (out === undefined) errors.push({ token: name, message: `token "${name}" refers to "${v}", which could not be resolved` });
     } else out = typeof v === 'string' || typeof v === 'number' ? v : undefined;

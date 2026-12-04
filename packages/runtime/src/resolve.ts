@@ -21,6 +21,7 @@ interface Entry { node: Node; sig: unknown[]; deps: Deps; decl: number; out: RNo
 
 export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; sheet: DocSheet; stylingMode: string; animations: Record<string, AnimationDef>; diagnostics: Diagnostic[]; stats: { hits: number; misses: number; operations: number } }
 
+const MAX_STYLE_LAYERS = 64, MAX_STYLE_DEFS = 600, MAX_THEME_TOKENS = 500;
 const containsEl = (ns: Node[], name: string): boolean => ns.some((n) => (n.type === 'Element' && n.name === name) || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsEl(n.children, name) : n.type === 'If' ? n.branches.some((b) => containsEl(b.children, name)) : false));
 const clampN = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined; };
 const staticId = (n: Node): string | undefined => {
@@ -461,11 +462,15 @@ export class Resolver {
     }
     return out;
   }
-  private pushDef(layers: Layer[], origin: string, d: StyleDef | undefined, src: [string, ThemeDef][], depth = 0) {
-    if (!d || depth > 6) return;
-    for (const ex of d.extends ?? []) for (const [, t] of src) this.pushDef(layers, origin, t.styles[ex], src, depth + 1);
+  /** `extends` is a DAG walk with a visited set and a hard cap on layers per element: a diamond/fan-out of definitions cannot multiply work (was 4^6 pushes per element). */
+  private pushDef(layers: Layer[], origin: string, d: StyleDef | undefined, src: [string, ThemeDef][], depth = 0, seen: Set<StyleDef> = new Set()) {
+    if (!d || depth > 6 || seen.has(d)) return;
+    if (layers.length >= MAX_STYLE_LAYERS) { if (!this.layerNote) { this.layerNote = true; this.diags.push({ severity: 'warning', code: 'limit-style-layers', message: `More than ${MAX_STYLE_LAYERS} style layers apply to one element; the rest are ignored`, phase: 'runtime' } as never); } return; }
+    seen.add(d);
+    for (const ex of d.extends ?? []) for (const [, t] of src) this.pushDef(layers, origin, t.styles[ex], src, depth + 1, seen);
     layers.push({ origin, props: d.props, states: d.states });
   }
+  private layerNote = false;
   /** The cascade for one element. Returns undefined when nothing styles it (the common case costs two property reads). */
   private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown): Sx | undefined {
     const cfg = this.cx.styling.get();
@@ -508,9 +513,10 @@ export class Resolver {
     for (const d of this.sheetDiags) this.diags.push(d);
   }
   private sheetDiags: Diagnostic[] = [];
+  private defCount = 0;
   private collectSheet(cfg: StylingConfig): DocSheet {
     const sheet: DocSheet = { base: emptyThemeDef(), themes: {} };
-    this.sheetDiags = [];
+    this.sheetDiags = []; this.defCount = 0; this.layerNote = false;
     const d0 = this.diags; this.diags = this.sheetDiags;
     const allowDoc = cfg.allowDocumentThemes !== false;
     try {
@@ -545,7 +551,8 @@ export class Resolver {
     const props: Record<string, unknown> = {};
     for (const a of n.args) { if (!a.name || a.name === 'name') continue; props[a.name] = this.bare(a.value, null); }
     const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
-    return this.themeOf(props, { kind: 'config', entries: this.config(this.dataLines(n.children, null).join('\n'), null) }, n, quiet);
+    const entries = this.config(this.dataLines(n.children, null).join('\n'), null);
+    return this.themeOf(props, { kind: 'config', entries }, n, quiet);
   }
   private defineStyle(n: ElementNode, into: ThemeDef) {
     const cfg = this.cx.styling.get();
@@ -558,6 +565,7 @@ export class Resolver {
     const ext = n.args.find((a) => a.name === 'extends'); const exv = ext ? this.bare(ext.value, null) : undefined;
     const sd: StyleDef = { props: body(n), states, extends: typeof exv === 'string' ? exv.split(/\s+/).filter(Boolean).slice(0, 4) : undefined };
     const bucket = n.name === 'variant' ? into.variants : this.cx.registry.get(name) ? into.components : into.styles;
+    if (++this.defCount > MAX_STYLE_DEFS) { if (this.defCount === MAX_STYLE_DEFS + 1) this.diags.push({ severity: 'warning', code: 'limit-style-defs', message: `At most ${MAX_STYLE_DEFS} style/variant definitions per document`, span: n.span, phase: 'runtime' }); return; }
     if (Object.keys(bucket).length < 200) bucket[name] = sd; else this.diags.push({ severity: 'warning', code: 'limit-styles', message: 'Too many style definitions', span: n.span, phase: 'runtime' });
   }
   private styleValues(n: ElementNode, reactive: boolean): Record<string, unknown> {

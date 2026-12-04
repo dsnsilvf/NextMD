@@ -23,7 +23,8 @@
     "check:bundle": "tsx scripts/check-bundle.ts",
     "bench:streaming": "tsx benchmarks/streaming.ts run",
     "ci": "npm run typecheck && npm test && npm run build && npm run check:bundle",
-    "build:guest": "tsx scripts/build-guest.ts apps/playground/src/guest.generated.js"
+    "build:guest": "tsx scripts/build-guest.ts apps/playground/src/guest.generated.js",
+    "test:browsers": "for b in chromium firefox webkit; do NMD_BROWSER=$b vitest run tests/browser || exit 1; done"
   },
   "devDependencies": {
     "@anthropic-ai/tokenizer": "^0.0.4",

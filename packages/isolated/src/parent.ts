@@ -4,11 +4,11 @@ import { PROTOCOL_VERSION, validate, type GuestConfig, type GuestToHost, type Ho
 
 export const SANDBOX_FLAGS = 'allow-scripts';   // deliberately NOT: allow-same-origin, allow-popups, allow-forms, allow-modals, allow-top-navigation, allow-downloads
 export function guestCsp(nonce: string): string {
-  return [`default-src 'none'`, `script-src 'nonce-${nonce}'`, `style-src 'unsafe-inline'`, `img-src blob: data:`, `media-src blob:`, `font-src blob: data:`, `connect-src 'none'`, `frame-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `worker-src 'none'`].join('; ');
+  return [`default-src 'none'`, `script-src 'nonce-${nonce}'`, `style-src 'unsafe-inline'`, `img-src blob: data:`, `media-src blob:`, `font-src blob: data:`, `connect-src 'none'`, `frame-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `worker-src blob:`].join('; ');
 }
-export function guestSrcdoc(guestScript: string, nonce: string, guestCss = ''): string {
-  const js = guestScript.replace(/<\/(script)/gi, '<\\/$1');
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${guestCsp(nonce)}"><meta name="referrer" content="no-referrer"><style>html,body{margin:0;padding:0;background:transparent;overflow:auto}#nextmd-root{min-height:1px}</style><style>${guestCss.replace(/<\/style/gi, '<\\/style')}</style></head><body><div id="nextmd-root"></div><script nonce="${nonce}">${js}</script></body></html>`;
+export function guestSrcdoc(guestScript: string, nonce: string, guestCss = '', workerScript = ''): string {
+  const js = guestScript.replace(/<\/(script)/gi, '<\\/$1'), wjs = workerScript.replace(/<\/(script)/gi, '<\\/$1');
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${guestCsp(nonce)}"><meta name="referrer" content="no-referrer"><style>html,body{margin:0;padding:0;background:transparent;overflow:auto}#nextmd-root{min-height:1px}</style><style>${guestCss.replace(/<\/style/gi, '<\\/style')}</style></head><body><div id="nextmd-root"></div><script type="text/plain" id="nmd-worker">${wjs}</script><script nonce="${nonce}">${js}</script></body></html>`;
 }
 const rand = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); };
 
@@ -19,6 +19,8 @@ export interface IsolatedOptions {
   guestScript: string;
   /** Compiled stylesheet of the renderer (same build as the script). */
   guestCss?: string;
+  /** Built Worker bundle (parser, runtime, host). Embedded as inert text; the shell turns it into a blob: Dedicated Worker. */
+  workerScript: string;
   config: GuestConfig;
   broker: CapabilityBroker;
   resources: ResourceBroker;
@@ -56,7 +58,7 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
   const maxW = o.maxSize?.width ?? o.config.surface.width, maxH = o.maxSize?.height ?? o.config.surface.height;
   const clamp = (w: number, h: number) => ({ width: Math.max(0, Math.min(w, maxW)), height: Math.max(0, Math.min(h, maxH)) });
   Object.assign(iframe.style, { border: '0', display: 'block', width: `${o.config.surface.width}px`, height: `${o.config.surface.height}px`, maxWidth: '100%', colorScheme: 'normal', contain: 'strict' });
-  iframe.srcdoc = guestSrcdoc(o.guestScript, nonce, o.guestCss);
+  iframe.srcdoc = guestSrcdoc(o.guestScript, nonce, o.guestCss, o.workerScript);
 
   let state: Lifecycle = 'locked', outSeq = 0, inSeq = 0, received = 0, rejected = 0, violations = 0, window1s = 0, windowStart = Date.now(), port: MessagePort | undefined, wd: ReturnType<typeof setInterval> | undefined, lastPong = Date.now(), pingN = 0;
   const maxRate = o.maxMessagesPerSecond ?? 400, maxViol = o.maxViolations ?? 20;
