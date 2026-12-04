@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { SPEC_VERSION, resolveCapabilities, type CapabilityInput, type Diagnostic, type Feature } from '@nextmd/core';
-import { bundleProject, mapLine, unpackBundle } from '@nextmd/parser';
+import { bundleProject, formatSource, mapLine, unpackBundle } from '@nextmd/parser';
 import { createNextMD, type HostEvent, type Instance } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
 import { lazy, Suspense } from 'react';
@@ -130,6 +130,7 @@ export function App() {
           <button className={btn} onClick={() => { const f = unpackBundle(fullText); setProject(f); setActive(f['main.mdx2'] ? 'main.mdx2' : Object.keys(f)[0]!); }} title="Cada @module vira um arquivo">Dividir em arquivos</button>
           {project ? <button className={btn} onClick={() => { setSource(bundle!.source); setProject(null); }} title="Une os arquivos em um único documento">Gerar documento único</button> : null}
           <label className={`${btn} cursor-pointer`}>Importar<input type="file" accept=".mdx2,.md,.txt" className="hidden" onChange={(e) => importFile(e.target.files?.[0])} /></label>
+          <button className={btn} onClick={() => { const r = formatSource(editorValue); if (r.ok) setEditorValue(r.text); else alert('Não formatado: o documento tem erros de sintaxe.\n' + (r.diagnostics.find((d) => d.severity === 'error')?.message ?? '')); }} title="Formata o documento (idêntico a `nextmd fmt`)">Formatar</button>
           <button className={btn} onClick={exportFile}>Exportar .mdx2</button>
         </> : null}
         <div className="ml-auto flex items-center gap-2">

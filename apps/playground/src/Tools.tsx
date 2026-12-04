@@ -7,6 +7,15 @@ import { NextMDView } from '@nextmd/renderer-react';
 import type { HostEvent, Instance, NextMD } from '@nextmd/host';
 import { estTokens, listIds, setThemeToken } from './util';
 
+const DEMO_THEMES = import.meta.glob('../../../themes/*.nmdtheme', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const demoName = (path: string) => /([\w-]+)\.nmdtheme$/.exec(path)![1]!;
+const DEMO_START = '// demo-theme:start', DEMO_END = '// demo-theme:end';
+/** Replaces the previously inserted demo theme (if any) with the chosen one + its @useTheme line. Pure text edit: the theme itself is the same .nmdtheme file the tests use. */
+export function applyDemoTheme(source: string, name: string, text: string): string {
+  const a = source.indexOf(DEMO_START), b = source.indexOf(DEMO_END);
+  const rest = a >= 0 && b > a ? source.slice(0, a) + source.slice(b + DEMO_END.length).replace(/^\n/, '') : source;
+  return `${DEMO_START}\n${text.trim()}\n@useTheme("${name}")\n${DEMO_END}\n${rest}`;
+}
 const box = 'rounded-md border border-line bg-surface px-2 py-1 text-xs outline-none focus:border-accent';
 const btn = 'rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium hover:bg-surface2';
 
@@ -29,6 +38,12 @@ export function ThemePanel({ inst, source, setSource }: { inst: Instance; source
           <label className="flex items-center gap-2"><span className="w-14">mode</span><select className={box} value={theme.mode ?? 'inherit'} onChange={(e) => setSource(setThemeToken(source, 'mode', e.target.value))}>{['inherit', 'light', 'dark', 'auto'].map((d) => <option key={d}>{d}</option>)}</select></label>
           <label className="flex items-center gap-2"><span className="w-14">palette</span><select className={box} value={val('palette')} onChange={(e) => setSource(setThemeToken(source, 'palette', e.target.value))}><option value="">—</option>{['indigo', 'ocean', 'forest', 'sunset', 'rose', 'mono'].map((d) => <option key={d}>{d}</option>)}</select></label>
           <label className="flex items-center gap-2"><span className="w-14">font</span><input className={box} defaultValue={val('font')} onBlur={(e) => e.target.value && setSource(setThemeToken(source, 'font', e.target.value))} placeholder="Inter" /></label>
+        </div>
+      </div>
+      <div>
+        <div className="mb-2 font-semibold uppercase tracking-wide text-muted">Temas de demonstração <span className="font-normal normal-case">(arquivos .nmdtheme em /themes, só estilo público)</span></div>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(DEMO_THEMES).map(([path, text]) => <button key={path} className={btn} onClick={() => setSource(applyDemoTheme(source, demoName(path), text))}>{demoName(path)}</button>)}
         </div>
       </div>
       <div>

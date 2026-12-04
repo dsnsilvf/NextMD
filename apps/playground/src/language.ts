@@ -3,6 +3,7 @@ import { tags as t } from '@lezer/highlight';
 import type { CompletionContext, CompletionResult, Completion } from '@codemirror/autocomplete';
 import type { Registry } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, NAMESPACES } from '@nextmd/runtime';
+import { complete as completeValues } from '@nextmd/host';
 
 interface St { fence: string | null; directive: boolean; interp: boolean }
 const KEYWORDS = new Set(['state', 'computed', 'if', 'else', 'for', 'component', 'slot', 'nextmd']);
@@ -80,6 +81,8 @@ export function makeCompleter(registry: Registry, getSymbols: () => Symbols) {
       const user: Completion[] = sym.components.map((n) => ({ label: `@${n}`, type: 'class', detail: 'component' }));
       return { from: ctx.pos - at[0].length, options: [...kw, ...comp, ...user], validFor: /^@[\w.]*$/ };
     }
+    const vals = completeValues(registry, ctx.state.doc.toString(), ctx.pos);       // single source of truth for `prop=` values (enum, boolean, variants, styles)
+    if (vals.items.length && vals.items.every((i) => i.kind === 'value' || i.kind === 'variant' || i.kind === 'style')) return { from: vals.from, options: vals.items.map((i) => ({ label: i.label, type: 'enum', detail: i.kind })) };
     const call = /^\s*@([\w.]+)\((?:[^()]|\([^()]*\))*$/.exec(before);
     const word = ctx.matchBefore(/[\w.]+/);
     if (call) {

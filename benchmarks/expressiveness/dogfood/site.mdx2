@@ -1,5 +1,5 @@
 @state page = "home"
-@state theme = "aurora"
+@state theme = "saas"
 @state clicks = 0
 @useTheme(theme)
 @shell {
@@ -10,7 +10,7 @@
       @navitem("Docs", icon="file", active=page == "docs", click=page = "docs")
       @navitem("Benchmarks", icon="chart", active=page == "bench", click=page = "bench")
     }
-    @segmented("Theme", bind=theme, options=["aurora", "paper"])
+    @segmented("Theme", bind=theme, options=["saas", "mono", "devtools", "editorial", "enterprise"])
   }
   @main(pad=6, gap=4) {
     @outlet(page=page)
@@ -53,19 +53,20 @@
   @heading("Documentation", level=1)
   @accordions {
     @accordion("Syntax", open=true) {
-      Directives start with `@`, children are indented, text is Markdown.
+      Directives start with `@`; children go inside `{ }`; text is Markdown.
     }
     @accordion("Components") {
       `@card @row @grid @table @chart.* @canvas @input @button …`
     }
     @accordion("Theming") {
-      `@theme`, `@style`, `@variant`, `@useTheme`, and `.nmdtheme` files registered by the host.
+      `@theme`, `@style`, `@variant`, `@useTheme`, and five `.nmdtheme` files in /themes registered by the host.
     }
   }
   @card("Example") {
     ```
-    @card("Hello")
+    @card("Hello") {
       @button("Click", click=n++)
+    }
     ```
   }
 }
