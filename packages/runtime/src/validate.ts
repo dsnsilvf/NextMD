@@ -1,6 +1,7 @@
+// (breakpoints come from @nextmd/core)
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
-import { isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
@@ -278,19 +279,23 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     let pi = 0;
     const given = new Set<string>();
     for (const a of n.args) {
-      const prop = a.name ? findProp(spec, a.name!) : pos[pi++];
-      // `@style(button)`, `@variant(button.neon)`, `@theme(midnight)`: the name argument is a name, never an expression
+      // responsive form `md.cols=2`: the breakpoint prefix is validated here, the property after it like any other
+      const bpm = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null;
+      if (bpm && !Object.hasOwn(BREAKPOINTS, bpm[1]!)) { add('error', 'unknown-breakpoint', `Unknown breakpoint "${bpm[1]}" in "${a.name}"`, a.span, `Breakpoints: ${Object.keys(BREAKPOINTS).join(', ')} (applied when the surface is at most that wide)`); checkExpr(a.value, scope, { bareOk: true }); continue; }
+      const aname = bpm ? bpm[2]! : a.name;
+      const prop = aname ? findProp(spec, aname) : pos[pi++];
+      if (bpm && prop && (prop.type === 'bind' || prop.type === 'action' || prop.name === 'id' || prop.name === 'name')) { add('error', 'responsive-unsupported', `"${prop.name}" cannot vary by breakpoint`, a.span); continue; }
       if (prop?.name === 'name' && (n.name === 'style' || n.name === 'variant' || n.name === 'theme')) { given.add('name'); continue; }
       if (a.name && !prop) {
-        const s = nearest(a.name, spec.props.map((p) => p.name));
-        const guardTypo = !!nearest(a.name, ['disabled', 'readonly', 'loading']);
-        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${a.name}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
+        const s = nearest(aname!, spec.props.map((p) => p.name));
+        const guardTypo = !!nearest(aname!, ['disabled', 'readonly', 'loading']);
+        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
         checkExpr(a.value, scope, { bareOk: true });
         continue;
       }
       if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
-      if (given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);
-      given.add(prop.name);
+      if (!bpm && given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);
+      if (!bpm) given.add(prop.name);
       const bare = prop.type === 'string' || prop.type === 'color' || prop.type === 'enum' || prop.type === 'url' || (!!prop.universal && (prop.name === 'style' || prop.name === 'variant' || isStyleProp(prop.name)));
       if (prop.type === 'bind') {
         let root: Expr = a.value;
@@ -321,10 +326,21 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     }
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
     if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
+    if (n.name === 'button' || n.name === 'link') {
+      // an interactive control inside another one has undefined behaviour (which handler runs? which element takes focus?) and is invalid HTML
+      const INTERACTIVE = new Set(['button', 'link', 'input', 'select', 'checkbox', 'switch', 'textarea', 'slider', 'radio', 'combobox', 'tabs', 'toggle', 'iconbutton', 'dropdown', 'split']);
+      const scanKids = (ns: Node[]): void => ns.forEach((c) => {
+        if (c.type === 'Element') { if (INTERACTIVE.has(c.name)) add('error', 'nested-interactive', `@${c.name} cannot be placed inside @${n.name}: interactive controls must not be nested`, c.nameSpan); else scanKids(c.children); }
+        else if (c.type === 'For' || c.type === 'Component') scanKids(c.children);
+        else if (c.type === 'If') c.branches.forEach((br) => scanKids(br.children));
+      });
+      scanKids(n.children);
+    }
     if (spec.body === 'none' && n.children.length) add('warning', 'unexpected-body', `@${n.name} does not take a block body`, n.span);
     if (!isMotionTimeline(n) && (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config')) {
       // Data bodies are text lines; @for / @if may generate them, components may not.
       const scan = (ns: Node[]): void => ns.forEach((c) => {
+        if (c.type === 'Element' && n.name === 'table' && spec.allowChildren?.includes(c.name)) return;
         if (c.type === 'Element') add('error', 'invalid-child', `@${c.name} cannot be used inside the data body of @${n.name} (only text lines, @for and @if)`, c.nameSpan);
         else if (c.type === 'For') scan(c.children);
         else if (c.type === 'If') c.branches.forEach((b) => scan(b.children));

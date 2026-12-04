@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -307,7 +307,7 @@ export class Resolver {
     let pi = 0;
     const exprs = new Map<string, Expr>();
     let typoGuard = false;
-    for (const a of n.args) {
+    for (const a of this.responsiveArgs(n, scope)) {
       const p = a.name ? findProp(spec, a.name!) : pos[pi++];
       if (p) exprs.set(p.name, a.value);
       else if (a.name && nearest(a.name, ['disabled', 'readonly', 'loading'])) typoGuard = true; // `disable=…` must never leave a control enabled
@@ -325,6 +325,18 @@ export class Resolver {
       props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
       if (p.required && props[p.name] === undefined && p.type === 'string') props[p.name] = '';
     }
+    if (n.name === 'link') {
+      const href = typeof props.href === 'string' ? props.href : '';
+      const bad = (why: string) => { this.diags.push({ severity: 'warning', code: 'link-blocked', message: `@link: ${why}`, span: n.span, phase: 'runtime' }); props.href = undefined; };
+      if (!href) { if (!this.diags.some((d) => d.span === n.span)) bad('no valid href'); }
+      else if (href.startsWith('#')) { if (!/^#[A-Za-z0-9_-]{1,64}$/.test(href)) bad('an anchor must look like #id (letters, digits, - and _)'); else props.kind = 'anchor'; }
+      else if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
+        props.kind = /^(mailto|tel):/i.test(href) ? href.slice(0, href.indexOf(':')).toLowerCase() : 'external';
+        const call: Expr = { type: 'Call', callee: { type: 'Identifier', name: 'emit', span: n.nameSpan }, args: [{ type: 'Literal', value: 'link.open', span: n.span }, { type: 'Object', entries: [{ key: 'url', value: { type: 'Literal', value: href, span: n.span } }, { key: 'kind', value: { type: 'Literal', value: String(props.kind), span: n.span } }], span: n.span }], span: n.span };
+        props.open = this.eventAction(call, scope, n.span, 'click', key + ':link');
+      } else bad('relative references are not allowed (they would resolve against the host origin); use #id, https://, mailto: or tel:');
+    }
+    if (n.args.some((a) => a.name && Object.hasOwn(BREAKPOINTS, a.name.split('.')[0]!) && a.name.includes('.'))) props.responsive = true;   // the author drives the layout: renderer defaults must not override it
     // Universal props leave `props`: motion and visibility travel as `deco`, handlers as `events`, typed style properties go through the cascade.
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
@@ -367,7 +379,9 @@ export class Resolver {
 
     const body = isMotionTimeline(n) ? 'nodes' : spec.body ?? 'nodes';
     const kidNodes = n.children.filter((c) => !(c.type === 'Element' && c.name === 'emit' && emitKids.length));
-    const isData = body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config';
+    // a @table written with components (@thead/@tbody/@tr/@td…) is a node body; a text table (`a | b`) stays a data body
+    const richTable = n.name === 'table' && kidNodes.some((c) => c.type === 'Element');
+    const isData = !richTable && (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config');
     const structural = body === 'nodes' ? kidNodes : isData ? [] : body === 'sheet' ? kidNodes.filter((c) => c.type === 'Element') : kidNodes.filter((c) => c.type !== 'Markdown');
     const locks = n.name === 'form' && props.disabled === true;
     if (locks) this.lock++;
@@ -378,7 +392,7 @@ export class Resolver {
     try { children = this.nodesOf(structural, scope, key, depth); } finally { if (locks) this.lock--; if (n.name === 'scope') this.themeStack.pop(); if (n.name === 'theme') this.inTheme--; }
     let data: DataBody | undefined;
     if (body === 'sheet') data = { kind: 'config', entries: this.config(this.dataLines(n.children, scope).join('\n'), scope) };
-    else if (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config') {
+    else if (!richTable && (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config')) {
       const text = this.dataLines(n.children, scope).join('\n');
       data = body === 'config' ? { kind: 'config', entries: this.config(text, scope) } : parseData(body, text);
     }
@@ -396,7 +410,12 @@ export class Resolver {
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
     if (n.name === 'scope') { const st = scoped ? this.themeNamed(scoped) : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
-    const sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef);
+    let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef);
+    // table parts must stay direct children of their table part in the DOM: they take no visual wrapper (so no universal visual props)
+    if (TABLE_PARTS.has(spec.name) && (deco || sx)) {
+      this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@${n.name} does not support visual style properties (they would break the table structure): style the content of its cells instead, e.g. @td { @box(bg=…) { … } }`, span: n.span, phase: 'runtime' });
+      deco = undefined; sx = undefined;
+    }
     return [{ type: 'element', key, name: n.name, props, children, data, id, theme, deco, events, sx }];
   }
 
@@ -414,6 +433,28 @@ export class Resolver {
   }
   /** Name written as an argument: `button`, `button.neon`, `"x"` are names, never evaluated (so `@variant(button.neon)` needs no state called button). */
   private staticTruthy(x: Expr): boolean { return x.type === 'Literal' ? !!x.value : x.type === 'Identifier' && x.name === 'true'; }
+  /**
+   * Responsive arguments: `md.cols=2` replaces `cols` while the surface is at most `BREAKPOINTS.md` px wide (smaller breakpoints win). The width is read
+   * through the expression environment, so the dependency is tracked and a surface resize re-resolves only what depends on it. Unmeasured surface: base values.
+   */
+  private responsiveArgs(n: ElementNode, scope: Scope | null): import('@nextmd/core').Arg[] {
+    if (!n.args.some((a) => a.name && a.name.includes('.'))) return n.args;
+    const w = this.safeEval({ type: 'Member', object: { type: 'Identifier', name: 'surface', span: n.span }, property: 'width', optional: false, span: n.span } as Expr, scope);
+    const width = typeof w === 'number' ? w : null;
+    const base = n.args.filter((a) => !a.name || !a.name.includes('.'));
+    if (width === null) return base;
+    const active = n.args.filter((a) => { const m = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null; return m && Object.hasOwn(BREAKPOINTS, m[1]!) && width <= BREAKPOINTS[m[1]!]!; })
+      .sort((x, y) => BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(y.name!)![1]!]! - BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(x.name!)![1]!]!);   // widest first, so the smallest matching breakpoint is applied last
+    const out = base.slice();
+    for (const a of active) {
+      const prop = a.name!.replace(/^[A-Za-z]+\./, '');
+      const at = out.findIndex((b) => b.name === prop);
+      const repl: import('@nextmd/core').Arg = { ...a, name: prop };
+      if (at >= 0) out[at] = repl; else out.push(repl);
+    }
+    return out;
+  }
+
   private nameArg(x: Expr | undefined): string | undefined {
     if (!x) return undefined;
     if (x.type === 'Literal') return typeof x.value === 'string' ? x.value : undefined;
@@ -851,6 +892,7 @@ function scalar(s: string): number | string {
   if (t !== '' && Number.isFinite(Number(t))) return Number(t);
   return t.length > 1 && (t[0] === '"' || t[0] === "'") && t.at(-1) === t[0] ? t.slice(1, -1) : t;
 }
+const TABLE_PARTS = new Set(['thead', 'tbody', 'tfoot', 'tr', 'th', 'td']);
 export function parseData(kind: 'pairs' | 'rows' | 'lines', text: string): DataBody {
   const lines = text.split('\n').filter((l) => l.trim() !== '');
   if (kind === 'lines') return { kind, lines: lines.map((l) => l.trimEnd()) };

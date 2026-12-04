@@ -1,4 +1,4 @@
-import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import type { AnimationDef, Binding, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
 import { paletteColor, rawUiEvent } from '@nextmd/core';
 import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas';
@@ -103,7 +103,15 @@ const alertC = (kind: string): Renderer => ({ node }) => {
   );
 };
 
-function TableView({ node }: RendererProps) {
+function TableView({ node, children }: RendererProps) {
+  // rich table: semantic parts written with components (@thead / @tbody / @tr / @th / @td)
+  if (node.children.some((c) => c.type === 'element' && ['thead', 'tbody', 'tfoot'].includes(c.name))) {
+    return (
+      <div className="overflow-x-auto rounded-lg border border-line">
+        <table className={`nmd-table w-full border-collapse text-sm${P(node).striped ? ' nmd-table-striped' : ''}${P(node).hover !== false ? ' nmd-table-hover' : ''}`}>{children}</table>
+      </div>
+    );
+  }
   let head: string[] = [], body: string[][] = [];
   const data = P(node).data;
   if (Array.isArray(data) && data.length) {
@@ -114,13 +122,14 @@ function TableView({ node }: RendererProps) {
   if (!head.length) return <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@table: no data</div>;
   return (
     <div className="overflow-x-auto rounded-lg border border-line">
-      <table className="w-full border-collapse text-sm">
-        <thead><tr className="bg-surface2 text-left">{head.map((h, i) => <th key={i} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
-        <tbody>{body.map((r, i) => <tr key={i} className={`border-t border-line ${P(node).striped && i % 2 ? 'bg-surface2/50' : ''}`}>{head.map((_, j) => <td key={j} className="px-3 py-2">{r[j] ?? ''}</td>)}</tr>)}</tbody>
+      <table className={`nmd-table w-full border-collapse text-sm${P(node).striped ? ' nmd-table-striped' : ''}${P(node).hover !== false ? ' nmd-table-hover' : ''}`}>
+        <thead><tr className="bg-surface2 text-left">{head.map((h, i) => <th key={i} scope="col" className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+        <tbody>{body.map((r, i) => <tr key={i} className="border-t border-line">{head.map((_, j) => <td key={j} className="px-3 py-2">{r[j] ?? ''}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );
 }
+const ALIGN: Record<string, string> = { left: 'text-left', center: 'text-center', right: 'text-right' };
 function TreeView({ node }: RendererProps) {
   const lines = node.data?.kind === 'lines' ? node.data.lines : [];
   return <ul className="m-0 list-none p-0 font-mono text-sm">{lines.map((l, i) => { const ind = l.length - l.trimStart().length; return <li key={i} style={{ paddingLeft: `${ind * 8}px` }} className="py-0.5"><span className="text-muted">{'└ '}</span>{l.trim()}</li>; })}</ul>;
@@ -140,7 +149,7 @@ export const baseRenderers: RendererMap = {
   events: () => null,
   timer: () => null,
   animation: () => null, keyframe: () => null, animate: () => null, parallel: () => null,                                    // scheduled by the runtime, never by the renderer                                   // document-level handlers (@events) draw nothing
-  grid: ({ node, children }) => <div data-nmd-box="" className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
+  grid: ({ node, children }) => <div data-nmd-box="" data-nmd-r={P(node).responsive === true ? '' : undefined} className="nmd-grid" style={{ '--cols': Number(P(node).cols) || 2, gap: gap(P(node).gap) } as CSSProperties}>{children}</div>,
   box: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
   row: ({ node, children }) => <div data-nmd-box="" className="flex" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)], flexWrap: P(node).wrap === false ? 'nowrap' : 'wrap' }}>{children}</div>,
   column: ({ node, children }) => <div data-nmd-box="" className="flex flex-col" style={{ gap: gap(P(node).gap), alignItems: node.sx?.self?.alignItems !== undefined ? undefined : ({ start: 'flex-start', end: 'flex-end', center: 'center', stretch: 'stretch' } as Record<string, string>)[s(P(node).align)] }}>{children}</div>,
@@ -155,6 +164,22 @@ export const baseRenderers: RendererMap = {
       <div className={`flex flex-col gap-3 ${P(node).title ? 'mt-3' : ''}`}>{children}</div>
     </section>
   ),
+  link: ({ node, children, ctx }) => {
+    const p = P(node), href = typeof p.href === 'string' ? p.href : undefined, kind = s(p.kind);
+    const body = node.children.length ? children : s(p.text) || href;
+    if (!href) return <span className="nmd-link nmd-link-blocked" data-blocked="true">{body}</span>;
+    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+      if (kind === 'anchor') {
+        e.preventDefault();
+        const root = e.currentTarget.closest('.nmd-root');
+        root?.querySelector(`[data-nmd-id="${href.slice(1)}"]`)?.scrollIntoView({ block: 'start' });
+        return;
+      }
+      // external: the document never navigates by itself; it asks the host (deny-by-default `link.open` event). Without any security configuration the browser follows the link.
+      if (ctx.gate) { e.preventDefault(); (p.open as (() => void) | undefined)?.(); }
+    };
+    return <a className="nmd-link" href={href} onClick={onClick} {...(kind === 'anchor' ? {} : { target: '_blank', rel: 'noopener noreferrer nofollow', referrerPolicy: 'no-referrer' as const })}>{body}</a>;
+  },
   badge: ({ node }) => <span className="inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{s(P(node).text)}</span>,
   avatar: Avatar,
   scope: ({ children }) => <>{children}</>,
@@ -179,6 +204,12 @@ export const baseRenderers: RendererMap = {
   'chart.bar': Bar, 'chart.line': Line, 'chart.donut': Donut, 'chart.scatter': Scatter, 'chart.radar': Radar,
 
   table: TableView,
+  thead: ({ children }) => <thead className="bg-surface2 text-left">{children}</thead>,
+  tbody: ({ children }) => <tbody>{children}</tbody>,
+  tfoot: ({ children }) => <tfoot className="border-t border-line bg-surface2 font-medium">{children}</tfoot>,
+  tr: ({ children }) => <tr className="border-t border-line first:border-t-0">{children}</tr>,
+  th: ({ node, children }) => <th scope="col" colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`px-3 py-2 font-semibold ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</th>,
+  td: ({ node, children }) => <td colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`px-3 py-2 align-middle ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</td>,
   metric: ({ node }) => {
     const t = s(P(node).trend), neg = t.trim().startsWith('-');
     return (

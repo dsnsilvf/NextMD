@@ -9,3 +9,4 @@ export * from './events';
 export * from './style';
 
 export * from './resource-broker';
+export * from './breakpoints';

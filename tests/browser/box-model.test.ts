@@ -86,3 +86,34 @@ d(`surface background and shell regions (real ${ENGINE})`, { timeout: 40000 }, (
     expect(r.scrolls).toBe(true); expect(r.top).toBeGreaterThan(0); expect(r.side).toBe(0);
   });
 });
+
+d(`responsive layout, rich tables and links (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const GRID = '@grid(cols=4, md.cols=3, sm.cols=1) {\n  @for i in [1, 2, 3, 4, 5, 6] key=i {\n    @card("c{{ i }}") {\n      x\n    }\n  }\n}';
+  const tracks = () => frame().evaluate(() => getComputedStyle(document.querySelector('.nmd-grid')!).gridTemplateColumns.split(' ').length);
+  it('the grid follows the SURFACE width while the view is resized at run time (author-chosen columns are not capped by window media queries)', async () => {
+    await mount(GRID, 1200, 400);
+    expect(await tracks()).toBe(4);
+    await env.page.evaluate(() => (window as any).__view.resize(700, 400)); await env.page.waitForTimeout(500);
+    expect(await tracks()).toBe(3);                                       // md.cols=3 at 700px (a window-based cap would have forced 2)
+    await env.page.evaluate(() => (window as any).__view.resize(400, 400)); await env.page.waitForTimeout(500);
+    expect(await tracks()).toBe(1);
+    await env.page.evaluate(() => (window as any).__view.resize(1200, 400)); await env.page.waitForTimeout(500);
+    expect(await tracks()).toBe(4);
+  });
+  it('a rich table lays out as a real table: header cells above data cells, columns aligned, avatar+text inside a cell', async () => {
+    await mount('@table {\n  @thead {\n    @tr {\n      @th("Customer")\n      @th("Amount", align=right)\n    }\n  }\n  @tbody {\n    @tr {\n      @td {\n        @row {\n          @avatar("Ana Lima")\n          Ana\n        }\n      }\n      @td("120", align=right)\n    }\n  }\n}', 600, 300);
+    const r = await frame().evaluate(() => { const q = (s: string) => document.querySelector(s)!.getBoundingClientRect(); const t = getComputedStyle(document.querySelector('table')!).display; return { th0: q('thead th:nth-child(1)'), td0: q('tbody td:nth-child(1)'), th1: q('thead th:nth-child(2)'), td1: q('tbody td:nth-child(2)'), t }; });
+    expect(r.t).toBe('table');
+    expect(Math.abs(r.th0.x - r.td0.x)).toBeLessThan(1); expect(Math.abs(r.th1.x - r.td1.x)).toBeLessThan(1);   // columns align
+    expect(r.td0.y).toBeGreaterThan(r.th0.y);
+  });
+  it('links: an external link inside the sandbox never navigates the frame or the host (default prevented, no popup)', async () => {
+    await mount('@link("Docs", href="https://example.com/docs")', 600, 200);
+    const before = env.page.url();
+    await frame().locator('a').click();
+    await env.page.waitForTimeout(400);
+    expect(env.page.url()).toBe(before);
+    expect(env.page.frames().filter((f) => f.url().startsWith('https://example.com')).length).toBe(0);
+    expect(env.page.context().pages().length).toBe(1);
+  });
+});

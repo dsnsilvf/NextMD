@@ -1,4 +1,4 @@
-@style(link) {
+@style(linklike) {
   bg: "transparent"
   fg: "#2563eb"
   pad: 4
@@ -9,4 +9,4 @@
 
 # Documento sem decoração padrão
 @button("Um botão sem decoração do renderer")
-@button("Mesmo botão, com estilo do autor", style=link)
+@button("Mesmo botão, com estilo do autor", style=linklike)

@@ -342,8 +342,12 @@ class Parser {
         const first = lx.peek();
         let argName: string | undefined;
         if (first.kind === 'id') {
-          let r = first.end; while (text[r] === ' ') r++;
-          if (text[r] === '=' && text[r + 1] !== '=') { lx.next(); lx.next(); argName = first.value as string; }
+          let r = first.end;
+          let full = first.value as string, toks = 1;
+          // responsive form: `md.cols=2` (breakpoint prefix, a dot, the property)
+          if (text[r] === '.' && isIdStart(text[r + 1])) { let k = r + 1; while (isIdPart(text[k])) k++; full += text.slice(r, k); toks = 3; r = k; }
+          while (text[r] === ' ') r++;
+          if (text[r] === '=' && text[r + 1] !== '=') { for (let t = 0; t < toks + 1; t++) lx.next(); argName = full; }
         }
         const a = mkArg(ep.parse(), argName ? first.start : undefined);
         a.name = argName;

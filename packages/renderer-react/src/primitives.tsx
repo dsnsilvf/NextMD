@@ -15,6 +15,8 @@ export interface BtnProps {
   text?: string; icon?: string; iconPosition?: string; color?: unknown; variant?: string; size?: string;
   disabled?: boolean; loading?: boolean; pressed?: boolean; block?: boolean; label?: string;
   onClick?: ((e: MouseEvent<HTMLButtonElement>) => void) | undefined; className?: string; extra?: Record<string, unknown>;
+  /** Composed content (icons, text, any non-interactive component); replaces `text`/`icon` when present. */
+  content?: ReactNode;
   onKeyDown?: (e: KeyboardEvent<HTMLButtonElement>) => void; btnRef?: (el: HTMLButtonElement | null) => void; tabIndex?: number;
 }
 /** The one button primitive: @button, @toggle, @iconbutton, @split, @dropdown and option buttons all render through it. */
@@ -26,10 +28,10 @@ export function Btn(p: BtnProps) {
   const right = p.iconPosition === 'right' && !loading;
   return (
     <button type="button" ref={p.btnRef} disabled={disabled} tabIndex={p.tabIndex} aria-busy={loading || undefined} aria-pressed={typeof p.pressed === 'boolean' ? p.pressed : undefined}
-      aria-label={!text ? p.label || p.icon : undefined} data-pressed={p.pressed === true ? '' : undefined} data-color={col ? '' : undefined}
-      className={`nmd-btn nmd-btn-${p.variant || 'primary'} nmd-btn-${size}${p.block ? ' nmd-btn-block' : ''}${!text ? ' nmd-btn-icon' : ''}${p.className ? ' ' + p.className : ''}`} style={style}
+      aria-label={!text && !p.content ? p.label || p.icon : undefined} data-pressed={p.pressed === true ? '' : undefined} data-color={col ? '' : undefined}
+      className={`nmd-btn nmd-btn-${p.variant || 'primary'} nmd-btn-${size}${p.block ? ' nmd-btn-block' : ''}${!text && !p.content ? ' nmd-btn-icon' : ''}${p.className ? ' ' + p.className : ''}`} style={style}
       onClick={p.onClick} onKeyDown={p.onKeyDown} {...p.extra}>
-      {!right ? ic : null}{text ? <span>{text}</span> : null}{right ? ic : null}
+      {!right ? ic : null}{text ? <span>{text}</span> : null}{p.content ?? null}{right ? ic : null}
     </button>
   );
 }

@@ -124,7 +124,7 @@ import { controlRenderers } from './controls';
 const baseExtra: RendererMap = {
   container: ({ node, children }) => <div className="mx-auto flex w-full flex-col gap-4" style={{ maxWidth: Number(P(node).maxWidth) || 960, padding: gap(P(node).padding) }}>{children}</div>,
   overlay: ({ node, children }) => <div className="nmd-overlay" style={{ minHeight: P(node).height ? Number(P(node).height) : undefined }}>{children}</div>,
-  button: ({ node }) => <Btn {...btnProps(node)} onClick={act(node, 'click')} />,
+  button: ({ node, children }) => <Btn {...btnProps(node)} content={node.children.length ? <span className="nmd-btn-content">{children}</span> : undefined} onClick={act(node, 'click')} />,
   glyph: ({ node }) => <Gly name={s(P(node).name)} size={Number(P(node).size) || 20} color={P(node).color ? s(P(node).color) : undefined} />,
   chip: ({ node }) => <span className="inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{P(node).icon ? <Gly name={s(P(node).icon)} size={12} /> : null}{s(P(node).text)}</span>,
   heading: ({ node }) => { const L = Math.min(6, Math.max(1, Number(P(node).level) || 2)); const Tag = `h${L}` as 'h2'; return <Tag className="m-0 font-semibold tracking-tight" style={{ fontSize: `${[1.9, 1.5, 1.25, 1.1, 1, 0.95][L - 1]}em` }}>{s(P(node).text)}</Tag>; },

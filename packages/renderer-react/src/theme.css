@@ -15,8 +15,8 @@
 }
 .nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, inherit); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 15px); line-height: 1.55; }
 .nmd-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
-@media (max-width: 720px) { .nmd-grid { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
-@media (max-width: 460px) { .nmd-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
+@media (max-width: 460px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: minmax(0, 1fr); } }
 .nmd-overlay { display: grid; } .nmd-overlay > * { grid-area: 1 / 1; }
 .nmd-btn:disabled { opacity: .45; cursor: not-allowed; }
 .nmd-btn { cursor: pointer; border-radius: var(--nmd-radius, 8px); padding: .45rem .9rem; font-size: .875rem; font-weight: 500; border: 1px solid transparent; width: fit-content; transition: filter .15s, background .15s; }
@@ -105,3 +105,9 @@
 /* An `application` surface has a fixed size chosen by the host: the document's own surface (and its `background` token) covers all of it. */
 html[data-nmd-surface-fill], html[data-nmd-surface-fill] body, html[data-nmd-surface-fill] #nextmd-root { height: 100%; }
 html[data-nmd-surface-fill] .nmd-root { min-height: 100%; }
+
+.nmd-table-striped tbody tr:nth-child(even) { background: color-mix(in srgb, var(--nmd-surface2) 50%, transparent); }
+.nmd-table-hover tbody tr:hover { background: var(--nmd-surface2); }
+
+.nmd-btn .nmd-btn-content { display: inline-flex; align-items: center; gap: .5rem; }
+.nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
