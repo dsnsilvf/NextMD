@@ -277,3 +277,13 @@ Full model: `docs/security/threat-model.md`; measurements: `docs/performance.md`
 * **`@form disabled`** disables every control below it (any depth, through overlays), not only the form's own buttons.
 * **Source authority.** The AST is authoritative. `Instance.exportSource()` returns the original text until the first patch/stream, then the canonical print (`printDocument`); comments and formatting are not preserved after a patch.
 * **Static types.** The validator reports certain type errors as warnings (`operator-type`, `argument-type`, `type-mismatch`, `member-of-primitive`, `index-type`, `state-type-drift`); unknown types never produce findings.
+
+## 29. Permissions, events and motion (Phase 2.4)
+Full description: `docs/security/permissions.md`. Summary of the language additions:
+* `@permissions` (top level): a **request** list (`events.external: "chat.send"`, `resources.external: "https://…"`, `animation`, `timer`…). Never grants anything.
+* Universal events on every visual component: `click doubleClick pointerDown pointerUp pointerMove enter leave dragStart drag dragEnd swipe keyDown keyUp focus blur enterViewport leaveViewport mount unmount animationStart animationEnd animationIteration animationCancel` (the full catalog with fields is `EVENT_CATALOG` in `@nextmd/core`); handlers see `event` (frozen plain data: `type id x y w h dx dy button value key repeat shift ctrl alt meta direction delta time animation permission`). Document-level: `@events(mount, unmount, suspend, resume, granted, revoked, keyDown, keyUp)`.
+* Universal motion props: `scale rotate dx dy opacity transition(ms) delay(ms) ease animate`.
+* `@animation(name, duration, repeat, easing, direction, delay, fill)` with `@keyframe(offset%, props…)` children; `animate="name"` on any component. Offsets accept `50%`.
+* `@timeline(name, play, repeat, done)` with `@animate(target, prop=[from, to], duration, delay, easing)` and `@parallel`; the data-line `@timeline` still works.
+* `@timer(fps, after, tick, timeout, enabled)`: ticks expose `event.delta` in seconds; no catch-up.
+* Everything above is an *effect* and only runs when the host permits it (`animation`, `timer`, `events.external`…); blocked effects are dropped, never queued.

@@ -1,4 +1,4 @@
-# NextMD threat model (Phase 2.3)
+# NextMD threat model (Phase 2.3, extended in 2.4)
 
 Scope: NextMD documents (`.mdx2`) written by an **untrusted author** (a user, or an LLM steered by an untrusted user/prompt injection) and rendered inside a **host application** such as a chat client. The host is trusted; the document, its patches, its state values, resource references and anything it asks the host to do are not.
 
@@ -82,16 +82,28 @@ Authoritative representation: the **AST**. `exportSource()` is byte-exact until 
 ### 3.8 Prompt injection through the document
 The model cannot be made safe by instruction. Everything above is enforced by code, so a fully hijacked model can only produce documents within the limits: it can lie, phish with text, or ask to emit allowlisted events with schema-valid payloads. Hosts should render consent UI for sensitive events.
 
+### 3.9 Documents that act: permissions, events, motion, timers (Phase 2.4)
+Model: **every document is potentially malicious, and in a chat product any user can share one.** The new attack surface is *effects* (external events, network loads, timers, animation, media, overlays), not rendering. Mitigations are in `docs/security/permissions.md`; summary:
+* One authorization point (`Gate`) between the document and every effect: supported capability ∩ host policy ∩ grants ∩ lock/lifecycle ∩ budgets, with the host's explicit deny always winning. The document can request (`@permissions`) but never grant, and never influences its own trust profile.
+* Interaction Lock: a locked document is inert; blocked operations are dropped, never replayed.
+* Origins: only a trusted (`isTrusted`) user event inside the view is a gesture; synthetic, timer, lifecycle, animation, streaming and patch origins cannot open prompts or viewport overlays.
+* Events are built by the runtime from branded raw events into frozen plain objects; the dispatcher rate-limits, coalesces, bounds depth/reentrancy.
+* Timers and animations are governed (per document and per host), run on one shared scheduler with no catch-up, stop on lock/suspend/unmount/destroy, and motion is clipped to the message.
+* Grants are bound to the reviewed requirements; patches and stream chunks that escalate drop the grant.
+Evidence: `tests/security/{permissions,gate,gate-dom,analyzer,events,scheduler,motion,lifecycle,examples,adversarial}.test.ts(x)`, `tests/fuzz/security.fuzz.test.tsx`. Findings: the fixes table in `permissions.md` §12 (including a locked-document request to the host origin through scheme-less image references, found by the fuzzer).
+
 ## 4. Residual risks (honest list)
 
 1. **Social engineering inside the box.** Fake forms ("enter your password") render like any form. Mitigate in the host (warnings for password-like fields, never auto-focus, no `autocomplete`).
 2. **Budget ≠ wall clock.** A document within every limit can still occupy the main thread for tens of milliseconds per render; hundreds of messages multiply that (see stress results).
-3. **Default-open events.** Safe only if the host sets `events`.
+3. **Default-open events (legacy mode only).** Without a `security` option an absent `events` allowlist still allows every event name (2.3 behavior, kept for compatibility). With any `security` configuration (Phase 2.4) absence means *blocked*. Hosts rendering user content must use a profile.
 4. **Resolvers and proxies are host code**; their bugs are outside this model.
 5. **Tailwind/CSS surface.** Class names are static; user values reach `style` only through sanitized/clamped paths, but `color-mix`/gradients of arbitrary valid colors are allowed.
 6. **Dependencies.** markdown-it and React are trusted; `npm audit` runs in CI but cannot see zero-days.
 7. **No sandbox boundary.** A Worker would isolate CPU, not authority (see decisions).
 8. **Browser behaviors not verifiable in happy-dom** (focus, layout, edge fitting) were verified manually in Chrome; they are not covered by an automated browser suite in CI yet.
+
+* (2.4) No process/realm isolation; prompts show attacker-influenced strings; resolver-side SSRF/DNS rebinding is the host adapter's responsibility; reserved permissions (`storage`, `state.shared`, `navigation`, `clipboard.write`) do not exist yet. See `permissions.md` §9–§10.
 
 ## 5. What is not covered
 Network-layer attacks, host-side event handlers, authentication/authorization of emitted events, accessibility attacks, and any host-provided custom renderer (`renderers` prop) — custom renderers get full control and must apply the same rules.

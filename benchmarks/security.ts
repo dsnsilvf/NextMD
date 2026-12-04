@@ -153,7 +153,7 @@ log();
   const a = measure(undefined), b = measure({ profile: 'trusted' }), c = measure({ profile: 'untrusted' });
   const cyc = (security: object | undefined) => { const h = createHost(); const t = performance.now(); for (let i = 0; i < 1000; i++) { const x = h.create({ source: SRC, events: ['chat.send'], ...(security ? { security } : {}) } as never); x.render(); x.destroy(); } return (performance.now() - t); };
   cyc(undefined); cyc({ profile: 'trusted' });
-  table(['configuration', 'heap / instance (rendered)', 'heap after destroying all', 'create+render+destroy ×1000'], [
+  table(['configuration', 'heap / instance (rendered)', 'residual heap after destroying all (one-time caches/JIT; not per instance)', 'create+render+destroy ×1000'], [
     ['no security option', `${(a.per / 1024).toFixed(1)} KiB`, `${(a.leak / 1024).toFixed(0)} KiB`, `${cyc(undefined).toFixed(0)} ms`],
     ['profile trusted', `${(b.per / 1024).toFixed(1)} KiB`, `${(b.leak / 1024).toFixed(0)} KiB`, `${cyc({ profile: 'trusted' }).toFixed(0)} ms`],
     ['profile untrusted (locked)', `${(c.per / 1024).toFixed(1)} KiB`, `${(c.leak / 1024).toFixed(0)} KiB`, `${cyc({ profile: 'untrusted' }).toFixed(0)} ms`],

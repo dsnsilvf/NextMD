@@ -103,3 +103,41 @@ Validity rate, invented properties and syntax-error rate per model, and the effe
 | controlled failure | operation budgets, resource timeouts/limits, rejected emits, contained overlays — see the threat model. |
 | better nested streaming | done (above), residual linear-in-siblings cost documented. |
 | backward compatibility | 2.2 API intact; new options are additive. Behavior changes: overlays are contained by default; `allowExternal` no longer reaches private hosts; numeric layout props are clamped; `NextMD.create()` instances leave the registry on destroy. |
+
+## 7. Phase 2.4 — permissions, events, motion (`benchmarks/results/security-v2.4.md`, `runtime-v2.{3,4}-final-run*.md`)
+
+Method: the 2.3 final commit (`fe13245`) was checked out into a git worktree and `benchmarks/runtime.ts` was run against it and against the current tree **interleaved on the same machine in the same session** (2.3, 2.4, 2.3, 2.4, 2.3, 2.4). `benchmarks/security.ts` (new) measures the layer itself; it has no 2.3 counterpart because the layer did not exist. Cells are medians of three runs; the files hold median / p95 / max.
+
+| cell | 2.3 | 2.4 | reading |
+|---|---|---|---|
+| parse, 500 cards | 7.6 / 7.4 / 7.9 ms | 7.4 / 7.0 / 7.1 ms | no difference |
+| compile (parse+link+validate) | 19.4 / 19.1 / 19.6 | 19.3 / 19.6 / 19.6 | no difference |
+| first resolve, 500 cards | 22.2 / 22.6 / 25.0 | 19.0 / 18.9 / 20.1 | **faster** (see below) |
+| update, all nodes depend | 16.7 / 15.9 / 18.3 | 14.6 / 15.5 / 14.8 | within noise / slightly faster |
+| service-orders first render, 500 | 44.2 / 47.3 / 52.6 | 40.4 / 38.1 / 37.8 | faster |
+| patch by id, 500 cards | 10.7 / 10.6 / 11.6 | 11.4 / 11.7 / 11.4 | ≈ +5 % (analysis re-run on patch) |
+| heap per live instance (rendered) | 58.3 KiB | 62.2 KiB | **+6.7 %** (gate, dispatcher, meter, analysis) |
+| 2000 create/render/destroy cycles | +169…188 KiB | +163…175 KiB | no leak growth |
+
+**An intermediate regression was found and removed, not hidden.** The first 2.4 runs showed first resolve at 28.7–28.9 ms (+22 %), service-orders first render 62–64 ms (+35 %) and update +10 %. A CPU profile put it in `element()`: universal props grew from ~14 to ~55 (events + motion), and every element scanned and `delete`d all of them. Resolution now keeps a per-spec index (`propIndex`) and handles a universal prop only when the document wrote it. This also removed work that 2.3 was doing for every element, which is why 2.4 is now faster than 2.3 in those cells; the improvement is the optimization, not the security layer, which has a cost of its own (below).
+
+### Cost of the layer itself (ns; Node 26, i5-13420H)
+
+| operation | cost |
+|---|---|
+| `gate.check` (legacy / allow / allowlisted event) | 46 / 52 / 66 ns |
+| `gate.check` with 5 scoped grants / ask-denied / locked-denied | 237 / 327 / 138 ns |
+| `makeSafeEvent` | 136 ns |
+| processed click (`n++`), no security / trusted / locked-denied | 3.9 / 4.1 / 4.7 µs (includes the re-render) |
+| `emit` click | ≈ 5.0 µs |
+| capability analysis, 10 / 100 / 500 cards | 0.02 / 0.17 / 0.85 ms |
+| scheduler, per timer tick | 5.4–6.6 µs; 300 documents × 2 timers: 100 admitted, 10 s of virtual time = 27 ms CPU |
+| create+render+destroy ×1000 (none / trusted / untrusted) | 259 / 254 / 243 ms |
+
+A flood of clicks measures much less (≈45 ns per call) because the dispatcher drops the excess by design; `security.ts` therefore measures processed clicks on fresh instances.
+
+### Bundle
+Playground gzip JS 331.5 → 361.4 KB (+9.0 %), CSS 7.4 → 7.8 KB. About 2 400 lines of library code (permissions, gate, dispatcher, scheduler, analyzer, motion, events) plus the Security lab (~6 KB source gzip) and ten example documents (~3 KB gzip). The budget in `benchmarks/bundle-budget.json` was raised **deliberately** in the commit that adds the feature (it failed at +5 %). The library-only share was not measured separately; it is below the total.
+
+### Not measured
+Browser frame cost of keyframes/WAAPI with hundreds of animated nodes; a real-Chromium stress run of the new features (the harness exists for 2.3 but was not re-run); worker/iframe isolation (not implemented).
