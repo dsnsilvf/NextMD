@@ -1,9 +1,11 @@
+import type { RNode } from '@nextmd/core';
 import { dedupeDiagnostics, resolveCapabilities, type GrantOptions, type Grant, type PermissionId, type PermissionRequest, type CapabilityInput, type Capabilities, type ComponentSpec, type Diagnostic, type Registry, type ResourcePolicy, type ThemeMode } from '@nextmd/core';
 import { createDefaultRegistry } from '@nextmd/components';
 import { mergeStyling, type DesignSystemOption, type StylingConfig } from '@nextmd/core';
 import { intersectCapabilities, Surface, SURFACE_LIMITS, type SurfaceConfig } from './surface';
 import { IncrementalParser, printDocument, type ParseLimits } from '@nextmd/parser';
 import { Governor, Scheduler, analyze, applyPatch, compile, compileAst, createRuntime, parsePatch, requestedOf, type Analysis, type RequestedPermission, type Compiled, type DocLimits, type EmitEvent, type GlobalLimits, type Limits, type Patch, type Runtime, type ResourceLimits, type ResourceResolver } from '@nextmd/runtime';
+import { CONTRACT_VERSION, stateId, nodeId, type SnapshotMessage } from './contracts';
 import { componentSchemas, inspectNode, type ComponentSchema, type StyleInspection } from './introspect';
 import { accessibilityReport, type A11yOptions, type A11yReport } from './a11y';
 import { describeCapabilities, type CatalogOptions } from './catalog';
@@ -15,6 +17,7 @@ export * from './security';
 export * from './surface';
 export * from './introspect';
 export * from './a11y';
+export * from './contracts';
 export type { CatalogOptions };
 
 /** Typed contract for one external event. Unknown/mistyped payloads are rejected before the host handler runs. */
@@ -386,6 +389,16 @@ export class Instance {
   }
   /** The effective visual policy and design system in force for this document. */
   getStyling(): Readonly<StylingConfig> { return this.stylingNow; }
+  /** Phase 3.0 boundary: the instance state as a versioned snapshot envelope (all state is `local` in 2.6). */
+  snapshot(runtimeId = 'rt-1'): SnapshotMessage {
+    const st = this.getState(); const docId = this.id;
+    return { contract: CONTRACT_VERSION, kind: 'snapshot', ref: { documentId: docId, runtimeId, instanceId: this.id, revision: st.version }, seq: 0, payload: { state: Object.fromEntries(Object.entries(st.state).map(([k, v]) => [k, { value: v, scope: 'local' as const }])) } };
+  }
+  /** Stable identifiers for this document's nodes and state variables. */
+  identities(): { document: string; instance: string; states: Record<string, string>; nodes: Record<string, string> } {
+    const ids: Record<string, string> = {}; const walk = (ns: RNode[]) => { for (const n of ns) if (n.type === 'element') { if (n.id) ids[n.id] = nodeId(this.id, n.id); walk(n.children); } }; walk(this.runtime.render().nodes);
+    return { document: this.id, instance: this.id, states: Object.fromEntries(Object.keys(this.getState().state).map((k) => [k, stateId(this.id, k)])), nodes: ids };
+  }
   /** Author-level inspection of one node (by `id=` or key): schema, accepted/unknown props, effective style and the origin layer of each declaration. */
   inspectStyle(nodeId: string): StyleInspection {
     // Origin tracing costs time, so it is a transient diagnostic pass (views re-render once before and once after).
