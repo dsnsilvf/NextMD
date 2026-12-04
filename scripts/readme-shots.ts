@@ -21,12 +21,12 @@ const SHOTS: Record<string, { w: number; h: number; src: string }> = {
   @input("Password", bind=pw, type=password)
   @button("Sign in", variant=primary)
 }` },
-  architecture: { w: 360, h: 230, src: `@theme(mode=dark, background="#111827", surface="#161c2b")
-@canvas(320, 210) {
-  @node("Source", id=src, shape=pill, fill="#4f46e5", stroke="#4f46e5", color=white)
-  @node("Runtime", id=rt, below=src, gap=40)
-  @node("Worker", id=wk, below=rt, gap=40, fill="#166534", stroke="#166534", color=white)
-  @node("Renderer", id=rd, below=rt, rightOf=wk, gap=40, fill="#166534", stroke="#166534", color=white)
+  architecture: { w: 360, h: 270, src: `@theme(mode=dark, background="#111827", surface="#161c2b")
+@canvas(360, 270) {
+  @node("Source", id=src, x=105, y=14, width=150, height=44, shape=pill, fill="#4f46e5", stroke="#4f46e5", color=white)
+  @node("Runtime", id=rt, x=105, y=100, width=150, height=44, fill="#334155", stroke="#64748b", color=white)
+  @node("Worker", id=wk, x=20, y=200, width=130, height=44, fill="#166534", stroke="#166534", color=white)
+  @node("Renderer", id=rd, x=210, y=200, width=130, height=44, fill="#166534", stroke="#166534", color=white)
   @connect(src, rt)
   @connect(rt, wk)
   @connect(rt, rd)
