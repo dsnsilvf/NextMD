@@ -6,6 +6,13 @@ import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
 /** Static semantic validation: components, props, names in scope, cycles, assignment targets. */
+const dym = (name: string, cands: Iterable<string>, rest = ''): string | undefined => { const m = nearest(name, cands); return m ? `Did you mean "${m}"?${rest}` : rest.trim() || undefined; };
+const usesSlot = (ns: readonly Node[], depth = 0): boolean => depth < 60 && ns.some((c) => {
+  if (c.type === 'Element' && c.name === 'slot') return true;
+  if (c.type === 'If') return c.branches.some((b) => usesSlot(b.children, depth + 1));
+  const kids = (c as { children?: Node[] }).children;
+  return Array.isArray(kids) && usesSlot(kids, depth + 1);
+});
 export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
   const out: Diagnostic[] = [];
   const add = (severity: Diagnostic['severity'], code: string, message: string, span: Span, hint?: string) =>
@@ -207,6 +214,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
           if (!has(caps, 'userComponents')) add('warning', 'capability-denied', 'Custom components are not supported by this client profile', n.span);
           if (!top) add('error', 'decl-not-top-level', '@component must be declared at the top level', n.span);
           const sc = new Set(n.params.map((p) => p.name));
+          { const seen = new Set<string>(); for (const p of n.params) { if (seen.has(p.name)) add('error', 'duplicate-param', `Component "${n.name}" declares parameter "${p.name}" more than once`, n.span); seen.add(p.name); } }
           n.params.forEach((p) => p.default && checkExpr(p.default, sc, { action: p.type === 'action' }));
           const saved = refKinds, savedShadow = shadow;
           shadow = new Set(n.params.map((p) => p.name));
@@ -240,12 +248,13 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       return walk(n.children, scope, false, inComponent);
     }
     if (user) {
+      if (n.children.some((c) => c.type !== 'Markdown' || c.raw.trim()) && !usesSlot(user.children)) add('warning', 'unused-children', `@${n.name} has no @slot: the content passed to it is never shown`, n.span);
       const pos = n.args.filter((a) => !a.name);
       if (pos.length > user.params.length) add('error', 'too-many-args', `${n.name} takes ${user.params.length} argument(s) but got ${pos.length}`, n.span);
       let ai = 0;
       n.args.forEach((a) => {
         const param = a.name ? user.params.find((p) => p.name === a.name) : user.params[ai++];
-        if (a.name && !param) add('error', 'unknown-prop', `${n.name} has no parameter "${a.name}"`, a.span, `Parameters: ${user.params.map((p) => p.name).join(', ') || '(none)'}`);
+        if (a.name && !param) add('error', 'unknown-prop', `${n.name} has no parameter "${a.name}"`, a.span, dym(a.name, user.params.map((p) => p.name), ` Parameters: ${user.params.map((p) => p.name).join(', ') || '(none)'}`));
         const t = param?.type ?? 'value';
         if (t === 'binding') {
           const root = pathRoot(a.value);
@@ -281,7 +290,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     for (const a of n.args) {
       // responsive form `md.cols=2`: the breakpoint prefix is validated here, the property after it like any other
       const bpm = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null;
-      if (bpm && !Object.hasOwn(BREAKPOINTS, bpm[1]!)) { add('error', 'unknown-breakpoint', `Unknown breakpoint "${bpm[1]}" in "${a.name}"`, a.span, `Breakpoints: ${Object.keys(BREAKPOINTS).join(', ')} (applied when the surface is at most that wide)`); checkExpr(a.value, scope, { bareOk: true }); continue; }
+      if (bpm && !Object.hasOwn(BREAKPOINTS, bpm[1]!)) { add('error', 'unknown-breakpoint', `Unknown breakpoint "${bpm[1]}" in "${a.name}"`, a.span, dym(bpm[1]!, Object.keys(BREAKPOINTS), ` Breakpoints: ${Object.keys(BREAKPOINTS).join(', ')}`)); checkExpr(a.value, scope, { bareOk: true }); continue; }
       const aname = bpm ? bpm[2]! : a.name;
       const prop = aname ? findProp(spec, aname) : pos[pi++];
       if (bpm && prop && (prop.type === 'bind' || prop.type === 'action' || prop.name === 'id' || prop.name === 'name')) { add('error', 'responsive-unsupported', `"${prop.name}" cannot vary by breakpoint`, a.span); continue; }
@@ -320,7 +329,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const lit = v.type === 'Literal' ? v.value : v.name;
         if (prop.type === 'number' && typeof lit !== 'number') add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span);
         if (prop.type === 'boolean' && typeof lit !== 'boolean') add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span);
-        if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span);
+        if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span, dym(String(lit), prop.values!));
         if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
       }
     }

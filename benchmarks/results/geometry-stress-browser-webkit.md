@@ -4,10 +4,10 @@ In-sandbox frame interval (rAF, 2.5 s window after load): mean / p95 / max ms. H
 
 | scenario | shapes in DOM | frame interval mean / p95 / max | frames | DOM mutations | host gap before / during / after |
 |---|---:|---|---:|---:|---|
-| simple 5000 | 5000 | 16.1 / 17 / 17 | 156 | 0 | 17 / 118 / 17 |
-| complex 5000 | 5000 | 16.1 / 17 / 17 | 156 | 0 | 17 / 134 / 17 |
-| transformed 500 groups×9 | 5000 | 16.1 / 17 / 17 | 156 | 0 | 17 / 116 / 17 |
-| clips (30) 5000 | 5180 | 16.1 / 17 / 17 | 156 | 0 | 17 / 122 / 45 |
-| animated requests 5000 (100 allowed) | 5000 | 16.1 / 17 / 17 | 156 | 0 | 17 / 128 / 32 |
-| reactive 5000 @ 30 Hz timer | 5000 | 27.3 / 54 / 63 | 92 | 230000 | 17 / 123 / 18 |
-| over the limit: 6000 | 0 | 16.1 / 17 / 17 | 156 | 0 | 17 / 36 / 46 |
+| simple 5000 | 5000 | 16.1 / 17 / 17 | 156 | 0 | 18 / 115 / 17 |
+| complex 5000 | 5000 | 16.1 / 17 / 17 | 156 | 0 | 17 / 175 / 17 |
+| transformed 500 groups×9 | 5000 | 16.0 / 17 / 17 | 156 | 0 | 17 / 103 / 17 |
+| clips (30) 5000 | 5180 | 16.1 / 17 / 17 | 156 | 0 | 17 / 120 / 20 |
+| animated requests 5000 (100 allowed) | 5000 | 16.2 / 17 / 38 | 155 | 0 | 17 / 103 / 17 |
+| reactive 5000 @ 30 Hz timer | 5000 | 27.8 / 54 / 84 | 90 | 235000 | 17 / 87 / 28 |
+| over the limit: 6000 | 0 | 16.2 / 17 / 44 | 155 | 0 | 17 / 38 / 17 |

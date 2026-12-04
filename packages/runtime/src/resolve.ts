@@ -497,7 +497,7 @@ export class Resolver {
     };
   }
   private styleSpan: Span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
-  private styleDiag(code: string, message: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleSpan, phase: 'runtime' }); }
+  private styleDiag(code: string, message: string, hint?: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleSpan, phase: 'runtime', ...(hint ? { hint } : {}) }); }
 
   private badNote = false;
   private badTheme(which: string) { if (!this.badNote) { this.badNote = true; this.diags.push({ severity: 'warning', code: 'invalid-host-theme', message: `The host's ${which} is not a valid theme and was ignored`, phase: 'runtime' } as Diagnostic); } }
@@ -542,7 +542,7 @@ export class Resolver {
       const key = `${comp}.${variantRef}`;
       let found = false;
       for (const [o, t] of src) if (Object.hasOwn(t.variants, key)) { this.pushDef(layers, `variant (${o})`, t.variants[key], src); found = true; used = true; }
-      if (!found) this.styleDiag('unknown-variant', `@${comp} has no variant "${variantRef}"`);
+      if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.variants)) if (k.startsWith(comp + '.')) names.add(k.slice(comp.length + 1)); const m = nearest(String(variantRef), names); this.styleDiag('unknown-variant', `@${comp} has no variant "${String(variantRef).slice(0, 30)}"`, m && `Did you mean "${m}"?`); }
     } else if (variantRef !== undefined && cfg.allowComponentVariants === false) this.styleDiag('variants-denied', 'component variants are not allowed here');
     if (builtinVariant !== undefined && cfg.allowComponentVariants !== false) {
       // same lookup as a custom variant, but no diagnostic when the theme does not restyle it (built-in variants need no declaration)
@@ -553,7 +553,7 @@ export class Resolver {
       for (const nm of styleRef.split(/\s+/).filter(Boolean).slice(0, 8)) {
         let found = false;
         for (const [o, t] of src) if (Object.hasOwn(t.styles, nm)) { this.pushDef(layers, `named style (${o})`, t.styles[nm], src); found = true; used = true; }
-        if (!found) this.styleDiag('unknown-style', `Unknown style "${nm.slice(0, 30)}"`);
+        if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.styles)) names.add(k); const m = nearest(nm, names); this.styleDiag('unknown-style', `Unknown style "${nm.slice(0, 30)}"`, m && `Did you mean "${m}"?`); }
       }
     }
     if (used) this.cx.store.note(this.sheetDeps);

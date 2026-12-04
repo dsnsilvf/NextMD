@@ -16,6 +16,7 @@ export { describeCapabilities, sanitizeData };
 export * from './security';
 export * from './surface';
 export * from './introspect';
+export * from './complete';
 export * from './a11y';
 export * from './contracts';
 export { ResourceBroker, DEFAULT_RESOURCE_POLICY, checkResourceUrl } from '@nextmd/core';
