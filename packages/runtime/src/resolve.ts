@@ -264,8 +264,7 @@ export class Resolver {
     }
   }
 
-  private element(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
-    if (n.name === 'slot') {
+  private slotElement(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
       const fr = this.slots.at(-1), nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
       const required = n.args.some((a) => a.name === 'required' && this.staticTruthy(a.value));
       const filled = nm ? fr?.named.get(nm) : fr?.def;
@@ -279,8 +278,13 @@ export class Resolver {
       }
       if (required) this.diags.push({ severity: 'error', code: 'missing-slot', message: `${fr?.comp ?? 'component'}: required slot "${nm ?? 'default'}" was not filled`, span: n.span, phase: 'runtime' });
       return n.children.length ? this.nodesOf(n.children, scope, `${key}~d`, depth) : [];   // default content
-    }
-    if (n.name === 'fill') { this.diags.push({ severity: 'warning', code: 'fill-outside-call', message: '@fill only has meaning directly inside a call to a @component', span: n.span, phase: 'runtime' }); return []; }
+  }
+  private fillOutside(n: ElementNode): RNode[] {
+     this.diags.push({ severity: 'warning', code: 'fill-outside-call', message: '@fill only has meaning directly inside a call to a @component', span: n.span, phase: 'runtime' }); return [];
+  }
+  private element(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
+    if (n.name === 'slot') return this.slotElement(n, scope, key, depth);
+    if (n.name === 'fill') return this.fillOutside(n);
     const user = this.components.get(n.name);
     if (user) return this.userComponent(user, n, scope, key, depth);
     const spec = this.cx.registry.get(n.name);
@@ -315,6 +319,7 @@ export class Resolver {
         const raw = this.bare(e, scope);
         if (typeof raw === 'string' && !p.values!.includes(raw)) { variantRef = raw; props.variant = p.default; continue; }
       }
+      if (!e && p.default === undefined && !p.required) continue;      // absent optional prop without default: leave the key out (smaller objects; a spec growing optional props costs nothing per element)
       props[p.name] = e ? (STATE_FLAGS.has(p.name) && p.type === 'boolean' ? this.flag(p.name, e, scope) : this.prop(p, e, scope, n.name, key)) : p.default;
       if (p.required && props[p.name] === undefined && p.type === 'string') props[p.name] = '';
     }

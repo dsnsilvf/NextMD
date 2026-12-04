@@ -272,7 +272,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   function emit(r: Rec, ox: number, oy: number): SceneItem[] {
     if (depth >= GL.maxGroupDepth) { if (depth === GL.maxGroupDepth) diagnostics.push(`Group depth limit (${GL.maxGroupDepth}) exceeded: deeper content is not drawn`); return []; }
     depth++; let out: SceneItem[];
-    try { out = emitInner(r, ox, oy); } finally { depth--; }
+    out = emitInner(r, ox, oy); depth--;   // depth is local to this buildScene call; an exception aborts the whole call, so no finally needed
     const p = r.node.props; if (p.clip === undefined && p.mask === undefined) return out;
     const ref = (k: 'clip' | 'mask') => { const v = str(p[k]); if (!v || inClip || !out.length) return undefined; return v; };
     for (const kind of ['clip', 'mask'] as const) {
