@@ -10,9 +10,9 @@ const SRC = [
 ].join('\n');
 const find = (ns: any[], pred: (n: any) => boolean): any => { for (const n of ns) { if (pred(n)) return n; const r = find(n.children ?? [], pred); if (r) return r; } };
 const press = (inst: any, label: string) => find(inst.runtime.render().nodes, (n) => n.name === 'button' && n.props.text === label).props.click();
-const mk = (opts: Partial<InstanceOptions> = {}, src = SRC) => {
+const mk = (opts: Partial<InstanceOptions> = {}, src = SRC, legacy = false) => {
   const events: HostEvent[] = []; const violations: SecurityViolation[] = [];
-  const inst = createHost().create({ source: src, onEvent: (e) => events.push(e), onSecurityViolation: (v) => violations.push(v), ...opts });
+  const inst = createHost(legacy ? { legacyUnrestricted: true } : {}).create({ source: src, onEvent: (e) => events.push(e), onSecurityViolation: (v) => violations.push(v), ...opts });
   return { inst, events, violations, n: () => inst.runtime.snapshot().state.n as number };
 };
 
@@ -65,8 +65,10 @@ describe('deny by default', () => {
   it('with an explicit security config, no events allowlist means no external events; legacy (no config) is unchanged', () => {
     const a = mk({ security: { profile: 'trusted' } }); press(a.inst, 'send');
     expect(a.events).toHaveLength(0); expect(a.inst.runtime.snapshot().state.r).toEqual({ status: 'error', error: 'event-not-allowed' });
-    const legacy = mk(); press(legacy.inst, 'pay'); expect(legacy.events).toHaveLength(1);
+    const legacy = mk({}, SRC, true); press(legacy.inst, 'pay'); expect(legacy.events).toHaveLength(1);   // explicit legacyUnrestricted host
     expect(legacy.inst.getSecurityState().configured).toBe(false);
+    const dflt = mk(); expect(dflt.inst.getSecurityState().configured).toBe(true);   // 2.6: default is configured and untrusted
+    expect(dflt.inst.getSecurityState().profile).toBe('untrusted');
   });
   it('trusted + allowlist: only listed events pass; the permission can be narrowed by event pattern', () => {
     const { inst, events } = mk({ security: { profile: 'trusted', permissions: { 'events.external': { default: 'deny', events: { 'chat.*': 'allow' } } } }, events: ['chat.send', 'pay.now'] });

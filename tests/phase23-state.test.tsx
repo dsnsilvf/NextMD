@@ -12,7 +12,7 @@ const SRC = '// my note\n@state name = "ana"\n@state n = 0\n@card(id="c")\n  @in
 
 describe('source authority and export', () => {
   it('exportSource is byte-exact until a patch happens; after it, the canonical print of the AST (comments are not kept)', () => {
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const inst = nm.create({ source: SRC });
     expect(inst.exportSource()).toBe(SRC);
     const r = inst.applyPatch('@patch\n  @insert(into="c")\n    @badge("novo", id="b")');
@@ -49,7 +49,7 @@ describe('state across patches, persistence and remount', () => {
     expect(again.container.textContent).toContain('Total: 1');
     // persistence to a brand-new instance
     const saved = m.inst.getState();
-    const fresh = createNextMD().create({ source: m.inst.exportSource(), restore: saved });
+    const fresh = createNextMD({ legacyUnrestricted: true }).create({ source: m.inst.exportSource(), restore: saved });
     expect(fresh.runtime.snapshot().state).toMatchObject({ name: 'bia', n: 1 });
   });
   it('a patch that rewrites a @state declaration resets only that variable; removed variables disappear without errors', () => {

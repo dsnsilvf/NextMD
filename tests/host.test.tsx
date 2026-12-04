@@ -10,7 +10,7 @@ const doc = '@state quantity = 2\n@state product = "mouse"\n@state quote = null\
 
 describe('host API', () => {
   it('isolates instances and emits sanitized events with request/response', () => {
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const events: HostEvent[] = [];
     const a = nm.create({ source: doc, id: 'm1', onEvent: (e) => events.push(e), initialData: { quantity: 5 } });
     const b = nm.create({ source: doc, id: 'm2', onEvent: (e) => events.push(e) });
@@ -24,7 +24,7 @@ describe('host API', () => {
     expect(b.getState().state.quote).toBeNull();
   });
   it('destroy/restore round trip (virtualized lists)', () => {
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const a = nm.create({ source: doc, id: 'x' });
     a.setState({ quantity: 8 });
     const saved = a.getState(); a.destroy(); expect(a.isDestroyed).toBe(true);
@@ -32,14 +32,14 @@ describe('host API', () => {
     expect(again.getState().state.quantity).toBe(8);
   });
   it('drops events that are rate limited or oversized', () => {
-    const nm = createNextMD(); const events: HostEvent[] = [];
+    const nm = createNextMD({ legacyUnrestricted: true }); const events: HostEvent[] = [];
     const i = nm.create({ source: '@state big = []\n@button("x", click=emit("a.b", { v: 1 }))', onEvent: (e) => events.push(e), maxEventsPerSecond: 3 });
     const click = flat(i.render().nodes)[0]!.props.click as () => void;
     for (let k = 0; k < 10; k++) click();
     expect(events).toHaveLength(3);
   });
   it('patches with versioning, conflicts and undo', () => {
-    const i = createNextMD().create({ source: '@state n = 1\n@chart.bar(id="rev")\n  a: 1\n  b: 2\n@metric("N", n, id="m")' });
+    const i = createNextMD({ legacyUnrestricted: true }).create({ source: '@state n = 1\n@chart.bar(id="rev")\n  a: 1\n  b: 2\n@metric("N", n, id="m")' });
     i.setState({ n: 5 });
     const ok = i.applyPatch('@patch(base=0)\n  @data("rev")\n    a: 1\n    b: 9\n  @set("m", label="Novo")');
     expect(ok).toMatchObject({ ok: true, version: 1 });
@@ -48,11 +48,11 @@ describe('host API', () => {
     expect(i.applyPatch('@patch("zzz", label="x")').ok).toBe(false);
     expect(i.canUndo).toBe(true); i.undo();
     expect(html(i)).toContain('N</span>');
-    expect(createNextMD().create({ source: '@card("x")', capabilities: 'basic' }).applyPatch('@patch("a", x=1)').diagnostics[0]!.code).toBe('capability-denied');
+    expect(createNextMD({ legacyUnrestricted: true }).create({ source: '@card("x")', capabilities: 'basic' }).applyPatch('@patch("a", x=1)').diagnostics[0]!.code).toBe('capability-denied');
   });
   it('streaming renders progressively, never emits, and equals the normal result', () => {
     const events: HostEvent[] = [];
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const src = '# Rel\n@state n = 1\n@metric("A", n)\n@card("B")\n  @button("go", click=emit("x.y", 1))\n  @alert.info("done")\n';
     const i = nm.create({ onEvent: (e) => events.push(e) });
     const s = i.createStream();
@@ -71,7 +71,7 @@ describe('host API', () => {
     expect(i.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
   });
   it('catalog is compact and profile-aware; documents cannot raise capabilities', () => {
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const full = nm.catalog('full'), basic = nm.catalog('basic');
     expect(basic.length).toBeLessThan(full.length);
     expect(basic).not.toContain('@button'); expect(full).toContain('@carousel'); expect(full).toContain('emit');
@@ -80,12 +80,12 @@ describe('host API', () => {
     expect(i.capabilities.profile).toBe('basic');
   });
   it('registers custom components and resolvers per host', () => {
-    const nm = createNextMD().registerComponent({ name: 'stars', category: 'Custom', doc: 'stars', props: [{ name: 'value', type: 'number', doc: '0..5', required: true }] })
+    const nm = createNextMD({ legacyUnrestricted: true }).registerComponent({ name: 'stars', category: 'Custom', doc: 'stars', props: [{ name: 'value', type: 'number', doc: '0..5', required: true }] })
       .registerResolver('attachment', (r) => `https://files.test/${r.url.slice(13)}`);
     const i = nm.create({ source: '@stars(4)\n@image("attachment://a.png", "A")' });
     expect(i.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     expect(html(i)).toContain('https://files.test/a.png');
     expect(i.runtime.registry.has('stars')).toBe(true);
-    expect(createNextMD().registry.has('stars')).toBe(false);
+    expect(createNextMD({ legacyUnrestricted: true }).registry.has('stars')).toBe(false);
   });
 });

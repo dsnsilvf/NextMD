@@ -6,12 +6,13 @@ const click = (inst: any, label: string) => {
   const find = (ns: any[]): any => { for (const n of ns) { if (n.name === 'button' && n.props.text === label) return n; const r = find(n.children ?? []); if (r) return r; } };
   find(inst.runtime.render().nodes).props.click();
 };
-const mk = (extra: any = {}, src = SRC) => { const events: HostEvent[] = []; const inst = createNextMD().create({ source: src, onEvent: (e) => events.push(e), ...extra }); return { inst, events }; };
+const mk = (extra: any = {}, src = SRC) => { const events: HostEvent[] = []; const inst = createNextMD({ legacyUnrestricted: true }).create({ source: src, onEvent: (e) => events.push(e), ...extra }); return { inst, events }; };
 const r = (inst: any) => inst.runtime.snapshot().state.r;
 
 describe('external actions: host-controlled permissions', () => {
   it('without a policy every name is allowed (back-compat); with a list only listed names reach the host', () => {
-    const open = mk(); click(open.inst, 'evil'); expect(open.events).toHaveLength(1);
+    const open = mk(); click(open.inst, 'evil'); expect(open.events).toHaveLength(1);   // explicit legacyUnrestricted host
+    const secure = createNextMD().create({ source: SRC, onEvent: () => { throw new Error('must not be reached'); } }); click(secure, 'evil');   // 2.6: unconfigured host is NOT unrestricted
     const { inst, events } = mk({ events: ['order.create'] });
     click(inst, 'evil');
     expect(events).toHaveLength(0);

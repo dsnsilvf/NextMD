@@ -42,7 +42,7 @@ describe('everything an instance and its view acquire is released', () => {
   });
   it('destroy: subscriptions, pending requests, queues, timers and resources are gone; late answers are ignored', async () => {
     const cancels: string[] = [];
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     const events: string[] = [];
     const inst = nm.create({ source: DOC, onEvent: (e) => events.push(e.requestId), onCancel: (id, why) => cancels.push(`${id}:${why}`), resolvers: { asset: () => new Promise(() => undefined) } });
     const btn = () => inst.runtime.render().nodes.find((n) => n.type === 'element' && n.name === 'button') as unknown as { props: { click: () => void } };
@@ -62,13 +62,13 @@ describe('everything an instance and its view acquire is released', () => {
     expect(inst.runtime.resources.size).toBe(0); expect(inst.runtime.resources.pendingCount).toBe(0);
   });
   it('a destroyed instance rejects every later operation quietly', () => {
-    const inst = createNextMD().create({ source: '@state a = 1\n{{ a }}' });
+    const inst = createNextMD({ legacyUnrestricted: true }).create({ source: '@state a = 1\n{{ a }}' });
     inst.destroy();
     expect(() => { inst.update('@state a = 2'); inst.applyPatch('@patch(x, text="y")'); inst.suspend(); inst.resume(); inst.setState({ a: 3 }); }).not.toThrow();
     expect(inst.isDestroyed).toBe(true);
   });
   it('1000 create/render/destroy cycles keep the registry, resource manager and listener counts flat', () => {
-    const nm = createNextMD();
+    const nm = createNextMD({ legacyUnrestricted: true });
     for (let i = 0; i < 1000; i++) { const x = nm.create({ source: DOC }); x.runtime.render(); x.destroy(); }
     expect(nm.size).toBe(0);
   });

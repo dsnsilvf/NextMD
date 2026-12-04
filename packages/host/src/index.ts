@@ -96,7 +96,8 @@ export interface InstanceOptions {
   /** Where this document is rendered (inline message, panel, application…). */
   surface?: Surface;
 }
-export interface HostOptions extends Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange' | 'surface'> {
+export interface HostLegacy { /** Restores the pre-2.4 unconfigured behaviour (everything allowed, unlocked). Insecure for content from other people. */ legacyUnrestricted?: boolean }
+export interface HostOptions extends HostLegacy, Omit<InstanceOptions, 'source' | 'id' | 'initialData' | 'restore' | 'onChange' | 'surface'> {
   registry?: Registry;
   /** Shared time authority for every document of this host. Default: a new Scheduler on the real clock. */
   scheduler?: Scheduler;
@@ -181,7 +182,8 @@ export class Instance {
     this.compiled = compile(opts.source ?? '', this.registry, { capabilities: capsInput(this.capabilities), mode: this.mode, limits: this.parseLimits });
     this.analysis = analyze(this.compiled.document, this.registry);
     this.secDiags = secDiagsOf(this.analysis);
-    const sec = opts.security || host.security ? { ...host.security, ...opts.security } : undefined;
+    // Secure by default (2.6): without any `security` option the document is treated as `untrusted`. Hosts that rely on the pre-2.4 behaviour must say so explicitly (`legacyUnrestricted: true`).
+    const sec = opts.security || host.security ? { ...host.security, ...opts.security } : host.legacyUnrestricted ? undefined : { profile: 'untrusted' as const };
     this.security = new SecurityController(sec, {
       docId: this.id,
       lifecycle: () => ({ streaming: !!this.runtime?.streaming, suspended: !!this.runtime?.suspended, destroyed: this.destroyed, mounted: this.runtime ? this.runtime.mounted : true, stale: this.analysisStale }),
