@@ -1,0 +1,88 @@
+// Unified box model (Phase 2.7): what the author declares is what the browser lays out — measured in real engines (NMD_BROWSER).
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ENGINE, hasBrowser, setup, type Env } from './env';
+
+let env: Env;
+beforeAll(async () => { if (hasBrowser) env = await setup(); }, 60000);
+afterAll(async () => { await env?.close(); });
+const d = hasBrowser ? describe : describe.skip;
+const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() && !f.isDetached()).slice(-1)[0]!;
+async function mount(source: string, w = 600, h = 400) {
+  await env.page.evaluate(async ({ source, guest, guestCss, worker, w, h }) => {
+    const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
+    const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker();
+    NM.registerDefaultCapabilities(broker, resources, () => ({ ok: true }));
+    (window as any).__view = NM.createIsolatedView({ container: app, source, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'application', width: w, height: h } }, onViolation: () => undefined });
+    await new Promise((r) => setTimeout(r, 900)); (window as any).__view.unlock(); await new Promise((r) => setTimeout(r, 300));
+  }, { source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, w, h });
+}
+/** Bounding box + computed style of the element that contains `text` (or the first match of `sel`). */
+const probe = (sel: string) => frame().evaluate((s) => {
+  const el = document.querySelector(s) as HTMLElement | null; if (!el) return null;
+  const r = el.getBoundingClientRect(), c = getComputedStyle(el);
+  return { w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, x: r.x, y: r.y, bg: c.backgroundColor, radius: c.borderTopLeftRadius, display: c.display };
+}, sel);
+
+d(`unified box model (real ${ENGINE})`, { timeout: 40000 }, () => {
+  it('a 40×40 coloured circle with a centred icon needs no canvas and no wrapper: size, colour and radius are on the SAME box', async () => {
+    await mount('@box(w=40, h=40, bg="#6366f1", rounded=full, items=center, justify=center, id=av) {\n  @glyph("user", size=20)\n}');
+    const b = (await probe('[data-nmd-box]'))!;
+    expect(b).not.toBeNull();
+    expect([b.w, b.h]).toEqual([40, 40]);
+    expect(b.bg).toBe('rgb(99, 102, 241)');
+    expect(parseFloat(b.radius)).toBeGreaterThanOrEqual(20);
+    const g = (await frame().evaluate(() => { const s = document.querySelector('[data-nmd-box] svg')!.getBoundingClientRect(), p = document.querySelector('[data-nmd-box]')!.getBoundingClientRect(); return { dx: (s.x + s.width / 2) - (p.x + p.width / 2), dy: (s.y + s.height / 2) - (p.y + p.height / 2), w: s.width }; }));
+    expect(Math.abs(g.dx)).toBeLessThan(1); expect(Math.abs(g.dy)).toBeLessThan(1); expect(g.w).toBe(20);
+  });
+  it('the same holds for @column / @row / @card: declared size and appearance describe one visible box', async () => {
+    for (const comp of ['column', 'row', 'card']) {
+      await mount(`@${comp}(w=120, h=60, bg="#ff0000", rounded=8) {\n  x\n}`);
+      const sel = `[data-nmd-box]`;
+      const b = (await probe(sel))!;
+      expect([comp, b.w, b.h, b.bg]).toEqual([comp, 120, 60, 'rgb(255, 0, 0)']);
+    }
+  });
+  it('negative control: without a declared size the box is block-level (fills the width) and its height fits the content', async () => {
+    await mount('@box(bg="#00ff00", pad=2) {\n  hello\n}');
+    const b = (await probe('[data-nmd-box]'))!;
+    expect(b.w).toBeGreaterThan(300); expect(b.h).toBeLessThan(80);
+  });
+  it('padding is inside the declared size (box-sizing: border-box) and overflow clips', async () => {
+    await mount('@box(w=100, h=50, pad=5, bg="#eeeeee", overflow=hidden) {\n  @box(w=500, h=500, bg="#000000")\n}');
+    const b = (await probe('[data-nmd-box]'))!;
+    expect([b.w, b.h]).toEqual([100, 50]);
+    const clip = await frame().evaluate(() => getComputedStyle(document.querySelector('[data-nmd-box]')!).overflow);
+    expect(clip).toBe('hidden');
+  });
+});
+
+d(`surface background and shell regions (real ${ENGINE})`, { timeout: 40000 }, () => {
+  const rect = (sel: string) => frame().evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }, sel);
+  it('the `background` token paints the document surface — and the whole surface, not just the content height', async () => {
+    await mount('@theme(t) {\n  background: "#112233"\n}\n@useTheme(t)\nhello', 600, 400);
+    const root = await frame().evaluate(() => { const r = document.querySelector('.nmd-root') as HTMLElement; const b = r.getBoundingClientRect(); return { bg: getComputedStyle(r).backgroundColor, h: b.height, vh: window.innerHeight }; });
+    expect(root.bg).toBe('rgb(17, 34, 51)');
+    expect(root.h).toBeGreaterThanOrEqual(root.vh - 1);
+  });
+  it('negative control: without a background token the document stays transparent (host page shows through)', async () => {
+    await mount('hello', 600, 400);
+    expect(await frame().evaluate(() => getComputedStyle(document.querySelector('.nmd-root')!).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  });
+  it('@shell: header spans the top, sidebar and main sit side by side under it, footer spans the bottom (header is NOT a third column)', async () => {
+    await mount('@shell(height=360) {\n  @header {\n    # Top\n  }\n  @sidebar(w=160) {\n    @navitem("One")\n  }\n  @main {\n    body\n  }\n  @footer {\n    foot\n  }\n}', 600, 400);
+    const h = await rect('.nmd-shell-top'), s = await rect('.nmd-shell aside'), m = await rect('.nmd-shell main'), f = await rect('.nmd-shell-bottom');
+    expect(h.w).toBeGreaterThan(m.w + s.w - 4); expect(s.y).toBeGreaterThanOrEqual(h.y + h.h - 1); expect(m.y).toBeGreaterThanOrEqual(h.y + h.h - 1);
+    expect(s.x).toBeLessThan(m.x); expect(Math.abs(s.y - m.y)).toBeLessThan(2);
+    expect(f.y).toBeGreaterThanOrEqual(Math.max(s.y + s.h, m.y + m.h) - 1); expect(f.w).toBeGreaterThan(m.w + s.w - 4);
+  });
+  it('legacy shape still works: @header as the first child of @main stays inside the main column', async () => {
+    await mount('@shell(height=300) {\n  @sidebar(w=160) {\n    x\n  }\n  @main {\n    @header {\n      # H\n    }\n    body\n  }\n}', 600, 400);
+    const s = await rect('.nmd-shell aside'), m = await rect('.nmd-shell main'), h = await rect('.nmd-shell main header');
+    expect(h.x).toBeGreaterThanOrEqual(m.x); expect(h.w).toBeLessThanOrEqual(m.w); expect(s.x).toBeLessThan(m.x);
+  });
+  it('regions scroll independently: a tall @main scrolls inside the shell while the sidebar stays put', async () => {
+    await mount('@shell(height=240) {\n  @sidebar(w=120) {\n    S\n  }\n  @main {\n    ' + Array.from({ length: 40 }, (_, i) => `line ${i}\n\n    `).join('') + '\n  }\n}', 600, 400);
+    const r = await frame().evaluate(() => { const m = document.querySelector('.nmd-shell main') as HTMLElement; const before = (document.querySelector('.nmd-shell aside') as HTMLElement).getBoundingClientRect().y; m.scrollTop = 200; return { scrolls: m.scrollHeight > m.clientHeight, top: m.scrollTop, side: (document.querySelector('.nmd-shell aside') as HTMLElement).getBoundingClientRect().y - before }; });
+    expect(r.scrolls).toBe(true); expect(r.top).toBeGreaterThan(0); expect(r.side).toBe(0);
+  });
+});

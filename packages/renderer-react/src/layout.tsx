@@ -35,7 +35,18 @@ export const layoutRenderers: RendererMap = {
   shell: ({ node, children }) => {
     const below = num(P(node).collapseBelow, 0, 2000, 480);
     const h = P(node).height ? num(P(node).height, 100, 2000, 300) : undefined;
-    return <div className={`nmd-shell flex min-h-[15rem] overflow-hidden rounded-lg border ${SEP}`} style={{ '--nmd-shell-below': `${below}px`, height: h } as CSSProperties}>{children}</div>;
+    // regions: @header on top and @footer at the bottom span the whole shell; @sidebar, @main and anything else form the middle row
+    const kids = Array.isArray(children) ? children : [children];
+    const at = (nm: string) => kids.filter((_, i) => node.children[i]?.type === 'element' && (node.children[i] as { name?: string }).name === nm);
+    const top = at('header'), bottom = at('footer');
+    const middle = kids.filter((_, i) => { const n = node.children[i] as { name?: string } | undefined; return n?.name !== 'header' && n?.name !== 'footer'; });
+    return (
+      <div data-nmd-box="" className={`nmd-shell flex min-h-[15rem] flex-col overflow-hidden rounded-lg border ${SEP}`} style={{ '--nmd-shell-below': `${below}px`, height: h } as CSSProperties}>
+        {top.length ? <div className={`nmd-shell-top border-b ${SEP} px-4 py-2`}>{top}</div> : null}
+        <div className="nmd-shell-body flex min-h-0 flex-1">{middle}</div>
+        {bottom.length ? <div className={`nmd-shell-bottom border-t ${SEP} px-4 py-2`}>{bottom}</div> : null}
+      </div>
+    );
   },
   sidebar: ({ node, children }) => {
     const open = P(node).open !== false, w = open ? num(P(node).w, 80, 400, 200) : 48;

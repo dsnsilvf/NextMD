@@ -75,7 +75,7 @@ function start(port: MessagePort, inst: string) {
     if (!v.ok) { send({ t: 'violation', kind: 'invalid-message', detail: v.reason.slice(0, 200) }); return; }
     const m = ev.data as { seq: number } & HostToGuest; inSeq = m.seq;
     switch (m.t) {
-      case 'init': config = m.config; document.documentElement.toggleAttribute('data-nmd-hc', !!m.config.highContrast); startWorker(m.config, m.source); break;
+      case 'init': config = m.config; document.documentElement.toggleAttribute('data-nmd-hc', !!m.config.highContrast); document.documentElement.toggleAttribute('data-nmd-surface-fill', m.config.surface.type === 'application'); startWorker(m.config, m.source); break;
       case 'update': toWorker({ t: 'update', source: m.source }); break;
       case 'patch': toWorker({ t: 'patch', text: m.text }); break;
       case 'respond': toWorker({ t: 'respond', requestId: m.requestId, data: m.data, error: m.error }); break;

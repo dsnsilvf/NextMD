@@ -1,11 +1,11 @@
 | unit | measured KiB gz | limit KiB | result | note |
 |---|---:|---:|---|---|
-| host | 231.1 | 240 | ok | brotli 197.0 |
+| host | 231.6 | 240 | ok | brotli 197.3 |
 | isolated entrypoint | 13.6 | 15 | ok | brotli 12.0 |
-| guest (JS+CSS) | 171.6 | 180 | ok | brotli 146.8 |
-| worker | 87.9 | 92 | ok | brotli 75.4 |
-| aggregate untrusted (isolated+guest+worker) | 273.1 | 285 | ok |  |
-| aggregate trusted/static (host+renderer CSS) | 239.7 | 248 | ok |  |
-| playground JS | 648.2 | 690 | ok | brotli 549.6 |
-| playground CSS | 8.1 | 9 | ok |  |
-| (info) mixed page: host + isolated + guest + worker | 504.2 | — | not budgeted | a page using both modes loads all four |
+| guest (JS+CSS) | 172.0 | 180 | ok | brotli 147.2 |
+| worker | 88.1 | 92 | ok | brotli 75.6 |
+| aggregate untrusted (isolated+guest+worker) | 273.7 | 285 | ok |  |
+| aggregate trusted/static (host+renderer CSS) | 240.3 | 248 | ok |  |
+| playground JS | 649.4 | 690 | ok | brotli 550.5 |
+| playground CSS | 8.3 | 9 | ok |  |
+| (info) mixed page: host + isolated + guest + worker | 505.3 | — | not budgeted | a page using both modes loads all four |

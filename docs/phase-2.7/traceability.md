@@ -15,10 +15,10 @@ Nothing marked Not started should be read as done anywhere in the docs.
 | 4.4 | Compact one-line blocks | Done | `@row { @glyph("x") @caption("y") }`; components only |
 | 5 | Identifier/string ambiguity | Partial | ADR-2.7-02 + `tests/syntax-identifiers.test.tsx` (enum props). `string`/`color`/`url` shadowing diagnostic **not** implemented |
 | 6 | Parser/AST/printer/formatter/diagnostics/highlighting/limits/round-trip/fuzz | Done (syntax scope) | `formatSource`, `nextmd fmt`, `tests/fuzz/blocks.fuzz.test.ts`; playground highlighter patched for `{ }` (not visually re-verified in the browser). **Editor error recovery beyond the existing diagnostics: not started** |
-| 7 | Unified box model (size + appearance on one box; 40×40 circle) | **Not started** | benchmark limitation L-box |
-| 8 | Design primitives (`@box @text @link @image @stack…`, consolidation audit) | **Not started** | |
+| 7 | Unified box model (size + appearance on one box; 40×40 circle) | **Done** for @box/@row/@column/@card (real-browser tests, 3 engines) | `tests/browser/box-model.test.ts`; sized wrapper makes the visible element fill it. Not yet covered: every other component type (controls, charts) — they keep wrapper+inner behaviour |
+| 8 | Design primitives (`@box @text @link @image @stack…`, consolidation audit) | Partial | `@box` added (generic container). No consolidation audit; `@link` not started |
 | 9 | Universal visual properties (dimensions, spacing sides, gradients, per-corner radius, typography, positioning, transforms, filters…) | **Not started** | existing universal props unchanged |
-| 10 | Surface background; `@shell` regions (header not a 3rd column) | **Not started** | benchmark L-bg, L-shell |
+| 10 | Surface background; `@shell` regions (header not a 3rd column) | **Done** (scope below) | `background` token paints the document root, and an `application` surface is filled completely; `@shell` has top/middle/bottom regions with independent scroll. Not done: shell collapse still follows the viewport media query, not the surface width (needs §11) |
 | 11 | Container-based responsiveness (breakpoints, `md.cols`) | **Not started** | only `surface.width` expressions exist |
 | 12 | Rich composition (buttons/links/badges/nav items with children) | **Not started** | |
 | 13 | Rich semantic tables | **Not started** | |
@@ -45,9 +45,9 @@ Nothing marked Not started should be read as done anywhere in the docs.
 
 | id | Limitation | Status |
 |---|---|---|
-| L-box | size on wrapper, appearance on inner element | Not started |
-| L-bg | `background` token does not paint the surface | Not started |
-| L-shell | `@shell` header becomes a third column | Not started |
+| L-box | size on wrapper, appearance on inner element | **Fixed** (box tests) |
+| L-bg | `background` token does not paint the surface | **Fixed** (test + negative control) |
+| L-shell | `@shell` header becomes a third column | **Fixed** (test; legacy header-in-main shape still tested) |
 | L-table | table cells text only | Not started |
 | L-link | no link component | Not started |
 | L7 | B02 primary button paler than reference | Not started (needs minimal repro) |

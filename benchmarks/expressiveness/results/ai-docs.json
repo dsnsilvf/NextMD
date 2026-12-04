@@ -1,8 +1,8 @@
 {
  "tokens": {
-  "full": 4166,
-  "catalogOnly": 2905,
-  "guideOnly": 1241,
+  "full": 4231,
+  "catalogOnly": 2914,
+  "guideOnly": 1297,
   "modules": {
    "canvas-geometry.txt": 304,
    "components-slots.txt": 145,
@@ -10,7 +10,7 @@
    "state-events.txt": 177
   },
   "fullSpecSpecMd": 6958,
-  "fullComponentsMd": 35007
+  "fullComponentsMd": 35224
  },
  "examples": [
   {

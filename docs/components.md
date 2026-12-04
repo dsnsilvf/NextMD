@@ -146,6 +146,22 @@ Vertical flex column.
 }
 ```
 
+### `@box`
+
+Generic container: ONE visible box. Its size (w, h, min/max, ratio), padding, background, border, radius, shadow, overflow and alignment (items, justify, flex) all describe the same element, so a 40×40 coloured circle with a centred icon is just a box. Column flow by default (`flex=row` for a row).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `gap` | number | `0` | Gap (1 = 4px) |
+| `align` *(named)* | start \| center \| end \| stretch | `"stretch"` | Cross-axis alignment of children |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) {
+  @glyph("user", size=20, fg=white)
+}
+```
+
 ### `@stack`
 
 Vertical stack with spacing (alias of column with larger gap).

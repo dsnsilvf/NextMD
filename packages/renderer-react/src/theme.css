@@ -85,7 +85,7 @@
 .nmd-root[data-nmd-suspended], .nmd-root[data-nmd-suspended] * { animation-play-state: paused !important; transition: none !important; }
 
 /* @shell on a narrow surface: the sidebar stacks on top (viewport media query; use `surface.width` for exact, surface-based control) */
-@media (max-width: 480px) { .nmd-shell { flex-direction: column; } .nmd-shell > .nmd-sidebar { width: auto !important; border-right: 0; border-bottom: 1px solid var(--nmd-border); } }
+@media (max-width: 480px) { .nmd-shell-body { flex-direction: column; } .nmd-shell-body > .nmd-sidebar { width: auto !important; border-right: 0; border-bottom: 1px solid var(--nmd-border); } }
 
 /* Host-imposed high contrast (invariant: documents, themes and design modes cannot override it). System colors only; focus ring always visible. */
 .nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root { forced-color-adjust: none; }
@@ -94,3 +94,14 @@
 .nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea), [data-nmd-hc] .nmd-root :is(button, [role=button], input, select, textarea) { border: 2px solid CanvasText !important; }
 .nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea, a, summary, [tabindex]):focus-visible, [data-nmd-hc] .nmd-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
 .nmd-root[data-nmd-hc] :is(:disabled, [aria-disabled="true"]), [data-nmd-hc] .nmd-root :is(:disabled, [aria-disabled="true"]) { color: GrayText !important; border-style: dashed !important; }
+
+/* Unified box model (Phase 2.7): when the author sizes a component, the wrapper that takes part in layout becomes a flex column and the visible
+   element inside fills it, so width/height/min/max (wrapper) and background/radius/padding/alignment (visible element) describe one box. */
+.nmd-root [data-nmd-fill] { display: flex; flex-direction: column; box-sizing: border-box; }
+.nmd-root [data-nmd-fill] > :not([data-nmd-pass]), .nmd-root [data-nmd-fill] > [data-nmd-pass] > :not([data-nmd-pass]), .nmd-root [data-nmd-fill] > [data-nmd-pass] > [data-nmd-pass] > :not([data-nmd-pass]) { flex: 1 1 auto; min-width: 0; min-height: 0; box-sizing: border-box; }
+.nmd-root [data-nmd-sized-w] > :not([data-nmd-pass]), .nmd-root [data-nmd-sized-w] > [data-nmd-pass] > :not([data-nmd-pass]), .nmd-root [data-nmd-sized-w] > [data-nmd-pass] > [data-nmd-pass] > :not([data-nmd-pass]) { width: 100%; }
+.nmd-root [data-nmd-sized-h] > :not([data-nmd-pass]), .nmd-root [data-nmd-sized-h] > [data-nmd-pass] > :not([data-nmd-pass]), .nmd-root [data-nmd-sized-h] > [data-nmd-pass] > [data-nmd-pass] > :not([data-nmd-pass]) { height: 100%; }
+
+/* An `application` surface has a fixed size chosen by the host: the document's own surface (and its `background` token) covers all of it. */
+html[data-nmd-surface-fill], html[data-nmd-surface-fill] body, html[data-nmd-surface-fill] #nextmd-root { height: 100%; }
+html[data-nmd-surface-fill] .nmd-root { min-height: 100%; }
