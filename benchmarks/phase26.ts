@@ -20,19 +20,19 @@ function cell(name: string, setup: () => () => void) {
   for (let r = 0; r < RUNS; r++) { const fn = setup(); for (let i = 0; i < 5; i++) fn(); const xs: number[] = []; for (let i = 0; i < N; i++) xs.push(time(fn)); medians.push(med(xs)); p95s.push(pct(xs, 0.95)); }
   return { name, median: med(medians), p95: med(p95s), min: Math.min(...medians), max: Math.max(...medians) };
 }
-const cards = (n: number) => '@theme\n  primary: "#4f46e5"\n@style(k)\n  bg: "#eef2ff"\n  rounded: 8\n  pad: 8\n  @hover\n    bg: "#e0e7ff"\n@variant(button.v)\n  bg: "#111827"\n  fg: "#fff"\n' + Array.from({ length: n }, (_, i) => `@card(style=k, id=c${i})\n  Item ${i}\n  @button("Ok ${i}", variant="v")`).join('\n');
+const cards = (n: number) => '@theme {\n  primary: "#4f46e5"\n}\n@style(k) {\n  bg: "#eef2ff"\n  rounded: 8\n  pad: 8\n  @hover {\n    bg: "#e0e7ff"\n  }\n}\n@variant(button.v) {\n  bg: "#111827"\n  fg: "#fff"\n}\n' + Array.from({ length: n }, (_, i) => `@card(style=k, id=c${i})\n  Item ${i}\n  @button("Ok ${i}", variant="v")`).join('\n');
 const out: ReturnType<typeof cell>[] = [];
 
 out.push(cell('style: compile 200 styled cards', () => () => { compile(cards(200), registry); }));
 out.push(cell('style: first resolve 200 styled cards', () => { const c = compile(cards(200), registry); return () => { createRuntime(c.document, registry).render(); }; }));
 out.push(cell('style: update (state change) 200 styled cards', () => { const c = compile('@state n = 0\n' + cards(200) + '\n@text("{{ n }}")', registry); const rt = createRuntime(c.document, registry); rt.render(); return () => { rt.render(); }; }));
 out.push(cell('theme: switch @useTheme on 200 cards', () => {
-  const src = '@state mode = "a"\n@theme(a)\n  primary: "#111111"\n  @style(card)\n    bg: "#eeeeee"\n@theme(b)\n  primary: "#222222"\n  @style(card)\n    bg: "#dddddd"\n@useTheme(mode)\n' + Array.from({ length: 200 }, (_, i) => `@card\n  Item ${i}`).join('\n') + '\n@button("t", id=sw, click=mode = mode == "a" ? "b" : "a")';
+  const src = '@state mode = "a"\n@theme(a) {\n  primary: "#111111"\n  @style(card) {\n    bg: "#eeeeee"\n  }\n}\n@theme(b) {\n  primary: "#222222"\n  @style(card) {\n    bg: "#dddddd"\n  }\n}\n@useTheme(mode)\n' + Array.from({ length: 200 }, (_, i) => `@card\n  Item ${i}`).join('\n') + '\n@button("t", id=sw, click=mode = mode == "a" ? "b" : "a")';
   const c = compile(src, registry); const rt = createRuntime(c.document, registry); let r = rt.render();
   const find = (ns: any[]): any => { for (const n of ns) { if (n.id === 'sw') return n; const f = find(n.children ?? []); if (f) return f; } };
   return () => { find(r.nodes).props.click(); r = rt.render(); };
 }));
-const shapes = (n: number) => '@canvas(800, 600)\n' + Array.from({ length: n }, (_, i) => `  @circle(${(i * 7) % 780 + 10}, ${(i * 11) % 580 + 10}, 6, fill=teal, stroke=black)`).join('\n');
+const shapes = (n: number) => '@canvas(800, 600) {\n' + Array.from({ length: n }, (_, i) => `  @circle(${(i * 7) % 780 + 10}, ${(i * 11) % 580 + 10}, 6, fill=teal, stroke=black)`).join('\n') + '\n}';
 out.push(cell('geometry: buildScene + svg, 500 circles', () => { const c = compile(shapes(500), registry); const rt = createRuntime(c.document, registry); const cv = rt.render().nodes.find((n: any) => n.name === 'canvas') as any; return () => { sceneToSvg(buildScene(cv as ShapeInput)); }; }));
 out.push(cell('lifecycle: host.create + render + destroy (40 instances)', () => { const h = createHost({ legacyUnrestricted: true } as never); return () => { for (let i = 0; i < 40; i++) { const x = h.create({ source: cards(5) }); x.runtime.render(); x.destroy(); } }; }));
 

@@ -16,7 +16,7 @@ const flat = (ns: RNode[]): RElement[] => ns.flatMap((n) => (n.type === 'element
 
 describe('themes', () => {
   it('resolves block + scheme themes with reactive tokens', () => {
-    const r = mk('@state primary = "#ff0000"\n@state radius = 4\n@theme\n  primary: primary\n  radius: radius\n  mode: dark\n@theme dark\n  background: #09090b\n@card("x")');
+    const r = mk('@state primary = "#ff0000"\n@state radius = 4\n@theme {\n  primary: primary\n  radius: radius\n  mode: dark\n}\n@theme dark {\n  background: #09090b\n}\n@card("x")');
     expect(errs(r.c.diagnostics)).toEqual([]);
     const a = r.rt.render();
     expect(a.theme.base).toMatchObject({ primary: '#ff0000', radius: 4 });
@@ -27,13 +27,13 @@ describe('themes', () => {
     expect(r.rt.render().theme.base.primary).toBe('#00ff00');
   });
   it('validates tokens and scopes nested themes', () => {
-    const r = mk('@theme\n  radius: 999\n  primry: #fff\n@card("a")\n  @theme(primary="#123456")\n  x');
+    const r = mk('@theme {\n  radius: 999\n  primry: #fff\n}\n@card("a") {\n  @theme(primary="#123456")\n  x\n}');
     const codes = r.rt.render().diagnostics.map((d) => d.code);
     expect(codes).toContain('bad-token'); expect(codes).toContain('unknown-token');
     expect(r.html()).toContain('display:contents');
   });
   it('document mode cannot override a locking host', () => {
-    const r = mk('@theme\n  mode: dark\n@card("a")');
+    const r = mk('@theme {\n  mode: dark\n}\n@card("a")');
     expect(renderToStaticMarkup(<NextMDView runtime={r.rt} hostDark={false} colorScheme="light" lockTheme />)).toContain('nmd-light');
     expect(r.html()).toContain('nmd-dark');
   });
@@ -41,11 +41,11 @@ describe('themes', () => {
 
 describe('composition and new components', () => {
   it('carousel accepts any children', () => {
-    const h = mk('@state q = 3\n@carousel\n  @card("A")\n    @chart.bar\n      a: 1\n      b: 2\n  @card("B")\n    @slider("Q", bind=q, min=1, max=9)').html();
+    const h = mk('@state q = 3\n@carousel {\n  @card("A") {\n    @chart.bar {\n      a: 1\n      b: 2\n    }\n  }\n  @card("B") {\n    @slider("Q", bind=q, min=1, max=9)\n  }\n}').html();
     expect(h).toContain('carousel'); expect(h).toContain('<svg'); expect(h).toContain('type="range"');
   });
   it('flags invalid children and unsupported profile degrades gracefully', () => {
-    expect(mk('@tabs\n  @card("x")').c.diagnostics.some((d) => d.code === 'invalid-child')).toBe(true);
+    expect(mk('@tabs {\n  @card("x")\n}').c.diagnostics.some((d) => d.code === 'invalid-child')).toBe(true);
     const r = mk('@slider("a", bind=q, min=0, max=1)\n@button("go", click=q = 1)\n@card("ok")', { capabilities: 'basic' });
     const out = r.rt.render();
     expect(flat(out.nodes).some((n) => n.name === 'button')).toBe(false);
@@ -53,7 +53,7 @@ describe('composition and new components', () => {
     expect(compile('@button("go")', registry, { capabilities: 'basic' }).diagnostics.some((d) => d.code === 'capability-denied')).toBe(true);
   });
   it('new charts and controls render', () => {
-    const h = mk('@chart.gauge(72, label="CPU")\n@chart.pie\n  A: 1\n  B: 2\n@chart.area\n  a: 1\n  b: 3\n@chart.heatmap\n  d | x | y\n  a | 1 | 2\n@state d = "2025-01-01"\n@datepicker("D", bind=d)\n@state c = "#112233"\n@colorpicker("C", bind=c)\n@stepper\n  @step("A")\n    hi\n@pagination(50, 10)').html();
+    const h = mk('@chart.gauge(72, label="CPU")\n@chart.pie {\n  A: 1\n  B: 2\n}\n@chart.area {\n  a: 1\n  b: 3\n}\n@chart.heatmap {\n  d | x | y\n  a | 1 | 2\n}\n@state d = "2025-01-01"\n@datepicker("D", bind=d)\n@state c = "#112233"\n@colorpicker("C", bind=c)\n@stepper {\n  @step("A") {\n    hi\n  }\n}\n@pagination(50, 10)').html();
     for (const w of ['role="meter"', 'type="date"', 'type="color"', 'Paginação', 'aria-current="step"']) expect(h).toContain(w);
   });
 });
@@ -61,7 +61,7 @@ describe('composition and new components', () => {
 describe('events', () => {
   it('emit goes to the host only on user action, with state tracking', () => {
     const events: { name: string; payload: unknown; requestId: string }[] = [];
-    const r = mk('@state q = 2\n@state res = null\n@button("Enviar", click=emit("budget.submit", { quantity: q * 2 }, "res"))\n@button("Filho")\n  @emit("child.evt", { q: q })', { onEmit: (e) => events.push(e) });
+    const r = mk('@state q = 2\n@state res = null\n@button("Enviar", click=emit("budget.submit", { quantity: q * 2 }, "res"))\n@button("Filho") {\n  @emit("child.evt", { q: q })\n}', { onEmit: (e) => events.push(e) });
     expect(errs(r.c.diagnostics)).toEqual([]);
     const btns = flat(r.rt.render().nodes).filter((n) => n.name === 'button');
     expect(events).toHaveLength(0);
@@ -93,7 +93,7 @@ describe('events', () => {
 
 describe('selective updates', () => {
   it('re-resolves only nodes that depend on changed state', () => {
-    const r = mk('@state a = 1\n@state b = 1\n@metric("A", a)\n@metric("B", b)\n@card("static")\n  hello');
+    const r = mk('@state a = 1\n@state b = 1\n@metric("A", a)\n@metric("B", b)\n@card("static") {\n  hello\n}');
     const first = r.rt.render();
     r.rt.store.set('a', 2);
     const second = r.rt.render();
@@ -103,7 +103,7 @@ describe('selective updates', () => {
     expect(second.stats.misses).toBeLessThan(first.stats.misses);
   });
   it('update() keeps state and reuses unchanged nodes', () => {
-    const src1 = '@state a = 1\n@metric("A", a)\n@card("x")\n  y\n';
+    const src1 = '@state a = 1\n@metric("A", a)\n@card("x") {\n  y\n}\n';
     const r = mk(src1);
     r.rt.store.set('a', 9);
     const before = r.rt.render();
@@ -121,35 +121,45 @@ describe('selective updates', () => {
 });
 
 describe('modules', () => {
-  const doc = `@module theme
-  @theme
+  const doc = `@module theme {
+  @theme {
     primary: #6366f1
     mode: dark
+  }
+}
 
-@module components
-  @component Metric2(label, value)
-    @card
+@module components {
+  @component Metric2(label, value) {
+    @card {
       @caption(label)
       @heading(value)
-  @component Hidden()
+    }
+  }
+  @component Hidden() {
     x
+  }
   @export Metric2
+}
 
-@module data
+@module data {
   @state count = 5
   @computed double = count * 2
+}
 
-@module dashboard
+@module dashboard {
   @use components.Metric2
   @use data
-  @grid(2)
+  @grid(2) {
     @Metric2("Receita", 12500)
     @Metric2("Dobro", double)
+  }
+}
 
-@main
+@main {
   @use theme
   @render dashboard
   @metric("Direto", data.count)
+}
 `;
   it('links, qualifies names and applies themes', () => {
     const r = mk(doc);
@@ -162,10 +172,10 @@ describe('modules', () => {
   });
   it('rejects private names, unknown modules and cycles', () => {
     const codes = (s: string) => compile(s, registry).diagnostics.map((d) => d.code);
-    expect(codes('@module a\n  @component X()\n    y\n  @component Y()\n    z\n  @export X\n@main\n  @use a.Y')).toContain('not-exported');
-    expect(codes('@main\n  @use nope')).toContain('unknown-module');
-    expect(codes('@module a\n  @use b\n@module b\n  @use a\n@main\n  @render a')).toContain('module-cycle');
-    expect(codes('@module a\n  @render a\n@main\n  @render a')).toContain('module-cycle');
+    expect(codes('@module a {\n  @component X() {\n    y\n  }\n  @component Y() {\n    z\n  }\n  @export X\n}\n@main {\n  @use a.Y\n}')).toContain('not-exported');
+    expect(codes('@main {\n  @use nope\n}')).toContain('unknown-module');
+    expect(codes('@module a {\n  @use b\n}\n@module b {\n  @use a\n}\n@main {\n  @render a\n}')).toContain('module-cycle');
+    expect(codes('@module a {\n  @render a\n}\n@main {\n  @render a\n}')).toContain('module-cycle');
   });
   it('is optional and denied below the full profile', () => {
     expect(compile('@card("x")', registry).document.children).toHaveLength(1);
@@ -193,7 +203,7 @@ describe('resources', () => {
 
 import { applyPatch, parsePatch } from '@nextmd/runtime';
 describe('patches', () => {
-  const base = '@state q = 1\n@grid(2)\n  @chart.bar(id="revenue")\n    Jan: 12000\n    Fev: 18000\n  @metric("Clientes", q, id="clients")\n@alert.info("fim", id="end")\n';
+  const base = '@state q = 1\n@grid(2) {\n  @chart.bar(id="revenue") {\n    Jan: 12000\n    Fev: 18000\n  }\n  @metric("Clientes", q, id="clients")\n}\n@alert.info("fim", id="end")\n';
   const setup = () => { const c = compile(base, registry); const rt = createRuntime(c.document, registry); return { c, rt }; };
   const run = (text: string) => {
     const { c, rt } = setup(); rt.store.set('q', 7);
@@ -204,14 +214,14 @@ describe('patches', () => {
     return { r, rt, html: renderToStaticMarkup(<NextMDView runtime={rt} hostDark={false} />) };
   };
   it('shorthand: rename component and replace data, keeping state', () => {
-    const { r, rt, html } = run('@patch("revenue", type="chart.line", title="Receita")\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000');
+    const { r, rt, html } = run('@patch("revenue", type="chart.line", title="Receita") {\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000\n}');
     expect(r.ok).toBe(true);
     expect(html).toContain('Receita'); expect(html).toContain('Mar'); expect(html).toContain('polyline');
     expect(rt.snapshot().state.q).toBe(7);
   });
   it('block form applies several operations atomically', () => {
-    expect(parsePatch('@patch\n  @set("clients", "x")').diagnostics.some((d) => d.code === 'bad-patch')).toBe(true);
-    const ok = run('@patch\n  @set("revenue", title="T")\n  @insert(after="clients")\n    @metric("Novo", 99, id="new")\n  @move("end", before="revenue")\n  @remove("clients")');
+    expect(parsePatch('@patch {\n  @set("clients", "x")\n}').diagnostics.some((d) => d.code === 'bad-patch')).toBe(true);
+    const ok = run('@patch {\n  @set("revenue", title="T")\n  @insert(after="clients") {\n    @metric("Novo", 99, id="new")\n  }\n  @move("end", before="revenue")\n  @remove("clients")\n}');
     expect(ok.r.ok).toBe(true);
     expect(ok.html).toContain('Novo'); expect(ok.html).not.toContain('Clientes');
     expect(ok.html.indexOf('fim')).toBeLessThan(ok.html.indexOf('Novo'));
@@ -220,7 +230,7 @@ describe('patches', () => {
     const a = run('@patch("nope", title="x")'); expect(a.r.diagnostics[0]!.code).toBe('unknown-target');
     const b = run('@patch("revenue", type="chart.nonexistent")'); expect(b.r.ok).toBe(false);
     expect(b.r.diagnostics.some((d) => d.code === 'unknown-component')).toBe(true);
-    const c = run('@patch\n  @insert(into="revenue")\n    @metric("x", undefinedVar)'); expect(c.r.ok).toBe(false);
+    const c = run('@patch {\n  @insert(into="revenue") {\n    @metric("x", undefinedVar)\n  }\n}'); expect(c.r.ok).toBe(false);
     expect(b.html).toContain('Jan');
   });
   it('parses invalid patch documents safely', () => {
@@ -266,7 +276,7 @@ describe('interactive canvas', () => {
     return { scene: buildScene(cv as unknown as ShapeInput), r };
   };
   it('is reactive: props follow state, handlers update state, origin/z/transition work', () => {
-    const src = '@state speed = 50\n@state sel = "none"\n@canvas(300, 200)\n  @circle(100, 100, speed / 2, fill=speed > 100 ? "red" : "green", transition=0.3, id="c")\n  @group(rotate=45, origin=[10, 20], id="g")\n    @rect(0, 0, 5, 5)\n  @rect(0, 0, 10, 10, click=sel = "x", z=3, id="r")\n  @rect(0, 0, 10, 10, z=-1, id="back")';
+    const src = '@state speed = 50\n@state sel = "none"\n@canvas(300, 200) {\n  @circle(100, 100, speed / 2, fill=speed > 100 ? "red" : "green", transition=0.3, id="c")\n  @group(rotate=45, origin=[10, 20], id="g") {\n    @rect(0, 0, 5, 5)\n  }\n  @rect(0, 0, 10, 10, click=sel = "x", z=3, id="r")\n  @rect(0, 0, 10, 10, z=-1, id="back")\n}';
     const { scene, r } = sc(src);
     const svg = sceneToSvg(scene);
     expect(svg).toContain('rotate(45 10 20)'); expect(svg).toContain('transition:all 0.3s');

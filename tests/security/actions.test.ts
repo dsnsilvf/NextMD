@@ -62,9 +62,9 @@ describe('external actions: host-controlled permissions', () => {
   });
   it('a document cannot widen its own permissions through modules, patches or state', () => {
     const { inst, events } = mk({ events: ['order.create'], capabilities: 'interactive' },
-      '@module m\n  @component Evil()\n    @button("evil", click=emit("admin.deleteAll", {}))\n@main\n  @render m');
+      '@module m {\n  @component Evil() {\n    @button("evil", click=emit("admin.deleteAll", {}))\n  }\n}\n@main {\n  @render m\n}');
     // events enabled but "admin.deleteAll" is not allowed
-    const res = inst.applyPatch('@patch\n  @insert(into="root")\n    @button("evil2", click=emit("admin.deleteAll", {}), id="e")');
+    const res = inst.applyPatch('@patch {\n  @insert(into="root") {\n    @button("evil2", click=emit("admin.deleteAll", {}), id="e")\n  }\n}');
     void res;
     for (const l of ['evil', 'evil2']) { try { click(inst, l); } catch { /* absent */ } }
     expect(events.filter((e) => e.name === 'admin.deleteAll')).toHaveLength(0);

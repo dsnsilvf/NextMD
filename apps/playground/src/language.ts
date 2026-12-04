@@ -19,6 +19,7 @@ export const nextmdLanguage = StreamLanguage.define<St>({
       if (stream.match(/^\s*@(?=[A-Za-z_])/, false)) st.directive = true;
     } else if (st.fence) { stream.skipToEnd(); return 'string'; }
     if (stream.eatSpace()) return null;
+    if (!st.directive && !st.interp && !st.fence && /^@[A-Za-z_]/.test(stream.string.slice(stream.pos, stream.pos + 2)) && /[{})]$/.test(stream.string.slice(0, stream.pos).trimEnd())) st.directive = true;
     if (stream.match('{{')) { st.interp = true; return 'meta'; }
     if (st.interp && stream.match('}}')) { st.interp = false; return 'meta'; }
     if (!st.directive && !st.interp) {

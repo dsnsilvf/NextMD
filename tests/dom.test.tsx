@@ -16,7 +16,7 @@ describe('DOM interaction (real React tree in happy-dom)', () => {
     expect(b2.className).toContain('nmd-btn-danger');
   });
   it('typing in an input keeps focus and value, and mirrors into a second bound input', async () => {
-    mountDoc('@state name = ""\n@input("A", bind=name)\n@input("B", bind=name)\n@if name != ""\n  Olá {{ name }}');
+    mountDoc('@state name = ""\n@input("A", bind=name)\n@input("B", bind=name)\n@if name != "" {\n  Olá {{ name }}\n}');
     const [a, b] = screen.getAllByRole('textbox') as HTMLInputElement[];
     await userEvent.click(a!);
     await userEvent.keyboard('abc');
@@ -173,7 +173,7 @@ describe('validation modes', () => {
     const { createDefaultRegistry } = await import('@nextmd/components');
     const c = compile('@button("x", nope=1)', createDefaultRegistry(), { mode: 'strict' });
     expect(c.ok).toBe(false);
-    const { inst } = mountDoc('@card("c", id="c")\n  @metric("m", 1, id="m")', { mode: 'strict' });
+    const { inst } = mountDoc('@card("c", id="c") {\n  @metric("m", 1, id="m")\n}', { mode: 'strict' });
     const r = inst.applyPatch('@patch("m", wobble=1)');
     expect(r.ok).toBe(false);
   });

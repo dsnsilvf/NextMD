@@ -10,10 +10,12 @@ Este documento contém erros de propósito. Veja o painel de problemas.
 @computed b = c + 1
 @computed c = b + 1
 @input("Nome", bind=inexistente)
-@if a >
+@if a > {
   texto
-@else
+} @else {
   ok
-@else
-@card("Este continua renderizando")
+} @else {
+}
+@card("Este continua renderizando") {
   @alert.info("Recuperação de erros: o resto do documento é renderizado.")
+}

@@ -1,9 +1,13 @@
-@theme(marca)
+@theme(marca) {
   primary: "#059669"
   background: "#ecfdf5"
+}
 
-@card
+@card {
   Fora do escopo
-@scope(theme="marca")
-  @card
+}
+@scope(theme="marca") {
+  @card {
     Dentro do escopo
+  }
+}

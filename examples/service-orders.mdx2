@@ -38,73 +38,97 @@
 @computed priceError = fPrice != null && fPrice < 0 ? "O valor não pode ser negativo" : ""
 @computed valid = len(str.trim(fTitle)) >= 3 && len(str.trim(fCustomer)) > 0 && fPrice != null && fPrice >= 0
 
-@theme
+@theme {
   primary: primary
   mode: mode
   radius: 10
+}
 
 # Ordens de serviço
 
-@if notice != ""
-  @row
+@if notice != "" {
+  @row {
     @alert.success(notice)
     @button("Dispensar", variant=ghost, size=sm, click=notice = "")
+  }
+}
 
-@grid(4)
+@grid(4) {
   @metric("Total de OS", list.count(orders))
   @metric("Abertas", openCount, trend=openCount > 1 ? "atenção" : "")
   @metric("Concluídas", list.count(done))
   @metric("Receita (concluídas)", format.currency(revenue, "BRL"))
+}
 
-@grid(2)
-  @card("Por status")
+@grid(2) {
+  @card("Por status") {
     @chart.donut(data=list.pairs(list.countBy(orders, "status")))
-  @card("Valor por prioridade")
-    @chart.bar(height=160)
-      @for p in ["alta", "média", "baixa"]
+  }
+  @card("Valor por prioridade") {
+    @chart.bar(height=160) {
+      @for p in ["alta", "média", "baixa"] {
         {{ p }}: {{ list.sumBy(list.where(orders, "priority", p), "price") }}
+      }
+    }
+  }
+}
 
-@row
+@row {
   @input("Buscar", bind=q, placeholder="título ou cliente…")
   @segmented("Status", bind=filter, options=["todas", "aberta", "andamento", "concluída"])
   @button("Nova OS", icon="plus", click=[editing = null, fTitle = "", fCustomer = "", fPrice = 0, fPriority = "média", showForm = true])
+}
 
-@if len(visible) == 0
+@if len(visible) == 0 {
   @empty("Nenhuma OS encontrada", "Ajuste a busca ou o filtro.")
+}
 
-@for o in visible key=o.id
-  @card(o.title, o.customer)
-    @row
+@for o in visible key=o.id {
+  @card(o.title, o.customer) {
+    @row {
       @chip(o.status, color=o.status == "concluída" ? "success" : o.status == "andamento" ? "info" : "warning")
       @chip("prioridade " + o.priority, color=o.priority == "alta" ? "danger" : "muted")
       @badge(format.currency(o.price, "BRL"), color=blue)
-    @row
+    }
+    @row {
       @button("Selecionar", icon="check", size=sm, variant=outline, pressed=selectedId == o.id, click=selectedId = selectedId == o.id ? null : o.id)
-      @dropdown("Status", size=sm)
+      @dropdown("Status", size=sm) {
         @item("Aberta", click=[orders = list.update(orders, "id", o.id, { status: "aberta" }), notice = "OS " + o.id + " reaberta"])
         @item("Em andamento", click=[orders = list.update(orders, "id", o.id, { status: "andamento" }), notice = "OS " + o.id + " em andamento"])
         @item("Concluída", click=[orders = list.update(orders, "id", o.id, { status: "concluída" }), notice = "OS " + o.id + " concluída"])
+      }
       @iconbutton("edit", label="Editar", click=[editing = o.id, fTitle = o.title, fCustomer = o.customer, fPrice = o.price, fPriority = o.priority, showForm = true])
       @iconbutton("trash", label="Excluir", color=danger, click=[deleteId = o.id, showConfirm = true])
+    }
+  }
+}
 
-@if selected != null
-  @card("Selecionada: OS " + selected.id)
+@if selected != null {
+  @card("Selecionada: OS " + selected.id) {
     {{ selected.title }} — **{{ selected.customer }}** ({{ selected.status }})
+  }
+}
 
-@modal(editing == null ? "Nova OS" : "Editar OS", bind=showForm)
-  @form(valid=valid, submit=[editing == null ? orders = list.push(orders, { id: nextId, title: str.trim(fTitle), customer: str.trim(fCustomer), status: "aberta", priority: fPriority, price: fPrice }) : orders = list.update(orders, "id", editing, { title: str.trim(fTitle), customer: str.trim(fCustomer), priority: fPriority, price: fPrice }), notice = editing == null ? "OS criada" : "OS atualizada", showForm = false], submitText="Salvar", reset=[fTitle = "", fCustomer = "", fPrice = 0])
+@modal(editing == null ? "Nova OS" : "Editar OS", bind=showForm) {
+  @form(valid=valid, submit=[editing == null ? orders = list.push(orders, { id: nextId, title: str.trim(fTitle), customer: str.trim(fCustomer), status: "aberta", priority: fPriority, price: fPrice }) : orders = list.update(orders, "id", editing, { title: str.trim(fTitle), customer: str.trim(fCustomer), priority: fPriority, price: fPrice }), notice = editing == null ? "OS criada" : "OS atualizada", showForm = false], submitText="Salvar", reset=[fTitle = "", fCustomer = "", fPrice = 0]) {
     @input("Título", bind=fTitle, required=true, error=titleError)
     @input("Cliente", bind=fCustomer, required=true)
     @number("Valor (R$)", bind=fPrice, min=0, error=priceError)
     @radio("Prioridade", bind=fPriority, options=["baixa", "média", "alta"])
+  }
+}
 
-@modal("Excluir OS?", bind=showConfirm)
+@modal("Excluir OS?", bind=showConfirm) {
   Esta ação remove a OS definitivamente (simulado).
-  @row
+  @row {
     @button("Cancelar", variant=secondary, click=showConfirm = false)
     @button("Excluir", variant=danger, click=[orders = list.removeBy(orders, "id", deleteId), selectedId = selectedId == deleteId ? null : selectedId, showConfirm = false, notice = "OS excluída"])
+  }
+}
 
-@card("Aparência")
-  @row
+@card("Aparência") {
+  @row {
     @segmented("Modo", bind=mode, options=["light", "dark", "auto"])
     @colorpicker("Cor primária", bind=primary)
+  }
+}

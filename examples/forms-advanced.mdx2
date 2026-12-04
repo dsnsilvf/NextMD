@@ -11,16 +11,19 @@
 @computed emailError = len(email) > 0 && !str.includes(email, "@") ? "E-mail inválido" : ""
 @computed valid = len(str.trim(name)) >= 2 && emailError == "" && len(email) > 0 && accepted
 
-@form(submit=emit("signup", { email: email, name: name, plan: plan }, "r"), reset=[email = "", name = "", accepted = false], valid=valid, loading=busy(r), submitText="Cadastrar")
+@form(submit=emit("signup", { email: email, name: name, plan: plan }, "r"), reset=[email = "", name = "", accepted = false], valid=valid, loading=busy(r), submitText="Cadastrar") {
   @input("Nome", bind=name, required=true, helperText="Como aparece no seu perfil")
   @input("E-mail", bind=email, required=true, error=emailError)
   @counter("Idade", bind=age, min=0, max=120)
   @radio("Plano", bind=plan, options=[{label: "Grátis", value: "free"}, {label: "Pro", value: "pro"}])
   @checkbox("Aceito os termos", bind=accepted, required=true)
+}
 
-@if r.status == "success"
+@if r.status == "success" {
   @alert.success("Cadastro enviado")
-@if r.status == "error"
+}
+@if r.status == "error" {
   @alert.error(r.error)
+}
 @input("Somente leitura", bind=email, readonly=true)
 @input("Desabilitado", bind=name, disabled=true)

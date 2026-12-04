@@ -1,21 +1,25 @@
-@theme(paper)
+@theme(paper) {
   primary: "#b45309"
   background: "#fffbeb"
   surface: "#fef3c7"
   text: "#451a03"
   border: "#451a03"
   font: serif
-  @style(hero)
+  @style(hero) {
     bg: "#fde68a"
     fg: "#451a03"
     border: "#451a03"
     bw: 2
     rounded: 0
-  @style(card)
+  }
+  @style(card) {
     bg: "#fef3c7"
     border: "#451a03"
     rounded: 0
-  @variant(button.ghost)
+  }
+  @variant(button.ghost) {
     bg: none
     fg: "#451a03"
     border: "#451a03"
+  }
+}

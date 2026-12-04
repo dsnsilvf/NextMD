@@ -18,7 +18,7 @@ describe('button family', () => {
     expect(st(inst).range).toBe('12m'); expect(b('12m').getAttribute('aria-pressed')).toBe('true'); expect(root.textContent).toContain('z'); expect(root.textContent).not.toContain('y');
   });
   it('buttongroup without options just groups child action buttons', async () => {
-    const { inst } = mountDoc('@state n = 0\n@buttongroup\n  @button("+", click=n++)\n  @button("-", click=n--)');
+    const { inst } = mountDoc('@state n = 0\n@buttongroup {\n  @button("+", click=n++)\n  @button("-", click=n--)\n}');
     await userEvent.click(screen.getByRole('button', { name: '+' }));
     expect(st(inst).n).toBe(1); expect(screen.getByRole('group')).toBeTruthy();
   });
@@ -48,7 +48,7 @@ describe('button family', () => {
     act(() => inst.setState({ off: false })); await userEvent.click(b); expect(st(inst).n).toBe(1);
   });
   it('dropdown: opens a menu, keyboard navigation, runs the item and closes', async () => {
-    const { inst } = mountDoc('@state mode = "view"\n@dropdown("Ações")\n  @item("Editar", click=mode = "edit")\n  @divider\n  @item("Bloqueado", click=mode = "x", disabled=true)\n  @item("Excluir", click=mode = "delete", color=danger)');
+    const { inst } = mountDoc('@state mode = "view"\n@dropdown("Ações") {\n  @item("Editar", click=mode = "edit")\n  @divider\n  @item("Bloqueado", click=mode = "x", disabled=true)\n  @item("Excluir", click=mode = "delete", color=danger)\n}');
     const trigger = screen.getByRole('button', { name: /Ações/ });
     trigger.focus(); await userEvent.keyboard('{ArrowDown}');
     expect(screen.getByRole('menu')).toBeTruthy();
@@ -61,13 +61,13 @@ describe('button family', () => {
     expect(st(inst).mode).toBe('delete'); expect(screen.queryByRole('menu')).toBeNull();
   });
   it('split: main action and secondary menu are independent', async () => {
-    const { inst } = mountDoc('@state n = 0\n@split("Salvar", click=n++)\n  @item("Salvar e fechar", click=n += 10)');
+    const { inst } = mountDoc('@state n = 0\n@split("Salvar", click=n++) {\n  @item("Salvar e fechar", click=n += 10)\n}');
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' })); expect(st(inst).n).toBe(1);
     await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Salvar e fechar' })); expect(st(inst).n).toBe(11);
   });
   it('disabled split / dropdown cannot open or run', async () => {
-    const { inst } = mountDoc('@state n = 0\n@split("S", click=n++, disabled=true)\n  @item("x", click=n += 5)');
+    const { inst } = mountDoc('@state n = 0\n@split("S", click=n++, disabled=true) {\n  @item("x", click=n += 5)\n}');
     await userEvent.click(screen.getByRole('button', { name: 'S' })); await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
     expect(screen.queryByRole('menu')).toBeNull(); expect(st(inst).n).toBe(0);
   });
@@ -136,7 +136,7 @@ describe('selection controls', () => {
     await userEvent.keyboard('{Home}'); expect(st(inst).q).toBe(0); expect(minus.disabled).toBe(true);
   });
   it('chip: selectable (bind), removable (action), click, disabled', async () => {
-    const { inst } = mountDoc('@state on = false\n@state tags = ["a", "b"]\n@chip("Sel", bind=on)\n@for t in tags key=t\n  @chip(t, removable=true, remove=tags = list.remove(tags, 0))');
+    const { inst } = mountDoc('@state on = false\n@state tags = ["a", "b"]\n@chip("Sel", bind=on)\n@for t in tags key=t {\n  @chip(t, removable=true, remove=tags = list.remove(tags, 0))\n}');
     const sel = screen.getByRole('button', { name: 'Sel' });
     expect(sel.getAttribute('aria-pressed')).toBe('false'); await userEvent.click(sel); expect(st(inst).on).toBe(true); expect(sel.getAttribute('aria-pressed')).toBe('true');
     await userEvent.click(screen.getByRole('button', { name: 'Remover a' }));
@@ -167,7 +167,7 @@ describe('forms', () => {
     expect(root.textContent).not.toContain('false');
   });
   it('form gates submit on `valid`, blocks Enter, supports reset and loading', async () => {
-    const { inst, events } = mountDoc('@state email = ""\n@state ok = false\n@state r = idle()\n@computed valid = str.includes(email, "@") && ok\n@form(submit=emit("signup", { email: email }, "r"), reset=[email = "", ok = false], valid=valid, loading=busy(r))\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=ok)');
+    const { inst, events } = mountDoc('@state email = ""\n@state ok = false\n@state r = idle()\n@computed valid = str.includes(email, "@") && ok\n@form(submit=emit("signup", { email: email }, "r"), reset=[email = "", ok = false], valid=valid, loading=busy(r)) {\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=ok)\n}');
     const submit = () => screen.getByRole('button', { name: 'Enviar' }) as HTMLButtonElement;
     expect(submit().disabled).toBe(true);
     await userEvent.type(screen.getByRole('textbox'), 'a@b{Enter}');
@@ -183,7 +183,7 @@ describe('forms', () => {
     expect(st(inst)).toMatchObject({ email: '', ok: false });
   });
   it('the registration example from the spec: button disabled by a computed validity', async () => {
-    mountDoc('@state email = ""\n@state accepted = false\n@computed valid = str.includes(email, "@") && accepted\n@form\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=accepted)\n  @button("Cadastrar", disabled=!valid)');
+    mountDoc('@state email = ""\n@state accepted = false\n@computed valid = str.includes(email, "@") && accepted\n@form {\n  @input("E-mail", bind=email)\n  @checkbox("Aceito os termos", bind=accepted)\n  @button("Cadastrar", disabled=!valid)\n}');
     const b = screen.getByRole('button', { name: 'Cadastrar' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     await userEvent.type(screen.getByRole('textbox'), 'a@b'); await userEvent.click(screen.getByRole('checkbox'));

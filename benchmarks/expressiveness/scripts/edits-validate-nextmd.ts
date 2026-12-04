@@ -4,7 +4,7 @@ import { shootNextMD } from './shoot';
 const base = readFileSync('benchmarks/expressiveness/implementations/nextmd/B03/main.mdx2', 'utf8');
 const cases: Record<string, [string, (p: any) => boolean]> = {
   E1: [base.replace('primary: "#6366f1"', 'primary: "#10b981"'), () => true],
-  E2: [base.replace('        @metric("Active sessions", "1,024", trend="+18.6%")\n', '        @metric("Active sessions", "1,024", trend="+18.6%")\n      @card(style=panel)\n        @metric("Refunds", "$1,120", trend="+0.9%")\n'), (p) => /refunds/i.test(p.text)],
+  E2: [base.replace('        @metric("Active sessions", "1,024", trend="+18.6%")\n', '        @metric("Active sessions", "1,024", trend="+18.6%")\n      @card(style=panel) {\n        @metric("Refunds", "$1,120", trend="+0.9%")\n      }\n'), (p) => /refunds/i.test(p.text)],
   E3: [base.replace('      @navitem("Billing", icon="database")\n', ''), (p) => !/Billing/.test(p.text)],
 };
 const res: any = {};

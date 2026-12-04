@@ -1,4 +1,6 @@
-@component Kpi(label, value)
-  @card
+@component Kpi(label, value) {
+  @card {
     @caption(label)
     @heading(value, 2)
+  }
+}

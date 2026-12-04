@@ -57,9 +57,9 @@ describe('runtime fuzz', () => {
     }), params(60));
   });
   it('patches: never throw, and a rejected patch leaves the document untouched (atomicity)', () => {
-    const target = '@state a = 1\n@card(id="c")\n  @text("x", id="t")\n@badge("y", id="b")';
+    const target = '@state a = 1\n@card(id="c") {\n  @text("x", id="t")\n}\n@badge("y", id="b")';
     const op = fc.oneof(
-      fc.constantFrom('@remove(c)', '@remove(zzz)', '@set(b, text="z")', '@set(t, nope=1)', '@insert(into=c)\n    @badge("n")', '@insert(into=zzz)\n    x', '@move(t, into=t)', '@replace(b)\n    @unknown()', '@insert(after=b)\n    @button("q", click=a = 2)'),
+      fc.constantFrom('@remove(c)', '@remove(zzz)', '@set(b, text="z")', '@set(t, nope=1)', '@insert(into=c) {\n    @badge("n")\n}', '@insert(into=zzz) {\n    x\n}', '@move(t, into=t)', '@replace(b) {\n    @unknown()\n}', '@insert(after=b) {\n    @button("q", click=a = 2)\n}'),
       exprSrc.map((e) => `@set(b, text=${e})`),
       fc.string({ maxLength: 40 }),
     );

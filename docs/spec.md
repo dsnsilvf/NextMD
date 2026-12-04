@@ -147,10 +147,12 @@ All of the following are additive: Phase-1 documents parse and render unchanged.
 ## 13. Virtual modules, projects and bundles
 
 ```
-@module components               @main
-  @component Kpi(label, value)     @use theme
+@module components               @main {
+  @component Kpi(label, value)     @use theme {
     …                              @render dashboard
+  }
   @export Kpi
+}
 ```
 
 * `@module name` defines a namespace inside one document; `@use name` imports it; `@use mod.Name` imports one component; `@export A, B` restricts exports (all by default); `@render mod` instantiates a module's content; `@main` is the entry. Components are referenced as `mod.Name`; module state is name-mangled (`mod__x`) so modules cannot collide. Import cycles are diagnosed.
@@ -222,14 +224,17 @@ Every request has its own id; `respond(id, …)` returns `false` for unknown/obs
 ## 20. Component parameters: value, binding, action
 
 ```
-@component Counter(value: binding, step: number = 1)
-  @row
+@component Counter(value: binding, step: number = 1) {
+  @row {
     @button("-", click=value -= step)
     @heading(value)
     @button("+", click=value += step)
+  }
+}
 
-@component ActionButton(label, act: action, off)
+@component ActionButton(label, act: action, off) {
   @button(label, click=act, disabled=off)
+}
 
 @Counter(quantity, 2)
 @ActionButton("Incrementar", count++, false)

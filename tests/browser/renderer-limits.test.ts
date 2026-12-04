@@ -16,29 +16,29 @@ const log = () => env.page.evaluate(() => (window as any).__log as any[]);
 
 d(`renderer limits (real ${ENGINE})`, { timeout: 60000 }, () => {
   it('a tree over the shell limits is rejected, reported as render-limit, and the last good tree stays on screen', async () => {
-    await mount('@card\n  GOOD-TREE', { render: { maxNodes: 40 } });
+    await mount('@card {\n  GOOD-TREE\n}', { render: { maxNodes: 40 } });
     await frame().getByText('GOOD-TREE').waitFor({ timeout: 5000 });                                // control: the small tree rendered
-    await env.page.evaluate(() => (window as any).__view.update('@card\n  BIG-TREE\n' + Array.from({ length: 120 }, (_, i) => `  @text("line ${i}")`).join('\n')));
+    await env.page.evaluate(() => (window as any).__view.update('@card {\n  BIG-TREE\n}\n' + Array.from({ length: 120 }, (_, i) => `  @text("line ${i}")`).join('\n')));
     await env.page.waitForTimeout(1500);
     expect((await log()).some((l) => String(l.k).startsWith('guest:render-limit:nodes'))).toBe(true);        // activation proof: the guard fired
     expect(await frame().getByText('GOOD-TREE').count()).toBe(1);                                      // previous tree retained
     expect(await frame().getByText('BIG-TREE').count()).toBe(0);
-    await env.page.evaluate(() => (window as any).__view.update('@card\n  SMALL-AGAIN'));              // recovers with a legal tree
+    await env.page.evaluate(() => (window as any).__view.update('@card {\n  SMALL-AGAIN\n}'));              // recovers with a legal tree
     await frame().getByText('SMALL-AGAIN').waitFor({ timeout: 5000 });
   });
   it('depth and declaration limits are enforced the same way', async () => {
-    await mount('@card\n  OK', { render: { maxDepth: 6 } });
-    const deep = Array.from({ length: 12 }, (_, i) => ' '.repeat(i * 2) + '@stack').join('\n') + '\n' + ' '.repeat(24) + 'DEEP-LEAF';
+    await mount('@card {\n  OK\n}', { render: { maxDepth: 6 } });
+    const deep = Array.from({ length: 12 }, (_, i) => ' '.repeat(i * 2) + '@stack {').join('\n') + '\n' + ' '.repeat(24) + 'DEEP-LEAF\n' + '}\n'.repeat(12);
     await env.page.evaluate((s) => (window as any).__view.update(s), deep);
     await env.page.waitForTimeout(1500);
     expect((await log()).some((l) => String(l.k).startsWith('guest:render-limit:depth'))).toBe(true);
     expect(await frame().getByText('DEEP-LEAF').count()).toBe(0);
   });
   it('update flood is coalesced (host side) and the final state wins; patch flood beyond the queue is dropped and reported; host stays responsive', async () => {
-    await mount('@state n = 0\n@card\n  start');
+    await mount('@state n = 0\n@card {\n  start\n}');
     const r = await env.page.evaluate(async () => {
       const v = (window as any).__view; const t0 = performance.now();
-      for (let i = 0; i < 300; i++) v.update(`@card\n  UPD-${i}`);
+      for (let i = 0; i < 300; i++) v.update(`@card {\n  UPD-${i}\n}`);
       for (let i = 0; i < 600; i++) v.patch('@state n = ' + i);
       const sync = performance.now() - t0;                                               // flooding must not block the host
       await new Promise((r) => setTimeout(r, 1500));
@@ -49,7 +49,7 @@ d(`renderer limits (real ${ENGINE})`, { timeout: 60000 }, () => {
     await frame().getByText('UPD-299').waitFor({ timeout: 5000 });                             // newest update delivered, intermediates dropped
   });
   it('backpressure: a document that changes state on a 1000 fps timer is rendered at the bounded tree rate, not once per change; teardown clean', async () => {
-    await mount('@state c = 0\n@timer(fps=1000, tick=c += 1)\n@card\n  count {{ c }}', { render: { maxTreesPerSecond: 10 }, allow: ['timer'] });
+    await mount('@state c = 0\n@timer(fps=1000, tick=c += 1)\n@card {\n  count {{ c }}\n}', { render: { maxTreesPerSecond: 10 }, allow: ['timer'] });
     const changes = await frame().evaluate(() => new Promise<number>((res) => { let n = 0; const mo = new MutationObserver((ms) => { n += ms.length; }); mo.observe(document.body, { subtree: true, characterData: true, childList: true }); setTimeout(() => { mo.disconnect(); res(n); }, 2000); }));
     expect(changes).toBeGreaterThanOrEqual(3);                      // control: the document IS updating
     expect(changes).toBeLessThanOrEqual(60);                        // ≈ 10 trees/s × 2 s (+ slack); an unbounded renderer would see ≈ 2000

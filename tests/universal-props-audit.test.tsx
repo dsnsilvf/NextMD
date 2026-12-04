@@ -58,7 +58,7 @@ describe('R12 positive controls: universal props take effect', () => {
     });
   }
   it('a hostile value is rejected while the benign one is applied (no silent global failure)', () => {
-    const c = html('@card(opacity="javascript:alert(1)")\n  AUDIT_MARK'); expect(c.textContent).toContain('AUDIT_MARK'); expect((c.querySelector('[data-nmd-deco]') as HTMLElement | null)?.style.opacity ?? '').not.toContain('javascript'); cleanup();
-    expect((html('@card(opacity=0.25)\n  AUDIT_MARK').querySelector('[data-nmd-deco]') as HTMLElement).style.opacity).toBe('0.25');
+    const c = html('@card(opacity="javascript:alert(1)") {\n  AUDIT_MARK\n}'); expect(c.textContent).toContain('AUDIT_MARK'); expect((c.querySelector('[data-nmd-deco]') as HTMLElement | null)?.style.opacity ?? '').not.toContain('javascript'); cleanup();
+    expect((html('@card(opacity=0.25) {\n  AUDIT_MARK\n}').querySelector('[data-nmd-deco]') as HTMLElement).style.opacity).toBe('0.25');
   });
 });

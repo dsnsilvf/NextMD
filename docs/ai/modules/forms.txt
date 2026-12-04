@@ -3,7 +3,8 @@ Fields: @input @textarea @select(options=[..]) @checkbox @radio @switch @slider 
 ```mdx2
 @state name = ""
 @state plan = "Free"
-@form(submit=name = "", valid=len(name) > 1, submitText="Save")
+@form(submit=name = "", valid=len(name) > 1, submitText="Save") {
   @input("Name", bind=name, required=true, error=len(name) == 1 ? "Too short" : "")
   @select("Plan", bind=plan, options=["Free", "Pro"])
+}
 ```

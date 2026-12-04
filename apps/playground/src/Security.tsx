@@ -16,10 +16,10 @@ export interface PendingRequest { req: PermissionRequest; info: RequestContext; 
 
 const conv = import.meta.glob('../../../examples/conversation/*.mdx2', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const PATCHES: Record<string, { label: string; text: string }> = {
-  harmless: { label: 'Patch inofensivo (muda texto)', text: '@patch\n  @set("inc", text="+1 (novo)")' },
-  emit: { label: 'Patch que adiciona emit("pay.now")', text: '@patch\n  @insert(after="inc")\n    @button("pagar", click=emit("pay.now", { amount: 10 }))' },
-  timer: { label: 'Patch que adiciona @timer', text: '@patch\n  @insert(into="box")\n    @timer(fps=10, tick=n++)' },
-  image: { label: 'Patch que carrega imagem externa', text: '@patch\n  @insert(after="box")\n    @image("https://img.example.com/track.png", alt="x")' },
+  harmless: { label: 'Patch inofensivo (muda texto)', text: '@patch {\n  @set("inc", text="+1 (novo)")\n}' },
+  emit: { label: 'Patch que adiciona emit("pay.now")', text: '@patch {\n  @insert(after="inc") {\n    @button("pagar", click=emit("pay.now", { amount: 10 }))\n  }\n}' },
+  timer: { label: 'Patch que adiciona @timer', text: '@patch {\n  @insert(into="box") {\n    @timer(fps=10, tick=n++)\n  }\n}' },
+  image: { label: 'Patch que carrega imagem externa', text: '@patch {\n  @insert(after="box") {\n    @image("https://img.example.com/track.png", alt="x")\n  }\n}' },
 };
 const risk: Record<string, string> = { none: 'text-muted', low: 'text-ok', medium: 'text-warn', high: 'text-err' };
 const btn = 'rounded border border-line bg-surface px-2 py-0.5 text-[11px] hover:bg-surface2';

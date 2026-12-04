@@ -16,21 +16,29 @@ export { isIdStart, isIdPart, isDigit };
 
 export class Lexer {
   private buf: Token | null = null;
-  constructor(public text: string, public pos = 0, private limit = text.length) {}
+  /** Bracket depth of the tokens consumed so far ( ( [ { ). */
+  depth = 0;
+  /** Header mode: a newline outside brackets ends the token stream (so a header never swallows the next line). */
+  constructor(public text: string, public pos = 0, private limit = text.length, private lineBound = false) {}
 
   peek(): Token { return (this.buf ??= this.read()); }
   lastEnd = 0;
-  next(): Token { const t = this.peek(); this.buf = null; this.lastEnd = t.end; return t; }
+  next(): Token {
+    const t = this.peek(); this.buf = null; this.lastEnd = t.end;
+    if (t.kind === 'op') { const v = t.value; if (v === '(' || v === '[' || v === '{') this.depth++; else if (v === ')' || v === ']' || v === '}') this.depth--; }
+    return t;
+  }
   /** Raw position of the next unread character (after any peeked token is discarded). */
   get cursor(): number { return this.buf ? this.buf.start : this.pos; }
   restIsBlank(): boolean { return this.peek().kind === 'eof'; }
 
   private read(): Token {
     const t = this.text;
-    while (this.pos < this.limit && (t[this.pos] === ' ' || t[this.pos] === '\t' || t[this.pos] === '\n')) this.pos++;
+    while (this.pos < this.limit && (t[this.pos] === ' ' || t[this.pos] === '\t' || t[this.pos] === '\r' || (t[this.pos] === '\n' && !(this.lineBound && this.depth <= 0)))) this.pos++;
     const start = this.pos;
     if (start >= this.limit) return { kind: 'eof', value: '', start, end: start };
     const c = t[start]!;
+    if (this.lineBound && (c === '\n' || (c === '/' && t[start + 1] === '/'))) return { kind: 'eof', value: '', start, end: start };
     if (isDigit(c) || (c === '.' && isDigit(t[start + 1]))) return this.number(start);
     if (c === '"' || c === "'") return this.string(start, c);
     if (isIdStart(c)) {

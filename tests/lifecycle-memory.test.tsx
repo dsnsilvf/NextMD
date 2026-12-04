@@ -10,16 +10,20 @@ const DOC = `@state r = idle()
 @state open = false
 @state n = 0
 @button("go", click=emit("job", { n: n }, "r", { policy: "queue" }))
-@dropdown("Menu")
+@dropdown("Menu") {
   @item("a", click=n = n + 1)
-@popover(trigger="P")
+}
+@popover(trigger="P") {
   conteudo
-@modal(bind=open, title="m")
+}
+@modal(bind=open, title="m") {
   corpo
+}
 @combobox("c", bind=n, options=[1, 2, 3])
 ![x](asset://img)
-@canvas(100, 100)
-  @circle(5, 5, 3, animate="pulse")`;
+@canvas(100, 100) {
+  @circle(5, 5, 3, animate="pulse")
+}`;
 
 describe('everything an instance and its view acquire is released', () => {
   it('window/document listeners added while mounted (popups, overlays, edge fitting) are all removed on unmount', async () => {

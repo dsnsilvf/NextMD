@@ -1,14 +1,17 @@
 @state mode = "light"
-@theme(light)
+@theme(light) {
   primary: "#4f46e5"
   background: "#ffffff"
-@theme(night)
+}
+@theme(night) {
   primary: "#a5b4fc"
   background: "#0f172a"
   text: "#f8fafc"
+}
 @useTheme(mode)
 
-@card
+@card {
   # Tema reativo
   O tema troca sem perder o estado do documento.
   @button("Alternar", click=mode = mode == "light" ? "night" : "light")
+}

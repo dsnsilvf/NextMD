@@ -11,7 +11,7 @@ import type { RElement } from '@nextmd/core';
 const box = 'rounded border border-line bg-surface p-2 text-xs';
 const btn = 'rounded border border-line bg-surface px-2 py-0.5 text-[11px] hover:bg-surface2';
 const pre = 'max-h-56 overflow-auto rounded bg-surface2 p-2 font-mono text-[11px]';
-const SAMPLE = '@theme\n  primary: "#4f46e5"\n@style(alerta)\n  bg: "#fee2e2"\n  fg: "#991b1b"\n  rounded: 8\n  @hover\n    bg: "#fecaca"\n@card(id=c1, style=alerta, pad=12)\n  Olá\n  @button("Ok", id=b1)';
+const SAMPLE = '@theme {\n  primary: "#4f46e5"\n}\n@style(alerta) {\n  bg: "#fee2e2"\n  fg: "#991b1b"\n  rounded: 8\n  @hover {\n    bg: "#fecaca"\n  }\n}\n@card(id=c1, style=alerta, pad=12) {\n  Olá\n  @button("Ok", id=b1)\n}';
 
 export function ThemeLab() {
   const [src, setSrc] = useState(SAMPLE), [mode, setMode] = useState<'extend' | 'replace' | 'unstyled'>('extend'), [node, setNode] = useState('c1'), [hc, setHc] = useState(false);
@@ -32,7 +32,7 @@ export function ThemeLab() {
 export function SurfaceLab() {
   const [type, setType] = useState<'inline' | 'panel' | 'application' | 'canvas'>('panel'), [w, setW] = useState(600);
   const nm = useMemo(() => createHost({ security: { profile: 'trusted' } }), []);
-  const src = '@grid(cols=surface.width < 500 ? 1 : 3)\n  @card\n    A\n  @card\n    B\n  @card\n    C\n@shell\n  @main\n    surface: {{ surface.type }} {{ surface.width }}px';
+  const src = '@grid(cols=surface.width < 500 ? 1 : 3) {\n  @card {\n    A\n  }\n  @card {\n    B\n  }\n  @card {\n    C\n  }\n}\n@shell {\n  @main {\n    surface: {{ surface.type }} {{ surface.width }}px\n  }\n}';
   const inst = useMemo(() => nm.create({ source: src, surface: nm.createSurface({ type, maxWidth: 900, maxHeight: 600 }) }), [nm, type]);
   useEffect(() => { inst.runtime.setSurface({ width: w, height: 400 } as never); }, [inst, w]);
   return <div className="grid gap-2 p-2"><div className="flex items-center gap-2">{(['inline', 'panel', 'application', 'canvas'] as const).map((t) => <button key={t} className={`${btn} ${type === t ? 'bg-accent text-white' : ''}`} onClick={() => setType(t)}>{t}</button>)}
@@ -42,7 +42,7 @@ export function SurfaceLab() {
 }
 
 export function GeometryLab() {
-  const [src, setSrc] = useState('@canvas(300, 140)\n  @rect(10, 10, 90, 90, id=a, fill=teal, radius=12)\n  @star(160, 55, 38, id=b, fill=gold, dash=[4,3], stroke=black)\n  @ring(250, 55, 40, inner=22, sweep=270, id=c, fill=indigo)'), [hit, setHit] = useState('');
+  const [src, setSrc] = useState('@canvas(300, 140) {\n  @rect(10, 10, 90, 90, id=a, fill=teal, radius=12)\n  @star(160, 55, 38, id=b, fill=gold, dash=[4,3], stroke=black)\n  @ring(250, 55, 40, inner=22, sweep=270, id=c, fill=indigo)\n}'), [hit, setHit] = useState('');
   const reg = useMemo(() => createDefaultRegistry(), []);
   const scene = useMemo(() => { const c = compile(src, reg); const cv = createRuntime(c.document, reg).render().nodes.find((n): n is RElement => n.type === 'element' && n.name === 'canvas'); return cv ? buildScene(cv as unknown as ShapeInput) : undefined; }, [src, reg]);
   const nm = useMemo(() => createHost({ security: { profile: 'trusted' } }), []); const inst = useMemo(() => nm.create({ source: src }), [nm, src]);
@@ -55,7 +55,7 @@ export function GeometryLab() {
 export function IsolationLab() {
   const host = useRef<HTMLDivElement>(null); const view = useRef<IsolatedView | undefined>(undefined);
   const [log, setLog] = useState<string[]>([]), [grant, setGrant] = useState(false), [state, setState] = useState('—'), [hc, setHc] = useState(false);
-  const [src, setSrc] = useState('@permissions\n  events.external: "feedback.send"\n@state r = idle()\n@card\n  # Dentro do sandbox\n  @button("Enviar", click=emit("feedback.send", { ok: true }, "r"))\n@if r.status == "success"\n  Recebido');
+  const [src, setSrc] = useState('@permissions {\n  events.external: "feedback.send"\n}\n@state r = idle()\n@card {\n  # Dentro do sandbox\n  @button("Enviar", click=emit("feedback.send", { ok: true }, "r"))\n}\n@if r.status == "success" {\n  Recebido\n}');
   const push = (m: string) => setLog((l) => [m, ...l].slice(0, 30));
   const mount = async () => {
     view.current?.terminate('remount');

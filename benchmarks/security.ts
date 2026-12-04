@@ -41,7 +41,7 @@ log(`- Node ${process.version}, ${cpus()[0]?.model ?? 'cpu'} ×${cpus().length},
 log(`- Cells are **ns per operation (median / p95 / max over 15 samples)** unless stated. Runtime only. Other load on the machine is not controlled.`);
 log();
 
-const SRC = '@state n = 0\n@state r = idle()\n@button("inc", click=n++)\n@button("send", click=emit("chat.send", {}, "r"))\n@card(id="c")\n  hello {{ n }}';
+const SRC = '@state n = 0\n@state r = idle()\n@button("inc", click=n++)\n@button("send", click=emit("chat.send", {}, "r"))\n@card(id="c") {\n  hello {{ n }}\n}';
 const host = createHost();
 const mk = (security?: object, source = SRC) => host.create({ source, events: ['chat.send'], ...(security ? { security } : {}) } as never);
 
@@ -106,7 +106,15 @@ const findBtn = (inst: { runtime: { render(): { nodes: any[] } } }, name: string
 log('## 3. Static capability analysis (`analyze`)');
 log();
 {
-  const card = `@card("Bloco")\n  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")\n  @button("go", click=emit("chat.send", {}, "r"))\n  ![i](https://img.example.com/a.png)\n  @if qty > 3\n    @badge("ok", color=green)\n`;
+  const card = `@card("Bloco") {
+  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")
+  @button("go", click=emit("chat.send", {}, "r"))
+  ![i](https://img.example.com/a.png)
+  @if qty > 3 {
+    @badge("ok", color=green)
+  }
+}
+`;
   const rows: string[][] = [];
   for (const n of [10, 100, 500]) {
     const src = `@state qty = 5\n@state price = 9.9\n@state r = idle()\n@grid(3)\n${card.split('\n').map((l) => '  ' + l).join('\n').repeat(n)}`;
@@ -128,7 +136,7 @@ log();
   const nm = createHost({ scheduler: new Scheduler({ driver }) });
   const rows: string[][] = [];
   for (const docs of [10, 100, 300]) {
-    const insts = Array.from({ length: docs }, () => { const i = nm.create({ source: '@state n = 0\n@timer(fps=30, tick=n++)\n@timer(fps=10, tick=n++)\n@card\n  x {{ n }}', security: { profile: 'trusted' } } as never); i.render(); return i; });
+    const insts = Array.from({ length: docs }, () => { const i = nm.create({ source: '@state n = 0\n@timer(fps=30, tick=n++)\n@timer(fps=10, tick=n++)\n@card {\n  x {{ n }}\n}', security: { profile: 'trusted' } } as never); i.render(); return i; });
     const active = insts.reduce((a2, i) => a2 + i.runtime.activeTimers, 0);
     const t0 = performance.now(); advance(10_000); const dt = performance.now() - t0;
     const ticks = insts.reduce((a2, i) => a2 + (i.runtime.snapshot().state.n as number), 0);

@@ -1,20 +1,25 @@
 @state email = "ana@nimbus.dev"
 @state password = "secret"
 @state remember = true
-@column(bg="#f9fafb", pad=6, minh=800)
-  @card(w=full, maxw=400, place=center, pad=8, rounded=16, shadow=sm, border="#e5e7eb", bg="#ffffff", gap=4)
-    @row(gap=2, items=center)
-      @canvas(36, 36, padding=0)
+@column(bg="#f9fafb", pad=6, minh=800) {
+  @card(w=full, maxw=400, place=center, pad=8, rounded=16, shadow=sm, border="#e5e7eb", bg="#ffffff", gap=4) {
+    @row(gap=2, items=center) {
+      @canvas(36, 36, padding=0) {
         @rect(0, 0, 36, 36, radius=10, fill="#4f46e5")
         @icon(18, 18, "bolt", 20, color="#ffffff")
+      }
       @heading("Nimbus", level=3, fs=18, weight=bold)
+    }
     @heading("Welcome back", level=1, fs=24, weight=bold, fg="#111827")
     @caption("Sign in to your account to continue", fs=14, fg="#6b7280")
     @input("Email", bind=email)
     @input("Password", bind=password, error="Incorrect email or password")
-    @row(justify=between, items=center)
+    @row(justify=between, items=center) {
       @checkbox("Remember me", bind=remember)
       @button("Forgot password?", color=indigo)
+    }
     @button("Sign in", block=true, bg="#4f46e5", fg="#ffffff", rounded=8)
     @button("Continue with SSO", block=true, disabled=true)
     @caption("Don't have an account? Create one", ta=center, fs=14, fg="#6b7280")
+  }
+}

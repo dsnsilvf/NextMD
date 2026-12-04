@@ -1,18 +1,24 @@
-@theme(corporativo)
+@theme(corporativo) {
   primary: "#0f766e"
   background: "#f8fafc"
   text: "#0f172a"
-  @style(card)
+  @style(card) {
     bg: "#ffffff"
     border: "#cbd5e1"
     rounded: 8
-  @style(button)
+  }
+  @style(button) {
     bg: "#0f766e"
     fg: "#ffffff"
     rounded: 6
-    @hover
+    @hover {
       bg: "#115e59"
-    @disabled
+    }
+    @disabled {
       opacity: 0.5
-  @variant(button.perigo)
+    }
+  }
+  @variant(button.perigo) {
     bg: "#b91c1c"
+  }
+}

@@ -18,7 +18,7 @@ export function bundleProject(files: Record<string, string>, entry = 'main.mdx2'
   const map: BundleMap[] = [];
   const indent = (text: string) => text.replace(/\r\n/g, '\n').split('\n').map((l) => (l.trim() ? '  ' + l : '')).join('\n').replace(/\n+$/, '');
   const add = (header: string, body: string, file: string) => {
-    const lines = [header, ...(body.trim() ? indent(body).split('\n') : [])];
+    const lines = [`${header} {`, ...(body.trim() ? indent(body).split('\n') : []), '}'];
     map.push({ file, start: out.length + 1, end: out.length + lines.length });
     out.push(...lines, '');
   };
@@ -39,15 +39,16 @@ export function bundleProject(files: Record<string, string>, entry = 'main.mdx2'
 export function unpackBundle(source: string): Record<string, string> {
   const { lines, blocks } = splitTopLevel(source);
   const files: Record<string, string> = {};
-  const dedent = (ls: string[]) => {
+  const dedent = (text: string) => {
+    const ls = text.replace(/\r\n/g, '\n').split('\n');
     const min = Math.min(...ls.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length), Infinity);
     const n = Number.isFinite(min) ? min : 0;
     return ls.map((l) => l.slice(Math.min(n, l.length - l.trimStart().length))).join('\n').replace(/^\n+|\n+$/g, '');
   };
   const main: string[] = [];
   for (const b of blocks) {
-    if (b.kind === 'module') files[b.name!.replace(/\./g, '/') + '.mdx2'] = dedent(lines.slice(b.start + 1, b.end)) + '\n';
-    else if (b.kind === 'main') main.push(dedent(lines.slice(b.start + 1, b.end)));
+    if (b.kind === 'module' && b.name) files[b.name.replace(/\./g, '/') + '.mdx2'] = dedent(source.slice(b.body![0], b.body![1])) + '\n';
+    else if (b.kind === 'main') main.push(dedent(source.slice(b.body![0], b.body![1])));
     else main.push(lines.slice(b.start, b.end).join('\n'));
   }
   const m = main.filter((x) => x.trim()).join('\n\n');

@@ -36,7 +36,7 @@ describe('safe event object', () => {
 
 describe('events reach actions through the universal path', () => {
   it('any component accepts universal events; `event` carries only safe data', async () => {
-    const m = mountDoc('@state log = []\n@state last = 0\n@card(click=last = event.type, doubleClick=last = "dbl", id="c")\n  hello\n@badge("b", click=last = event.button)');
+    const m = mountDoc('@state log = []\n@state last = 0\n@card(click=last = event.type, doubleClick=last = "dbl", id="c") {\n  hello\n}\n@badge("b", click=last = event.button)');
     await act(async () => { await userEvent.setup().click(m.getByText('hello')); });
     expect(state(m, 'last')).toBe('click');
     await act(async () => { await userEvent.setup().dblClick(m.getByText('hello')); });
@@ -53,7 +53,7 @@ describe('events reach actions through the universal path', () => {
     expect(state(m, 'a')).toBe(0);
   });
   it('keyboard events: only while the component has focus, never from typing in fields, only authorized keys', async () => {
-    const m = mountDoc('@state k = ""\n@state t = ""\n@card(keyDown=k = event.key)\n  @input("campo", bind=t)\n  @button("btn")');
+    const m = mountDoc('@state k = ""\n@state t = ""\n@card(keyDown=k = event.key) {\n  @input("campo", bind=t)\n  @button("btn")\n}');
     const btn = m.getByText('btn');
     act(() => { fireEvent.keyDown(btn, { key: 'ArrowLeft' }); });
     expect(state(m, 'k')).toBe('ArrowLeft');
@@ -86,12 +86,12 @@ describe('events reach actions through the universal path', () => {
     expect(m.inst.runtime.currentOrigin).toBe('host');
   });
   it('disabled controls and inert forms run no events at all', async () => {
-    const m = mountDoc('@state n = 0\n@form(disabled=true)\n  @card(click=n++)\n    inside\n@button("x", disabled=true, doubleClick=n++)');
+    const m = mountDoc('@state n = 0\n@form(disabled=true) {\n  @card(click=n++) {\n    inside\n  }\n}\n@button("x", disabled=true, doubleClick=n++)');
     await act(async () => { await userEvent.setup().click(m.getByText('inside')); });
     expect(state(m, 'n')).toBe(0);
   });
   it('drag and swipe are recognized from pointer movement, with relative deltas', () => {
-    const m = mountDoc('@state d = ""\n@state w = ""\n@card(drag=d = event.dx, swipe=w = event.direction)\n  area');
+    const m = mountDoc('@state d = ""\n@state w = ""\n@card(drag=d = event.dx, swipe=w = event.direction) {\n  area\n}');
     const area = m.getByText('area');
     act(() => { fireEvent.pointerDown(area, { clientX: 0, clientY: 0, pointerId: 1, isPrimary: true }); });
     act(() => { fireEvent.pointerMove(area, { clientX: 30, clientY: 2, pointerId: 1, isPrimary: true }); });
@@ -150,7 +150,7 @@ describe('Dispatcher limits', () => {
 
 describe('locked documents and events', () => {
   it('universal events are blocked while locked and are not replayed after unlock', async () => {
-    const m = mountDoc('@state n = 0\n@card(click=n++)\n  area', { security: { profile: 'trusted', interactionLock: 'locked' } });
+    const m = mountDoc('@state n = 0\n@card(click=n++) {\n  area\n}', { security: { profile: 'trusted', interactionLock: 'locked' } });
     await act(async () => { await userEvent.setup().click(m.getByText('area')); });
     act(() => { m.inst.unlock(); });
     expect(state(m, 'n')).toBe(0);

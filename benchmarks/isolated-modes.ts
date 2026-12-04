@@ -7,7 +7,7 @@ import { ENGINE, setup } from '../tests/browser/env';
 const label = process.argv[2] ?? 'run', ROUNDS = Number(process.argv[3] ?? 5);
 const env = await setup();
 await env.page.evaluate('window.__name = (f) => f');
-const SRC = '@card\n  # Doc\n  @button("Go")\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
+const SRC = '@card {\n  # Doc\n  @button("Go")\n}\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
 const res = await env.page.evaluate(async ({ guest, guestCss, worker, SRC, ROUNDS }) => {
   const NM = (window as any).NM; const app = document.getElementById('app')!;
   const med = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] ?? 0; };

@@ -1,9 +1,11 @@
-@style(link)
+@style(link) {
   bg: "transparent"
   fg: "#2563eb"
   pad: 4
-  @hover
+  @hover {
     fg: "#1d4ed8"
+  }
+}
 
 # Documento sem decoração padrão
 @button("Um botão sem decoração do renderer")

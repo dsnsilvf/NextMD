@@ -8,8 +8,9 @@
 
 @slider("Quantidade", bind=quantity, min=1, max=100)
 @metric("Total", format.currency(total, "BRL"))
-@if total > 500
+@if total > 500 {
   @alert.info("Frete grátis!")
+}
 ```
 
 ## Packages

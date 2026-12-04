@@ -1,13 +1,20 @@
 @state aberto = false
-@layer(220)
-  @anchor(left=12, top=12)
+@layer(220) {
+  @anchor(left=12, top=12) {
     @badge("Canto superior", color=indigo)
-  @anchor(right=12, top=12)
+  }
+  @anchor(right=12, top=12) {
     @button("Menu", click=aberto = !aberto)
-  @anchor(left="50%", bottom=14)
+  }
+  @anchor(left="50%", bottom=14) {
     @badge("Centro inferior", color=green)
-  @if aberto
-    @anchor(right=12, top=52)
-      @card
+  }
+  @if aberto {
+    @anchor(right=12, top=52) {
+      @card {
         Item A
         Item B
+      }
+    }
+  }
+}

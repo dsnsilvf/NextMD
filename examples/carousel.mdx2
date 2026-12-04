@@ -3,23 +3,30 @@
 
 # Carrossel de qualquer coisa
 
-@carousel
-  @card("Estatísticas")
+@carousel {
+  @card("Estatísticas") {
     @metric("Receita", 12500)
-    @chart.bar
+    @chart.bar {
       Jan: 4200
       Fev: 6800
       Mar: 12500
+    }
+  }
 
-  @card("Produto")
+  @card("Produto") {
     @image("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "Pixel", ratio="16/9")
     **Descrição do produto**
+  }
 
-  @card("Configurações")
+  @card("Configurações") {
     @slider("Qualidade", bind=quality, min=1, max=10)
     @checkbox("Modo avançado", bind=advanced)
-    @if advanced
+    @if advanced {
       @alert.info("Qualidade atual: " + quality)
+    }
+  }
 
-  @card("Medidor")
+  @card("Medidor") {
     @chart.gauge(quality * 10, label="Qualidade")
+  }
+}

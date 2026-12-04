@@ -2,8 +2,9 @@
 `@state x = v`, `@computed y = expr`, `bind=x`, actions `click=x++ | x = expr | [a = 1, b = 2]`, universal events click/enter/leave/focus/blur/keyDown… External: `click=emit("order.create", {n: x}, "result")` (needs host allowlist + `@permissions` request). Motion props: scale rotate dx dy opacity transition(ms) ease animate=pulse; `@animation(name, duration)` + `@keyframe(50%, opacity=0.5)`.
 ```mdx2
 @state n = 0
-@row
+@row {
   @button("-", click=n--)
   @heading("{{ n }}", level=2)
   @button("+", click=n++)
+}
 ```

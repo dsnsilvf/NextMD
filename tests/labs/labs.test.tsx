@@ -47,7 +47,7 @@ describe('Geometry lab', () => {
     expect(container.querySelector('svg')).not.toBeNull();
     expect(container.textContent).toContain('maxPathCommands');
     const ta = container.querySelector('textarea') as HTMLTextAreaElement;
-    act(() => { fireEvent.change(ta, { target: { value: '@canvas(100, 100)\n  @path("M 0 0 L 99999999 NaN", stroke=black)\n  @star(50,50,20,id=ok,fill=gold)' } }); });
+    act(() => { fireEvent.change(ta, { target: { value: '@canvas(100, 100) {\n  @path("M 0 0 L 99999999 NaN", stroke=black)\n  @star(50,50,20,id=ok,fill=gold)\n}' } }); });
     expect(container.querySelector('svg')).not.toBeNull();                      // still renders (valid shape survives)
     expect(container.textContent).toMatch(/Invalid|invalid|ignored|limit/i);
   });

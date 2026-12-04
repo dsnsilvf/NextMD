@@ -1,5 +1,5 @@
 export { parse, DEFAULT_PARSE_LIMITS } from './parser';
-export type { ParseOptions, ParseResult, ParseLimits } from './parser';
+export type { ParseOptions, ParseResult, ParseLimits, TopLevelExtent } from './parser';
 export { parseExpression, ExprParser } from './expr';
 export { Lexer, ParseError } from './lexer';
 export { IncrementalParser, splitTopLevel } from './stream';

@@ -14,7 +14,7 @@ describe('fuzz regressions', () => {
   it('object values with a hostile toString never throw while resolving or rendering any universal/style prop', () => {
     let rendered = 0;
     for (const p of props) for (const v of hostile) {
-      const inst = h.create({ source: `@card(${p}=${v})\n  marker` });
+      const inst = h.create({ source: `@card(${p}=${v}) {\n  marker\n}` });
       const { container } = render(createElement(NextMDView, { runtime: inst.runtime, allowUnisolated: true } as never));
       expect(container.textContent, `${p}=${v}`).toContain('marker'); rendered++; cleanup();
     }

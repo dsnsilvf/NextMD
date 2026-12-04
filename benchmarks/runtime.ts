@@ -42,7 +42,18 @@ log(`- Runtime only: no React, no DOM, no network. Single process; other load on
 log();
 
 // ---------------------------------------------------------------- scaling (same generators as benchmarks/run.ts §3)
-const card = `@card("Bloco")\n  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")\n  @chart.bar\n    Jan: 12\n    Fev: 18\n  Texto **markdown** com {{ qty }}.\n  @if qty > 3\n    @badge("ok", color=green)\n`;
+const card = `@card("Bloco") {
+  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")
+  @chart.bar {
+    Jan: 12
+    Fev: 18
+  }
+  Texto **markdown** com {{ qty }}.
+  @if qty > 3 {
+    @badge("ok", color=green)
+  }
+}
+`;
 const make = (n: number) => `@state qty = 5\n@state price = 9.9\n@grid(3)\n${card.split('\n').map((l) => '  ' + l).join('\n').repeat(n)}`;
 log(`## 1. Stages vs document size (cards)`);
 log();

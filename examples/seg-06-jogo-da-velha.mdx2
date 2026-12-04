@@ -1,6 +1,7 @@
-@permissions
+@permissions {
   state.write
   events.local
+}
 
 # Jogo da velha (local)
 
@@ -17,12 +18,15 @@
   board[0] != "" && board[0] == board[4] && board[4] == board[8] ? board[0] :
   board[2] != "" && board[2] == board[4] && board[4] == board[6] ? board[2] : "")
 
-@grid(3)
-  @for i in [0, 1, 2, 3, 4, 5, 6, 7, 8]
+@grid(3) {
+  @for i in [0, 1, 2, 3, 4, 5, 6, 7, 8] {
     @button(board[i] == "" ? " " : board[i], click=board[i] == "" && winner == "" ? [board[i] = turn, turn = turn == "X" ? "O" : "X"] : null)
+  }
+}
 
-@if winner != ""
+@if winner != "" {
   @alert.success("Vitória de " + winner + "!")
-@else
+} @else {
   @caption("Vez de " + turn)
+}
 @button("Reiniciar", click=[board = ["", "", "", "", "", "", "", "", ""], turn = "X"], variant=secondary)

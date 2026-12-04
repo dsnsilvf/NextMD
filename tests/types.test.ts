@@ -32,9 +32,9 @@ describe('static expression types (only certain findings are reported)', () => {
     expect(codes('@state n = 0\n@button("x", click=n += "a")')).toContain('operator-type');
   });
   it('unknown types never produce findings (loop variables, parameters, untyped data, null initial values)', () => {
-    expect(codes('@state rows = [{ a: 1 }]\n@for r in rows\n  {{ r.a * 2 }} {{ r.name - 1 }}')).toEqual([]);
+    expect(codes('@state rows = [{ a: 1 }]\n@for r in rows {\n  {{ r.a * 2 }} {{ r.name - 1 }}\n}')).toEqual([]);
     expect(codes('@state sel = null\n{{ sel - 1 }}')).toEqual([]);
-    expect(codes('@component C(x)\n  {{ x * 2 }}\n@C(3)')).toEqual([]);
+    expect(codes('@component C(x) {\n  {{ x * 2 }}\n}\n@C(3)')).toEqual([]);
     expect(codes('{{ "5" * 2 }}')).toEqual([]);                           // numeric strings are accepted at runtime
   });
   it('official examples produce no type findings (no false positives)', () => {

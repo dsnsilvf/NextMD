@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createHost, validateEnvelope, stateId, parseStateId, nodeId, SCOPE_INFO, AVAILABLE_SCOPES } from '@nextmd/host';
 
 describe('Phase 3.0 contracts (contracts only: nothing syncs or persists)', () => {
-  const mk = () => createHost({ legacyUnrestricted: true }).create({ source: '@state n = 3\n@state name = "x"\n@card(id=c)\n  @button("go", id=b, click=n = n + 1)', id: 'doc-1' });
+  const mk = () => createHost({ legacyUnrestricted: true }).create({ source: '@state n = 3\n@state name = "x"\n@card(id=c) {\n  @button("go", id=b, click=n = n + 1)\n}', id: 'doc-1' });
   let inst = mk(); beforeEach(() => { inst = mk(); });
   it('snapshots are versioned envelopes; every state is local and the envelope validates', () => {
     const s = inst.snapshot();
@@ -13,7 +13,7 @@ describe('Phase 3.0 contracts (contracts only: nothing syncs or persists)', () =
     const r0 = inst.snapshot().ref.revision;
     (inst.runtime.render().nodes.flatMap((n: any) => n.children ?? [n]).find((n: any) => n.id === 'b') as any).props.click();
     const s1 = inst.snapshot(); expect(s1.payload.state.n!.value).toBe(4); expect(s1.ref.revision).toBe(r0);
-    inst.update('@state n = 3\n@card(id=c)\n  changed'); expect(inst.snapshot().ref.revision).toBeGreaterThan(r0);
+    inst.update('@state n = 3\n@card(id=c) {\n  changed\n}'); expect(inst.snapshot().ref.revision).toBeGreaterThan(r0);
   });
   it('stable ids round-trip and cover nodes and state', () => {
     const ids = inst.identities();

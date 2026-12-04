@@ -10,15 +10,15 @@ const keys = (src: string) => Object.values(an(src).keys).flat().sort();
 
 describe('capability analyzer', () => {
   it('finds requirements in every branch, including ones that are never rendered', () => {
-    const k = keys('@state a = false\n@if false\n  @button("x", click=emit("secret.send", {}))\n@else\n  hello');
+    const k = keys('@state a = false\n@if false {\n  @button("x", click=emit("secret.send", {}))\n} @else {\n  hello\n}');
     expect(k).toContain('events.external:secret.send');
     expect(k).toContain('events.local:action');
   });
   it('covers @for bodies, user components, bindings, assignments and Markdown images', () => {
     const k = keys([
       '@state n = 0', '@state t = "a"',
-      '@component Inc(v: binding)', '  @button("+", click=v++)',
-      '@for i in [1, 2]', '  @input("x", bind=t)',
+      '@component Inc(v: binding) {', '  @button("+", click=v++)', '}',
+      '@for i in [1, 2] {', '  @input("x", bind=t)', '}',
       '@Inc(n)', '![x](https://img.example.com/a.png)', '![y](asset://cat)',
       '@image("https://cdn.example.org/p.png", alt="p")',
     ].join('\n'));
@@ -38,7 +38,7 @@ describe('capability analyzer', () => {
     expect(k).toContain('media.play:video'); expect(k).toContain('media.play:audio');
   });
   it('@permissions declares a request: parsed, unknown names flagged, reserved ones marked, notes kept as data', () => {
-    const a = an('@permissions\n  events.external: "chat.send", "x.y" -- send messages\n  timer\n  hologram\n  storage\n@button("a", click=emit("chat.send", {}))');
+    const a = an('@permissions {\n  events.external: "chat.send", "x.y" -- send messages\n  timer\n  hologram\n  storage\n}\n@button("a", click=emit("chat.send", {}))');
     expect(a.declared.map((d) => [d.permission, d.known])).toEqual([['events.external', true], ['timer', true], ['hologram', false], ['storage', true]]);
     expect(a.declared[0]!.values).toEqual(['chat.send', 'x.y']);
     expect(a.declared[0]!.note).toBe('send messages');
@@ -49,14 +49,14 @@ describe('capability analyzer', () => {
   });
   it('flags use without declaration only when something is declared; a nested @permissions is ignored with a warning', () => {
     expect(an('@state n = 0\n@button("a", click=n++)').undeclared).toEqual([]);
-    expect(an('@permissions\n  timer\n@state n = 0\n@button("a", click=n++)').undeclared).toEqual(expect.arrayContaining(['state.write', 'events.local']));
-    const nested = an('@card\n  @permissions\n    events.external');
+    expect(an('@permissions {\n  timer\n}\n@state n = 0\n@button("a", click=n++)').undeclared).toEqual(expect.arrayContaining(['state.write', 'events.local']));
+    const nested = an('@card {\n  @permissions {\n    events.external\n  }\n}');
     expect(nested.declared).toEqual([]); expect(nested.diagnostics[0]!.code).toBe('permissions-misplaced');
   });
   it('renders nothing for @permissions and parses without errors', () => {
-    const c = compile('@permissions\n  timer -- tick\nhello', reg);
+    const c = compile('@permissions {\n  timer -- tick\n}\nhello', reg);
     expect(c.ok).toBe(true);
-    expect(parse('@permissions\n  timer').document.children[0]).toMatchObject({ type: 'Element', name: 'permissions' });
+    expect(parse('@permissions {\n  timer\n}').document.children[0]).toMatchObject({ type: 'Element', name: 'permissions' });
   });
 });
 
@@ -70,17 +70,17 @@ describe('patches and grants', () => {
     const events: string[] = [];
     inst.runtime.gate.subscribe((e) => events.push(e.type));
     expect(inst.runtime.gate.check('events.external', { event: 'chat.send' }).effect).toBe('allow');
-    const r = inst.applyPatch('@patch\n  @insert(after="r")\n    @button("p", click=emit("pay.now", {}, "r"))');
+    const r = inst.applyPatch('@patch {\n  @insert(after="r") {\n    @button("p", click=emit("pay.now", {}, "r"))\n  }\n}');
     void btn; void r;
   });
   it('grants survive an unrelated patch but not one that adds requirements for that permission', () => {
     const inst = createHost().create({ source: '@state n = 0\n@button("go", id="go", click=emit("chat.send", {}))\nhi', security: { profile: 'custom', interactionLock: 'unlocked', permissions: { 'events.local': 'allow', 'state.write': 'allow' } }, events: ['chat.send', 'pay.now'] });
     inst.grant('events.external');
     expect(inst.runtime.gate.check('events.external', { event: 'chat.send' }).effect).toBe('allow');
-    const ok = inst.applyPatch('@patch\n  @set("go", text="Send")');
+    const ok = inst.applyPatch('@patch {\n  @set("go", text="Send")\n}');
     expect(ok.ok).toBe(true);
     expect(inst.runtime.gate.check('events.external', { event: 'chat.send' }).effect).toBe('allow');
-    const bad = inst.applyPatch('@patch\n  @insert(after="go")\n    @button("pay", click=emit("pay.now", {}))');
+    const bad = inst.applyPatch('@patch {\n  @insert(after="go") {\n    @button("pay", click=emit("pay.now", {}))\n  }\n}');
     expect(bad.ok).toBe(true);
     expect(inst.runtime.gate.check('events.external', { event: 'chat.send' }).effect).toBe('deny');
     expect(inst.getSecurityState().violations.byReason['escalation']).toBe(1);
@@ -88,22 +88,22 @@ describe('patches and grants', () => {
   it('security.patches = "reject-escalation": a patch that adds capabilities is refused without partial effects', () => {
     const inst = createHost().create({ source: '@state n = 0\n@button("go", id="go", click=n++)', security: { profile: 'trusted', patches: 'reject-escalation' }, events: ['pay.now'] });
     const v = inst.version;
-    const r = inst.applyPatch('@patch\n  @insert(after="go")\n    @button("pay", click=emit("pay.now", {}))');
+    const r = inst.applyPatch('@patch {\n  @insert(after="go") {\n    @button("pay", click=emit("pay.now", {}))\n  }\n}');
     expect(r.ok).toBe(false); expect(r.diagnostics[0]!.code).toBe('patch-escalation');
     expect(inst.version).toBe(v);
     expect(inst.exportSource()).not.toContain('pay.now');
-    const fine = inst.applyPatch('@patch\n  @set("go", text="Go")');
+    const fine = inst.applyPatch('@patch {\n  @set("go", text="Go")\n}');
     expect(fine.ok).toBe(true);
   });
   it('a blanket grant (explicit host decision) is not bound to the document', () => {
     const inst = createHost().create({ source: '@button("go", id="go", click=emit("chat.send", {}))', security: { profile: 'custom', interactionLock: 'unlocked', permissions: { 'events.local': 'allow' } }, events: ['chat.send', 'pay.now'] });
     inst.grant('events.external', { blanket: true });
-    inst.applyPatch('@patch\n  @insert(after="go")\n    @button("pay", click=emit("pay.now", {}))');
+    inst.applyPatch('@patch {\n  @insert(after="go") {\n    @button("pay", click=emit("pay.now", {}))\n  }\n}');
     expect(inst.runtime.gate.check('events.external', { event: 'pay.now' }).effect).toBe('allow');
   });
   it('requestPermissions builds a request with static scopes; approving grants exactly those', async () => {
     const reqs: any[] = [];
-    const inst = createHost().create({ source: '@permissions\n  timer -- clock\n@button("s", click=emit("chat.send", {}))\n@image("https://img.example.com/a.png")', security: { profile: 'untrusted', interactionLock: 'unlocked', author: undefined } as any, events: ['chat.send'], onPermissionRequest: (r, info) => reqs.push({ r, info }) });
+    const inst = createHost().create({ source: '@permissions {\n  timer -- clock\n}\n@button("s", click=emit("chat.send", {}))\n@image("https://img.example.com/a.png")', security: { profile: 'untrusted', interactionLock: 'unlocked', author: undefined } as any, events: ['chat.send'], onPermissionRequest: (r, info) => reqs.push({ r, info }) });
     const req = inst.requestPermissions(['events.external', 'resources.external', 'timer'])!;
     expect(req.items.map((i) => i.permission).sort()).toEqual(['events.external', 'resources.external', 'timer']);
     expect(req.items.find((i) => i.permission === 'timer')!.documentNote).toBe('clock');

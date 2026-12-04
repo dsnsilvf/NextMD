@@ -69,7 +69,7 @@ describe('security', () => {
     expect(html('@image("https://evil.test/a.png")').html).toContain('indispon');
   });
   it('escapes text in component props and svg', () => {
-    const h = html('@badge("<b onmouseover=x>")\n@canvas(50,50)\n  @text(1,1,"</text><script>x</script>")').html;
+    const h = html('@badge("<b onmouseover=x>")\n@canvas(50,50) {\n  @text(1,1,"</text><script>x</script>")\n}').html;
     expect(h).not.toContain('<b onmouse'); expect(h).not.toContain('<script>');
   });
   it('rejects css/color injection', () => {

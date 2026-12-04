@@ -68,7 +68,7 @@ describe('media and overlays', () => {
     expect(paused).toBe(1);
   });
   it('trusted profile: viewport overlays additionally need the overlay.viewport permission', async () => {
-    const SRC = '@modal(title="T", trigger="Abrir")\n  corpo';
+    const SRC = '@modal(title="T", trigger="Abrir") {\n  corpo\n}';
     const m = mountDoc(SRC, { security: { profile: 'trusted' } }, { overlays: 'viewport' });
     await click(m.getByText('Abrir'));
     expect(m.container.querySelector('[data-nmd-backdrop]')!.getAttribute('data-nmd-backdrop')).toBe('contained');

@@ -1,20 +1,25 @@
-@theme(retro)
+@theme(retro) {
   primary: "#ff6ec7"
   background: "#1a0b2e"
   text: "#f5e9ff"
-  @style(card)
+  @style(card) {
     bg: "#2a1248"
     border: "#ff6ec7"
     rounded: 0
     shadow: glow
-  @style(button)
+  }
+  @style(button) {
     bg: "#ff6ec7"
     fg: "#1a0b2e"
     rounded: 0
-    @hover
+    @hover {
       bg: "#ffa6dd"
+    }
+  }
+}
 @useTheme("retro")
 
-@card
+@card {
   # Tema 100% do autor
   @button("Jogar")
+}

@@ -1,17 +1,24 @@
-@component Painel(titulo: string, tom: string = "info")
-  @card
-    @slot(cabecalho, accepts="badge,heading")
+@component Painel(titulo: string, tom: string = "info") {
+  @card {
+    @slot(cabecalho, accepts="badge,heading") {
       @badge(upper(tom), color=indigo)
+    }
     ### {{ titulo }}
     @slot(required=true)
     @slot(rodape, max=1)
+  }
+}
 
-@Painel("Pedido #42")
-  @fill(cabecalho)
+@Painel("Pedido #42") {
+  @fill(cabecalho) {
     @badge("URGENTE", color=red)
+  }
   Aguardando separação no estoque.
-  @fill(rodape)
+  @fill(rodape) {
     @button("Aprovar")
+  }
+}
 
-@Painel("Pedido #43", tom="ok")
+@Painel("Pedido #43", tom="ok") {
   Enviado.
+}

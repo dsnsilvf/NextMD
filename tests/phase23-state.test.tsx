@@ -8,14 +8,14 @@ import { cleanup, act, mountDoc } from './helpers/dom';
 import { createNextMD } from '@nextmd/host';
 
 afterEach(cleanup);
-const SRC = '// my note\n@state name = "ana"\n@state n = 0\n@card(id="c")\n  @input("Nome", bind=name)\n  @button("inc", click=n = n + 1)\nTotal: {{ n }}';
+const SRC = '// my note\n@state name = "ana"\n@state n = 0\n@card(id="c") {\n  @input("Nome", bind=name)\n  @button("inc", click=n = n + 1)\n}\nTotal: {{ n }}';
 
 describe('source authority and export', () => {
   it('exportSource is byte-exact until a patch happens; after it, the canonical print of the AST (comments are not kept)', () => {
     const nm = createNextMD({ legacyUnrestricted: true });
     const inst = nm.create({ source: SRC });
     expect(inst.exportSource()).toBe(SRC);
-    const r = inst.applyPatch('@patch\n  @insert(into="c")\n    @badge("novo", id="b")');
+    const r = inst.applyPatch('@patch {\n  @insert(into="c") {\n    @badge("novo", id="b")\n  }\n}');
     expect(r.ok).toBe(true);
     const out = inst.exportSource();
     expect(out).toContain('@badge("novo", id="b")');
@@ -38,7 +38,7 @@ describe('state across patches, persistence and remount', () => {
     await act(async () => { await u.click(Array.from(m.container.querySelectorAll('button')).find((b) => b.textContent === 'inc')!); });
     expect(m.inst.runtime.snapshot().state).toMatchObject({ name: 'bia', n: 1 });
     // patch
-    expect(m.inst.applyPatch('@patch\n  @insert(into="c")\n    @badge("x")').ok).toBe(true);
+    expect(m.inst.applyPatch('@patch {\n  @insert(into="c") {\n    @badge("x")\n  }\n}').ok).toBe(true);
     expect(m.inst.runtime.snapshot().state).toMatchObject({ name: 'bia', n: 1 });
     expect((m.container.querySelector('input') as HTMLInputElement).value).toBe('bia');
     // the same DOM input node survives the patch (no remount of untouched controls)

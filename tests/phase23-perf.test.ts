@@ -4,12 +4,12 @@ import { createNextMD } from '@nextmd/host';
 import { createDefaultRegistry } from '@nextmd/components';
 import { compile, createRuntime } from '@nextmd/runtime';
 
-const card = (i: number) => `  @card(title="Item ${i}")\n    Valor {{ n + ${i} }}\n`;
+const card = (i: number) => `  @card(title="Item ${i}") {\n    Valor {{ n + ${i} }}\n  }\n`;
 
 describe('incremental parsing keeps closed blocks (cache-regression guards, deterministic: no timings)', () => {
   it('children of the still-open single top-level item keep their node identity from one write to the next', () => {
     const p = new IncrementalParser();
-    p.write('@state n = 0\n@grid(cols=2)\n');
+    p.write('@state n = 0\n@grid(cols=2) {\n');
     for (let i = 0; i < 20; i++) p.write(card(i));
     const before = p.write('').document.children.at(-1)!;
     const kids1 = (before as { children: unknown[] }).children.slice(0, 15);
@@ -18,16 +18,19 @@ describe('incremental parsing keeps closed blocks (cache-regression guards, dete
     expect(after.children.length).toBeGreaterThan(kids1.length);
     kids1.forEach((k, i) => expect(after.children[i], `child ${i}`).toBe(k));              // same object, not a re-parse
   });
-  it('the memo grows with closed children (it is what makes the per-write cost independent of the parsed prefix)', () => {
+  it('closed children keep identity across 100 writes (what lets resolver/renderer caches survive streaming)', () => {
     const p = new IncrementalParser();
-    p.write('@grid\n');
-    for (let i = 0; i < 100; i++) p.write(card(i));
-    expect((p as unknown as { memo: { size: number } }).memo.size).toBeGreaterThanOrEqual(99);
+    p.write('@grid {\n');
+    let first: unknown;
+    for (let i = 0; i < 100; i++) { p.write(card(i)); if (i === 0) first = (p.write('').document.children[0] as { children: unknown[] }).children[0]; }
+    const kids = (p.write('').document.children[0] as { children: unknown[] }).children;
+    expect(kids.length).toBe(100);
+    expect(kids[0]).toBe(first);
   });
   it('the runtime reuses resolved nodes of the closed children while a document streams in (resolver cache hits)', () => {
     const inst = createNextMD().create({ source: '' });
     const st = inst.createStream();
-    st.write('@state n = 0\n@grid(cols=2)\n');
+    st.write('@state n = 0\n@grid(cols=2) {\n');
     for (let i = 0; i < 40; i++) st.write(card(i));
     inst.runtime.render();
     st.write(card(40));
@@ -38,7 +41,7 @@ describe('incremental parsing keeps closed blocks (cache-regression guards, dete
   });
   it('a hostile single-line-per-char stream of a deep document stays within the node and depth limits', () => {
     const p = new IncrementalParser({ limits: { maxDepth: 5, maxNodes: 50 } });
-    const src = Array.from({ length: 30 }, (_, d) => '  '.repeat(d) + '@card\n').join('');
+    const src = Array.from({ length: 30 }, (_, d) => '  '.repeat(d) + '@card {\n').join('') + '}\n'.repeat(30);
     for (const ch of src) p.write(ch);
     const r = p.finish();
     expect(r.diagnostics.some((d) => d.code === 'limit-depth')).toBe(true);

@@ -1,9 +1,10 @@
-@permissions
+@permissions {
   timer -- relógio
   animation -- pulso
   events.external: "status.ping" -- avisa que está vivo
   state.write
   events.local
+}
 
 # Documento que reage à revogação
 
@@ -16,8 +17,9 @@ O host pode revogar permissões **enquanto isto roda**. Timers e animações par
 @events(revoked=last = "revogada: " + event.permission, granted=last = "concedida: " + event.permission)
 
 @timer(fps=1, tick=seconds += 1)
-@card(animate=pulse, pad=4)
+@card(animate=pulse, pad=4) {
   Relógio: **{{ seconds }}s**
+}
 
 @button("Ping", click=emit("status.ping", { s: seconds }, "ping"))
 @caption("Última mudança de permissão: " + last)

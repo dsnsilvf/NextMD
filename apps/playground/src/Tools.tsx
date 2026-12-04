@@ -96,7 +96,7 @@ export function EventMonitor({ events, inst, clear, autoReply, setAutoReply }: {
 export function PatchPanel({ inst, source }: { inst: Instance; source: string }) {
   useSyncExternalStore((l) => inst.subscribe(l), () => inst.runtime.getVersion());
   const ids = listIds(inst.compiled.ast);
-  const [text, setText] = useState('@patch("revenue", title="Receita (patch)")\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000');
+  const [text, setText] = useState('@patch("revenue", title="Receita (patch)") {\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000\n}');
   const [msg, setMsg] = useState<string>('');
   const apply = () => { const r = inst.applyPatch(text); setMsg(r.ok ? `✓ aplicado → versão ${r.version}` : r.diagnostics.map((d) => `✕ ${d.code}: ${d.message}`).join('\n')); };
   return (
@@ -106,8 +106,8 @@ export function PatchPanel({ inst, source }: { inst: Instance; source: string })
       <div className="flex flex-wrap gap-2">
         <button className={btn} onClick={apply}>Aplicar patch</button>
         <button className={btn} disabled={!inst.canUndo} onClick={() => { setMsg(inst.undo() ? '↶ revertido' : 'nada a reverter'); }}>Desfazer</button>
-        <button className={btn} onClick={() => setText('@patch(base=' + inst.version + ')\n  @set("revenue", title="Novo título")\n  @insert(after="revenue")\n    @metric("Inserido", 1)\n  @remove("clientes")')}>Exemplo em bloco</button>
-        <button className={btn} onClick={() => setText('@patch(base=999)\n  @remove("revenue")')}>Exemplo de conflito</button>
+        <button className={btn} onClick={() => setText('@patch(base=' + inst.version + ')\n  @set("revenue", title="Novo título")\n  @insert(after="revenue") {\n    @metric("Inserido", 1)\n  }\n  @remove("clientes")')}>Exemplo em bloco</button>
+        <button className={btn} onClick={() => setText('@patch(base=999) {\n  @remove("revenue")\n}')}>Exemplo de conflito</button>
       </div>
       <pre className={`m-0 whitespace-pre-wrap font-mono text-[11px] ${msg.startsWith('✓') || msg.startsWith('↶') ? 'text-ok' : 'text-err'}`}>{msg}</pre>
       <div className="text-muted">Patches alteram a representação interna (IR) sem regenerar o documento e preservam o estado. Editar o texto do documento recarrega a partir do código-fonte. Tamanho do documento: {estTokens(source)} tokens ≈ vs. patch: {estTokens(text)} ≈.</div>

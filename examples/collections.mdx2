@@ -14,18 +14,22 @@
 @computed list2 = onlyStock ? list.where(list1, "stock", ">", 0) : list1
 @computed shown = list.sortBy(list2, order)
 
-@row
+@row {
   @input("Buscar", bind=q)
   @segmented("Ordenar", bind=order, options=["name", "price"])
   @switch("Só em estoque", bind=onlyStock)
+}
 
-@grid(3)
+@grid(3) {
   @metric("Itens", list.count(shown))
   @metric("Valor médio", format.currency(list.avgBy(shown, "price"), "BRL"))
   @metric("Sem estoque", list.count(products, "stock", "==", 0))
+}
 
 @chart.bar(title="Itens por categoria", data=list.pairs(list.countBy(shown, "cat")))
-@table
+@table {
   Nome | Categoria | Preço
-  @for p in shown
+  @for p in shown {
     {{ p.name }} | {{ p.cat }} | {{ format.currency(p.price, "BRL") }}
+  }
+}

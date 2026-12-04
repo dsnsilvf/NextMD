@@ -6,7 +6,7 @@ import { createHost } from '@nextmd/host';
 import { act, cleanup, mountDoc } from '../helpers/dom';
 
 afterEach(cleanup);
-const APP = '@state page = "dashboard"\n@state note = ""\n@page(dashboard)\n  # Dashboard\n  @input("Nota", bind=note)\n@page(settings)\n  # Config\n@shell\n  @sidebar(w=200)\n    @navigation\n      @navitem("Dashboard", active=page == "dashboard", click=page = "dashboard")\n      @navitem("Config", active=page == "settings", click=page = "settings")\n  @main\n    @header\n      # {{ page }}\n    @outlet(page=page)';
+const APP = '@state page = "dashboard"\n@state note = ""\n@page(dashboard) {\n  # Dashboard\n  @input("Nota", bind=note)\n}\n@page(settings) {\n  # Config\n}\n@shell {\n  @sidebar(w=200) {\n    @navigation {\n      @navitem("Dashboard", active=page == "dashboard", click=page = "dashboard")\n      @navitem("Config", active=page == "settings", click=page = "settings")\n    }\n  }\n  @main {\n    @header {\n      # {{ page }}\n    }\n    @outlet(page=page)\n  }\n}';
 
 describe('layouts and internal navigation', () => {
   it('shell + sidebar + outlet: pages switch, state survives page changes, nothing touches the host location', async () => {
@@ -29,25 +29,25 @@ describe('layouts and internal navigation', () => {
     expect(app.diagnostics.filter((d) => d.severity === 'error')).toEqual([]);
     const noSide = host.create({ source: APP, surface: host.createSurface({ type: 'application', capabilities: { sidebar: false } }) });
     expect(noSide.diagnostics.some((d) => d.code === 'capability-denied')).toBe(true);
-    const bad = mountDoc('@page(a)\n  x\n@outlet(page="zzz")', { security: { profile: 'trusted' } });
+    const bad = mountDoc('@page(a) {\n  x\n}\n@outlet(page="zzz")', { security: { profile: 'trusted' } });
     expect(bad.inst.diagnostics.some((d) => d.code === 'unknown-page')).toBe(true);
   });
   it('a document cannot widen its surface: asking for capabilities in options or content changes nothing', () => {
     const host = createHost();
     const s = host.createSurface({ type: 'inline' });
-    const inst = host.create({ source: '@permissions\n  overlay.viewport\n@shell\n  @main\n    x', capabilities: 'full', surface: s });
+    const inst = host.create({ source: '@permissions {\n  overlay.viewport\n}\n@shell {\n  @main {\n    x\n  }\n}', capabilities: 'full', surface: s });
     expect(inst.capabilities.features.has('navigation')).toBe(false);
     expect(inst.capabilities.features.has('sidebar')).toBe(false);
   });
   it('splitpane: keyboard resizes within min/max and writes the bound value; surface size reaches documents, rate limited', async () => {
-    const m = mountDoc('@state sz = 40\n@splitpane(bind=sz, min=20, max=70)\n  A\n  B', { security: { profile: 'trusted' } });
+    const m = mountDoc('@state sz = 40\n@splitpane(bind=sz, min=20, max=70) {\n  A\n  B\n}', { security: { profile: 'trusted' } });
     const sep = m.container.querySelector('[role=separator]') as HTMLElement;
     for (let i = 0; i < 40; i++) act(() => { fireEvent.keyDown(sep, { key: 'ArrowRight' }); });
     expect(m.inst.runtime.snapshot().state.sz).toBe(70);
     act(() => { fireEvent.keyDown(sep, { key: 'Home' }); });
     expect(m.inst.runtime.snapshot().state.sz).toBe(20);
     const host = createHost();
-    const inst = host.create({ source: '@grid(cols=surface.width < 500 ? 1 : 3)\n  a\n  b', surface: host.createSurface({ type: 'inline' }) });
+    const inst = host.create({ source: '@grid(cols=surface.width < 500 ? 1 : 3) {\n  a\n  b\n}', surface: host.createSurface({ type: 'inline' }) });
     inst.runtime.setSurface({ width: 300 });
     const cols = () => (inst.runtime.render().nodes.find((n) => n.type === 'element' && n.name === 'grid') as unknown as { props: { cols: number } }).props.cols;
     expect(cols()).toBe(1);

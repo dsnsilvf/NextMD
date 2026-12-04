@@ -7,7 +7,7 @@ import { planTimeline } from '@nextmd/renderer-react';
 import { act, cleanup, mountDoc } from '../helpers/dom';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
-const ANIM = '@animation(pulse, duration=800, repeat=infinite, direction=alternate)\n  @keyframe(0%, opacity=1, scale=1)\n  @keyframe(100%, opacity=0.4, scale=1.2)\n';
+const ANIM = '@animation(pulse, duration=800, repeat=infinite, direction=alternate) {\n  @keyframe(0%, opacity=1, scale=1)\n  @keyframe(100%, opacity=0.4, scale=1.2)\n}\n';
 const box = (m: ReturnType<typeof mountDoc>) => m.container.querySelector('[data-nmd-deco]') as HTMLElement;
 const sec = (extra: object = {}) => ({ security: { profile: 'trusted', ...extra } as any });
 
@@ -18,8 +18,8 @@ describe('syntax and validation', () => {
     expect((document.children[0] as any).args[0].value.value).toBe(0);
   });
   it('definitions are validated and clamped: bad names dropped, values clamped, keyframes and definitions limited', () => {
-    const many = Array.from({ length: 60 }, (_, i) => `@animation(a${i}, duration=1)\n  @keyframe(0%, opacity=9, scale=99, dx=9999)\n`).join('');
-    const m = mountDoc(ANIM + '@animation(bad name!, duration=5)\n  @keyframe(0, opacity=1)\n' + many + '@card(animate=pulse)\n  x', sec());
+    const many = Array.from({ length: 60 }, (_, i) => `@animation(a${i}, duration=1) {\n  @keyframe(0%, opacity=9, scale=99, dx=9999)\n}\n`).join('');
+    const m = mountDoc(ANIM + '@animation(bad name!, duration=5) {\n  @keyframe(0, opacity=1)\n}\n' + many + '@card(animate=pulse) {\n  x\n}', sec());
     const defs = m.inst.runtime.render().animations;
     expect(defs.pulse).toMatchObject({ duration: 800, repeat: 'infinite', direction: 'alternate' });
     expect(Object.keys(defs).length).toBeLessThanOrEqual(50);
@@ -31,7 +31,7 @@ describe('syntax and validation', () => {
 
 describe('animate= is gated, typed and injection-free', () => {
   it('runs with the animation permission, with the document\'s own keyframe name', async () => {
-    const m = mountDoc(ANIM + '@card(animate=pulse)\n  hello', sec());
+    const m = mountDoc(ANIM + '@card(animate=pulse) {\n  hello\n}', sec());
     await act(async () => { await Promise.resolve(); });
     const el = box(m);
     expect(el.style.animation).toMatch(/^nmd-[\w]+-pulse 800ms ease 0ms infinite alternate none$/);
@@ -39,7 +39,7 @@ describe('animate= is gated, typed and injection-free', () => {
     expect(css).toMatch(/^@keyframes nmd-\w+-pulse\{0%\{opacity:1;transform:translate\(0px,0px\) rotate\(0deg\) scale\(1\)\}100%\{opacity:0\.4;transform:translate\(0px,0px\) rotate\(0deg\) scale\(1\.2\)\}\}$/);
   });
   it('no permission → no animation; grant starts it; revoke stops it immediately; the host can refuse infinite loops only', async () => {
-    const m = mountDoc(ANIM + '@card(animate=pulse)\n  hello', { security: { profile: 'untrusted', interactionLock: 'unlocked' } });
+    const m = mountDoc(ANIM + '@card(animate=pulse) {\n  hello\n}', { security: { profile: 'untrusted', interactionLock: 'unlocked' } });
     await act(async () => { await Promise.resolve(); });
     expect(box(m).style.animation).toBe('');
     act(() => { m.inst.grant('animation'); }); await act(async () => { await Promise.resolve(); });
@@ -49,23 +49,23 @@ describe('animate= is gated, typed and injection-free', () => {
     act(() => { m.inst.security.manager.setPolicy('animation', { default: 'allow', resources: { infinite: 'deny' } }); });
     await act(async () => { await Promise.resolve(); });
     expect(box(m).style.animation).toBe('');
-    const finite = mountDoc('@animation(once, duration=300)\n  @keyframe(0, opacity=0)\n  @keyframe(100, opacity=1)\n@card(animate=once)\n  y', { security: { profile: 'custom', interactionLock: 'unlocked', permissions: { animation: { default: 'allow', resources: { infinite: 'deny' } } } } });
+    const finite = mountDoc('@animation(once, duration=300) {\n  @keyframe(0, opacity=0)\n  @keyframe(100, opacity=1)\n}\n@card(animate=once) {\n  y\n}', { security: { profile: 'custom', interactionLock: 'unlocked', permissions: { animation: { default: 'allow', resources: { infinite: 'deny' } } } } });
     await act(async () => { await Promise.resolve(); });
     expect(box(finite).style.animation).not.toBe('');
   });
   it('locked documents show no animation at all; reduced motion disables it', async () => {
-    const locked = mountDoc(ANIM + '@card(animate=pulse)\n  hello', sec({ interactionLock: 'locked' }));
+    const locked = mountDoc(ANIM + '@card(animate=pulse) {\n  hello\n}', sec({ interactionLock: 'locked' }));
     await act(async () => { await Promise.resolve(); });
     expect(box(locked).style.animation).toBe('');                          // `animation` is an effect: denied while locked
     cleanup();
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {} }));
-    const m = mountDoc(ANIM + '@card(animate=pulse)\n  hello', sec());
+    const m = mountDoc(ANIM + '@card(animate=pulse) {\n  hello\n}', sec());
     await act(async () => { await Promise.resolve(); });
     expect(box(m).style.animation).toBe('');
     vi.unstubAllGlobals();
   });
   it('the governor limits simultaneous animations per document', async () => {
-    const src = ANIM + '@card(animate=pulse)\n  a\n@card(animate=pulse)\n  b\n@card(animate=pulse)\n  c';
+    const src = ANIM + '@card(animate=pulse) {\n  a\n}\n@card(animate=pulse) {\n  b\n}\n@card(animate=pulse) {\n  c\n}';
     const nm = createHost({ governor: { perDocument: { animations: 2 } } });
     const inst = nm.create({ source: src, security: { profile: 'trusted' } });
     const { render } = await import('@testing-library/react');
@@ -78,13 +78,13 @@ describe('animate= is gated, typed and injection-free', () => {
     expect(inst.runtime.meter.usage().refused).toBeGreaterThan(0);
   });
   it('hostile values never reach the generated CSS', async () => {
-    const m = mountDoc('@animation(x, duration=100)\n  @keyframe(0, bg="red;}body{display:none", border="url(javascript:1)")\n  @keyframe(100, opacity=1)\n@card(animate=x)\n  hi', sec());
+    const m = mountDoc('@animation(x, duration=100) {\n  @keyframe(0, bg="red;}body{display:none", border="url(javascript:1)")\n  @keyframe(100, opacity=1)\n}\n@card(animate=x) {\n  hi\n}', sec());
     await act(async () => { await Promise.resolve(); });
     const css = m.container.querySelector('style[data-nmd-keyframes]')?.textContent ?? '';
     expect(css).not.toMatch(/body|javascript|url\(|display:none/);
   });
   it('animation events (start/end) reach the document; they are never user gestures', async () => {
-    const m = mountDoc(ANIM.replace('repeat=infinite', 'repeat=1') + '@state s = []\n@card(animate=pulse, animationStart=s += [event.type], animationEnd=s += [event.animation])\n  hello', sec());
+    const m = mountDoc(ANIM.replace('repeat=infinite', 'repeat=1') + '@state s = []\n@card(animate=pulse, animationStart=s += [event.type], animationEnd=s += [event.animation]) {\n  hello\n}', sec());
     await act(async () => { await Promise.resolve(); });
     act(() => { fireEvent.animationStart(box(m)); fireEvent.animationEnd(box(m)); });
     expect(m.inst.runtime.snapshot().state.s).toEqual(['animationStart', 'pulse']);
@@ -93,7 +93,7 @@ describe('animate= is gated, typed and injection-free', () => {
 });
 
 describe('transition=', () => {
-  const SRC = '@state on = false\n@card(opacity=on ? 1 : 0.2, scale=on ? 1.2 : 1, bg=on ? "green" : "gray", transition=300, ease="ease-out", delay=50)\n  t';
+  const SRC = '@state on = false\n@card(opacity=on ? 1 : 0.2, scale=on ? 1.2 : 1, bg=on ? "green" : "gray", transition=300, ease="ease-out", delay=50) {\n  t\n}';
   it('adds a validated CSS transition for the properties that are set, only with the animation permission', () => {
     const m = mountDoc(SRC, sec());
     const t = box(m).style.transition;
@@ -104,7 +104,7 @@ describe('transition=', () => {
     expect(box(u).style.transform).toContain('scale(');           // the (static) look is unaffected; only the motion is denied
   });
   it('values are clamped', () => {
-    const m = mountDoc('@card(scale=99, rotate=99999, dx=-9999, transition=999999)\n  t', sec());
+    const m = mountDoc('@card(scale=99, rotate=99999, dx=-9999, transition=999999) {\n  t\n}', sec());
     const el = box(m);
     expect(el.style.transform).toBe('translate(-300px, 0px) rotate(3600deg) scale(4)');
     expect(el.style.transition).toContain('5000ms');
@@ -112,7 +112,7 @@ describe('transition=', () => {
 });
 
 describe('@timeline (motion)', () => {
-  const SRC = '@card(id="title")\n  T\n@card(id="sub")\n  S\n@card(id="cta")\n  C\n@state done = 0\n@timeline(intro, done=done++)\n  @animate("title", opacity=[0, 1], duration=300)\n  @parallel\n    @animate("sub", dy=[20, 0], duration=200)\n    @animate("cta", scale=[0.5, 1], duration=400, delay=100)\n  @animate("title", rotate=[0, 90], duration=100)';
+  const SRC = '@card(id="title") {\n  T\n}\n@card(id="sub") {\n  S\n}\n@card(id="cta") {\n  C\n}\n@state done = 0\n@timeline(intro, done=done++) {\n  @animate("title", opacity=[0, 1], duration=300)\n  @parallel {\n    @animate("sub", dy=[20, 0], duration=200)\n    @animate("cta", scale=[0.5, 1], duration=400, delay=100)\n  }\n  @animate("title", rotate=[0, 90], duration=100)\n}';
   it('plans sequence, parallel groups and relative delays from validated numbers', () => {
     const m = mountDoc(SRC, sec());
     const tl = m.inst.runtime.render().nodes.find((n) => n.type === 'element' && n.name === 'timeline') as any;
@@ -121,7 +121,7 @@ describe('@timeline (motion)', () => {
     expect(total).toBe(900);
   });
   it('the classic @timeline (data lines) still renders as before', () => {
-    const m = mountDoc('@timeline\n  2024: Início\n  2025: Lançamento', sec());
+    const m = mountDoc('@timeline {\n  2024: Início\n  2025: Lançamento\n}', sec());
     expect(m.container.textContent).toContain('Início');
   });
   it('plays through the Web Animations API only on targets inside the document, honors lock/revoke, and reports completion', async () => {

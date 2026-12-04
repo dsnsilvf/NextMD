@@ -24,7 +24,7 @@ describe('fuzz: style engine, tokens, themes, variants never leak unsafe CSS', (
   it('arbitrary theme/style/variant/property documents never throw and never emit forbidden output', () => {
     fc.assert(fc.property(fc.array(fc.tuple(key, evil), { minLength: 1, maxLength: 6 }), fc.array(fc.tuple(key, evil), { maxLength: 4 }), fc.array(fc.tuple(key, evil), { maxLength: 4 }), (theme, style, props) => {
       const q = (v: string) => JSON.stringify(v);
-      const src = `@theme(t)\n${theme.map(([k, v]) => `  ${k}: ${q(v)}`).join('\n')}\n@style(s)\n${style.map(([k, v]) => `  ${k}: ${q(v)}`).join('\n') || '  bg: "red"'}\n  @hover\n    bg: ${q('red')}\n@variant(button.v)\n  bg: "#abcdef"\n@useTheme(t)\n@card(style=s, ${props.map(([k, v]) => `${k}=${q(v)}`).join(', ') || 'pad=1'})\n  @button("x", variant="v")`;
+      const src = `@theme(t) {\n${theme.map(([k, v]) => `  ${k}: ${q(v)}`).join('\n')}\n}\n@style(s) {\n${style.map(([k, v]) => `  ${k}: ${q(v)}`).join('\n') || '  bg: "red"'}\n  @hover {\n    bg: ${q('red')}\n  }\n}\n@variant(button.v) {\n  bg: "#abcdef"\n}\n@useTheme(t)\n@card(style=s, ${props.map(([k, v]) => `${k}=${q(v)}`).join(', ') || 'pad=1'}) {\n  @button("x", variant="v")\n}`;
       const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source: src });
       const { container } = render(createElement(NextMDView, { runtime: inst.runtime }));
       const css = Array.from(container.querySelectorAll('style')).map((s) => s.textContent).join('\n') + Array.from(container.querySelectorAll('[style]')).map((e) => e.getAttribute('style')).join('\n');

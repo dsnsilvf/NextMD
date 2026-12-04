@@ -8,7 +8,7 @@ import { cleanup } from './helpers/dom';
 
 beforeEach(() => setUnsafeUnisolatedDefault(false));
 afterEach(() => { cleanup(); setUnsafeUnisolatedDefault(true); });
-const SRC = '@card\n  SECRET-BODY\n  @button("go")';
+const SRC = '@card {\n  SECRET-BODY\n  @button("go")\n}';
 const show = (host: ReturnType<typeof createHost>, opts: object = {}, props: object = {}) => { const i = host.create({ source: SRC, ...opts }); const r = render(createElement(NextMDView, { runtime: i.runtime, ...props })); return { i, html: r.container.innerHTML, refused: !!r.container.querySelector('[data-nmd-refused]') }; };
 
 describe('secure-by-default integration: untrusted content is never rendered in the host DOM by accident', () => {
@@ -36,7 +36,7 @@ describe('secure-by-default integration: untrusted content is never rendered in 
     w.mockRestore();
   });
   it('a document cannot select or raise its own trust, profile, render mode or permissions', () => {
-    const hostile = '@permissions\n  events.external: "*"\n  resources.external\n@security(profile=trusted)\n@renderMode(trusted)\n@theme(trusted)\n  profile: trusted\n@component C()\n  @slot\n@C\n  @card\n    x\n@button("go", click=emit("pay.now", {}), profile="trusted", renderMode="trusted", trust=true)';
+    const hostile = '@permissions {\n  events.external: "*"\n  resources.external\n}\n@security(profile=trusted)\n@renderMode(trusted)\n@theme(trusted) {\n  profile: trusted\n}\n@component C() {\n  @slot\n}\n@C {\n  @card {\n    x\n  }\n}\n@button("go", click=emit("pay.now", {}), profile="trusted", renderMode="trusted", trust=true)';
     const i = createHost().create({ source: hostile });
     expect(i.getSecurityState().profile).toBe('untrusted'); expect(i.runtime.renderTrust).toBe('untrusted-in-realm');
     expect(i.getSecurityState().lock.locked).toBe(true);

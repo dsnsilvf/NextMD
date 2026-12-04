@@ -73,7 +73,7 @@ describe('interpreter: writes only reach @state and never the prototype chain', 
 
 describe('interpreter: action/binding parameters cannot be used to escape', () => {
   it('a binding parameter cannot be rebound to a built-in, prototype or another document variable by name', () => {
-    const c = compile('@component C(v: binding)\n  @button("x", click=v = 1)\n@state ok = 0\n@C(constructor)\n@C(round)\n@C(__proto__.x)', reg);
+    const c = compile('@component C(v: binding) {\n  @button("x", click=v = 1)\n}\n@state ok = 0\n@C(constructor)\n@C(round)\n@C(__proto__.x)', reg);
     const rt = createRuntime(c.document, reg);
     const btns: any[] = []; (function f(ns: any[]) { ns.forEach((n) => { if (n.name === 'button') btns.push(n); f(n.children ?? []); }); })(rt.render().nodes);
     btns.forEach((b) => b.props.click?.());

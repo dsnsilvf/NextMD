@@ -23,7 +23,15 @@ describe('components registry', () => {
 });
 
 describe('reactive runtime', () => {
-  const calc = `@state quantity = 5\n@state price = 49.90\n@computed total = quantity * price\n@slider("Q", bind=quantity, min=1, max=100)\n@metric("Total", format.currency(total, "BRL"))\n@if total > 500\n  @alert.info("Frete grátis!")\n@button("+", click=quantity += 100)`;
+  const calc = `@state quantity = 5
+@state price = 49.90
+@computed total = quantity * price
+@slider("Q", bind=quantity, min=1, max=100)
+@metric("Total", format.currency(total, "BRL"))
+@if total > 500 {
+  @alert.info("Frete grátis!")
+}
+@button("+", click=quantity += 100)`;
   it('computes, binds and re-renders', () => {
     const { rt, out } = run(calc);
     expect(out.diagnostics).toEqual([]);
@@ -38,13 +46,35 @@ describe('reactive runtime', () => {
     expect(rt.snapshot().state.quantity).toBe(1);
   });
   it('supports @for with index and nested state paths', () => {
-    const { rt, out } = run(`@state items = ["a","b"]\n@state f = { name: "x" }\n@for i, it in items\n  @badge(i + "-" + it)\n@input("n", bind=f.name)`);
+    const { rt, out } = run(`@state items = ["a","b"]
+@state f = { name: "x" }
+@for i, it in items {
+  @badge(i + "-" + it)
+}
+@input("n", bind=f.name)`);
     expect(els(out.nodes).filter((n) => n.name === 'badge').map((n) => n.props.text)).toEqual(['0-a', '1-b']);
     ((els(out.nodes).find((n) => n.name === 'input')!.props.bind) as { set(v: unknown): void }).set('y');
     expect(rt.snapshot().state.f).toEqual({ name: 'y' });
   });
   it('expands user components with defaults and slots', () => {
-    const { out, c } = run(`@component Product(name, price, stock=1)\n  @card\n    ### {{ name }}\n    @if stock > 0\n      @badge("Disponível", color=green)\n    @else\n      @badge("Esgotado", color=red)\n    @slot\n\n@grid(2)\n  @Product("Mouse", 129.90, 12)\n  @Product("Pad", 49.9, 0)\n    extra`);
+    const { out, c } = run(`@component Product(name, price, stock=1) {
+  @card {
+    ### {{ name }}
+    @if stock > 0 {
+      @badge("Disponível", color=green)
+    } @else {
+      @badge("Esgotado", color=red)
+    }
+    @slot
+  }
+}
+
+@grid(2) {
+  @Product("Mouse", 129.90, 12)
+  @Product("Pad", 49.9, 0) {
+    extra
+  }
+}`);
     expect(errors(c.diagnostics)).toEqual([]);
     const badges: string[] = [];
     const walk = (ns: RNode[]) => ns.forEach((n) => { if (n.type === 'element') { if (n.name === 'badge') badges.push(String(n.props.text)); walk(n.children); } });
@@ -53,7 +83,11 @@ describe('reactive runtime', () => {
     expect(JSON.stringify(out.nodes)).toContain('extra');
   });
   it('parses data bodies with interpolation', () => {
-    const { out } = run(`@state a = 7\n@chart.bar\n  Jan: {{ a }}\n  Fev: 3`);
+    const { out } = run(`@state a = 7
+@chart.bar {
+  Jan: {{ a }}
+  Fev: 3
+}`);
     expect(els(out.nodes)[0]!.data).toMatchObject({ kind: 'pairs', rows: [{ label: 'Jan', value: 7 }, { label: 'Fev', value: 3 }] });
   });
   it('preserves state across recompiles when declaration unchanged', () => {
@@ -89,7 +123,7 @@ describe('semantic validation', () => {
     expect(codes('@computed a = b + 1\n@computed b = a + 1')).toContain('circular');
   });
   it('flags state outside top level and orphan slot', () => {
-    expect(codes('@card\n  @state a = 1')).toContain('decl-not-top-level');
+    expect(codes('@card {\n  @state a = 1\n}')).toContain('decl-not-top-level');
     expect(codes('@slot')).toContain('slot-outside-component');
   });
 });
@@ -97,7 +131,7 @@ describe('semantic validation', () => {
 describe('selective updates: parents inherit the dependencies of cached children (regression)', () => {
   it('a child served from cache still invalidates its ancestors when its own dependency changes', () => {
     const reg = createDefaultRegistry();
-    const c = compile('@state open = false\n@state t = ""\n@card("c")\n  @if open\n    @metric("x", 1)\n  @metric("y", t)', reg);
+    const c = compile('@state open = false\n@state t = ""\n@card("c") {\n  @if open {\n    @metric("x", 1)\n  }\n  @metric("y", t)\n}', reg);
     const rt = createRuntime(c.document, reg);
     const vals = () => { const out: unknown[] = []; const w = (ns: any[]) => ns.forEach((n) => { if (n.name === 'metric') out.push(n.props.value); w(n.children ?? []); }); w(rt.render().nodes); return out; };
     expect(vals()).toEqual(['']);

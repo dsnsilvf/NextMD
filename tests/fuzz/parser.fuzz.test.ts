@@ -34,8 +34,20 @@ describe('parser fuzz (seeded, see tests/fuzz/gen.ts)', () => {
   });
   it('incremental parser: EVERY intermediate snapshot equals a full streaming parse of the same prefix (nested blocks are memoized)', () => {
     // deep, regular documents so that closed nested blocks are reused across snapshots
-    const nested = fc.array(fc.tuple(fc.nat(3), fc.constantFrom('@card(title="t")', '@row', '@badge("b")', '@if a > 0', '@else', '@for i in l', 'texto **x** {{ a }}', '', '// c', '```', '@state z = 1')), { minLength: 3, maxLength: 40 })
-      .map((xs) => { let prev = -1; return xs.map(([d, l]) => { const dd = Math.min(d, prev + 1); if (l.trim()) prev = dd; return '  '.repeat(dd) + l; }).join('\n') + '\n'; });   // regular indentation: a line is at most one level deeper than the previous one
+    const nested = fc.array(fc.tuple(fc.nat(3), fc.constantFrom('@card(title="t")', '@row', '@badge("b")', '@if a > 0', '@else', '@for i in l', 'texto **x** {{ a }}', '', '// c', '```', '@state z = 1', '@row { @badge("b") @spacer() }')), { minLength: 3, maxLength: 40 })
+      .map((xs) => {   // well-formed braces: openers (card/row/if/else/for) get a body that is closed before a shallower line
+        const out: string[] = []; const open: number[] = []; let prev = -1;
+        for (const [d, l] of xs) {
+          const dd = Math.min(d, prev + 1);
+          while (open.length && open.at(-1)! >= dd) { out.push('  '.repeat(open.pop()!) + '}'); }
+          const opens = /^@(card|row|if|else|for)(?![\w])/.test(l) && !l.includes('{');
+          out.push('  '.repeat(dd) + l + (opens ? ' {' : ''));
+          if (l.trim()) prev = dd;
+          if (opens) open.push(dd);
+        }
+        while (open.length) out.push('  '.repeat(open.pop()!) + '}');
+        return out.join('\n') + '\n';
+      });
     fc.assert(fc.property(nested, fc.array(fc.integer({ min: 1, max: 30 }), { minLength: 1, maxLength: 40 }), (src, sizes) => {
       const inc = new IncrementalParser();
       let i = 0, k = 0;

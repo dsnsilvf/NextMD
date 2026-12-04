@@ -160,7 +160,7 @@ describe('8. permissions revoked while running', () => {
 });
 
 describe('9. a patch that asks for more', () => {
-  const PATCH = '@patch\n  @insert(after="inc")\n    @button("pay", click=emit("pay.now", {}))';
+  const PATCH = '@patch {\n  @insert(after="inc") {\n    @button("pay", click=emit("pay.now", {}))\n  }\n}';
   it('reanalysis invalidates the grants that no longer cover the document and reports an escalation', () => {
     const m = mount('seg-09-patch-capacidade-extra', {}, { security: { profile: 'untrusted', interactionLock: 'unlocked' }, events: ['pay.now'] });
     m.inst.grant('events.external');

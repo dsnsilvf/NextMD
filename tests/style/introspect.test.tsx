@@ -13,7 +13,7 @@ describe('introspection (Studio SDK metadata)', () => {
     expect(JSON.parse(JSON.stringify(button)).name).toBe('button');
   });
   it('inspects an instance: surface, styling policy and document themes', () => {
-    const inst = host.create({ source: '@theme(dark)\n  color.primary = #f00\n\n@card\n  hi', surface: host.createSurface({ type: 'panel' }) });
+    const inst = host.create({ source: '@theme(dark) {\n  color.primary = #f00\n}\n\n@card {\n  hi\n}', surface: host.createSurface({ type: 'panel' }) });
     const i = inst.inspect();
     expect(i.surface?.type).toBe('panel');
     expect(i.themes).toContain('dark');
@@ -22,7 +22,7 @@ describe('introspection (Studio SDK metadata)', () => {
 
 describe('inspectStyle (per node)', () => {
   const h = createHost({ legacyUnrestricted: true });
-  const src = '@theme\n  primary: "#112233"\n@style(alerta)\n  bg: "#ff0000"\n  rounded: 4\n@variant(button.neon)\n  fg: "#00ff00"\n@card(id=c1, style=alerta, pad=8)\n  x\n@button("Go", id=b1, variant="neon", bg="#0000ff", bogus=1)';
+  const src = '@theme {\n  primary: "#112233"\n}\n@style(alerta) {\n  bg: "#ff0000"\n  rounded: 4\n}\n@variant(button.neon) {\n  fg: "#00ff00"\n}\n@card(id=c1, style=alerta, pad=8) {\n  x\n}\n@button("Go", id=b1, variant="neon", bg="#0000ff", bogus=1)';
   it('returns effective style and the origin layer of each declaration', () => {
     const i = h.create({ source: src }).inspectStyle('c1');
     expect(i.found).toBe(true); expect(i.component).toBe('card'); expect(i.namedStyle).toMatch(/named style/);

@@ -27,14 +27,14 @@ const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() &
 
 d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
   it('I1: renders the real document inside a sandboxed, opaque-origin iframe', async () => {
-    await mount('# Hello\n\n@card\n  Isolated body\n\n@button("Go")');
+    await mount('# Hello\n\n@card {\n  Isolated body\n}\n\n@button("Go")');
     const f = frame();
     expect(await f.locator('button', { hasText: 'Go' }).count()).toBe(1);
     expect(await f.evaluate(() => location.origin)).toBe('null');
     expect(await env.page.evaluate(() => document.querySelector('iframe')!.getAttribute('sandbox'))).toBe('allow-scripts');
   });
   it('I1: guest cannot reach host DOM, cookies, or storage', async () => {
-    await mount('@card\n  x');
+    await mount('@card {\n  x\n}');
     const probe = await frame().evaluate(() => {
       const r: Record<string, string> = {};
       try { r.top = String((window.top as any).document.title); } catch (e) { r.top = 'blocked'; }
@@ -47,7 +47,7 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
     expect(probe.cookie === 'blocked' || probe.cookie === 'empty').toBe(true);
   });
   it('I2: guest has no network (CSP connect-src none); host origin sees no requests from it', async () => {
-    await mount('@card\n  x');
+    await mount('@card {\n  x\n}');
     env.hits.length = 0;
     const out = await frame().evaluate(async (o) => {
       const r: string[] = [];
@@ -61,7 +61,7 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
     expect(env.hits.filter((h) => h.startsWith('/leak'))).toEqual([]);
   });
   it('I2: guest cannot navigate the top page or open popups', async () => {
-    await mount('@card\n  x');
+    await mount('@card {\n  x\n}');
     const before = env.page.url();
     await frame().evaluate(() => { try { (window.top as any).location = 'about:blank#pwn'; } catch { /* blocked */ } try { window.open('about:blank'); } catch { /* */ } });
     await env.page.waitForTimeout(300);
@@ -69,12 +69,12 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
     expect(env.page.context().pages().length).toBe(1);
   });
   it('capability: external events are denied by default and allowed only when granted', async () => {
-    await mount('@permissions\n  events.external: "order.create"\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success"\n  OKAY\n', { events: ['order.create'] });
+    await mount('@permissions {\n  events.external: "order.create"\n}\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success" {\n  OKAY\n}\n', { events: ['order.create'] });
     await frame().locator('button', { hasText: 'Send' }).click({ force: true, timeout: 2000 });   // locked: pointer-events are off, nothing happens
     await env.page.waitForTimeout(300);
     let log = await env.page.evaluate(() => (window as any).__log);
     expect(log.filter((l: any) => l.name === 'order.create')).toEqual([]);
-    await mount('@permissions\n  events.external: "order.create"\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success"\n  OKAY\n', { events: ['order.create'], grants: ['events.emit:order.create'] });
+    await mount('@permissions {\n  events.external: "order.create"\n}\n@state n = 0\n@state result = idle()\n@button("Send", onClick=emit("order.create", {n: n}, "result"))\n@if result.status == "success" {\n  OKAY\n}\n', { events: ['order.create'], grants: ['events.emit:order.create'] });
     await env.page.evaluate(() => (window as any).__view.unlock());
     await env.page.waitForTimeout(300);
     await frame().locator('button', { hasText: 'Send' }).click();
@@ -90,7 +90,7 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
     expect(env.hits.filter((h) => h !== '/' && h !== '/host.js' && !h.includes('favicon'))).toEqual([]);
   });
   it('lifecycle: terminate removes the iframe, revokes grants, and later messages are ignored', async () => {
-    await mount('@card\n  x', { grants: ['events.emit:*'] });
+    await mount('@card {\n  x\n}', { grants: ['events.emit:*'] });
     const r = await env.page.evaluate(() => { const v = (window as any).__view; v.terminate('test'); return { state: v.state, frames: document.querySelectorAll('iframe').length, log: (window as any).__log.slice(-1) }; });
     expect(r.state).toBe('destroyed'); expect(r.frames).toBe(0); expect(r.log[0].terminated).toBe('test');
   });
@@ -116,7 +116,7 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
       const log: any[] = []; (window as any).__log = log;
       NM.registerDefaultCapabilities(broker, resources, (e: any) => { log.push(e); });
       const container = document.getElementById('app')!; container.innerHTML = '';
-      (window as any).__view = NM.createIsolatedView({ container, source: '@card\n  x', guestScript: hostile, workerScript: '', broker, resources, maxViolations: 100, watchdog: { intervalMs: 100, timeoutMs: 1500 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 100, height: 100 } }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string) => log.push({ violation: k }) });
+      (window as any).__view = NM.createIsolatedView({ container, source: '@card {\n  x\n}', guestScript: hostile, workerScript: '', broker, resources, maxViolations: 100, watchdog: { intervalMs: 100, timeoutMs: 1500 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 100, height: 100 } }, onTerminated: (r: string) => log.push({ terminated: r }), onViolation: (k: string) => log.push({ violation: k }) });
       await new Promise((r) => setTimeout(r, 400));
     }, hostile);
     const attack = (k: string) => frame().evaluate((k) => (window as any).attack(k), k);
@@ -146,7 +146,7 @@ d(`isolated renderer (real ${ENGINE})`, { timeout: 30000 }, () => {
     const spinWorker = "onmessage = (e) => { if (e.data.t === 'init') { postMessage({ t: 'ready', diagnostics: 0 }); const t = Date.now(); while (true) { if (Date.now() - t > 1e9) break; } } else if (e.data.t === 'ping') postMessage({ t: 'pong', n: e.data.n }); };";
     const r = await env.page.evaluate(async ({ guest, guestCss, worker }) => {
       const NM = (window as any).NM; const container = document.getElementById('app')!; container.innerHTML = ''; const log: any[] = []; (window as any).__log = log;
-      (window as any).__view = NM.createIsolatedView({ container, source: '@card\n  x', guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), watchdog: { intervalMs: 300, timeoutMs: 8000 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 200, height: 100 } }, onViolation: (k: string, d: string) => log.push({ k, d }), onTerminated: (x: string) => log.push({ terminated: x }) });
+      (window as any).__view = NM.createIsolatedView({ container, source: '@card {\n  x\n}', guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), watchdog: { intervalMs: 300, timeoutMs: 8000 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 200, height: 100 } }, onViolation: (k: string, d: string) => log.push({ k, d }), onTerminated: (x: string) => log.push({ terminated: x }) });
       let ticks = 0; const t0 = performance.now(); await new Promise<void>((res) => { const loop = () => { ticks++; if (performance.now() - t0 < 5500) requestAnimationFrame(loop); else res(); }; loop(); });
       return { ticks, log, frames: document.querySelectorAll('iframe').length };
     }, { guest: env.guest, guestCss: env.guestCss, worker: spinWorker });
@@ -182,7 +182,7 @@ d(`design modes (real ${ENGINE})`, { timeout: 60000 }, () => {
     }, [...PROPS]);
   }
   it('extend keeps default decoration; replace and unstyled remove it; own style wins in every mode', async () => {
-    const src = '@card\n  hello\n@button("Go")';
+    const src = '@card {\n  hello\n}\n@button("Go")';
     const ext = await computed('extend', src), rep = await computed('replace', src), uns = await computed('unstyled', src);
     console.log('MODES', JSON.stringify({ ext: ext.button, rep: rep.button, uns: uns.button }));
     expect(ext.button!.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
@@ -192,7 +192,7 @@ d(`design modes (real ${ENGINE})`, { timeout: 60000 }, () => {
     expect(uns.button!.paddingTop).toBe('0px'); expect(uns.button!.fontWeight).toBe('400');   // unstyled also removes metrics/typography
     expect(uns.button!.display).toBe(ext.button!.display);              // structure is an invariant
     expect(rep.button!.borderTopLeftRadius).toBe('0px'); expect(uns.button!.boxShadow).toBe('none');
-    const own = await computed('replace', '@style(mine)\n  bg: "#ff0000"\n  rounded: 20\n@button("Go", style=mine)');
+    const own = await computed('replace', '@style(mine) {\n  bg: "#ff0000"\n  rounded: 20\n}\n@button("Go", style=mine)');
     expect(own.button!.backgroundColor).toBe('rgb(255, 0, 0)'); expect(own.button!.borderTopLeftRadius).toBe('20px');
   });
 });
@@ -201,7 +201,7 @@ d(`host-imposed high contrast (real ${ENGINE})`, { timeout: 60000 }, () => {
   it('overrides document colors and shadows with system colors (host-imposed)', async () => {
     await env.page.evaluate(async ({ guest, guestCss, worker }) => {
       const NM = (window as any).NM; const container = document.getElementById('app')!; container.innerHTML = '';
-      (window as any).__view = NM.createIsolatedView({ container, source: '@style(pretty)\n  bg: "#ff00ff"\n  fg: "#ffff00"\n  shadow: glow\n@card(style=pretty)\n  @button("Go", style=pretty)', guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 300, height: 200 }, highContrast: true } });
+      (window as any).__view = NM.createIsolatedView({ container, source: '@style(pretty) {\n  bg: "#ff00ff"\n  fg: "#ffff00"\n  shadow: glow\n}\n@card(style=pretty) {\n  @button("Go", style=pretty)\n}', guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 300, height: 200 }, highContrast: true } });
       await new Promise((r) => setTimeout(r, 800));
     }, { guest: env.guest, guestCss: env.guestCss, worker: env.worker });
     const f = env.page.frames().filter((x) => x !== env.page.mainFrame() && !x.isDetached()).slice(-1)[0]!;
@@ -238,7 +238,7 @@ d(`lifecycle and scalability (real ${ENGINE})`, { timeout: 120000 }, () => {
       const t0 = performance.now(); let maxBlock = 0, last = performance.now();
       const views: any[] = [];
       for (let round = 0; round < 3; round++) {
-        for (let i = 0; i < 20; i++) { const v = NM.createIsolatedView({ container: app, source: '@card\n  doc ' + i, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } } }); broker.grant('x.y', '*', v.instanceId); views.push(v); }
+        for (let i = 0; i < 20; i++) { const v = NM.createIsolatedView({ container: app, source: '@card {\n  doc \n}' + i, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } } }); broker.grant('x.y', '*', v.instanceId); views.push(v); }
         await new Promise((r) => setTimeout(r, 1200));
         const live = app.querySelectorAll('iframe').length;
         views.splice(0).forEach((v) => v.terminate('cycle'));
@@ -253,7 +253,7 @@ d(`lifecycle and scalability (real ${ENGINE})`, { timeout: 120000 }, () => {
     const r = await env.page.evaluate(async ({ guest, guestCss, worker }) => {
       const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
       const budget = new NM.LiveBudget(3); const lazies: any[] = [];
-      for (let i = 0; i < 8; i++) { const wrap = document.createElement('div'); wrap.style.cssText = 'height:400px'; app.appendChild(wrap); lazies.push(NM.createLazyIsolatedView({ container: wrap, source: '@card\n  doc ' + i, guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } }, budget, preview: 'preview ' + i, rootMargin: '0px' })); }
+      for (let i = 0; i < 8; i++) { const wrap = document.createElement('div'); wrap.style.cssText = 'height:400px'; app.appendChild(wrap); lazies.push(NM.createLazyIsolatedView({ container: wrap, source: '@card {\n  doc \n}' + i, guestScript: guest, guestCss, workerScript: worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 80 } }, budget, preview: 'preview ' + i, rootMargin: '0px' })); }
       await new Promise((r) => setTimeout(r, 700));
       const initial = lazies.map((l) => l.state);
       for (let i = 0; i < 8; i++) { app.children[i]!.scrollIntoView(); await new Promise((r) => setTimeout(r, 500)); }
@@ -268,7 +268,7 @@ d(`lifecycle and scalability (real ${ENGINE})`, { timeout: 120000 }, () => {
     expect(r.final).toBe(0); expect(r.live).toBe(0);
   });
   it('reference messaging integration: host chrome is outside the iframe; events are denied until the host button unlocks; only allowlisted names reach the app', async () => {
-    const doc = '@permissions\n  events.external: "order.create", "evil.other"\n@button("Buy", onClick=emit("order.create", {n: 1}))\n@button("Evil", onClick=emit("evil.other", {n: 2}))\n';
+    const doc = '@permissions {\n  events.external: "order.create", "evil.other"\n}\n@button("Buy", onClick=emit("order.create", {n: 1}))\n@button("Evil", onClick=emit("evil.other", {n: 2}))\n';
     await env.page.evaluate(async ({ doc, guest, guestCss, worker }) => {
       const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = ''; (window as any).__actions = [];
       (window as any).__surface = NM.createMessagingSurface({ container: app, assets: { guestScript: guest, guestCss, workerScript: worker }, allowedEvents: ['order.create'], onAction: (a: any) => (window as any).__actions.push(a), onReport: () => {} });

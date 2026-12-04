@@ -6,7 +6,7 @@ import type { RElement, RNode } from '@nextmd/core';
 
 const flat = (ns: RNode[]): RElement[] => ns.flatMap((n) => (n.type === 'element' ? [n, ...flat(n.children)] : []));
 const html = (i: { runtime: Parameters<typeof NextMDView>[0]['runtime'] }) => renderToStaticMarkup(<NextMDView runtime={i.runtime} hostDark={false} />);
-const doc = '@state quantity = 2\n@state product = "mouse"\n@state quote = null\n@slider("Qtd", bind=quantity, min=1, max=9)\n@button("Orçamento", click=emit("budget.submit", { product: product, quantity: quantity }, "quote"))\n@if quote\n  @alert.info(quote.status)';
+const doc = '@state quantity = 2\n@state product = "mouse"\n@state quote = null\n@slider("Qtd", bind=quantity, min=1, max=9)\n@button("Orçamento", click=emit("budget.submit", { product: product, quantity: quantity }, "quote"))\n@if quote {\n  @alert.info(quote.status)\n}';
 
 describe('host API', () => {
   it('isolates instances and emits sanitized events with request/response', () => {
@@ -39,12 +39,12 @@ describe('host API', () => {
     expect(events).toHaveLength(3);
   });
   it('patches with versioning, conflicts and undo', () => {
-    const i = createNextMD({ legacyUnrestricted: true }).create({ source: '@state n = 1\n@chart.bar(id="rev")\n  a: 1\n  b: 2\n@metric("N", n, id="m")' });
+    const i = createNextMD({ legacyUnrestricted: true }).create({ source: '@state n = 1\n@chart.bar(id="rev") {\n  a: 1\n  b: 2\n}\n@metric("N", n, id="m")' });
     i.setState({ n: 5 });
-    const ok = i.applyPatch('@patch(base=0)\n  @data("rev")\n    a: 1\n    b: 9\n  @set("m", label="Novo")');
+    const ok = i.applyPatch('@patch(base=0) {\n  @data("rev") {\n    a: 1\n    b: 9\n  }\n  @set("m", label="Novo")\n}');
     expect(ok).toMatchObject({ ok: true, version: 1 });
     expect(html(i)).toContain('Novo'); expect(i.getState().state.n).toBe(5);
-    expect(i.applyPatch('@patch(base=0)\n  @remove("m")').diagnostics[0]!.code).toBe('patch-conflict');
+    expect(i.applyPatch('@patch(base=0) {\n  @remove("m")\n}').diagnostics[0]!.code).toBe('patch-conflict');
     expect(i.applyPatch('@patch("zzz", label="x")').ok).toBe(false);
     expect(i.canUndo).toBe(true); i.undo();
     expect(html(i)).toContain('N</span>');
@@ -53,7 +53,7 @@ describe('host API', () => {
   it('streaming renders progressively, never emits, and equals the normal result', () => {
     const events: HostEvent[] = [];
     const nm = createNextMD({ legacyUnrestricted: true });
-    const src = '# Rel\n@state n = 1\n@metric("A", n)\n@card("B")\n  @button("go", click=emit("x.y", 1))\n  @alert.info("done")\n';
+    const src = '# Rel\n@state n = 1\n@metric("A", n)\n@card("B") {\n  @button("go", click=emit("x.y", 1))\n  @alert.info("done")\n}\n';
     const i = nm.create({ onEvent: (e) => events.push(e) });
     const s = i.createStream();
     let sawMetricEarly = false;

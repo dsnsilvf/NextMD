@@ -8,15 +8,18 @@
 @slider("Velocidade", bind=speed, min=0, max=200)
 @slider("Rotação", bind=angle, min=0, max=360)
 
-@canvas(420, 220, bg="rgba(120,120,120,.08)")
+@canvas(420, 220, bg="rgba(120,120,120,.08)") {
   @circle(110, 110, speed / 2 + 5, fill=color, transition=0.3)
-  @group(rotate=angle, origin=[300, 110], transition=0.2)
+  @group(rotate=angle, origin=[300, 110], transition=0.2) {
     @rect(255, 65, 90, 90, fill=gradient("#6366f1", "#8b5cf6", 45), radius=12)
     @text(300, 110, "NextMD", color=white)
+  }
   @rect(10, 10, 60, 24, fill=orange, radius=6, click=selected = "laranja", z=5)
   @text(40, 22, "clique", color=white, z=6)
+}
 
 @metric("Velocidade", speed)
 @metric("Selecionado", selected)
-@if speed > 100
+@if speed > 100 {
   @alert.warning("Limite excedido")
+}

@@ -58,14 +58,14 @@ describe('VULN-3: scheme-less references are network access to the HOST origin, 
 describe('VULN-2: names looked up in plain objects cannot reach Object.prototype', () => {
   it('animate=constructor / easing="constructor" never become a definition or a CSS/WAAPI value', async () => {
     (Element.prototype as any).animate = function (_f: unknown, o: any) { expect(typeof o.easing).toBe('string'); return { finished: Promise.resolve(), cancel() {} }; };
-    const m = mountDoc('@card(id="x", animate=constructor, ease="ease")\n  a\n@card(id="y", animate=toString)\n  b\n@timeline(t)\n  @animate("x", opacity=[0, 1], easing="constructor")', { security: { profile: 'trusted' } });
+    const m = mountDoc('@card(id="x", animate=constructor, ease="ease") {\n  a\n}\n@card(id="y", animate=toString) {\n  b\n}\n@timeline(t) {\n  @animate("x", opacity=[0, 1], easing="constructor")\n}', { security: { profile: 'trusted' } });
     await act(async () => { await Promise.resolve(); });
     const el = Array.from(m.container.querySelectorAll<HTMLElement>('[data-nmd-deco]'));
     for (const e of el) { expect(e.style.animation).toBe(''); expect(e.className).not.toMatch(/nmd-anim/); }
     delete (Element.prototype as any).animate;
   });
   it('an @animation named like an Object.prototype member is an ordinary own entry', () => {
-    const m = mountDoc('@animation(constructor, duration=100)\n  @keyframe(0, opacity=0)\n@card(animate=constructor)\n  a', { security: { profile: 'trusted' } });
+    const m = mountDoc('@animation(constructor, duration=100) {\n  @keyframe(0, opacity=0)\n}\n@card(animate=constructor) {\n  a\n}', { security: { profile: 'trusted' } });
     const defs = m.inst.runtime.render().animations;
     expect(Object.hasOwn(defs, 'constructor')).toBe(true);
     expect(Object.getPrototypeOf(defs.constructor!)).toBe(Object.prototype);
@@ -86,22 +86,22 @@ describe('self-authorization and the interpreter', () => {
     expect(m.inst.getPermissions().filter((p) => p.granted)).toEqual([]);
   });
   it('@permissions can never grant, in any position, and a patch inserting one changes only the request', () => {
-    const m = mountDoc('@permissions\n  events.external: "x"\n  resources.external\n  overlay.viewport\n@card(id="c")\n  a', { security: { profile: 'untrusted', interactionLock: 'unlocked' }, events: ['x'] });
+    const m = mountDoc('@permissions {\n  events.external: "x"\n  resources.external\n  overlay.viewport\n}\n@card(id="c") {\n  a\n}', { security: { profile: 'untrusted', interactionLock: 'unlocked' }, events: ['x'] });
     const eff = () => m.inst.getPermissions().filter((p) => p.effective === 'allow').map((p) => p.permission).sort();
     const before = eff();
-    m.inst.applyPatch('@patch\n  @insert(after="c")\n    @permissions\n      timer\n      media.play');
+    m.inst.applyPatch('@patch {\n  @insert(after="c") {\n    @permissions {\n      timer\n      media.play\n    }\n  }\n}');
     expect(eff()).toEqual(before);
     expect(m.inst.getRequestedPermissions().map((p) => p.permission)).toEqual(expect.arrayContaining(['events.external', 'resources.external']));
   });
   it('host-only trust: the document cannot change profile, lock or policy by any content', () => {
-    const m = mountDoc('@theme\n  security: trusted\n@state profile = "trusted"\n@state locked = false\n@events(mount=locked = false)\n@permissions\n  state.write', { security: { profile: 'untrusted' } });
+    const m = mountDoc('@theme {\n  security: trusted\n}\n@state profile = "trusted"\n@state locked = false\n@events(mount=locked = false)\n@permissions {\n  state.write\n}', { security: { profile: 'untrusted' } });
     expect(m.inst.getSecurityState().profile).toBe('untrusted');
     expect(m.inst.getSecurityState().lock.locked).toBe(true);
   });
 });
 
 describe('Interaction Lock cannot be bypassed', () => {
-  const SRC = '@state n = 0\n@state t = "a"\n@state r = idle()\n@button("b", click=n++)\n@input("i", bind=t)\n@switch("s", bind=flag)\n@state flag = false\n@card(click=n++, doubleClick=n++, pointerDown=n++, keyDown=n++, enter=n++, mount=n++, enterViewport=n++)\n  c\n@events(mount=n++, keyDown=n++, resume=n++, granted=n++)\n@timer(fps=30, tick=n++)\n@timer(after=10, timeout=n++)\n@form(submit=n++)\n  @input("j", bind=t)\n@tabs(bind=t)\n  @tab("A", id="a")\n    x\n@accordion("acc")\n  y\n@button("e", click=emit("x", {}, "r"))';
+  const SRC = '@state n = 0\n@state t = "a"\n@state r = idle()\n@button("b", click=n++)\n@input("i", bind=t)\n@switch("s", bind=flag)\n@state flag = false\n@card(click=n++, doubleClick=n++, pointerDown=n++, keyDown=n++, enter=n++, mount=n++, enterViewport=n++) {\n  c\n}\n@events(mount=n++, keyDown=n++, resume=n++, granted=n++)\n@timer(fps=30, tick=n++)\n@timer(after=10, timeout=n++)\n@form(submit=n++) {\n  @input("j", bind=t)\n}\n@tabs(bind=t) {\n  @tab("A", id="a") {\n    x\n  }\n}\n@accordion("acc") {\n  y\n}\n@button("e", click=emit("x", {}, "r"))';
   it('no path changes state, emits, starts timers or animations while locked — whatever the origin', async () => {
     const c = manual(); const events: HostEvent[] = [];
     const nm = createHost({ scheduler: new Scheduler({ driver: c.driver }), trustSyntheticEvents: true });
@@ -146,7 +146,7 @@ describe('gestures cannot be forged by automatic origins', () => {
   it('only a trusted user event can open a permission prompt; synthetic, timer, lifecycle and reactive actions never can', async () => {
     const c = manual(); const reqs: any[] = [];
     const nm = createHost({ scheduler: new Scheduler({ driver: c.driver }) });       // trustSyntheticEvents OFF (production)
-    const inst = nm.create({ source: '@state r = idle()\n@state n = 0\n@button("e", click=emit("x", {}, "r"))\n@events(mount=emit("x", {}, "r"))\n@timer(fps=10, tick=emit("x", {}, "r"))\n@card(enterViewport=emit("x", {}, "r"))\n  c', security: { profile: 'untrusted', interactionLock: 'unlocked', permissions: { timer: 'allow', 'events.external': 'ask' } }, events: ['x'], onPermissionRequest: (r: any) => reqs.push(r) });
+    const inst = nm.create({ source: '@state r = idle()\n@state n = 0\n@button("e", click=emit("x", {}, "r"))\n@events(mount=emit("x", {}, "r"))\n@timer(fps=10, tick=emit("x", {}, "r"))\n@card(enterViewport=emit("x", {}, "r")) {\n  c\n}', security: { profile: 'untrusted', interactionLock: 'unlocked', permissions: { timer: 'allow', 'events.external': 'ask' } }, events: ['x'], onPermissionRequest: (r: any) => reqs.push(r) });
     const r = render(createElement(NextMDView, { runtime: inst.runtime }));
     await act(async () => { await Promise.resolve(); });
     c.advance(2000);
@@ -194,7 +194,7 @@ describe('abusive timers, animations and event floods', () => {
     rr.unmount(); inst.destroy();
   });
   it('an event flood (hundreds of clicks/moves per tick) is bounded by the dispatcher; high-frequency events are coalesced', async () => {
-    const m = mountDoc('@state n = 0\n@state mv = 0\n@card(click=n++, pointerMove=mv++)\n  area', { security: { profile: 'trusted' } });
+    const m = mountDoc('@state n = 0\n@state mv = 0\n@card(click=n++, pointerMove=mv++) {\n  area\n}', { security: { profile: 'trusted' } });
     const el = m.getByText('area');
     act(() => { for (let i = 0; i < 1000; i++) { fireEvent.click(el); fireEvent.pointerMove(el, { clientX: i, clientY: 0 }); } });
     expect(state(m, 'n')).toBeLessThan(400);
@@ -202,7 +202,7 @@ describe('abusive timers, animations and event floods', () => {
     expect(m.inst.runtime.dispatcher.stats.dropped + m.inst.runtime.dispatcher.stats.coalesced).toBeGreaterThan(500);
   });
   it('infinite animations are limited by the governor and can be refused by the host', async () => {
-    const src = '@animation(spin, duration=500, repeat=infinite)\n  @keyframe(0, rotate=0)\n  @keyframe(100, rotate=360)\n' + Array.from({ length: 60 }, () => '@card(animate=spin)\n  x').join('\n');
+    const src = '@animation(spin, duration=500, repeat=infinite) {\n  @keyframe(0, rotate=0)\n  @keyframe(100, rotate=360)\n}\n' + Array.from({ length: 60 }, () => '@card(animate=spin) {\n  x\n}').join('\n');
     const nm = createHost({ governor: { perDocument: { animations: 24 }, global: { animations: 30 } } });
     const a = nm.create({ source: src, security: { profile: 'trusted' } }), b = nm.create({ source: src, security: { profile: 'trusted' } });
     const ra = render(createElement(NextMDView, { runtime: a.runtime })), rb = render(createElement(NextMDView, { runtime: b.runtime }));
@@ -218,7 +218,7 @@ describe('abusive timers, animations and event floods', () => {
 describe('cross-document isolation', () => {
   it('same animation name and same element ids in two documents never touch each other', async () => {
     (Element.prototype as any).animate = function () { return { finished: Promise.resolve(), cancel() {}, pause() {}, play() {} }; };
-    const doc = '@animation(p, duration=100)\n  @keyframe(0, opacity=0)\n  @keyframe(100, opacity=1)\n@card(id="t", animate=p)\n  T\n@timeline(tl)\n  @animate("t", opacity=[0, 1])';
+    const doc = '@animation(p, duration=100) {\n  @keyframe(0, opacity=0)\n  @keyframe(100, opacity=1)\n}\n@card(id="t", animate=p) {\n  T\n}\n@timeline(tl) {\n  @animate("t", opacity=[0, 1])\n}';
     const nm = createHost();
     const a = nm.create({ source: doc, security: { profile: 'trusted' } }), b = nm.create({ source: doc, security: { profile: 'trusted' } });
     const ra = render(createElement(NextMDView, { runtime: a.runtime })), rb = render(createElement(NextMDView, { runtime: b.runtime }));
@@ -248,7 +248,7 @@ describe('cross-document isolation', () => {
 
 describe('keyboard and focus', () => {
   it('a document that listens for keys never sees keystrokes typed into any field (its own or a password field), nor keys from outside', () => {
-    const m = mountDoc('@state log = ""\n@state p = ""\n@card(keyDown=log += event.key)\n  @input("pw", bind=p, type="password")\n  @button("b")', { security: { profile: 'trusted' } });
+    const m = mountDoc('@state log = ""\n@state p = ""\n@card(keyDown=log += event.key) {\n  @input("pw", bind=p, type="password")\n  @button("b")\n}', { security: { profile: 'trusted' } });
     const pw = m.container.querySelector('input')!;
     act(() => { for (const k of 'hunter2') fireEvent.keyDown(pw, { key: k }); });
     expect(state(m, 'log')).toBe('');
@@ -261,14 +261,14 @@ describe('keyboard and focus', () => {
 
 describe('visual boundary', () => {
   it('motion cannot paint outside the message: the root clips as soon as a transform or animation is used', async () => {
-    const m = mountDoc('@card(dx=300, dy=300, scale=4, rotate=90)\n  big', { security: { profile: 'trusted' } });
+    const m = mountDoc('@card(dx=300, dy=300, scale=4, rotate=90) {\n  big\n}', { security: { profile: 'trusted' } });
     await act(async () => { await Promise.resolve(); });
     expect(m.root.hasAttribute('data-nmd-motion')).toBe(true);
-    const still = mountDoc('@card(pad=2)\n  quiet', { security: { profile: 'trusted' } });
+    const still = mountDoc('@card(pad=2) {\n  quiet\n}', { security: { profile: 'trusted' } });
     expect(still.root.hasAttribute('data-nmd-motion')).toBe(false);
   });
   it('an overlay opened by a synthetic (untrusted) event stays inside the message even when overlay.viewport is granted', async () => {
-    const m = mountDoc('@modal(title="T", trigger="Abrir")\n  corpo', { security: { profile: 'trusted' }, trustSyntheticEvents: false }, { overlays: 'viewport' });
+    const m = mountDoc('@modal(title="T", trigger="Abrir") {\n  corpo\n}', { security: { profile: 'trusted' }, trustSyntheticEvents: false }, { overlays: 'viewport' });
     m.inst.grant('overlay.viewport');
     act(() => { fireEvent.click(m.getByText('Abrir')); });
     expect(m.container.querySelector('[data-nmd-backdrop]')!.getAttribute('data-nmd-backdrop')).toBe('contained');
@@ -282,9 +282,9 @@ describe('injection through the new surface', () => {
     const parts: string[] = [];
     for (const h of HOSTILE) {
       const q = JSON.stringify(h);
-      parts.push(`@animation(${q}, duration=100)\n  @keyframe(0, bg=${q}, border=${q})\n  @keyframe(100, opacity=1)`);
-      parts.push(`@card(id=${q}, animate=${q}, ease=${q}, tooltip=${q})\n  c`);
-      parts.push(`@timeline(${q})\n  @animate(${q}, opacity=[0, 1], easing=${q})`);
+      parts.push(`@animation(${q}, duration=100) {\n  @keyframe(0, bg=${q}, border=${q})\n  @keyframe(100, opacity=1)\n}`);
+      parts.push(`@card(id=${q}, animate=${q}, ease=${q}, tooltip=${q}) {\n  c\n}`);
+      parts.push(`@timeline(${q}) {\n  @animate(${q}, opacity=[0, 1], easing=${q})\n}`);
       parts.push(`@events(keyDown=null)`);
     }
     const m = mountDoc(parts.join('\n'), { security: { profile: 'trusted' } });
@@ -296,7 +296,7 @@ describe('injection through the new surface', () => {
     delete (Element.prototype as any).animate;
   });
   it('the safe event object carries no function, node or prototype chain for any event type', () => {
-    const m = mountDoc('@state seen = []\n@card(click=seen += [event], keyDown=seen += [event], drag=seen += [event])\n  a', { security: { profile: 'trusted' } });
+    const m = mountDoc('@state seen = []\n@card(click=seen += [event], keyDown=seen += [event], drag=seen += [event]) {\n  a\n}', { security: { profile: 'trusted' } });
     act(() => { fireEvent.click(m.getByText('a')); fireEvent.keyDown(m.getByText('a'), { key: 'a' }); });
     const walk = (v: unknown, d = 0): void => { expect(d).toBeLessThan(5); if (v && typeof v === 'object') { expect(Object.getPrototypeOf(v) === Object.prototype || Array.isArray(v)).toBe(true); for (const x of Object.values(v)) walk(x, d + 1); } else expect(typeof v).not.toBe('function'); };
     walk(state(m, 'seen'));

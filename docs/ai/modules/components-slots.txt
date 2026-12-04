@@ -1,12 +1,17 @@
 # Module: reusable components & slots
 `@component Name(param, p2: number = 1, v: binding, act: action)` + `@slot` / `@slot(name, required=true, max=1)`; call `@Name(args)` with children, `@fill(name)` for named slots. Loops: `@for item in list key=item.id`.
 ```mdx2
-@component Panel(title)
-  @card(title)
+@component Panel(title) {
+  @card(title) {
     @slot
-@Panel("Orders")
+  }
+}
+@Panel("Orders") {
   Shipped today.
-@for n in [1, 2]
-  @Panel("Item {{ n }}")
+}
+@for n in [1, 2] {
+  @Panel("Item {{ n }}") {
     Body
+  }
+}
 ```

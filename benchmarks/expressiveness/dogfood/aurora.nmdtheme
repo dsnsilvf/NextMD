@@ -1,19 +1,23 @@
-@theme(aurora)
+@theme(aurora) {
   primary: "#38bdf8"
   background: "#0b1220"
   surface: "#111a2e"
   text: "#e2e8f0"
   muted: "#94a3b8"
   border: "#1e2a44"
-  @style(hero)
+  @style(hero) {
     bg: linear("#0ea5e9", "#6366f1", 135)
     fg: "#ffffff"
     rounded: 16
-  @style(card)
+  }
+  @style(card) {
     bg: "#111a2e"
     border: "#1e2a44"
     rounded: 12
-  @variant(button.ghost)
+  }
+  @variant(button.ghost) {
     bg: none
     fg: "#e2e8f0"
     border: "#334155"
+  }
+}

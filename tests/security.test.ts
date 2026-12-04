@@ -32,14 +32,14 @@ describe('expression sandbox', () => {
     expect(rt.render().diagnostics.some((d) => d.code === 'circular')).toBe(true);
   });
   it('limits loops, nesting and component recursion', () => {
-    const c = compile('@for i in range(5000)\n  @badge(i)', registry);
+    const c = compile('@for i in range(5000) {\n  @badge(i)\n}', registry);
     const r = createRuntime(c.document, registry, { limits: { maxIterations: 50 } }).render();
     expect(r.nodes.length).toBe(50);
     expect(r.diagnostics.some((d) => d.code === 'limit-iterations')).toBe(true);
-    const rec = compile('@component A()\n  @A\n@A', registry);
+    const rec = compile('@component A() {\n  @A\n}\n@A', registry);
     const rr = createRuntime(rec.document, registry).render();
     expect(rr.diagnostics.some((d) => d.code === 'render-error')).toBe(true);
-    const fork = compile('@component A()\n  @for i in range(10)\n    @A\n@A', registry);
+    const fork = compile('@component A() {\n  @for i in range(10) {\n    @A\n  }\n}\n@A', registry);
     const t0 = Date.now();
     const fr = createRuntime(fork.document, registry, { limits: { maxNodes: 2000 } }).render();
     expect(Date.now() - t0).toBeLessThan(2000);

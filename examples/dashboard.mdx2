@@ -3,33 +3,42 @@
 
 Resumo de vendas do **trimestre**.
 
-@grid(3)
+@grid(3) {
   @metric("Receita", "R$ 24.580", trend="+12%")
   @metric("Clientes", 148, id="clientes")
   @metric("Pedidos", 32, trend="-3%")
+}
 
-@grid(2)
-  @card("Faturamento")
-    @chart.bar(id="revenue")
+@grid(2) {
+  @card("Faturamento") {
+    @chart.bar(id="revenue") {
       Jan: 12000
       Fev: 18000
       Mar: 24580
+    }
+  }
 
-  @card("Pedidos")
-    @chart.donut
+  @card("Pedidos") {
+    @chart.donut {
       Concluídos: 65
       Pendentes: 25
       Cancelados: 10
+    }
+  }
+}
 
-@card("Tendência")
-  @chart.line
+@card("Tendência") {
+  @chart.line {
     Jan: 12, 8
     Fev: 18, 11
     Mar: 24, 14
     Abr: 21, 19
+  }
+}
 
-@table
+@table {
   Produto | Vendas | Estoque
   Mouse | 120 | 12
   Teclado | 80 | 5
   Mousepad | 45 | 0
+}

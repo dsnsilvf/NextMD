@@ -15,28 +15,35 @@ Common mistakes: unknown prop → warning (e.g. mx, bgcolor); @icon args are x, 
 
 ## Examples (each one is parsed, compiled and rendered by the real runtime in CI of this repo)
 ```mdx2
-@card(w=360, pad=6, rounded=16, shadow=sm)
+@card(w=360, pad=6, rounded=16, shadow=sm) {
   @caption("Total revenue")
   @heading("$48,250", level=1, fs=32, weight=bold)
   @badge("+12.8%", color=green)
+}
 ```
 ```mdx2
 @state email = ""
-@card("Sign in", w=360)
+@card("Sign in", w=360) {
   @input("Email", bind=email, error=len(email) > 0 && !str.includes(email, "@") ? "Invalid email" : "")
   @button("Continue", block=true, disabled=len(email) == 0)
+}
 ```
 ```mdx2
-@theme(brand)
+@theme(brand) {
   primary: "#6366f1"
-  @style(panel)
+  @style(panel) {
     bg: "#121a2f"
     border: "#1f2a44"
     rounded: 12
+  }
+}
 @useTheme("brand")
-@grid(cols=surface.width < 600 ? 1 : 2, gap=4)
-  @card(style=panel)
+@grid(cols=surface.width < 600 ? 1 : 2, gap=4) {
+  @card(style=panel) {
     @metric("Customers", "2,845", trend="+8.2%")
-  @card(style=panel)
+  }
+  @card(style=panel) {
     @metric("Conversion", "4.82%", trend="+1.4%")
+  }
+}
 ```

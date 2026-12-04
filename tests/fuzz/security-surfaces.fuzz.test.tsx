@@ -18,7 +18,7 @@ describe('fuzz: layouts (nested, hostile props) stay bounded and inert', () => {
   const prop = fc.tuple(fc.constantFrom('w', 'h', 'height', 'size', 'left', 'top', 'gap', 'cols', 'pad', 'z', 'min', 'max'), num);
   const ind = (k: string) => k.split('\n').map((l) => '  ' + l).join('\n');
   const build = (d: number): fc.Arbitrary<string> => fc.tuple(fc.constantFrom(...comps), fc.array(prop, { maxLength: 3 }), d === 0 ? fc.constant([] as string[]) : fc.array(fc.constantFrom(0).chain(() => build(d - 1)), { maxLength: 3 }))
-    .map(([c, ps, kids]) => `@${c}(${ps.map(([k, v]) => `${k}=${v}`).join(', ')})\n${kids.length ? kids.map(ind).join('\n') : '  leaf'}`);
+    .map(([c, ps, kids]) => `@${c}(${ps.map(([k, v]) => `${k}=${v}`).join(', ')}) {\n${kids.length ? kids.map(ind).join('\n') : '  leaf'}\n}`);
   const node = build(4);
   it('renders without throwing, within time and node bounds, never producing script/event-handler attributes', () => {
     const h = createHost({ security: { profile: 'trusted' } } as never);

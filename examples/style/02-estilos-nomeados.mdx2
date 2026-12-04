@@ -1,10 +1,13 @@
-@style(alerta)
+@style(alerta) {
   bg: "#fee2e2"
   fg: "#991b1b"
   rounded: 8
   pad: 12
-  @hover
+  @hover {
     bg: "#fecaca"
+  }
+}
 
-@card(style=alerta)
+@card(style=alerta) {
   Algo precisa de atenção
+}

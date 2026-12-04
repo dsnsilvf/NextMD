@@ -1,22 +1,28 @@
-@permissions
+@permissions {
   state.write
   events.local
   animation -- anima as barras quando os dados mudam
+}
 
-@theme
+@theme {
   primary: #0ea5e9
   radius: 12
+}
 
 @state period = "mes"
 @computed values = period == "mes" ? [40, 75, 55, 90] : [20, 35, 80, 65]
 
 # Dashboard com tema e transições
 
-@row
+@row {
   @button("Mês", click=period = "mes", variant=period == "mes" ? "primary" : "secondary")
   @button("Semana", click=period = "semana", variant=period == "semana" ? "primary" : "secondary")
+}
 
-@card
-  @for i, v in values
-    @card(w=v * 4, h=24, bg=v > 70 ? "green" : "blue", rounded="md", transition=500, ease="ease-out", opacity=0.6 + v / 250)
+@card {
+  @for i, v in values {
+    @card(w=v * 4, h=24, bg=v > 70 ? "green" : "blue", rounded="md", transition=500, ease="ease-out", opacity=0.6 + v / 250) {
       {{ v }}%
+    }
+  }
+}

@@ -1,10 +1,13 @@
-@variant(button.perigo)
+@variant(button.perigo) {
   bg: "#dc2626"
   fg: white
   rounded: 6
-  @hover
+  @hover {
     bg: "#b91c1c"
+  }
+}
 
-@row
+@row {
   @button("Normal")
   @button("Excluir", variant="perigo")
+}

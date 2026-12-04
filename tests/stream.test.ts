@@ -21,7 +21,7 @@ describe('incremental parser', () => {
     });
   }
   it('multi-line args and fences stream correctly', () => {
-    const src = '# T\n@button("a", click=emit("x", {\n  a: 1,\n  b: 2\n}))\n```\n@card\n```\n@if 1\n  a\n\n@else\n  b\n@metric("z", 1)\n';
+    const src = '# T\n@button("a", click=emit("x", {\n  a: 1,\n  b: 2\n}))\n```\n@card\n```\n@if 1 {\n  a\n\n} @else {\n  b\n}\n@metric("z", 1)\n';
     for (const n of [1, 2, 3, 7]) {
       const ip = new IncrementalParser();
       for (let i = 0; i < src.length; i += n) ip.write(src.slice(i, i + n));
@@ -30,7 +30,7 @@ describe('incremental parser', () => {
   });
   it('reuses node identity of closed items and never reports errors for the open tail', () => {
     const ip = new IncrementalParser();
-    const a = ip.write('@metric("a", 1)\n@card\n  @alert.info("x")\n@metric("b", 2)\n@card\n  @alert.info("par');
+    const a = ip.write('@metric("a", 1)\n@card {\n  @alert.info("x")\n}\n@metric("b", 2)\n@card {\n  @alert.info("par\n}');
     const first = a.document.children[0];
     expect(a.diagnostics.some((d) => d.severity === 'error')).toBe(false);
     const b = ip.write('tial")\n');

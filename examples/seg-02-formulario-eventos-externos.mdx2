@@ -1,7 +1,8 @@
-@permissions
+@permissions {
   state.write
   events.local
   events.external: "contact.submit" -- envia sua mensagem ao aplicativo
+}
 
 # Fale conosco
 
@@ -11,13 +12,17 @@ O envio só acontece se o aplicativo hospedeiro permitir o evento externo `conta
 @state message = ""
 @state result = idle()
 
-@form(submit=emit("contact.submit", { name: name, message: message }, "result"), submitText="Enviar")
+@form(submit=emit("contact.submit", { name: name, message: message }, "result"), submitText="Enviar") {
   @input("Nome", bind=name, required=true)
   @textarea("Mensagem", bind=message)
+}
 
-@if result.status == "pending"
+@if result.status == "pending" {
   @alert.info("Enviando…")
-@if result.status == "success"
+}
+@if result.status == "success" {
   @alert.success("Mensagem recebida!")
-@if result.status == "error"
+}
+@if result.status == "error" {
   @alert.error("Não foi possível enviar: " + result.error)
+}

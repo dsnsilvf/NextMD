@@ -81,7 +81,7 @@ describe('deny by default', () => {
     press(inst, 'send'); expect(events).toHaveLength(0);
   });
   it('the document cannot change its own permissions: @permissions declares, never grants', () => {
-    const { inst, n } = mk({ security: { profile: 'untrusted' } }, '@permissions\n  state.write\n  events.external\n' + SRC);
+    const { inst, n } = mk({ security: { profile: 'untrusted' } }, '@permissions {\n  state.write\n  events.external\n}\n' + SRC);
     inst.unlock();
     expect(inst.getPermissions().find((p) => p.permission === 'events.external')!.effective).toBe('deny');
     press(inst, 'inc'); expect(n()).toBe(1);

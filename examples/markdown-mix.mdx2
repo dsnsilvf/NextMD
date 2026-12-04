@@ -22,19 +22,27 @@ listas e tabelas continuam funcionando.
 @input("Seu nome", bind=name)
 @alert.info("Olá, " + name + "!")
 
-@tabs
-  @tab("Lista")
-    @list
+@tabs {
+  @tab("Lista") {
+    @list {
       Primeiro
       Segundo
-  @tab("Árvore")
-    @tree
+    }
+  }
+  @tab("Árvore") {
+    @tree {
       src
         index.ts
       README.md
-  @tab("Linha do tempo")
-    @timeline
+    }
+  }
+  @tab("Linha do tempo") {
+    @timeline {
       2024: Ideia
       2025: MVP
-@accordion("Mais detalhes")
+    }
+  }
+}
+@accordion("Mais detalhes") {
   Conteúdo escondido.
+}

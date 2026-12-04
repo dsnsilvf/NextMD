@@ -30,9 +30,10 @@ export const exprSrc: fc.Arbitrary<string> = fc.letrec((tie) => ({
 /** Sources that look like documents: directives with random arguments, markdown lines, deep indentation, junk. */
 const word = fc.constantFrom('card', 'grid', 'row', 'text', 'button', 'input', 'select', 'chart', 'table', 'modal', 'tabs', 'tab', 'accordion', 'form', 'badge', 'progress', 'canvas', 'rect', 'for', 'if', 'else', 'state', 'component', 'module', 'use', 'slot', 'emit', 'theme', 'bar', 'line', 'avatar', 'image', 'list', 'unknown');
 const arg = fc.oneof(exprSrc, fc.tuple(fc.constantFrom('title', 'text', 'value', 'cols', 'gap', 'bind', 'click', 'color', 'visible', 'disabled', 'id', 'data', 'options', 'height', 'width', 'x', 'y', 'src'), exprSrc).map(([k, v]) => `${k}=${v}`));
-const directive = fc.tuple(word, fc.array(arg, { maxLength: 4 }), fc.boolean()).map(([w, a, p]) => (p || a.length ? `@${w}(${a.join(', ')})` : `@${w}`));
+const directive = fc.tuple(word, fc.array(arg, { maxLength: 4 }), fc.boolean(), fc.boolean()).map(([w, a, p, blk]) => (p || a.length ? `@${w}(${a.join(', ')})` : `@${w}`) + (blk ? ' {' : ''));
+const closer = fc.constantFrom('}', '} @else {', '}', '@row { @badge("b") }', '@card { @glyph("x") @spacer() }', '} }');
 const mdLine = fc.oneof(fc.string({ maxLength: 40 }), fc.constantFrom('# Título', '**bold** {{ a }}', '- item', '```', '~~~', '| a | b |', '{{', '}}', '// comment', '![i](asset://x)', '[l](javascript:1)'));
 const state = fc.tuple(fc.constantFrom('a', 'n', 'l', 'o', 's'), exprSrc).map(([n, e]) => `@state ${n} = ${e}`);
-const line = fc.tuple(fc.nat(8), fc.oneof({ weight: 5, arbitrary: directive }, { weight: 3, arbitrary: mdLine }, { weight: 1, arbitrary: state })).map(([d, l]) => ' '.repeat(d) + l);
+const line = fc.tuple(fc.nat(8), fc.oneof({ weight: 5, arbitrary: directive }, { weight: 3, arbitrary: mdLine }, { weight: 3, arbitrary: closer }, { weight: 1, arbitrary: state })).map(([d, l]) => ' '.repeat(d) + l);
 export const docSrc: fc.Arbitrary<string> = fc.array(line, { maxLength: 40 }).map((ls) => ['@state a = 1', '@state n = 3', '@state l = [3, 1, 2]', '@state o = { k: 1 }', '@state s = "txt"', ...ls].join('\n'));
 export const rawText: fc.Arbitrary<string> = fc.oneof(fc.string({ maxLength: 400, unit: 'binary' }), fc.string({ maxLength: 400, unit: 'grapheme' }), fc.array(fc.constantFrom('@', '(', ')', '[', ']', '{', '}', '{{', '}}', '"', "'", '\n', '  ', '\t', '\\', '=', ',', '.', '?', ':', '//', '```', 'for', 'if', 'else', 'state', 'a', '1'), { maxLength: 120 }).map((x) => x.join('')));

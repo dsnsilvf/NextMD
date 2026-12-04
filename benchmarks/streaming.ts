@@ -18,11 +18,11 @@ const ex = (f: string) => readFileSync(join(root, 'examples', f), 'utf8');
 const rng = (seed: number) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 const docs: Record<string, string> = {
-  'flat: 100 top-level cards': '@state n = 0\n' + Array.from({ length: 100 }, (_, i) => `@card(title="Card ${i}")\n  Texto do cartão ${i} com **negrito** e {{ n + ${i} }}\n  @badge("ok", color="green")`).join('\n'),
-  'one grid, 300 children': '@state n = 0\n@grid(cols=3)\n' + Array.from({ length: 300 }, (_, i) => `  @card(title="Item ${i}")\n    Valor {{ n + ${i} }}\n    @badge("x")`).join('\n'),
-  'one grid, 800 children': '@state n = 0\n@grid(cols=4)\n' + Array.from({ length: 800 }, (_, i) => `  @card(title="Item ${i}")\n    Valor {{ n + ${i} }}`).join('\n'),
-  'deep nesting (24 levels × 4 items)': (() => { let s = ''; for (let d = 0; d < 24; d++) { const pad = '  '.repeat(d); s += `${pad}@card(title="L${d}")\n`; for (let k = 0; k < 3; k++) s += `${pad}  Linha ${d}.${k}\n`; } return s; })(),
-  'markdown-heavy (200 paragraphs under @card)': '@card\n' + Array.from({ length: 200 }, (_, i) => `  Parágrafo ${i} com **negrito**.\n\n  - a\n  - b\n`).join('\n'),
+  'flat: 100 top-level cards': '@state n = 0\n' + Array.from({ length: 100 }, (_, i) => `@card(title="Card ${i}") {\n  Texto do cartão ${i} com **negrito** e {{ n + ${i} }}\n  @badge("ok", color="green")\n}`).join('\n'),
+  'one grid, 300 children': '@state n = 0\n@grid(cols=3) {\n' + Array.from({ length: 300 }, (_, i) => `  @card(title="Item ${i}") {\n    Valor {{ n + ${i} }}\n    @badge("x")\n  }`).join('\n') + '\n}',
+  'one grid, 800 children': '@state n = 0\n@grid(cols=4) {\n' + Array.from({ length: 800 }, (_, i) => `  @card(title="Item ${i}") {\n    Valor {{ n + ${i} }}\n  }`).join('\n') + '\n}',
+  'deep nesting (24 levels × 4 items)': (() => { let s = ''; for (let d = 0; d < 24; d++) { const pad = '  '.repeat(d); s += `${pad}@card(title="L${d}") {\n`; for (let k = 0; k < 3; k++) s += `${pad}  Linha ${d}.${k}\n`; } for (let d = 23; d >= 0; d--) s += '  '.repeat(d) + '}\n'; return s; })(),
+  'markdown-heavy (200 paragraphs under @card)': '@card {\n' + Array.from({ length: 200 }, (_, i) => `  Parágrafo ${i} com **negrito**.\n\n  - a\n  - b\n`).join('\n') + '}\n',
   'example: dashboard': ex('dashboard.mdx2'),
   'example: service-orders': ex('service-orders.mdx2'),
   'example: modules': ex('modules.mdx2'),

@@ -4,16 +4,22 @@
 
 # Pedido de orçamento
 
-@form(submit=emit("budget.submit", { product: product, quantity: quantity }, "quote"), submitText="Solicitar orçamento")
+@form(submit=emit("budget.submit", { product: product, quantity: quantity }, "quote"), submitText="Solicitar orçamento") {
   @select("Produto", bind=product, options=["mouse", "teclado", "monitor"])
   @number("Quantidade", bind=quantity, min=1, max=50)
+}
 
-@if quote
-  @if quote.status == "pending"
-    @row
+@if quote {
+  @if quote.status == "pending" {
+    @row {
       @spinner
       Aguardando o servidor…
-  @if quote.status == "success"
+    }
+  }
+  @if quote.status == "success" {
     @alert.success("Orçamento recebido")
-  @if quote.status == "error"
+  }
+  @if quote.status == "error" {
     @alert.error(quote.error)
+  }
+}

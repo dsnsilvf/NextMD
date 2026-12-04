@@ -9,7 +9,7 @@ const st = (inst: any) => inst.runtime.snapshot().state;
 
 describe('patches during interaction', () => {
   it('a patch keeps typed values, focus and the open modal; untouched nodes keep their DOM', async () => {
-    const { inst } = mountDoc('@state t = ""\n@state o = true\n@input("Nome", bind=t, id="nome")\n@metric("m", 1, id="m")\n@modal("D", bind=o)\n  @input("Dentro", bind=t)');
+    const { inst } = mountDoc('@state t = ""\n@state o = true\n@input("Nome", bind=t, id="nome")\n@metric("m", 1, id="m")\n@modal("D", bind=o) {\n  @input("Dentro", bind=t)\n}');
     const box = screen.getAllByRole('textbox')[0] as HTMLInputElement;
     await userEvent.type(box, 'abc');
     const r = act(() => { inst.applyPatch('@patch("m", label="Novo rótulo")'); });
@@ -41,7 +41,7 @@ describe('patches during interaction', () => {
 });
 
 describe('streaming with interactive components', () => {
-  const SRC = '@state n = 0\n@state r = idle()\n@button("Soma", click=n++)\n@button("Enviar", click=emit("x", n, "r"))\n@modal("M", trigger="Abrir")\n  Conteúdo\n';
+  const SRC = '@state n = 0\n@state r = idle()\n@button("Soma", click=n++)\n@button("Enviar", click=emit("x", n, "r"))\n@modal("M", trigger="Abrir") {\n  Conteúdo\n}\n';
   it('partial documents render what is complete and are interactive locally, but never fire external actions', async () => {
     const { inst, events } = mountDoc('');
     const stream = inst.createStream();

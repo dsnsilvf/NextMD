@@ -24,7 +24,7 @@ describe('canonical printer', () => {
     }
   });
   it('preserves markdown, interpolation, fences, @if/@else, @for keys, components, shorthand and long arguments', () => {
-    const src = '@state items = [1, 2]\n@component Row(a: string, b = 2)\n  **{{ a }}** {{ b }}\n@for i, v in items key=v\n  @Row(v, b=i)\n@if len(items) > 1\n  yes\n@else if false\n  maybe\n@else\n  no\n```\n@not-a-directive\n```\n@theme dark\n@chart(data=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], title="long long long long long long long long", color="red", type="bar", height=200, width=300, legend=true)';
+    const src = '@state items = [1, 2]\n@component Row(a: string, b = 2) {\n  **{{ a }}** {{ b }}\n}\n@for i, v in items key=v {\n  @Row(v, b=i)\n}\n@if len(items) > 1 {\n  yes\n} @else if false {\n  maybe\n} @else {\n  no\n}\n```\n@not-a-directive\n```\n@theme dark\n@chart(data=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10], title="long long long long long long long long", color="red", type="bar", height=200, width=300, legend=true)';
     const { a, b, text } = rt(src);
     expect(strip(b)).toEqual(strip(a));
     expect(text).toContain('@not-a-directive');

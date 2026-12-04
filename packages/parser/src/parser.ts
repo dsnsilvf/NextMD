@@ -3,54 +3,36 @@ import type { Arg, Diagnostic, Document, Expr, IfNode, MdPart, Node, Param, Seve
 import { ExprParser } from './expr';
 import { isIdPart, isIdStart, Lexer, ParseError } from './lexer';
 
-export interface ParseLimits { maxSourceLength: number; maxDepth: number; maxNodes: number; maxLineLength: number }
-export const DEFAULT_PARSE_LIMITS: ParseLimits = { maxSourceLength: 500_000, maxDepth: 40, maxNodes: 20_000, maxLineLength: 4_000 };
+/**
+ * NextMD structural grammar (Phase 2.7). The ONLY structure mechanism is the explicit block `{ … }`; indentation is cosmetic.
+ *
+ *   document  := item*
+ *   item      := directive | markdown-line | comment | '}'          (the '}' closes the innermost open block)
+ *   directive := '@' name [ '(' args ')' | shorthand-args ] [ '{' item* '}' ]
+ *   comment   := '//' … end of line
+ *
+ * Lexical rules (see docs/language/grammar.md):
+ *  - A line whose first non-blank characters are '@' + identifier starts a directive; the same is true after a completed directive on the same line (compact form).
+ *  - A line whose first non-blank character is '}' closes a block, as does a '}' that follows a completed directive on the same line.
+ *  - Everything else at the start of a line is Markdown. Markdown is never examined for braces, except `{{ expr }}` interpolation; literal structural
+ *    characters at the start of a Markdown line are escaped (`\@`, `\}`, `\/\/`).
+ *  - Fenced code blocks (``` or ~~~) are opaque: braces, '@' and '//' inside are plain text.
+ *  - Braces inside strings and expressions (object literals) are consumed by the expression lexer and are never structural.
+ *  - Compact blocks (`@row { @a() @b() }`) hold components only.
+ */
+export interface ParseLimits { maxSourceLength: number; maxDepth: number; maxNodes: number; maxLineLength: number; maxBlockChildren: number }
+export const DEFAULT_PARSE_LIMITS: ParseLimits = { maxSourceLength: 500_000, maxDepth: 40, maxNodes: 20_000, maxLineLength: 4_000, maxBlockChildren: 20_000 };
 export interface ParseOptions {
-  /** Source may be cut mid-way (LLM streaming): errors on the last line become "incomplete" info and the line is dropped. */
+  /** Source may be cut mid-way (LLM streaming): errors at the end of the input become "incomplete" info. */
   streaming?: boolean;
   limits?: Partial<ParseLimits>;
   /** Added to every reported line number (used by the incremental parser). */
   lineOffset?: number;
-  /** @internal Incremental parsing: reuse of already-closed blocks (see BlockMemo). */
-  memo?: BlockMemo;
-  /** @internal Pre-split lines (absolute `no`); used instead of the source text. */
-  lines?: Line[];
-  /** @internal Number of leading `lines` that are complete (a closing line must be complete for a block to be memoized). */
-  completeLines?: number;
-  /** @internal Length of the text `lines` stands for (for the source-size limit). */
-  sourceLength?: number;
 }
-interface DirEntry { text: string; count: number; node: Node; diags: Diagnostic[]; nodes: number; depth: number; blockIndent: number }
-interface MdEntry { text: string; count: number; node: Node; diags: Diagnostic[]; blockIndent: number }
-/**
- * Memo of blocks that can no longer change, keyed by the absolute number of their first line. A block is *closed* when a complete line
- * that cannot belong to it (same or lower indent) follows it; closed blocks are immutable, so a later parse of the same lines at the same
- * context (depth, block indent) reuses the node (same object identity) and its diagnostics instead of parsing again.
- * @internal
- */
-export class BlockMemo {
-  dir = new Map<number, DirEntry>();
-  md = new Map<number, MdEntry>();
-  /** Forget everything before an absolute line number (it has been committed elsewhere). */
-  prune(before: number) { for (const k of this.dir.keys()) if (k < before) this.dir.delete(k); for (const k of this.md.keys()) if (k < before) this.md.delete(k); }
-  get size() { return this.dir.size + this.md.size; }
-}
-export interface ParseResult { document: Document; diagnostics: Diagnostic[] }
+/** Extent of a top-level node in the parsed text (offsets), used by the incremental parser and the bundler. */
+export interface TopLevelExtent { start: number; end: number }
+export interface ParseResult { /** Source extent of every parsed node (offsets in the parsed text). */ extents?: WeakMap<object, TopLevelExtent>; document: Document; diagnostics: Diagnostic[]; tops: TopLevelExtent[]; /** Offset of the first directive whose header failed to parse (what follows may be an artifact of truncated input). */ failedAt?: number }
 
-export interface Line {
-  no: number; text: string; indent: number; indentChars: number; blank: boolean; trimmed: string;
-  /** Offsets of each physical line inside `text` (multi-line directives) and their line numbers. */
-  starts: number[]; nos: number[];
-}
-const MAX_CONTINUATION = 40;
-
-export function toLine(text: string, no: number): Line {
-  let indent = 0, i = 0;
-  while (i < text.length && (text[i] === ' ' || text[i] === '\t')) { indent += text[i] === '\t' ? 2 : 1; i++; }
-  const trimmed = text.slice(i).trimEnd();
-  return { no, text, indent, indentChars: i, blank: trimmed === '', trimmed, starts: [0], nos: [no] };
-}
-export const isDirective = (l: Line) => l.trimmed[0] === '@' && isIdStart(l.trimmed[1]);
 export function fenceOpen(t: string): string | null {
   const c = t[0];
   if (c !== '`' && c !== '~') return null;
@@ -58,227 +40,223 @@ export function fenceOpen(t: string): string | null {
   return n >= 3 ? c!.repeat(n) : null;
 }
 export const fenceCloses = (t: string, f: string) => t.startsWith(f) && t.slice(f.length).trim() === '' && t[0] === f[0];
+const isDirectiveAt = (t: string, i: number) => t[i] === '@' && isIdStart(t[i + 1]);
+const isHBlank = (c: string | undefined) => c === ' ' || c === '\t' || c === '\r';
 
-/** Bracket depth left open at the end of `s` (string-aware). */
-export function openDepth(s: string): number {
-  let d = 0, q = '';
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i]!;
-    if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; }
-    if (c === '"' || c === "'") q = c;
-    else if (c === '(' || c === '[' || c === '{') d++;
-    else if (c === ')' || c === ']' || c === '}') d--;
-  }
-  return q ? 0 : d; // an unterminated string is a plain error, not a continuation
-}
-/** How many following lines belong to a directive whose brackets are still open (0 if none / never balanced). */
-export function continuationLength(first: string, next: (k: number) => string | undefined): number {
-  let depth = openDepth(first);
-  if (depth <= 0) return 0;
-  for (let k = 0; k < MAX_CONTINUATION; k++) {
-    const l = next(k);
-    if (l === undefined || l.trim() === '') return 0;
-    depth += openDepth(l);
-    if (depth <= 0) return k + 1;
-  }
-  return 0;
-}
+interface MdLine { start: number; end: number }
+type ElseMarker = { else: true; test: Expr | null; span: Span; children: Node[] };
 
 class Parser {
-  lines: Line[];
-  idx = 0;
   diags: Diagnostic[] = [];
   nodeCount = 0;
   aborted = false;
   version = SPEC_VERSION;
-  lastLine: number;
   lim: ParseLimits;
+  lineStarts: number[] = [0];
+  lastLine = 0;
+  p = 0;
+  tops: TopLevelExtent[] = [];
+  failedAt: number | undefined;
+  ext = new WeakMap<object, TopLevelExtent>();
+  private off: number;
 
-  memo?: BlockMemo;
-  completeLines: number;
-  /** A markdown run that was reused from the memo just before the current directive (it still counts as "text above" for indent warnings). */
-  private mdPrev = false;
-
-  constructor(source: string, private opts: ParseOptions) {
+  constructor(private text: string, private opts: ParseOptions) {
     this.lim = { ...DEFAULT_PARSE_LIMITS, ...opts.limits };
-    const off = opts.lineOffset ?? 0;
-    this.lines = opts.lines ?? source.split('\n').map((t, i) => toLine(t.endsWith('\r') ? t.slice(0, -1) : t, i + 1 + off));
-    this.memo = opts.memo;
-    this.completeLines = opts.completeLines ?? 0;
+    this.off = opts.lineOffset ?? 0;
+    for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) this.lineStarts.push(i + 1);
     let last = 0;
-    for (let i = this.lines.length - 1; i >= 0; i--) if (!this.lines[i]!.blank) { last = this.lines[i]!.no; break; }
+    for (let k = this.lineStarts.length - 1; k >= 0; k--) {
+      const s = this.lineStarts[k]!, e = k + 1 < this.lineStarts.length ? this.lineStarts[k + 1]! - 1 : text.length;
+      if (text.slice(s, e).trim() !== '') { last = k + 1 + this.off; break; }
+    }
     this.lastLine = last;
   }
 
   diag(severity: Severity, code: string, message: string, span: Span, hint?: string) {
-    if (this.opts.streaming && severity === 'error' && span.end.line >= this.lastLine) {
+    if (this.opts.streaming && severity === 'error' && (span.end.line >= this.lastLine || code === 'unclosed-block')) {
       this.diags.push({ severity: 'info', code: 'incomplete', message: `Incomplete input: ${message}`, span, phase: 'syntax' });
       return;
     }
     this.diags.push({ severity, code, message, span, hint, phase: 'syntax' });
   }
 
-  private pos(L: Line, i: number) {
-    let k = L.starts.length - 1;
-    while (k > 0 && L.starts[k]! > i) k--;
-    return { line: L.nos[k]!, col: i - L.starts[k]! + 1 };
+  pos(o: number) {
+    let lo = 0, hi = this.lineStarts.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (this.lineStarts[mid]! <= o) lo = mid; else hi = mid - 1; }
+    return { line: lo + 1 + this.off, col: o - this.lineStarts[lo]! + 1 };
   }
-  private sp(L: Line, a: number, b: number): Span { return { start: this.pos(L, a), end: this.pos(L, Math.max(b, a)) }; }
-  private errSpan(L: Line, e: ParseError): Span { return this.sp(L, e.start, Math.max(e.end, e.start + 1)); }
-  private spanFn(L: Line) { return (a: number, b: number) => this.sp(L, a, b); }
+  sp(a: number, b: number): Span { return { start: this.pos(a), end: this.pos(Math.max(b, a)) }; }
+  private errSpan(e: ParseError): Span { return this.sp(e.start, Math.max(e.end, e.start + 1)); }
+  private eol(p: number) { const i = this.text.indexOf('\n', p); return i < 0 ? this.text.length : i; }
+  private lineStart(p: number) { return this.text.lastIndexOf('\n', p - 1) + 1; }
+  private blankBefore(ls: number, q: number) { for (let i = ls; i < q; i++) if (!isHBlank(this.text[i])) return false; return true; }
 
   parseDocument(): Document {
-    const children = this.parseBlock(-1, 0);
-    const end = this.lines.at(-1);
-    const first = this.lines[0]?.no ?? 1;
-    return { type: 'Document', version: this.version, children, span: { start: { line: first, col: 1 }, end: { line: end?.no ?? first, col: (end?.text.length ?? 0) + 1 } } };
+    const nodes = this.parseBody(0, null, this.tops);
+    const lastLn = this.lineStarts.length + this.off;
+    return { type: 'Document', version: this.version, children: nodes, span: { start: { line: 1 + this.off, col: 1 }, end: { line: lastLn, col: this.text.length - this.lineStarts.at(-1)! + 1 } } };
   }
 
-  /** Joins following lines when a directive leaves brackets open (multi-line arguments). */
-  private joinContinuation(L: Line): Line {
-    const n = continuationLength(L.trimmed, (k) => this.lines[this.idx + 1 + k]?.text.trim() === '' ? '' : this.lines[this.idx + 1 + k]?.text);
-    if (!n) return L;
-    const parts = [L, ...this.lines.slice(this.idx + 1, this.idx + 1 + n)];
-    const starts: number[] = [], nos: number[] = [];
-    let text = '', off = 0;
-    for (const p of parts) { starts.push(off); nos.push(p.no); text += p.text + '\n'; off += p.text.length + 1; }
-    text = text.slice(0, -1);
-    this.idx += n;
-    return { ...L, text, trimmed: text.slice(L.indentChars).trimEnd(), starts, nos };
-  }
-
-  parseBlock(parentIndent: number, depth: number): Node[] {
+  /** Parses items until the matching '}' (when `opener` is set) or the end of the text. */
+  private parseBody(depth: number, opener: { span: Span; name: string } | null, track?: TopLevelExtent[]): Node[] {
+    const text = this.text, len = text.length;
     const nodes: Node[] = [];
-    let md: Line[] = [];
-    let blockIndent = -1;
+    let md: MdLine[] = [];
     let fence: string | null = null;
-    let mdFirstIdx = -1;              // index of the first line of the current markdown run (memo bookkeeping)
     const flush = () => {
-      this.mdPrev = false;
-      while (md.length && md[md.length - 1]!.blank) md.pop();
-      while (md.length && md[0]!.blank) md.shift();
+      while (md.length && this.isBlankLine(md.at(-1)!)) md.pop();
+      while (md.length && this.isBlankLine(md[0]!)) md.shift();
       if (md.length) {
-        const d0 = this.diags.length, first = md[0]!;
-        const node = this.markdown(md, Math.max(blockIndent, 0));
+        const node = this.markdown(md);
         nodes.push(node); this.nodeCount++;
-        // closed when the line that ends the run is a complete line (it is `this.idx` for a directive, which is not consumed yet)
-        if (this.memo && mdFirstIdx >= 0 && this.idx < this.completeLines) {
-          this.memo.md.set(first.no, { text: first.text, count: this.idx - mdFirstIdx, node, diags: this.diags.slice(d0), blockIndent });
-        }
+        this.ext.set(node, { start: md[0]!.start, end: md.at(-1)!.end });
+        track?.push({ start: md[0]!.start, end: md.at(-1)!.end });
       }
-      md = []; mdFirstIdx = -1;
+      md = [];
     };
-    const pushMd = (L: Line) => { if (!md.length) mdFirstIdx = this.idx; md.push(L); };
-
-    while (this.idx < this.lines.length && !this.aborted) {
-      let L = this.lines[this.idx]!;
-      if (L.blank) { if (md.length) md.push(L); this.idx++; continue; }
-      if (L.indent <= parentIndent) break;
-      if (blockIndent < 0) blockIndent = L.indent;
-      if (L.text.length > this.lim.maxLineLength) {
-        this.diag('error', 'line-too-long', `Line exceeds ${this.lim.maxLineLength} characters`, this.sp(L, 0, 1));
-        this.idx++; continue;
+    let closed = false;
+    while (!this.aborted) {
+      let q = this.p;
+      if (fence) {
+        if (q >= len) break;
+        const e = this.eol(q), line = { start: q, end: this.lineEnd(q, e) };
+        md.push(line);
+        if (fenceCloses(text.slice(line.start, line.end).trim(), fence)) fence = null;
+        this.p = e + 1; continue;
       }
-      if (fence) { md.push(L); if (fenceCloses(L.trimmed, fence)) fence = null; this.idx++; continue; }
-      if (!md.length && this.memo && !isDirective(L) && !L.trimmed.startsWith('//')) {
-        // a markdown run that already ended (closed by a complete line) is reused as-is
-        const e = this.memo.md.get(L.no);
-        if (e && e.text === L.text && e.blockIndent === blockIndent && this.idx + e.count <= this.lines.length) {
-          this.idx += e.count; nodes.push(e.node); this.nodeCount++; this.diags.push(...e.diags); this.mdPrev = true;
+      while (q < len && isHBlank(text[q])) q++;
+      if (q >= len) { this.p = len; break; }
+      const c = text[q]!;
+      if (c === '\n') { if (md.length) md.push({ start: q, end: q }); this.p = q + 1; continue; }
+      const ls = this.lineStart(q), atStart = this.blankBefore(ls, q);
+      if (c === '}') {
+        if (opener) { flush(); this.p = q + 1; closed = true; break; }
+        this.diag('error', 'unmatched-brace', 'Unmatched "}"', this.sp(q, q + 1), 'There is no open block to close here. To write a literal brace at the start of a line, escape it: \\}');
+        this.p = q + 1; continue;
+      }
+      if (c === '/' && text[q + 1] === '/') { this.p = this.eol(q); continue; }
+      const e = this.eol(q);
+      if (e - ls > this.lim.maxLineLength) {
+        this.diag('error', 'line-too-long', `Line exceeds ${this.lim.maxLineLength} characters`, this.sp(ls, ls + 1));
+        this.p = e + 1; continue;
+      }
+      if (isDirectiveAt(text, q)) {
+        flush();
+        if (this.nodeCount >= this.lim.maxNodes) { this.diag('error', 'limit-nodes', `Document exceeds ${this.lim.maxNodes} nodes`, this.sp(q, q + 1)); this.aborted = true; break; }
+        if (nodes.length >= this.lim.maxBlockChildren) { this.diag('error', 'limit-block', `A block holds more than ${this.lim.maxBlockChildren} items`, this.sp(q, q + 1)); this.aborted = true; break; }
+        const start = q;
+        this.p = q;
+        const node = this.directive(depth);
+        if (!node) { if (track && this.p > start) { /* @nextmd */ } continue; }
+        if ('else' in node) {
+          const prev = nodes.at(-1);
+          if (prev?.type !== 'If' || prev.branches.at(-1)!.test === null) {
+            this.diag('error', 'orphan-else', '@else without a matching @if', node.span, 'An @else must directly follow the closing brace of an @if (or @else if): } @else { … }');
+          } else { prev.branches.push({ test: node.test, children: node.children, span: node.span }); if (track?.length) track[track.length - 1]!.end = this.p; }
           continue;
         }
-      }
-      const f = fenceOpen(L.trimmed);
-      if (f && !isDirective(L)) { fence = f; pushMd(L); this.idx++; continue; }
-      if (L.trimmed.startsWith('//')) { this.idx++; continue; }
-      if (!isDirective(L)) { pushMd(L); this.idx++; continue; }
-      if (L.indent < blockIndent) this.diag('warning', 'inconsistent-indent', 'Inconsistent indentation', this.sp(L, 0, L.indentChars), 'Use consistent indentation (2 spaces) inside a block.');
-      else if (L.indent > blockIndent && (md.length || this.mdPrev)) this.diag('warning', 'unexpected-indent', 'Component is indented deeper than the surrounding text', this.sp(L, 0, L.indentChars), 'Place it at the same level as the text above, or under a parent component.');
-
-      flush();
-      if (this.nodeCount >= this.lim.maxNodes) {
-        this.diag('error', 'limit-nodes', `Document exceeds ${this.lim.maxNodes} nodes`, this.sp(L, 0, 1));
-        this.aborted = true; break;
-      }
-      const startIdx = this.idx, d0 = this.diags.length, n0 = this.nodeCount;
-      if (this.memo) {
-        const e = this.memo.dir.get(L.no);
-        if (e && e.text === L.text && e.depth === depth && e.blockIndent === blockIndent && this.nodeCount + e.nodes <= this.lim.maxNodes && startIdx + e.count <= this.lines.length) {
-          this.idx += e.count; this.nodeCount += e.nodes; this.diags.push(...e.diags); nodes.push(e.node);
-          continue;
-        }
-      }
-      const L0 = L;
-      L = this.joinContinuation(L);
-      this.idx++;
-      let node: Node | { else: true; test: Expr | null; span: Span } | null = null;
-      let ok = true;
-      try { node = this.directive(L); } catch (e) {
-        if (!(e instanceof ParseError)) throw e;
-        this.diag('error', e.code, e.message, this.errSpan(L, e)); ok = false;
-      }
-      const ownerIndent = L.indent;
-      let body: Node[] = [];
-      if (depth + 1 > this.lim.maxDepth) {
-        this.diag('error', 'limit-depth', `Nesting deeper than ${this.lim.maxDepth} levels`, this.sp(L, 0, 1));
-        while (this.idx < this.lines.length && (this.lines[this.idx]!.blank || this.lines[this.idx]!.indent > ownerIndent)) this.idx++;
-      } else body = this.parseBlock(ownerIndent, depth + 1);
-      if (!ok || !node) continue;
-
-      if ('else' in node) {
-        const prev = nodes.at(-1);
-        if (prev?.type !== 'If' || prev.branches.at(-1)!.test === null) {
-          this.diag('error', 'orphan-else', '@else without a matching @if', node.span, 'An @else must directly follow an @if (or @else if) at the same indentation.');
-        } else prev.branches.push({ test: node.test, children: body, span: node.span });
+        this.nodeCount++;
+        nodes.push(node);
+        this.ext.set(node, { start, end: this.p });
+        track?.push({ start, end: this.p });
         continue;
       }
-      this.nodeCount++;
-      switch (node.type) {
-        case 'If': node.branches[0]!.children = body; break;
-        case 'Element': case 'For': case 'Component': node.children = body; break;
-        case 'State': case 'Computed': case 'Markdown':
-          if (body.length) this.diag('warning', 'unexpected-body', `@${node.type.toLowerCase()} does not take an indented body`, node.span);
-          break;
+      if (!atStart) {
+        this.diag('error', 'unexpected-text', 'Unexpected text after a component on the same line', this.sp(q, e), 'Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only.');
+        this.p = e; continue;
       }
-      nodes.push(node);
-      // Closed (a complete line that cannot belong to it follows) and not an @if (a later @else mutates it): immutable from now on.
-      if (this.memo && node.type !== 'If' && !this.aborted && this.idx < this.completeLines && !this.diags.slice(d0).some((x) => x.code.startsWith('limit-'))) {
-        this.memo.dir.set(L0.no, { text: L0.text, count: this.idx - startIdx, node, diags: this.diags.slice(d0), nodes: this.nodeCount - n0, depth, blockIndent });
+      if (e - ls > this.lim.maxLineLength) {
+        this.diag('error', 'line-too-long', `Line exceeds ${this.lim.maxLineLength} characters`, this.sp(ls, ls + 1));
+        this.p = e + 1; continue;
       }
+      const line = { start: ls, end: this.lineEnd(ls, e) };
+      const f = fenceOpen(text.slice(q, line.end).trim());
+      if (f) fence = f;
+      md.push(line);
+      this.p = e + 1;
     }
+    if (fence) this.diag('warning', 'unterminated-fence', 'Code fence is never closed', this.sp(md[0]?.start ?? this.p, md[0]?.start ?? this.p));
     flush();
+    if (opener && !closed) this.diag('error', 'unclosed-block', `Missing "}" for the @${opener.name} block opened here`, opener.span, 'Every "{" that opens a block needs a matching "}".');
     return nodes;
   }
 
-  // ---------- directives ----------
-  private directive(L: Line): Node | { else: true; test: Expr | null; span: Span } | null {
-    const start = L.indentChars;
-    const t = L.text.trimEnd();
+  private lineEnd(s: number, e: number) { return e > s && this.text[e - 1] === '\r' ? e - 1 : e; }
+  private isBlankLine(l: MdLine) { return this.text.slice(l.start, l.end).trim() === ''; }
+
+  /** `{` (same line) opens a block; returns the offset right after the header and whether a block follows. */
+  private blockAhead(from: number): { at: number; block: boolean } {
+    let x = from;
+    while (isHBlank(this.text[x])) x++;
+    return this.text[x] === '{' ? { at: x, block: true } : { at: from, block: false };
+  }
+
+  private directive(depth: number): Node | ElseMarker | null {
+    const text = this.text, start = this.p;
     let p = start + 1;
-    while (p < t.length && (isIdPart(t[p]) || t[p] === '.')) p++;
-    const name = t.slice(start + 1, p);
-    if (name.endsWith('.')) throw new ParseError('Component name cannot end with "."', p - 1, p);
-    const nameSpan = this.sp(L, start, p);
-    const fullSpan = this.sp(L, start, t.length);
-    const lx = new Lexer(t, p);
-    const ep = new ExprParser(lx, this.spanFn(L));
+    while (p < text.length && (isIdPart(text[p]) || text[p] === '.')) p++;
+    const name = text.slice(start + 1, p);
+    try {
+      if (name.endsWith('.')) throw new ParseError('Component name cannot end with "."', p - 1, p);
+      return this.directiveBody(name, start, p, depth);
+    } catch (e) {
+      if (!(e instanceof ParseError)) throw e;
+      this.diag('error', e.code, e.message, this.errSpan(e));
+      this.failedAt ??= start;
+      // recovery: drop the rest of the line; if the line ends by opening a block, consume (and discard) it so braces stay balanced
+      const eol = this.eol(start);
+      let end = eol; while (end > start && isHBlank(text[end - 1])) end--;
+      const fromHere = Math.max(this.p, start);
+      this.p = eol + 1 > text.length ? text.length : eol;
+      if (text[end - 1] === '{' && end - 1 >= start) {
+        this.p = end;
+        this.parseBody(depth + 1, { span: this.sp(start, end), name }, undefined);
+      } else if (fromHere > eol) this.p = fromHere;
+      return null;
+    }
+  }
+
+  private expectBlock(lx: Lexer, what: string): number {
+    const t = lx.peek();
+    if (t.kind === 'op' && t.value === '{') return t.start;
+    throw new ParseError(`Expected "{" to open the body of ${what}`, t.start, Math.max(t.end, t.start + 1), 'expected-block');
+  }
+
+  private directiveBody(name: string, start: number, p: number, depth: number): Node | ElseMarker | null {
+    const text = this.text;
+    const lx = new Lexer(text, p, text.length, true);
+    const ep = new ExprParser(lx, (a, b) => this.sp(a, b));
+    const open = (at: number, label: string) => {
+      if (depth + 1 > this.lim.maxDepth) {
+        this.diag('error', 'limit-depth', `Nesting deeper than ${this.lim.maxDepth} levels`, this.sp(start, start + 1));
+        this.aborted = true; return [] as Node[];
+      }
+      this.p = at + 1;
+      return this.parseBody(depth + 1, { span: this.sp(start, at), name: label });
+    };
+    const headerEnd = () => lx.lastEnd;
+    const leafEnd = (): void => {
+      const t = lx.peek();
+      if (t.kind !== 'eof') throw new ParseError(`Unexpected "${String(t.value)}"`, t.start, Math.max(t.end, t.start + 1), 'unexpected-token');
+      this.p = Math.max(lx.lastEnd, p);
+    };
 
     switch (name) {
       case 'nextmd': {
-        const v = t.slice(p).trim();
-        if (!/^\d+\.\d+(\.\d+)?$/.test(v)) throw new ParseError('Expected a version like "@nextmd 0.1"', p, t.length);
-        if (v.split('.')[0] !== SPEC_VERSION.split('.')[0]) this.diag('warning', 'spec-version', `Document targets NextMD ${v}, parser implements ${SPEC_VERSION}`, fullSpan);
-        this.version = v;
-        return null;
+        const eol = this.eol(p);
+        const v = text.slice(p, eol).replace(/\/\/.*$/, '').trim();
+        if (!/^\d+\.\d+(\.\d+)?$/.test(v)) throw new ParseError('Expected a version like "@nextmd 0.1"', p, eol);
+        if (v.split('.')[0] !== SPEC_VERSION.split('.')[0]) this.diag('warning', 'spec-version', `Document targets NextMD ${v}, parser implements ${SPEC_VERSION}`, this.sp(start, eol));
+        this.version = v; this.p = eol; return null;
       }
       case 'state': case 'computed': {
         const id = lx.next();
         if (id.kind !== 'id') throw new ParseError(`Expected a name after @${name}`, id.start, Math.max(id.end, id.start + 1));
         ep.expectOp('=');
-        const e = ep.parse(); ep.expectEnd();
-        return name === 'state'
-          ? { type: 'State', name: id.value as string, init: e, span: fullSpan }
-          : { type: 'Computed', name: id.value as string, expr: e, span: fullSpan };
+        const e = ep.parse();
+        leafEnd();
+        const span = this.sp(start, headerEnd());
+        return name === 'state' ? { type: 'State', name: id.value as string, init: e, span } : { type: 'Computed', name: id.value as string, expr: e, span };
       }
       case 'component': {
         const id = lx.next();
@@ -289,8 +267,7 @@ class Parser {
           while (!ep.isOp(')')) {
             const pn = lx.next();
             if (pn.kind !== 'id') throw new ParseError('Expected a parameter name', pn.start, Math.max(pn.end, pn.start + 1));
-            let def: Expr | undefined;
-            let type: Param['type'];
+            let def: Expr | undefined, type: Param['type'];
             if (ep.isOp(':')) {
               lx.next();
               const tn = lx.next();
@@ -303,18 +280,26 @@ class Parser {
           }
           ep.expectOp(')');
         }
-        ep.expectEnd();
-        return { type: 'Component', name: id.value as string, params, children: [], span: fullSpan };
+        const span = this.sp(start, headerEnd());
+        const at = this.expectBlock(lx, `@component ${String(id.value)}`);
+        return { type: 'Component', name: id.value as string, params, children: open(at, `component ${String(id.value)}`), span };
       }
-      case 'if': { const e = ep.parse(); ep.expectEnd(); return { type: 'If', branches: [{ test: e, children: [], span: fullSpan }], span: fullSpan } satisfies IfNode; }
+      case 'if': {
+        const e = ep.parse();
+        const span = this.sp(start, headerEnd());
+        const at = this.expectBlock(lx, '@if');
+        return { type: 'If', branches: [{ test: e, children: open(at, 'if'), span }], span } satisfies IfNode;
+      }
       case 'else': {
         let test: Expr | null = null;
-        if (!lx.restIsBlank()) {
+        if (lx.peek().kind === 'id') {
           const k = lx.next();
-          if (k.kind !== 'id' || k.value !== 'if') throw new ParseError('Expected "if" or end of line after @else', k.start, Math.max(k.end, k.start + 1));
-          test = ep.parse(); ep.expectEnd();
+          if (k.value !== 'if') throw new ParseError('Expected "if" or "{" after @else', k.start, Math.max(k.end, k.start + 1));
+          test = ep.parse();
         }
-        return { else: true, test, span: fullSpan };
+        const span = this.sp(start, headerEnd());
+        const at = this.expectBlock(lx, '@else');
+        return { else: true, test, span, children: open(at, 'else') };
       }
       case 'for': {
         const a = lx.next();
@@ -322,30 +307,36 @@ class Parser {
         let item = a.value as string, index: string | undefined;
         if (ep.isOp(',')) { lx.next(); const b = lx.next(); if (b.kind !== 'id') throw new ParseError('Expected a second loop variable', b.start, Math.max(b.end, b.start + 1)); index = item; item = b.value as string; }
         const kw = lx.next();
-        if (kw.kind !== 'id' || kw.value !== 'in') throw new ParseError('Expected "in" (e.g. @for item in items)', kw.start, Math.max(kw.end, kw.start + 1));
+        if (kw.kind !== 'id' || kw.value !== 'in') throw new ParseError('Expected "in" (e.g. @for item in items { … })', kw.start, Math.max(kw.end, kw.start + 1));
         const it = ep.parse();
         let key: Expr | undefined;
         const kt = lx.peek();
         if (kt.kind === 'id' && kt.value === 'key') {
           lx.next();
-          if (!ep.isOp('=')) throw new ParseError('Expected "=" after key (e.g. @for p in products key=p.id)', kt.start, Math.max(kt.end, kt.start + 1));
+          if (!ep.isOp('=')) throw new ParseError('Expected "=" after key (e.g. @for p in products key=p.id { … })', kt.start, Math.max(kt.end, kt.start + 1));
           lx.next(); key = ep.parse();
         }
-        ep.expectEnd();
-        return { type: 'For', item, index, iterable: it, key, children: [], span: fullSpan };
+        const span = this.sp(start, headerEnd());
+        const at = this.expectBlock(lx, '@for');
+        return { type: 'For', item, index, iterable: it, key, children: open(at, 'for'), span };
       }
     }
+
     // generic element / component call
     const args: Arg[] = [];
-    const mkArg = (v: Expr, nameAt?: number): Arg => ({ name: undefined, value: v, span: { start: nameAt === undefined ? v.span.start : this.pos(L, nameAt), end: v.span.end } });
-    if (t[lx.cursor] === '(') {
+    const mkArg = (v: Expr, nameAt?: number): Arg => ({ name: undefined, value: v, span: { start: nameAt === undefined ? v.span.start : this.pos(nameAt), end: v.span.end } });
+    let q = p; while (isHBlank(text[q])) q++;
+    let endOfHeader = p;
+    let blockAt = -1;
+    if (text[q] === '(') {
+      lx.pos = q;
       lx.next();
       while (!ep.isOp(')')) {
         const first = lx.peek();
         let argName: string | undefined;
         if (first.kind === 'id') {
-          let q = first.end; while (t[q] === ' ') q++;
-          if (t[q] === '=' && t[q + 1] !== '=') { lx.next(); lx.next(); argName = first.value as string; }
+          let r = first.end; while (text[r] === ' ') r++;
+          if (text[r] === '=' && text[r + 1] !== '=') { lx.next(); lx.next(); argName = first.value as string; }
         }
         const a = mkArg(ep.parse(), argName ? first.start : undefined);
         a.name = argName;
@@ -353,67 +344,89 @@ class Parser {
         if (ep.isOp(',')) lx.next(); else break;
       }
       ep.expectOp(')');
-    } else if (!lx.restIsBlank()) {
+      endOfHeader = lx.lastEnd;
+      const b = this.blockAhead(endOfHeader);
+      if (b.block) blockAt = b.at; else this.p = endOfHeader;
+      // text directly after `)` that is neither a block, another component, a closing brace, a comment nor the end of the line is an error
+    } else if (text[q] === '{') {
+      blockAt = q;
+    } else if (q >= text.length || text[q] === '\n' || text[q] === '@' || text[q] === '}' || (text[q] === '/' && text[q + 1] === '/')) {
+      this.p = p;
+    } else {
       // shorthand without parentheses: `@theme dark`, `@use components.Metric`, `@export A, B`
+      lx.pos = q;
       for (;;) { args.push(mkArg(ep.parse())); if (ep.isOp(',')) lx.next(); else break; }
+      const t = lx.peek();
+      if (t.kind === 'op' && t.value === '{') blockAt = t.start;
+      else if (t.kind !== 'eof') throw new ParseError(`Unexpected "${String(t.value)}"`, t.start, Math.max(t.end, t.start + 1), 'unexpected-token');
+      endOfHeader = lx.lastEnd;
+      if (blockAt < 0) this.p = endOfHeader;
     }
-    ep.expectEnd();
-    return { type: 'Element', name, nameSpan, args, children: [], span: fullSpan };
+    const nameSpan = this.sp(start, p);
+    const span = this.sp(start, endOfHeader);
+    const children = blockAt >= 0 ? open(blockAt, name) : [];
+    return { type: 'Element', name, nameSpan, args, children, span };
   }
 
   // ---------- markdown ----------
-  private markdown(lines: Line[], blockIndent: number): Node {
+  private markdown(lines: MdLine[]): Node {
+    const text = this.text;
     const parts: MdPart[] = [];
     const rawLines: string[] = [];
-    let fence: string | null = null;
-    let buf = '';
+    let fence: string | null = null, buf = '';
+    // the first non-blank line sets the base indentation that is removed (cosmetic indentation of the block)
+    const firstNb = lines.find((l) => !this.isBlankLine(l))!;
+    let base = 0;
+    for (let i = firstNb.start; i < firstNb.end && (text[i] === ' ' || text[i] === '\t'); i++) base += text[i] === '\t' ? 2 : 1;
     lines.forEach((L, i) => {
       let strip = 0, cols = 0;
-      while (strip < L.indentChars && cols < blockIndent) { cols += L.text[strip] === '\t' ? 2 : 1; strip++; }
-      const text = L.text.slice(strip);
-      rawLines.push(text);
+      while (L.start + strip < L.end && (text[L.start + strip] === ' ' || text[L.start + strip] === '\t') && cols < base) { cols += text[L.start + strip] === '\t' ? 2 : 1; strip++; }
+      const lineText = text.slice(L.start + strip, L.end);
+      rawLines.push(lineText);
       const suffix = i < lines.length - 1 ? '\n' : '';
+      const trimmed = lineText.trim();
       const inFenceLine = fence !== null;
-      const opens = !fence ? fenceOpen(L.trimmed) : null;
-      if (fence && fenceCloses(L.trimmed, fence)) fence = null;
+      const opens = !fence ? fenceOpen(trimmed) : null;
+      if (fence && fenceCloses(trimmed, fence)) fence = null;
       else if (opens) fence = opens;
-      if (inFenceLine || opens || !text.includes('{{')) { buf += text + suffix; return; }
+      if (inFenceLine || opens || !lineText.includes('{{')) { buf += lineText + suffix; return; }
       let pos = 0;
       for (;;) {
-        const open = text.indexOf('{{', pos);
-        if (open < 0) { buf += text.slice(pos) + suffix; break; }
-        if (open > 0 && text[open - 1] === '\\') { buf += text.slice(pos, open - 1) + '{{'; pos = open + 2; continue; }
-        const close = text.indexOf('}}', open + 2);
-        if (close < 0) { buf += text.slice(pos) + suffix; break; }
-        buf += text.slice(pos, open);
-        const lx = new Lexer(L.text, strip + open + 2, strip + close);
-        const ep = new ExprParser(lx, this.spanFn(L));
+        const open = lineText.indexOf('{{', pos);
+        if (open < 0) { buf += lineText.slice(pos) + suffix; break; }
+        if (open > 0 && lineText[open - 1] === '\\') { buf += lineText.slice(pos, open - 1) + '{{'; pos = open + 2; continue; }
+        const close = lineText.indexOf('}}', open + 2);
+        if (close < 0) { buf += lineText.slice(pos) + suffix; break; }
+        buf += lineText.slice(pos, open);
+        const abs = L.start + strip;
+        const lx = new Lexer(text, abs + open + 2, abs + close);
+        const ep = new ExprParser(lx, (a, b) => this.sp(a, b));
         try {
           const e = ep.parse(); ep.expectEnd();
           if (buf) parts.push(buf); buf = '';
           parts.push({ expr: e });
         } catch (err) {
           if (!(err instanceof ParseError)) throw err;
-          this.diag('error', err.code, err.message, this.errSpan(L, err));
-          buf += text.slice(open, close + 2);
+          this.diag('error', err.code, err.message, this.errSpan(err));
+          buf += lineText.slice(open, close + 2);
         }
         pos = close + 2;
       }
     });
     if (buf) parts.push(buf);
     const first = lines[0]!, last = lines.at(-1)!;
-    return { type: 'Markdown', raw: rawLines.join('\n'), parts, span: { start: { line: first.no, col: 1 }, end: { line: last.no, col: last.text.length + 1 } } };
+    return { type: 'Markdown', raw: rawLines.join('\n'), parts, span: { start: { ...this.pos(first.start), col: 1 }, end: this.pos(last.end) } };
   }
 }
 
 export function parse(source: string, options: ParseOptions = {}): ParseResult {
   const lim = { ...DEFAULT_PARSE_LIMITS, ...options.limits };
   const off = options.lineOffset ?? 0;
-  if ((options.lines ? options.sourceLength ?? 0 : source.length) > lim.maxSourceLength) {
+  if (source.length > lim.maxSourceLength) {
     const sp = { start: { line: 1 + off, col: 1 }, end: { line: 1 + off, col: 2 } };
-    return { document: { type: 'Document', version: SPEC_VERSION, children: [], span: sp }, diagnostics: [{ severity: 'error', code: 'limit-source', message: `Source exceeds ${lim.maxSourceLength} characters`, span: sp, phase: 'syntax' }] };
+    return { document: { type: 'Document', version: SPEC_VERSION, children: [], span: sp }, diagnostics: [{ severity: 'error', code: 'limit-source', message: `Source exceeds ${lim.maxSourceLength} characters`, span: sp, phase: 'syntax' }], tops: [] };
   }
   const p = new Parser(source, options);
   const document = p.parseDocument();
-  return { document, diagnostics: p.diags };
+  return { document, diagnostics: p.diags, tops: p.tops, failedAt: p.failedAt, extents: p.ext };
 }

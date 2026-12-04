@@ -51,7 +51,7 @@ d(`accessibility, overlays and focus (real ${ENGINE})`, { timeout: 40000 }, () =
     expect(await env.page.evaluate(() => document.activeElement?.id)).toBe('host-input');
   });
   it('high contrast is imposed by the host and survives document colors (forced-colors style present in the sandbox)', async () => {
-    await mount('@card(bg="#ffffff", fg="#fefefe")\n  low contrast');
+    await mount('@card(bg="#ffffff", fg="#fefefe") {\n  low contrast\n}');
     await env.page.evaluate(() => (window as any).__view.setAccessibility({ highContrast: true, reducedMotion: true }));
     await env.page.waitForTimeout(400);
     expect(await frame().evaluate(() => !!document.querySelector('[data-nmd-hc]'))).toBe(true);
@@ -69,16 +69,16 @@ d(`protocol fuzzing against a real guest (${ENGINE})`, { timeout: 90000 }, () =>
     return { thrown, iframes: document.querySelectorAll('iframe').length, polluted: ({} as any).polluted === true, log: (window as any).__log.filter((l: any) => l.terminated || l.violation).map((l: any) => l.terminated ?? l.violation + ':' + l.dt).slice(0, 4) };
   }, msgs);
   it('a few malformed / oversized / forged messages (below the violation budget) are rejected and the guest keeps following valid ones', async () => {
-    await mount('@card\n  before-fuzz');
+    await mount('@card {\n  before-fuzz\n}');
     const bad = [{ v: 2, t: 'update', source: 'x' }, { v: 1, inst: 'wrong', seq: 1, t: 'update', source: 'x' }, JSON.parse('{"v":1,"t":"update","__proto__":{"polluted":true},"source":"x"}'), 'just a string', null, 7];
     const r = await send(bad);
     expect(r.polluted).toBe(false); expect(r.thrown).toBe(0); expect(r.iframes).toBe(1);
     expect(r.log.length).toBeGreaterThan(0);                                              // activation proof: the guest really saw and reported the garbage
-    await env.page.evaluate(() => (window as any).__view.update('@card\n  after-small-fuzz'));
+    await env.page.evaluate(() => (window as any).__view.update('@card {\n  after-small-fuzz\n}'));
     await frame().getByText('after-small-fuzz').waitFor({ timeout: 8000 });               // positive control: still alive and following valid messages
   });
   it('a seeded storm of 400 random messages + a 5 MB source + 3000-deep object: host unharmed and responsive; the guest is terminated fail-closed (violation budget) and nothing is left behind', async () => {
-    await mount('@card\n  before-storm');
+    await mount('@card {\n  before-storm\n}');
     const seed = Number(process.env.FUZZ_SEED ?? 20261204);
     const jsonish = fc.oneof(fc.jsonValue({ maxDepth: 6 }), fc.record({ v: fc.constantFrom(1, 2, 0), inst: fc.string(), seq: fc.integer({ min: -3, max: 1000 }), t: fc.constantFrom('update', 'patch', 'lock', 'suspend', 'resume', 'resize', 'a11y', 'ping', '__proto__', 'constructor', 'init', 'exec'), source: fc.string({ maxLength: 4000 }), text: fc.string({ maxLength: 500 }), width: fc.oneof(fc.integer(), fc.double(), fc.constant(1e12)), height: fc.oneof(fc.integer(), fc.constant(-5)) }, { requiredKeys: ['t'] }));
     const msgs: unknown[] = fc.sample(jsonish, { numRuns: 400, seed });
@@ -110,7 +110,7 @@ d(`Worker has no network (${ENGINE})`, { timeout: 40000 }, () => {
     const workerScript = probe(env.origin) + "; onmessage = (e) => { if (e.data.t === 'init') { run(); postMessage({ t: 'ready', diagnostics: 0 }); } };";
     await env.page.evaluate(async ({ guest, guestCss, workerScript }) => {
       const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
-      NM.createIsolatedView({ container: app, source: '@card\n  x', guestScript: guest, guestCss, workerScript, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 200, height: 100 } } });
+      NM.createIsolatedView({ container: app, source: '@card {\n  x\n}', guestScript: guest, guestCss, workerScript, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'panel', width: 200, height: 100 } } });
       await new Promise((r) => setTimeout(r, 1500));
     }, { guest: env.guest, guestCss: env.guestCss, workerScript });
     expect(env.hits.filter((h) => h.startsWith('/leakw'))).toEqual([]);

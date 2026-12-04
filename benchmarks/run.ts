@@ -87,7 +87,18 @@ table(['example', 'chars', 'parse', 'parse+link+validate', 're-render, nothing c
 // ---------------------------------------------------------------- 3. scaling
 log(`## 3. Scaling with document size`);
 log();
-const card = `@card("Bloco")\n  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")\n  @chart.bar\n    Jan: 12\n    Fev: 18\n  Texto **markdown** com {{ qty }}.\n  @if qty > 3\n    @badge("ok", color=green)\n`;
+const card = `@card("Bloco") {
+  @metric("Receita", format.currency(price * qty, "BRL"), trend="+12%")
+  @chart.bar {
+    Jan: 12
+    Fev: 18
+  }
+  Texto **markdown** com {{ qty }}.
+  @if qty > 3 {
+    @badge("ok", color=green)
+  }
+}
+`;
 const make = (n: number) => `@state qty = 5\n@state price = 9.9\n@grid(3)\n${card.split('\n').map((l) => '  ' + l).join('\n').repeat(n)}`;
 const srows: (string | number)[][] = [];
 for (const n of [10, 100, 500]) {
@@ -158,7 +169,7 @@ log();
 const nm = createNextMD();
 {
   const src = readFileSync(join(exDir, 'dashboard.mdx2'), 'utf8');
-  const patch = '@patch("revenue", title="Receita (atualizada)")\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000';
+  const patch = '@patch("revenue", title="Receita (atualizada)") {\n  Jan: 12000\n  Fev: 18000\n  Mar: 32000\n}';
   const inst = nm.create({ source: src });
   const full = time(30, () => { inst.update(src); });
   const pt = time(30, () => { inst.applyPatch(patch); });

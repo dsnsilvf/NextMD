@@ -64,7 +64,7 @@ describe('destroy leaves nothing behind', () => {
     expect(inst.respond(events[0].requestId, { data: 1 })).toBe(false);
     expect(nm.scheduler.size).toBe(0); expect(c.pending()).toBe(0); expect(nm.size).toBe(0);
     expect(revoked).toBe(1);
-    expect(inst.applyPatch('@patch\n  @set("x", text="y")').ok).toBe(false);
+    expect(inst.applyPatch('@patch {\n  @set("x", text="y")\n}').ok).toBe(false);
     c.advance(10_000);
     expect(inst.runtime.snapshot().state.n).toBe(inst.runtime.snapshot().state.n);
     expect(nm.governor.snapshot().documents).toBe(0);
@@ -72,7 +72,7 @@ describe('destroy leaves nothing behind', () => {
 });
 
 describe('streaming is not execution', () => {
-  const doc = '@state n = 0\n@state r = idle()\n@events(mount=n += 100)\n@card(mount=n += 10)\n  x\n@button("send", id="s", click=emit("chat.send", {}, "r"))\n@timer(fps=10, tick=n++)\n![i](https://img.example.com/a.png)\n';
+  const doc = '@state n = 0\n@state r = idle()\n@events(mount=n += 100)\n@card(mount=n += 10) {\n  x\n}\n@button("send", id="s", click=emit("chat.send", {}, "r"))\n@timer(fps=10, tick=n++)\n![i](https://img.example.com/a.png)\n';
   it('while streaming: no external events, no timers, no lifecycle actions, no unauthorized loads', async () => {
     const c = manual(); const nm = createHost({ scheduler: new Scheduler({ driver: c.driver }) });
     const events: any[] = [];
@@ -110,11 +110,11 @@ describe('streaming is not execution', () => {
 
 describe('patches are atomic', () => {
   it('a patch with a failing operation changes nothing; an unauthorized-escalation patch is refused under reject-escalation', () => {
-    const inst = createHost().create({ source: '@card(id="a")\n  A\n@card(id="b")\n  B', security: { profile: 'trusted', patches: 'reject-escalation' } });
+    const inst = createHost().create({ source: '@card(id="a") {\n  A\n}\n@card(id="b") {\n  B\n}', security: { profile: 'trusted', patches: 'reject-escalation' } });
     const before = inst.exportSource(); const v = inst.version;
-    const r = inst.applyPatch('@patch\n  @set("a", pad=2)\n  @remove("nope")');
+    const r = inst.applyPatch('@patch {\n  @set("a", pad=2)\n  @remove("nope")\n}');
     expect(r.ok).toBe(false); expect(inst.version).toBe(v); expect(inst.exportSource()).toBe(before);
-    const ok = inst.applyPatch('@patch\n  @set("a", pad=2)');
+    const ok = inst.applyPatch('@patch {\n  @set("a", pad=2)\n}');
     expect(ok.ok).toBe(true); expect(inst.version).toBe(v + 1);
   });
 });

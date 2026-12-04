@@ -9,11 +9,11 @@ afterEach(cleanup);
 const errs = (inst: any) => inst.diagnostics.filter((d: any) => d.severity === 'error').map((d: any) => d.code);
 
 describe('component parameters: binding and action', () => {
-  const COUNTER = '@component Counter(value: binding, step: number = 1)\n  @row\n    @button("-", click=value -= step)\n    @heading(value)\n    @button("+", click=value += step)\n';
+  const COUNTER = '@component Counter(value: binding, step: number = 1) {\n  @row {\n    @button("-", click=value -= step)\n    @heading(value)\n    @button("+", click=value += step)\n  }\n}\n';
   it('parses typed parameters', () => {
-    const d = parse('@component C(a: binding, b: action, c: number = 2, d)\n  x').document.children[0] as any;
+    const d = parse('@component C(a: binding, b: action, c: number = 2, d) {\n  x\n}').document.children[0] as any;
     expect(d.params.map((p: any) => p.type)).toEqual(['binding', 'action', 'number', undefined]);
-    expect(parse('@component C(a: nope)\n  x').diagnostics.length).toBeGreaterThan(0);
+    expect(parse('@component C(a: nope) {\n  x\n}').diagnostics.length).toBeGreaterThan(0);
   });
   it('a binding keeps pointing at the caller state (read and write)', async () => {
     const { inst, root } = mountDoc(COUNTER + '@state quantity = 5\n@state other = 100\n@Counter(quantity, 2)\n@Counter(other)\n{{ quantity }}/{{ other }}');
@@ -24,13 +24,13 @@ describe('component parameters: binding and action', () => {
     expect(root.textContent).toContain('9/101');
   });
   it('bindings reach into nested paths and list items, and can be forwarded through components', async () => {
-    const { inst } = mountDoc(COUNTER + '@component Wrap(v: binding)\n  @Counter(v)\n@state items = [{ n: 1 }, { n: 10 }]\n@for i, it in items\n  @Wrap(items[i].n)');
+    const { inst } = mountDoc(COUNTER + '@component Wrap(v: binding) {\n  @Counter(v)\n}\n@state items = [{ n: 1 }, { n: 10 }]\n@for i, it in items {\n  @Wrap(items[i].n)\n}');
     expect(errs(inst)).toEqual([]);
     await userEvent.click(screen.getAllByRole('button', { name: '+' })[1]!);
     expect(inst.runtime.snapshot().state.items).toEqual([{ n: 1 }, { n: 11 }]);
   });
   it('actions are not executed while evaluating parameters; they run when triggered, in the caller scope', async () => {
-    const { inst } = mountDoc('@component ActionButton(label, act: action, off)\n  @button(label, click=act, disabled=off)\n@state count = 0\n@ActionButton("Incrementar", count++, false)\n@ActionButton("Decrementar", count--, count <= 0)');
+    const { inst } = mountDoc('@component ActionButton(label, act: action, off) {\n  @button(label, click=act, disabled=off)\n}\n@state count = 0\n@ActionButton("Incrementar", count++, false)\n@ActionButton("Decrementar", count--, count <= 0)');
     expect(errs(inst)).toEqual([]);
     expect(inst.runtime.snapshot().state.count).toBe(0);              // rendering ran nothing
     const [inc, dec] = [screen.getByRole('button', { name: 'Incrementar' }), screen.getByRole('button', { name: 'Decrementar' })] as HTMLButtonElement[];
@@ -42,27 +42,27 @@ describe('component parameters: binding and action', () => {
     expect(inst.runtime.snapshot().state.count).toBe(1);
   });
   it('an action parameter may be a list/conditional of actions and an emit', async () => {
-    const { inst, events } = mountDoc('@component Go(a: action)\n  @button("go", click=a)\n@state n = 0\n@state r = idle()\n@Go([n = 5, emit("saved", { n: n }, "r")])');
+    const { inst, events } = mountDoc('@component Go(a: action) {\n  @button("go", click=a)\n}\n@state n = 0\n@state r = idle()\n@Go([n = 5, emit("saved", { n: n }, "r")])');
     await userEvent.click(screen.getByRole('button'));
     expect(inst.runtime.snapshot().state.n).toBe(5);
     expect(events[0]!.name).toBe('saved');
   });
   it('value parameters are read-only and typed', () => {
-    const a = mountDoc('@component C(v)\n  @button("x", click=v = 2)\n@state s = 1\n@C(s)');
+    const a = mountDoc('@component C(v) {\n  @button("x", click=v = 2)\n}\n@state s = 1\n@C(s)');
     expect(errs(a.inst)).toContain('assign-not-state'); cleanup();
-    const b = mountDoc('@component C(n: number)\n  {{ n }}\n@C("texto")');
+    const b = mountDoc('@component C(n: number) {\n  {{ n }}\n}\n@C("texto")');
     expect(errs(b.inst)).toContain('type-mismatch'); cleanup();
-    const c = mountDoc('@component C(n: number)\n  {{ n }}\n@state s = "t"\n@C(s)');
+    const c = mountDoc('@component C(n: number) {\n  {{ n }}\n}\n@state s = "t"\n@C(s)');
     expect(c.inst.diagnostics.some((d) => d.code === 'bad-param')).toBe(true);
   });
   it('invalid references produce clear diagnostics', () => {
-    const a = mountDoc('@component C(v: binding)\n  {{ v }}\n@state s = 1\n@C(s + 1)');
+    const a = mountDoc('@component C(v: binding) {\n  {{ v }}\n}\n@state s = 1\n@C(s + 1)');
     expect(errs(a.inst)).toContain('bad-binding'); cleanup();
-    const b = mountDoc('@component C(v: binding)\n  {{ v }}\n@for x in [1,2]\n  @C(x)');
+    const b = mountDoc('@component C(v: binding) {\n  {{ v }}\n}\n@for x in [1,2] {\n  @C(x)\n}');
     expect(errs(b.inst)).toContain('bad-binding'); cleanup();
-    const c = mountDoc('@component C(a: action)\n  {{ a }}\n@state s = 1\n@C(s++)');
+    const c = mountDoc('@component C(a: action) {\n  {{ a }}\n}\n@state s = 1\n@C(s++)');
     expect(errs(c.inst)).toContain('action-as-value'); cleanup();
-    const d = mountDoc('@component C(v: binding)\n  {{ v }}\n@C()');
+    const d = mountDoc('@component C(v: binding) {\n  {{ v }}\n}\n@C()');
     expect(d.inst.diagnostics.some((x) => x.code === 'missing-arg')).toBe(true);
   });
   it('selective updates still work: only the component using the changed state re-renders', async () => {

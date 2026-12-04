@@ -25,10 +25,11 @@ An explicit host `deny` (a *hard* deny: a per-permission or scoped `deny`, or `r
 ## 2. Document side: `@permissions` is a request, never a grant
 
 ```mdx2
-@permissions
+@permissions {
   events.external: "chat.send"
   resources.external: "https://img.example.com"
   animation
+}
 ```
 
 * It only **declares what the document would like**. It renders nothing, changes nothing, and grants nothing. It counts only at the top level of the document (elsewhere it is ignored with a `permissions-misplaced` warning); a patch that inserts one changes the *request*, never the grants.

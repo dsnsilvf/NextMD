@@ -36,7 +36,7 @@ const sample = async (name: string) => {
   const t = ENGINE === 'chromium' ? await heapTargets() : undefined;
   return { name, pssMiB: pssKiB(pids) / 1024, procs: pids.length, iframes, ...t };
 };
-const SRC = '@card\n  # Doc\n  @button("Go")\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
+const SRC = '@card {\n  # Doc\n  @button("Go")\n}\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
 const run = (fn: string, arg: any = {}) => env.page.evaluate(`(async (a) => { const NM = window.NM; ${fn} })(${JSON.stringify(arg)})`);
 const A = { guest: env.guest, guestCss: env.guestCss, worker: env.worker, SRC };
 const mk = `const app = document.getElementById('app'); const mk = () => NM.createIsolatedView({ container: app, source: a.SRC, guestScript: a.guest, guestCss: a.guestCss, workerScript: a.worker, broker: new NM.CapabilityBroker(), resources: new NM.ResourceBroker(), config: { profile: 'untrusted', surface: { type: 'inline', width: 200, height: 100 } } });`;

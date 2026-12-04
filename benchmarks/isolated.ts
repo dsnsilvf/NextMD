@@ -8,7 +8,7 @@ const label = process.argv[2] ?? 'run', RUNS = Number(process.argv[3] ?? 7);
 const env = await setup(); void chromium; void chromiumPath;
 const pct = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]!; };
 const stats = (a: number[]) => `${pct(a, 0.5).toFixed(1)} / ${pct(a, 0.95).toFixed(1)} / ${Math.min(...a).toFixed(1)}–${Math.max(...a).toFixed(1)}`;
-const SRC = '@card\n  # Doc\n  @button("Go")\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
+const SRC = '@card {\n  # Doc\n  @button("Go")\n}\n' + Array.from({ length: 50 }, (_, i) => `  Linha ${i}`).join('\n');
 await env.page.evaluate('window.__name = (f) => f');
 const res = await env.page.evaluate(async ({ guest, guestCss, worker, SRC, RUNS }) => {
   const NM = (window as any).NM; const app = document.getElementById('app')!;

@@ -9,11 +9,11 @@ afterAll(async () => { await env?.close(); });
 const d = hasBrowser ? describe : describe.skip;
 
 const nest = (n: number) => Array.from({ length: n }, (_, i) => ' '.repeat(i * 2) + '@stack').join('\n') + '\n' + ' '.repeat(n * 2) + 'deep-leaf';
-const chain = (n: number) => '@theme(t)\n' + Array.from({ length: n }, (_, i) => `  c${i}: ${i === 0 ? '"#123456"' : `$c${i - 1}`}`).join('\n') + '\n@card\n  token-chain-leaf';
-const variants = (n: number) => Array.from({ length: n }, (_, i) => `@style(s${i}, extends=${i ? 's' + (i - 1) : 'base'}, bg="#${(i % 4096).toString(16).padStart(3, '0')}")`).join('\n') + '\n@card(style=s' + (n - 1) + ')\n  variant-leaf';
-const loops = '@state n = 0\n@for a in range(2000) key=a\n  @for b in range(2000)\n    @card\n      x\nloop-leaf';
-const anims = Array.from({ length: 300 }, (_, i) => `@card(animate=pulse, dx=${i})\n  a${i}`).join('\n');
-const timers = '@state c = 0\n@timer(fps=1000, tick=c += 1)\n@card\n  timer {c}';
+const chain = (n: number) => '@theme(t)\n' + Array.from({ length: n }, (_, i) => `  c${i}: ${i === 0 ? '"#123456"' : `$c${i - 1}`}`).join('\n') + '\n@card {\n  token-chain-leaf\n}';
+const variants = (n: number) => Array.from({ length: n }, (_, i) => `@style(s${i}, extends=${i ? 's' + (i - 1) : 'base'}, bg="#${(i % 4096).toString(16).padStart(3, '0')}")`).join('\n') + '\n@card(style=s' + (n - 1) + ') {\n  variant-leaf\n}';
+const loops = '@state n = 0\n@for a in range(2000) key=a {\n  @for b in range(2000) {\n    @card {\n      x\n    }\n  }\n}\nloop-leaf';
+const anims = Array.from({ length: 300 }, (_, i) => `@card(animate=pulse, dx=${i}) {\n  a${i}\n}`).join('\n');
+const timers = '@state c = 0\n@timer(fps=1000, tick=c += 1)\n@card {\n  timer {c}\n}';
 
 const SCENARIOS: Record<string, string> = { 'deep-layout': nest(400), 'token-chain': chain(200), 'variant-explosion': variants(2000), 'expensive-loops': loops, 'many-animations': anims, 'timer-flood': timers };
 

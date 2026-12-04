@@ -1,29 +1,37 @@
 # Componentes com action e binding
 
-@component Counter(value: binding, step: number = 1)
-  @row
+@component Counter(value: binding, step: number = 1) {
+  @row {
     @button("-", click=value -= step, size=sm)
     @heading(value, 3)
     @button("+", click=value += step, size=sm)
+  }
+}
 
-@component ActionButton(label, act: action, off)
+@component ActionButton(label, act: action, off) {
   @button(label, click=act, disabled=off)
+}
 
 @state quantity = 5
 @state count = 0
 @state items = [{ name: "A", n: 1 }, { name: "B", n: 10 }]
 
-@card("binding: escreve no estado de quem chamou")
+@card("binding: escreve no estado de quem chamou") {
   @Counter(quantity, 2)
   quantity = {{ quantity }}
+}
 
-@card("action: executada só quando acionada")
+@card("action: executada só quando acionada") {
   @ActionButton("Incrementar", count++, false)
   @ActionButton("Decrementar", count--, count <= 0)
   count = {{ count }}
+}
 
-@card("binding em itens de uma lista (com key estável)")
-  @for i, it in items key=it.name
-    @row
+@card("binding em itens de uma lista (com key estável)") {
+  @for i, it in items key=it.name {
+    @row {
       {{ it.name }}
       @Counter(items[i].n)
+    }
+  }
+}

@@ -26,13 +26,13 @@ const name = fc.constantFrom('pulse', 'spin', 'constructor', '__proto__', 'a b',
 const val = fc.oneof(exprSrc, fc.constantFrom('"red;}body{display:none"', '"url(javascript:1)"', '99999', '-5', '"</script>"', 'null'));
 const eventName = fc.constantFrom('x', 'chat.send', 'y.z', '__proto__', 'constructor');
 const sec = fc.oneof(
-  fc.tuple(name, val).map(([n, v]) => `@animation(${JSON.stringify(n)}, duration=${/^\d/.test(v) ? v : 100}, repeat=infinite)\n  @keyframe(0%, opacity=${v}, bg=${v}, dx=${v})\n  @keyframe(100%, rotate=${v})`),
-  fc.tuple(fc.constantFrom('card', 'row', 'badge', 'text'), name, val, val).map(([c, n, a, b]) => `@${c}(animate=${JSON.stringify(n)}, scale=${a}, dx=${b}, transition=${a}, ease=${b})\n  hi`),
+  fc.tuple(name, val).map(([n, v]) => `@animation(${JSON.stringify(n)}, duration=${/^\d/.test(v) ? v : 100}, repeat=infinite) {\n  @keyframe(0%, opacity=${v}, bg=${v}, dx=${v})\n  @keyframe(100%, rotate=${v})\n}`),
+  fc.tuple(fc.constantFrom('card', 'row', 'badge', 'text'), name, val, val).map(([c, n, a, b]) => `@${c}(animate=${JSON.stringify(n)}, scale=${a}, dx=${b}, transition=${a}, ease=${b}) {\n  hi\n}`),
   fc.tuple(val, val).map(([f, t]) => `@timer(fps=${f}, tick=n++, after=${t})`),
   fc.tuple(eventName, val).map(([e, v]) => `@button("go", click=emit(${JSON.stringify(e)}, { v: ${v} }, "r"))`),
-  val.map((v) => `@card(click=n += ${v}, doubleClick=n++, pointerMove=n++, keyDown=n++, mount=n++, enterViewport=n++)\n  area`),
+  val.map((v) => `@card(click=n += ${v}, doubleClick=n++, pointerMove=n++, keyDown=n++, mount=n++, enterViewport=n++) {\n  area\n}`),
   val.map((v) => `@events(mount=n++, keyDown=n++, resume=n++, granted=n++, revoked=n++, unmount=n++)`),
-  fc.constantFrom('@permissions\n  events.external\n  resources.external\n  overlay.viewport\n  clipboard.write\n  storage', '@timeline(t)\n  @animate("e1", opacity=[0, 1])\n  @parallel\n    @animate("e1", scale=[1, 9999])'),
+  fc.constantFrom('@permissions {\n  events.external\n  resources.external\n  overlay.viewport\n  clipboard.write\n  storage\n}', '@timeline(t) {\n  @animate("e1", opacity=[0, 1])\n  @parallel {\n    @animate("e1", scale=[1, 9999])\n  }\n}'),
   fc.constantFrom('![i](https://img.example.com/a.png)', '@image("https://evil.example/x.png")', '@avatar("A", src="https://img.example.com/a.png")', '@video("https://v.example.com/a.mp4")', '[l](javascript:alert(1))', '@input("i", bind=s)'),
 );
 const hostile = fc.tuple(docSrc, fc.array(sec, { maxLength: 8 })).map(([d, extra]) => d + '\n@state r = idle()\n' + extra.join('\n'));
@@ -128,7 +128,7 @@ describe('security fuzz', () => {
     await fc.assert(fc.asyncProperty(ops, async (seq) => {
       const c = manual(); const events: HostEvent[] = [];
       const nm = createHost({ scheduler: new Scheduler({ driver: c.driver }), trustSyntheticEvents: true });
-      const inst = nm.create({ source: '@state n = 0\n@state r = idle()\n@timer(fps=20, tick=n++)\n@button("b", click=emit("x", {}, "r"))\n@card(id="c")\n  c', events: ['x'], onEvent: (e) => events.push(e), security: { profile: 'untrusted', interactionLock: 'unlocked', permissions: { timer: 'ask', 'events.external': 'allow' } } });
+      const inst = nm.create({ source: '@state n = 0\n@state r = idle()\n@timer(fps=20, tick=n++)\n@button("b", click=emit("x", {}, "r"))\n@card(id="c") {\n  c\n}', events: ['x'], onEvent: (e) => events.push(e), security: { profile: 'untrusted', interactionLock: 'unlocked', permissions: { timer: 'ask', 'events.external': 'allow' } } });
       const v = render(createElement(NextMDView, { runtime: inst.runtime }));
       try {
         for (const op of seq) {
@@ -137,7 +137,7 @@ describe('security fuzz', () => {
             switch (op) {
               case 'lock': inst.lock(); break; case 'unlock': inst.unlock(); break; case 'revoke-timer': inst.revoke('timer'); break; case 'revoke-all': inst.revokeAll(); break;
               case 'grant-timer': inst.grant('timer'); break; case 'suspend': inst.suspend(); break; case 'resume': inst.resume(); break;
-              case 'patch-timer': inst.applyPatch('@patch\n  @insert(after="c")\n    @timer(fps=50, tick=n++)'); break;
+              case 'patch-timer': inst.applyPatch('@patch {\n  @insert(after="c") {\n    @timer(fps=50, tick=n++)\n  }\n}'); break;
               case 'tick': c.advance(500); break; case 'click': fireEvent.click(v.getByText('b')); break;
             }
           });

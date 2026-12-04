@@ -26,11 +26,11 @@ describe('Phase 2.2 security surface', () => {
     expect(inst.diagnostics.some((d) => d.severity === 'error')).toBe(true);
   });
   it('a binding parameter can only reach @state of the same document, never a value or loop variable', () => {
-    const a = mountDoc('@component C(v: binding)\n  @button("x", click=v = 1)\n@for x in [1, 2]\n  @C(x)');
+    const a = mountDoc('@component C(v: binding) {\n  @button("x", click=v = 1)\n}\n@for x in [1, 2] {\n  @C(x)\n}');
     expect(a.inst.diagnostics.some((d) => d.code === 'bad-binding')).toBe(true);
   });
   it('an action parameter cannot smuggle an external action past a disabled button', async () => {
-    const { events } = mountDoc('@component Go(a: action)\n  @button("go", click=a, disabled=true)\n@state r = idle()\n@Go(emit("x", 1, "r"))');
+    const { events } = mountDoc('@component Go(a: action) {\n  @button("go", click=a, disabled=true)\n}\n@state r = idle()\n@Go(emit("x", 1, "r"))');
     await userEvent.click(screen.getByRole('button', { name: 'go' }));
     expect(events).toHaveLength(0);
   });
@@ -43,7 +43,7 @@ describe('Phase 2.2 security surface', () => {
     }
   });
   it('capabilities still apply to the new components (basic profile degrades interactive ones)', () => {
-    const { root } = mountDoc('@state o = ["a"]\n@multiselect("x", bind=o, options=["a"])\n@dropdown("m")\n  @item("i")', { capabilities: 'basic' });
+    const { root } = mountDoc('@state o = ["a"]\n@multiselect("x", bind=o, options=["a"])\n@dropdown("m") {\n  @item("i")\n}', { capabilities: 'basic' });
     expect(root.querySelector('[role=combobox]')).toBeNull(); expect(root.querySelector('[aria-haspopup]')).toBeNull();
   });
   it('rate limiting and payload sanitization still protect the host from controls that emit', async () => {

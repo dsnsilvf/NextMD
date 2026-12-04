@@ -105,9 +105,10 @@ Responsive grid with N equal columns.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@grid(2)
+@grid(2) {
   @card("A")
   @card("B")
+}
 ```
 
 ### `@row`
@@ -122,9 +123,10 @@ Horizontal flex row.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@row
+@row {
   @badge("A")
   @badge("B")
+}
 ```
 
 ### `@column`
@@ -138,9 +140,10 @@ Vertical flex column.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@column
+@column {
   @badge("A")
   @badge("B")
+}
 ```
 
 ### `@stack`
@@ -153,9 +156,10 @@ Vertical stack with spacing (alias of column with larger gap).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@stack
+@stack {
   Hello
   @divider
+}
 ```
 
 ### `@spacer`
@@ -197,8 +201,9 @@ Centered max-width wrapper.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@container(600)
+@container(600) {
   Texto
+}
 ```
 
 ### `@overlay`
@@ -211,9 +216,10 @@ Layers its children on top of each other (first = bottom).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@overlay(120)
+@overlay(120) {
   @skeleton(1)
   @badge("Sobreposto")
+}
 ```
 
 ### `@shell`
@@ -227,13 +233,17 @@ Application frame: an optional @sidebar next to the rest (@header, @main, @foote
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@shell
-  @sidebar(w=200)
+@shell {
+  @sidebar(w=200) {
     # Menu
-  @main
-    @header
+  }
+  @main {
+    @header {
       # Título
+    }
     Conteúdo
+  }
+}
 ```
 
 ### `@sidebar`
@@ -248,11 +258,14 @@ Side region of a @shell. Can be collapsed (`open=false`) and reacts to state. Ne
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@shell
-  @sidebar(w=220, open=true)
+@shell {
+  @sidebar(w=220, open=true) {
     @navitem("Início")
-  @main
+  }
+  @main {
     Olá
+  }
+}
 ```
 
 ### `@main`
@@ -264,8 +277,9 @@ Main region of a @shell (fills the remaining space, scrolls when taller than the
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@main
+@main {
   Conteúdo
+}
 ```
 
 ### `@header`
@@ -277,8 +291,9 @@ Header region (top of a @shell, @main or @card).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@header
+@header {
   # Título
+}
 ```
 
 ### `@footer`
@@ -290,8 +305,9 @@ Footer region.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@footer
+@footer {
   Rodapé
+}
 ```
 
 ### `@navigation`
@@ -305,9 +321,10 @@ Navigation list (landmark `nav`). Holds @navitem children.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@navigation
+@navigation {
   @navitem("A")
   @navitem("B")
+}
 ```
 
 ### `@navitem`
@@ -338,9 +355,10 @@ Horizontal group of controls (role toolbar).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@toolbar
+@toolbar {
   @button("A")
   @button("B")
+}
 ```
 
 ### `@breadcrumb`
@@ -354,10 +372,11 @@ Body: **lines**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@breadcrumb
+@breadcrumb {
   Home
   Docs
   Atual
+}
 ```
 
 ### `@splitpane`
@@ -376,11 +395,14 @@ Two panes (the first two children) separated by a draggable, keyboard-operable d
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@splitpane(size=40)
-  @card
+@splitpane(size=40) {
+  @card {
     A
-  @card
+  }
+  @card {
     B
+  }
+}
 ```
 
 ### `@scrollarea`
@@ -394,8 +416,9 @@ Scrolls its content inside a fixed box (keyboard focusable).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@scrollarea(160)
+@scrollarea(160) {
   Texto longo
+}
 ```
 
 ### `@layer`
@@ -409,9 +432,10 @@ Stacks its children on top of each other inside its own box (like @overlay, with
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@layer(120)
+@layer(120) {
   @skeleton(1)
   @badge("Sobre")
+}
 ```
 
 ### `@anchor`
@@ -427,11 +451,14 @@ Places its content at an exact position inside the nearest @layer (left/top/righ
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@layer(200)
-  @anchor(left=12, top=12)
+@layer(200) {
+  @anchor(left=12, top=12) {
     @badge("canto")
-  @anchor(right="10%", bottom=8)
+  }
+  @anchor(right="10%", bottom=8) {
     @button("OK")
+  }
+}
 ```
 
 ## Interface
@@ -447,8 +474,9 @@ Surface container with optional title.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@card("Resumo")
+@card("Resumo") {
   Texto *livre*.
+}
 ```
 
 ### `@badge`
@@ -495,11 +523,14 @@ Tab container; children must be @tab. Optional bind= holds the active tab (index
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@tabs
-  @tab("Um")
+@tabs {
+  @tab("Um") {
     Conteúdo 1
-  @tab("Dois")
+  }
+  @tab("Dois") {
     Conteúdo 2
+  }
+}
 ```
 
 ### `@tab`
@@ -512,9 +543,11 @@ A panel inside @tabs.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@tabs
-  @tab("A")
+@tabs {
+  @tab("A") {
     ok
+  }
+}
 ```
 
 ### `@accordion`
@@ -530,8 +563,9 @@ Collapsible section.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@accordion("Detalhes")
+@accordion("Detalhes") {
   Conteúdo
+}
 ```
 
 ### `@accordions`
@@ -546,11 +580,14 @@ Group of @accordion items: one open at a time by default, `multiple=true` allows
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@accordions
-  @accordion("A", id="a")
+@accordions {
+  @accordion("A", id="a") {
     Um
-  @accordion("B", id="b")
+  }
+  @accordion("B", id="b") {
     Dois
+  }
+}
 ```
 
 ### `@button`
@@ -594,9 +631,10 @@ Dialog. Uncontrolled: opened by its trigger button. Controlled: `bind=open` (no 
 ```
 @state open = false
 @button("Abrir", click=open = true)
-@modal("Aviso", bind=open)
+@modal("Aviso", bind=open) {
   Olá!
   @button("Fechar", click=open = false)
+}
 ```
 
 ### `@glyph`
@@ -861,8 +899,9 @@ Groups fields. Submit (button or Enter) runs `submit` only when the form is not 
 
 ```
 @state n = ""
-@form(submit=n = "ok", valid=len(n) > 0)
+@form(submit=n = "ok", valid=len(n) > 0) {
   @input("Nome", bind=n)
+}
 ```
 
 ## Visualization
@@ -882,9 +921,10 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.bar
+@chart.bar {
   Jan: 12
   Fev: 18
+}
 ```
 
 ### `@chart.line`
@@ -902,10 +942,11 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.line
+@chart.line {
   Jan: 12
   Fev: 18
   Mar: 9
+}
 ```
 
 ### `@chart.donut`
@@ -923,9 +964,10 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.donut
+@chart.donut {
   A: 65
   B: 35
+}
 ```
 
 ### `@chart.scatter`
@@ -943,10 +985,11 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.scatter
+@chart.scatter {
   1: 2
   2: 5
   3: 4
+}
 ```
 
 ### `@chart.radar`
@@ -964,10 +1007,11 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.radar
+@chart.radar {
   Força: 8
   Agilidade: 6
   Mente: 9
+}
 ```
 
 ### `@chart.area`
@@ -985,10 +1029,11 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.area
+@chart.area {
   Jan: 12
   Fev: 18
   Mar: 9
+}
 ```
 
 ### `@chart.pie`
@@ -1006,9 +1051,10 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.pie
+@chart.pie {
   A: 60
   B: 40
+}
 ```
 
 ### `@chart.gauge`
@@ -1042,10 +1088,11 @@ Body: **rows**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@chart.heatmap
+@chart.heatmap {
   Dia | Manhã | Tarde
   Seg | 3 | 8
   Ter | 5 | 2
+}
 ```
 
 ## Data
@@ -1063,10 +1110,11 @@ Body: **rows**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@table
+@table {
   Nome | Preço
   Mouse | 129
   Teclado | 249
+}
 ```
 
 ### `@metric`
@@ -1101,9 +1149,10 @@ Body: **pairs**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@timeline
+@timeline {
   2024: Início
   2025: Lançamento
+}
 ```
 
 ### `@tree`
@@ -1117,10 +1166,11 @@ Body: **lines**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@tree
+@tree {
   src
     index.ts
   README.md
+}
 ```
 
 ### `@list`
@@ -1136,9 +1186,10 @@ Body: **lines**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@list
+@list {
   Um
   Dois
+}
 ```
 
 ## Drawing
@@ -1157,8 +1208,9 @@ Vector drawing surface. Omit size to auto-fit content.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@canvas(200, 100)
+@canvas(200, 100) {
   @rect(10, 10, 80, 40, fill=blue)
+}
 ```
 
 ### `@rect`
@@ -1200,8 +1252,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @rect(10, 10, 50, 50, radius=8)
+}
 ```
 
 ### `@circle`
@@ -1241,8 +1294,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @circle(50, 50, 20)
+}
 ```
 
 ### `@ellipse`
@@ -1283,8 +1337,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @ellipse(50, 50, 30, 15)
+}
 ```
 
 ### `@line`
@@ -1321,8 +1376,9 @@ Body: **none**
 | `z` *(named)* | number | `0` | Layer (higher = on top) |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @line(10, 10, 90, 90, arrow=true)
+}
 ```
 
 ### `@polygon`
@@ -1360,8 +1416,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @polygon([[50,10],[90,90],[10,90]], fill=orange)
+}
 ```
 
 ### `@star`
@@ -1704,8 +1761,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @arrow(10, 50, 90, 50, fill=red)
+}
 ```
 
 ### `@path`
@@ -1737,8 +1795,9 @@ Body: **none**
 | `z` *(named)* | number | `0` | Layer (higher = on top) |
 
 ```
-@canvas(100, 100)
+@canvas(100, 100) {
   @path("M10 80 Q50 10 90 80", stroke=red)
+}
 ```
 
 ### `@text`
@@ -1770,8 +1829,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 50)
+@canvas(100, 50) {
   @text(50, 25, "Olá")
+}
 ```
 
 ### `@icon`
@@ -1799,8 +1859,9 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(60, 60)
+@canvas(60, 60) {
   @icon(30, 30, "star", 32)
+}
 ```
 
 ### `@node`
@@ -1845,10 +1906,11 @@ Body: **none**
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas
+@canvas {
   @node("A", id=a)
   @node("B", id=b, rightOf=a)
   @connect(a, b)
+}
 ```
 
 ### `@connect`
@@ -1870,10 +1932,11 @@ Body: **none**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@canvas
+@canvas {
   @node("A", id=a)
   @node("B", id=b, below=a)
   @connect(a, b, label="ok")
+}
 ```
 
 ### `@group`
@@ -1900,9 +1963,11 @@ Group with transform; children use local coordinates.
 | `align` *(named)* | start \| center \| end | `"center"` | Cross-axis alignment for relative placement |
 
 ```
-@canvas(100, 100)
-  @group(20, 20, rotate=15)
+@canvas(100, 100) {
+  @group(20, 20, rotate=15) {
     @rect(0, 0, 40, 40)
+  }
+}
 ```
 
 ### `@flow`
@@ -1926,11 +1991,13 @@ Auto-layout container: places children in a row or column.
 | `above` *(named)* | string |  | Place above sibling id |
 
 ```
-@canvas
-  @flow(direction=row)
+@canvas {
+  @flow(direction=row) {
     @node("A", id=a)
     @node("B", id=b)
+  }
   @connect(a, b)
+}
 ```
 
 ## Feedback
@@ -2026,8 +2093,9 @@ Shows text when hovering the children.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@tooltip("Dica")
+@tooltip("Dica") {
   @badge("Passe o mouse")
+}
 ```
 
 ### `@skeleton`
@@ -2142,9 +2210,10 @@ Grid of images (children @image, or images=[urls]).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@gallery
+@gallery {
   @image("/a.png", "A")
   @image("/b.png", "B")
+}
 ```
 
 ### `@image.group`
@@ -2159,8 +2228,9 @@ Alias of @gallery.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@image.group(cols=2)
+@image.group(cols=2) {
   @image("/a.png", "A")
+}
 ```
 
 ## Buttons
@@ -2276,9 +2346,10 @@ Button that opens a menu of actions. Children: @item(text, click=…) entries an
 
 ```
 @state mode = "view"
-@dropdown("Ações")
+@dropdown("Ações") {
   @item("Editar", click=mode = "edit")
   @item("Excluir", click=mode = "delete", color=danger)
+}
 ```
 
 ### `@split`
@@ -2300,8 +2371,9 @@ Split button: the main action plus a caret that opens secondary actions. Childre
 
 ```
 @state n = 0
-@split("Salvar", click=n++)
+@split("Salvar", click=n++) {
   @item("Salvar e fechar", click=n += 10)
+}
 ```
 
 ### `@item`
@@ -2321,8 +2393,9 @@ Body: **none**
 
 ```
 @state n = 0
-@dropdown("Menu")
+@dropdown("Menu") {
   @item("Um", click=n++)
+}
 ```
 
 ## Controls
@@ -2589,12 +2662,14 @@ Body: **sheet**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@theme
+@theme {
   primary: #6366f1
   radius: 12
   density: comfortable
-@theme dark
+}
+@theme dark {
   background: #09090b
+}
 ```
 
 ## Security
@@ -2610,10 +2685,11 @@ Body: **lines**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@permissions
+@permissions {
   state.write
   events.external: "chat.send" -- sends your message
   resources.external: "https://cdn.example.com"
+}
 ```
 
 ### `@events`
@@ -2657,11 +2733,13 @@ Defines a named keyframe animation (top level). Use it with `animate=name` on an
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@animation(pulse, duration=1200, repeat=infinite, direction=alternate)
+@animation(pulse, duration=1200, repeat=infinite, direction=alternate) {
   @keyframe(0%, opacity=1, scale=1)
   @keyframe(100%, opacity=0.6, scale=1.08)
-@card(animate=pulse)
+}
+@card(animate=pulse) {
   hello
+}
 ```
 
 ### `@keyframe`
@@ -2697,9 +2775,10 @@ Steps of a @timeline that start together.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@parallel
+@parallel {
   @animate("a", opacity=[0, 1])
   @animate("b", opacity=[0, 1])
+}
 ```
 
 ### `@animate`
@@ -2762,11 +2841,14 @@ Slides through ANY children (cards, charts, forms, images…).
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@carousel
-  @card("A")
+@carousel {
+  @card("A") {
     Um
-  @card("B")
+  }
+  @card("B") {
     Dois
+  }
+}
 ```
 
 ### `@stepper`
@@ -2779,11 +2861,14 @@ Multi-step flow; children must be @step.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@stepper
-  @step("Dados")
+@stepper {
+  @step("Dados") {
     Passo 1
-  @step("Revisão")
+  }
+  @step("Revisão") {
     Passo 2
+  }
+}
 ```
 
 ### `@step`
@@ -2796,9 +2881,11 @@ A step inside @stepper.
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@stepper
-  @step("A")
+@stepper {
+  @step("A") {
     ok
+  }
+}
 ```
 
 ### `@pagination`
@@ -2829,8 +2916,9 @@ A named page of this document (top level). Only the page selected by @outlet is 
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@page(settings)
+@page(settings) {
   # Configurações
+}
 ```
 
 ### `@outlet`
@@ -2848,8 +2936,9 @@ Body: **none**
 
 ```
 @state current = "home"
-@page(home)
+@page(home) {
   Início
+}
 @outlet(page=current)
 ```
 
@@ -2869,8 +2958,9 @@ Side panel. Uncontrolled: opened by its trigger. Controlled: `bind=open`. A chil
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@drawer("Filtros")
+@drawer("Filtros") {
   Conteúdo
+}
 ```
 
 ### `@trigger`
@@ -2882,10 +2972,12 @@ Child of @modal, @drawer or @popover: any content that opens it (icons, avatars,
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@popover
-  @trigger
+@popover {
+  @trigger {
     @glyph("settings")
+  }
   Detalhes
+}
 ```
 
 ### `@popover`
@@ -2900,8 +2992,9 @@ Small floating panel next to its trigger. Controlled with `bind=open`, or a chil
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@popover("Info")
+@popover("Info") {
   Detalhes
+}
 ```
 
 ## Logic
@@ -2921,8 +3014,9 @@ Body: **none**
 
 ```
 @state q = 2
-@button("Enviar")
+@button("Enviar") {
   @emit("budget.submit", { quantity: q })
+}
 ```
 
 ## Style
@@ -2940,13 +3034,15 @@ Body: **sheet**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@style(action)
+@style(action) {
   bg: primary
   fg: white
   rounded: 12
   pad: [2, 4]
-  @hover
+  @hover {
     opacity: 0.85
+  }
+}
 @button("Ok", style=action)
 ```
 
@@ -2963,11 +3059,12 @@ Body: **sheet**
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@variant(button.neon)
+@variant(button.neon) {
   bg: none
   fg: "#22d3ee"
   border: "#22d3ee"
   shadow: glow
+}
 @button("Iniciar", variant="neon")
 ```
 
@@ -2984,10 +3081,12 @@ Body: **none**
 
 ```
 @state mode = "dark"
-@theme(dark)
+@theme(dark) {
   background: "#111827"
-@theme(light)
+}
+@theme(light) {
   background: "#ffffff"
+}
 @useTheme(mode)
 ```
 
@@ -3001,9 +3100,11 @@ Applies a named theme (and/or design tokens) only to its children. A document ca
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
-@scope(theme="dark")
-  @card
+@scope(theme="dark") {
+  @card {
     Escuro
+  }
+}
 ```
 
 ### `@hover`
