@@ -40,6 +40,8 @@ export class RemoteRuntime {
   private queued: Extract<WorkerOut, { t: 'tree' }> | undefined; private commitTimer: ReturnType<typeof setTimeout> | undefined;
   readonly stats = { received: 0, committed: 0, superseded: 0, rejected: 0 };
   private L: Required<RenderLimits>;
+  /** Geometry limits the renderer applies (host-configured through GuestConfig.render). */
+  get limits() { return { maxCanvasItems: this.L.maxCanvasItems, maxAnimatedShapes: this.L.maxAnimatedShapes }; }
   constructor(private send: (m: WorkerIn) => void, resolvers: Record<string, ResourceResolver>, allowedHosts: string[] = [], limits: RenderLimits = {}, private onLimit: (kind: string, detail: string) => void = () => undefined) {
     this.L = { ...DEFAULT_RENDER_LIMITS, ...limits };
     this.policy.allowedHosts = allowedHosts;

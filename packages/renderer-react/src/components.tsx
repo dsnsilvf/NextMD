@@ -8,7 +8,7 @@ import { useGate } from './motion';
 import type { StyleRegistry } from './styles';
 import { useResource } from './extra';
 
-export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
+export interface RenderContext { /** Host-configured rendering limits (geometry items / simultaneously animated shapes per canvas). */ limits?: { maxCanvasItems?: number; maxAnimatedShapes?: number }; policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
   /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
   overlay?: 'contained' | 'viewport';
   /** True when the user pressed/clicked/typed inside this view very recently (an overlay opened right after may use the viewport / take focus). */
@@ -80,7 +80,7 @@ function CanvasView({ node, ctx }: RendererProps) {
   const uid = useId().replace(/:/g, '');
   useGate(ctx);
   const anim = !ctx.gate || ctx.gate.can('animation');                 // drawings animate only with the `animation` permission
-  const scene = buildScene(node as unknown as ShapeInput, { uid, maxAnimated: anim ? undefined : 0, transitions: anim });
+  const scene = buildScene(node as unknown as ShapeInput, { uid, maxItems: ctx.limits?.maxCanvasItems, maxAnimated: anim ? ctx.limits?.maxAnimatedShapes : 0, transitions: anim });
   const v = sceneToV(scene);
   return (
     <div className="nmd-canvas overflow-hidden rounded-lg">

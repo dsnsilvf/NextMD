@@ -3,11 +3,11 @@ import { BLOCKED_KEYS, isColorWord } from '@nextmd/core';
 import { FnError, GLOBAL_FUNCTIONS, NAMESPACES, NativeFn } from './functions';
 
 export interface Limits {
-  maxSteps: number; maxDepth: number; maxIterations: number; maxNodes: number; maxStringLength: number; maxArrayLength: number; maxComponentDepth: number;
+  maxSteps: number; maxDepth: number; maxIterations: number; maxNodes: number; maxStringLength: number; maxArrayLength: number; maxComponentDepth: number; /** Geometry shapes per @canvas */ maxCanvasItems: number; /** Shapes per @canvas that may animate at once */ maxAnimatedShapes: number;
   /** Total interpreter work per render (or per triggered action), including the cost of built-in list/string functions. Shared by every expression in that pass. */
   maxOperations: number;
 }
-export const DEFAULT_LIMITS: Limits = { maxSteps: 20_000, maxDepth: 64, maxIterations: 2_000, maxNodes: 20_000, maxStringLength: 100_000, maxArrayLength: 10_000, maxComponentDepth: 24, maxOperations: 1_000_000 };
+export const DEFAULT_LIMITS: Limits = { maxSteps: 20_000, maxDepth: 64, maxIterations: 2_000, maxNodes: 20_000, maxStringLength: 100_000, maxArrayLength: 10_000, maxComponentDepth: 24, maxCanvasItems: 5000, maxAnimatedShapes: 100, maxOperations: 1_000_000 };
 
 export class EvalError extends Error {
   constructor(message: string, public span?: Span, public code = 'eval-error') { super(message); }

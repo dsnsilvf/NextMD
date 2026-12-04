@@ -29,8 +29,8 @@ export type GuestToHost =
   | { t: 'pong'; n: number }
   | { t: 'destroyed' };
 /** Limits on what the shell will render. A tree over a limit is REJECTED (the last good tree stays) and reported as a violation `render-limit`. */
-export interface RenderLimits { maxNodes?: number; maxDepth?: number; maxStyleDecls?: number; maxDeclsPerNode?: number; maxCanvasItems?: number; maxTreesPerSecond?: number; maxInflight?: number }
-export const DEFAULT_RENDER_LIMITS: Required<RenderLimits> = { maxNodes: 20000, maxDepth: 120, maxStyleDecls: 150000, maxDeclsPerNode: 400, maxCanvasItems: 20000, maxTreesPerSecond: 30, maxInflight: 2 };
+export interface RenderLimits { maxNodes?: number; maxDepth?: number; maxStyleDecls?: number; maxDeclsPerNode?: number; maxCanvasItems?: number; maxAnimatedShapes?: number; maxTreesPerSecond?: number; maxInflight?: number }
+export const DEFAULT_RENDER_LIMITS: Required<RenderLimits> = { maxNodes: 20000, maxDepth: 120, maxStyleDecls: 150000, maxDeclsPerNode: 400, maxCanvasItems: 5000, maxAnimatedShapes: 100, maxTreesPerSecond: 30, maxInflight: 2 };
 export interface GuestConfig {
   profile: 'untrusted' | 'preview';
   surface: { type: 'inline' | 'panel' | 'application' | 'canvas'; width: number; height: number };

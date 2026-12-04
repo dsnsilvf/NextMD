@@ -30,6 +30,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   const maxItems = opts.maxItems ?? 5000;
   const maxAnimated = opts.maxAnimated ?? 100;
   const transitions = opts.transitions !== false;
+  const clipIds = new Map<string, string>(); let clipNote = false;
   let animated = 0, animNote = false, shadows = 0, shadowNote = false, depth = 0, inClip = false;
   const clips: ClipDef[] = [];
 
@@ -279,10 +280,14 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
       const id = ref(kind); if (!id) continue;
       const target = nodeById(id);
       if (!target || target === r.node || !['rect', 'circle', 'ellipse', 'polygon', 'path', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'].includes(target.name)) { diagnostics.push(`${kind}="${id}" does not name a geometry shape`); continue; }
-      if (clips.length >= GL.maxClips) { diagnostics.push(`Clip/mask limit (${GL.maxClips}) exceeded`); continue; }
-      inClip = true; let cItems: SceneItem[] = []; try { cItems = emitInner(measure(target), 0, 0); } finally { inClip = false; }
-      const cid = `${uid}-${kind}${clips.length}`;
-      clips.push({ id: cid, kind, items: cItems, opacity: typeof p.maskOpacity === 'number' && Number.isFinite(p.maskOpacity) ? Math.min(1, Math.max(0, p.maskOpacity)) : 1 });
+      const mop = typeof p.maskOpacity === 'number' && Number.isFinite(p.maskOpacity) ? Math.min(1, Math.max(0, p.maskOpacity)) : 1;
+      const ck = `${kind}:${id}:${mop}`; let cid = clipIds.get(ck);   // shapes that share a clip/mask target share ONE definition: the limit counts distinct definitions, not users
+      if (!cid) {
+        if (clips.length >= GL.maxClips) { if (!clipNote) { clipNote = true; diagnostics.push(`Clip/mask limit (${GL.maxClips} distinct definitions) exceeded: further clipped shapes are drawn unclipped`); } continue; }
+        inClip = true; let cItems: SceneItem[] = []; try { cItems = emitInner(measure(target), 0, 0); } finally { inClip = false; }
+        cid = `${uid}-${kind}${clips.length}`; clipIds.set(ck, cid);
+        clips.push({ id: cid, kind, items: cItems, opacity: mop });
+      }
       out = [{ kind: 'group', tx: 0, ty: 0, rotate: 0, scale: 1, cx: 0, cy: 0, opacity: 1, children: out, [kind]: cid } as SceneItem];
     }
     return out;
