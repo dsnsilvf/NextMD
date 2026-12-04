@@ -10,7 +10,8 @@ const mk = (category: string, name: string, doc: string, props: PropSpec[], exam
 const stroke = [
   p('fill', 'color', 'Fill color or gradient(...)', named), p('stroke', 'color', 'Stroke color', named), p('strokeWidth', 'number', 'Stroke width', { ...named, default: 1 }),
   p('opacity', 'number', 'Opacity 0..1', { ...named, default: 1 }), p('id', 'string', 'Identifier for connections and relative placement', named),
-  p('rotate', 'number', 'Rotation in degrees around the center', { ...named, default: 0 }), p('dash', 'boolean', 'Dashed stroke', named),
+  p('rotate', 'number', 'Rotation in degrees around the center', { ...named, default: 0 }), p('dash', 'any', 'Dashed stroke: true or a list of lengths [dash, gap, …]', named), e('cap', ['butt', 'round', 'square'], 'Stroke line cap', 'butt', named), e('join', ['miter', 'round', 'bevel'], 'Stroke line join', 'miter', named), p('miterLimit', 'number', 'Miter limit 1..20', named),
+  p('shadow', 'array', 'Limited drop shadow [dx, dy, blur, color]', named), p('clip', 'string', 'Id of a geometry shape that clips this one', named), p('mask', 'string', 'Id of a geometry shape used as (restricted) mask', named), p('maskOpacity', 'number', 'Mask strength 0..1', named),
   e('animate', ['none', 'fade', 'pulse', 'spin', 'draw'], 'Built-in animation', 'none', named),
 ];
 const inter = [

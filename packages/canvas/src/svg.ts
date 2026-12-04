@@ -10,7 +10,11 @@ function styleAttr(s: Style): string {
   if (s.stroke !== undefined) parts.push(`stroke:${s.stroke}`);
   if (s.strokeWidth !== undefined) parts.push(`stroke-width:${s.strokeWidth}`);
   if (s.opacity !== undefined) parts.push(`opacity:${s.opacity}`);
-  if (s.dash) parts.push('stroke-dasharray:6 5');
+  if (Array.isArray(s.dash)) parts.push(`stroke-dasharray:${s.dash.join(' ')}`); else if (s.dash) parts.push('stroke-dasharray:6 5');
+  if (s.cap) parts.push(`stroke-linecap:${s.cap}`);
+  if (s.join) parts.push(`stroke-linejoin:${s.join}`);
+  if (s.miter !== undefined) parts.push(`stroke-miterlimit:${s.miter}`);
+  if (s.shadow) parts.push(`filter:drop-shadow(${s.shadow.dx}px ${s.shadow.dy}px ${s.shadow.blur}px ${s.shadow.color})`);
   if (s.transition) parts.push(`transition:all ${s.transition}s ease`);
   return parts.join(';');
 }
@@ -51,9 +55,16 @@ export function itemToV(i: SceneItem): VEl {
       if (css.length) a.style = css.join(';');
       if (i.opacity !== 1) a.opacity = i.opacity;
       if (i.id) a['data-id'] = i.id;
+      if (i.clip) a['clip-path'] = `url(#${i.clip})`;
+      if (i.mask) a.mask = `url(#${i.mask})`;
       return el('g', a, i.children.map(itemToV));
     }
   }
+}
+function clipToV(c: Scene['clips'][number]): VEl {
+  if (c.kind === 'clip') return el('clipPath', { id: c.id }, c.items.map(itemToV));
+  const white = (i: SceneItem): SceneItem => (i.kind === 'group' ? { ...i, children: i.children.map(white) } : i.kind === 'text' || i.kind === 'icon' ? i : { ...i, style: { fill: '#fff', opacity: c.opacity } } as SceneItem);
+  return el('mask', { id: c.id }, c.items.map((i) => itemToV(white(i))));
 }
 function defToV(d: GradientDef): VEl {
   const stops = d.stops.map((c, k) => el('stop', { offset: d.stops.length === 1 ? 0 : k / (d.stops.length - 1), 'stop-color': c }));
@@ -63,7 +74,7 @@ function defToV(d: GradientDef): VEl {
 }
 export function sceneToV(s: Scene): VEl {
   const kids: VEl[] = [];
-  if (s.defs.length) kids.push(el('defs', {}, s.defs.map(defToV)));
+  if (s.defs.length || s.clips.length) kids.push(el('defs', {}, [...s.defs.map(defToV), ...s.clips.map(clipToV)]));
   const [vx, vy, vw, vh] = s.viewBox;
   if (s.bg) kids.push(el('rect', { x: vx, y: vy, width: vw, height: vh, style: `fill:${s.bg}` }));
   if (s.grid) {

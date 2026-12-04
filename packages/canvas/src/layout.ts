@@ -1,7 +1,7 @@
 import { geomShape, sanitizePath, GEOM_SHAPES } from './geometry';
 import { paletteColor, sanitizeColor } from '@nextmd/core';
 import { ICONS } from './icons';
-import type { GradientDef, Scene, SceneItem, ShapeInput, Style } from './scene';
+import { GEOMETRY_LIMITS as GL, type ClipDef, type GradientDef, type Scene, type SceneItem, type ShapeInput, type Style } from './scene';
 
 interface Box { x: number; y: number; w: number; h: number }
 interface Rec {
@@ -30,7 +30,8 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   const maxItems = opts.maxItems ?? 5000;
   const maxAnimated = opts.maxAnimated ?? 100;
   const transitions = opts.transitions !== false;
-  let animated = 0, animNote = false;
+  let animated = 0, animNote = false, shadows = 0, shadowNote = false, depth = 0, inClip = false;
+  const clips: ClipDef[] = [];
 
   // ---------- helpers ----------
   const color = (v: unknown, fallback?: string): string | undefined => {
@@ -50,6 +51,17 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     if (typeof p.strokeWidth === 'number' && (s.stroke || defaults.stroke)) s.strokeWidth = p.strokeWidth;
     if (typeof p.opacity === 'number' && p.opacity !== 1) s.opacity = Math.min(1, Math.max(0, p.opacity));
     if (p.dash === true) s.dash = true;
+    else if (Array.isArray(p.dash)) { const d = p.dash.slice(0, GL.maxDashEntries).map((x) => (typeof x === 'number' && Number.isFinite(x) ? Math.min(1000, Math.max(0, x)) : NaN)); if (d.length && d.every((x) => !Number.isNaN(x)) && d.some((x) => x > 0)) s.dash = d; else diagnostics.push('Invalid dash ignored'); }
+    if (p.cap === 'butt' || p.cap === 'round' || p.cap === 'square') s.cap = p.cap;
+    if (p.join === 'miter' || p.join === 'round' || p.join === 'bevel') s.join = p.join;
+    if (typeof p.miterLimit === 'number' && Number.isFinite(p.miterLimit)) s.miter = Math.min(20, Math.max(1, p.miterLimit));
+    if (Array.isArray(p.shadow) && p.shadow.length >= 3) {
+      const [dx, dy, blur, sc] = p.shadow as unknown[], col = color(sc, 'rgba(0,0,0,.35)');
+      if (typeof dx === 'number' && typeof dy === 'number' && typeof blur === 'number' && [dx, dy, blur].every(Number.isFinite) && col && !col.startsWith('url(')) {
+        if (shadows < GL.maxShadows) { shadows++; s.shadow = { dx: Math.max(-GL.maxShadowOffset, Math.min(GL.maxShadowOffset, dx)), dy: Math.max(-GL.maxShadowOffset, Math.min(GL.maxShadowOffset, dy)), blur: Math.max(0, Math.min(GL.maxShadowBlur, blur)), color: col }; }
+        else if (!shadowNote) { shadowNote = true; diagnostics.push(`Shadow limit (${GL.maxShadows}) exceeded: further shapes have no shadow`); }
+      } else diagnostics.push('Invalid shadow ignored');
+    }
     if (typeof p.animate === 'string' && p.animate !== 'none') {
       if (animated < maxAnimated) { animated++; s.anim = p.animate; }
       else if (!animNote) { animNote = true; diagnostics.push(`Animation limit (${maxAnimated}) exceeded: further shapes are drawn static`); }
@@ -183,7 +195,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     if (typeof p.click !== 'function') return undefined;
     const id = `h${hseq++}`; handlers[id] = p.click as () => void; return id;
   }
-  function emit(r: Rec, ox: number, oy: number): SceneItem[] {
+  function emitInner(r: Rec, ox: number, oy: number): SceneItem[] {
     const p = r.node.props;
     const id = str(p.id);
     const fb = finalBox(r);
@@ -254,6 +266,26 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     return out;
   }
 
+  const idNodes = new Map<string, ShapeInput>();
+  (function index(ns: ShapeInput[]) { for (const n of ns) { const id = str(n.props.id); if (id && !idNodes.has(id)) idNodes.set(id, n); index(n.children ?? []); } })(canvas.children ?? []);
+  /** Depth guard + clip/mask wrapping around every emitted shape. */
+  function emit(r: Rec, ox: number, oy: number): SceneItem[] {
+    if (depth >= GL.maxGroupDepth) { if (depth === GL.maxGroupDepth) diagnostics.push(`Group depth limit (${GL.maxGroupDepth}) exceeded: deeper content is not drawn`); return []; }
+    depth++; let out: SceneItem[];
+    try { out = emitInner(r, ox, oy); } finally { depth--; }
+    const p = r.node.props, ref = (k: 'clip' | 'mask') => { const v = str(p[k]); if (!v || inClip || !out.length) return undefined; return v; };
+    for (const kind of ['clip', 'mask'] as const) {
+      const id = ref(kind); if (!id) continue;
+      const target = idNodes.get(id);
+      if (!target || target === r.node || !['rect', 'circle', 'ellipse', 'polygon', 'path', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'].includes(target.name)) { diagnostics.push(`${kind}="${id}" does not name a geometry shape`); continue; }
+      if (clips.length >= GL.maxClips) { diagnostics.push(`Clip/mask limit (${GL.maxClips}) exceeded`); continue; }
+      inClip = true; let cItems: SceneItem[] = []; try { cItems = emitInner(measure(target), 0, 0); } finally { inClip = false; }
+      const cid = `${uid}-${kind}${clips.length}`;
+      clips.push({ id: cid, kind, items: cItems, opacity: typeof p.maskOpacity === 'number' && Number.isFinite(p.maskOpacity) ? Math.min(1, Math.max(0, p.maskOpacity)) : 1 });
+      out = [{ kind: 'group', tx: 0, ty: 0, rotate: 0, scale: 1, cx: 0, cy: 0, opacity: 1, children: out, [kind]: cid } as SceneItem];
+    }
+    return out;
+  }
   const byZ = (rs: Rec[]) => [...rs].sort((a, b) => num(a.node.props.z, 0) - num(b.node.props.z, 0));
   const items: SceneItem[] = byZ(rootRecs).flatMap((r) => emit(r, 0, 0));
 
@@ -291,7 +323,7 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
   const cp = canvas.props;
   const fixed = typeof cp.width === 'number' && typeof cp.height === 'number';
   let viewBox: [number, number, number, number];
-  if (fixed) viewBox = [0, 0, cp.width as number, cp.height as number];
+  if (fixed) viewBox = [0, 0, Math.min(GL.maxSide, Math.max(1, cp.width as number)), Math.min(GL.maxSide, Math.max(1, cp.height as number))];
   else {
     const all = [...idBoxes.values(), ...rootRecs.filter((r) => !str(r.node.props.id)).map(finalBox)];
     const b = union(all);
@@ -300,6 +332,6 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     if (!all.length) viewBox = [0, 0, 200, 100];
   }
   const bg = color(cp.bg);
-  return { width: viewBox[2], height: viewBox[3], viewBox, auto: !fixed, bg, grid: cp.grid === true, defs, items, diagnostics, boxes, handlers };
+  return { width: viewBox[2], height: viewBox[3], viewBox, auto: !fixed, bg, grid: cp.grid === true, defs, clips, items, diagnostics, boxes, handlers };
 }
 const round = (n: number) => Math.round(n * 100) / 100;
