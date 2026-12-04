@@ -5,6 +5,7 @@ import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas'
 import type { ResourceManager } from '@nextmd/runtime';
 import { Bar, Donut, Line, Radar, Scatter } from './charts';
 import { useGate } from './motion';
+import { useResource } from './extra';
 
 export interface RenderContext { policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
   /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
@@ -120,6 +121,17 @@ function TreeView({ node }: RendererProps) {
   const lines = node.data?.kind === 'lines' ? node.data.lines : [];
   return <ul className="m-0 list-none p-0 font-mono text-sm">{lines.map((l, i) => { const ind = l.length - l.trimStart().length; return <li key={i} style={{ paddingLeft: `${ind * 8}px` }} className="py-0.5"><span className="text-muted">{'└ '}</span>{l.trim()}</li>; })}</ul>;
 }
+/** Avatars load their picture through the ResourceManager like every other image: no permission → initials only, never a raw <img src>. */
+function Avatar({ node, ctx }: RendererProps) {
+  const size = Number(P(node).size) || 40, name = s(P(node).name);
+  const { url } = useResource(ctx.resources, P(node).src, 'image');
+  const [failed, setFailed] = useState(false);
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+  return url && !failed
+    ? <img src={url} alt={name} referrerPolicy="no-referrer" onError={() => setFailed(true)} className="rounded-full object-cover" style={{ width: size, height: size }} />
+    : <span className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }} title={name}>{initials || '?'}</span>;
+}
+
 export const baseRenderers: RendererMap = {
   events: () => null,
   timer: () => null,
@@ -139,11 +151,7 @@ export const baseRenderers: RendererMap = {
     </section>
   ),
   badge: ({ node }) => <span className="inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{s(P(node).text)}</span>,
-  avatar: ({ node }) => {
-    const size = Number(P(node).size) || 40, name = s(P(node).name);
-    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
-    return P(node).src ? <img src={P(node).src as string} alt={name} referrerPolicy="no-referrer" className="rounded-full object-cover" style={{ width: size, height: size }} /> : <span className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }} title={name}>{initials || '?'}</span>;
-  },
+  avatar: Avatar,
 
   tab: ({ children }) => <>{children}</>,
   button: ({ node }) => <button type="button" className={`nmd-btn nmd-btn-${s(P(node).variant)}`} onClick={act(node, 'click')}>{s(P(node).text)}</button>,

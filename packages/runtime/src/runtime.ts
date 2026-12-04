@@ -147,7 +147,7 @@ export class Runtime {
    * The renderer calls this from capture-phase handlers of real DOM interaction. `trusted` is the browser's `event.isTrusted`; synthetic
    * events never count (unless `trustSyntheticEvents`, a test-environment switch). A gesture is only recognized for a very short window.
    */
-  noteUserEvent(trusted: boolean): void { this.userStamp = trusted || this.options.trustSyntheticEvents ? nowMs() : -Infinity; }
+  noteUserEvent(trusted: boolean): boolean { const ok = trusted || !!this.options.trustSyntheticEvents; this.userStamp = ok ? nowMs() : -Infinity; return ok; }
   /** `gesture` only while handling a trusted user event; otherwise `host` (or the explicit origin of the code that started the action). */
   get currentOrigin(): Origin { return this.explicitOrigin ?? (nowMs() - this.userStamp < GESTURE_WINDOW_MS ? 'gesture' : 'host'); }
 

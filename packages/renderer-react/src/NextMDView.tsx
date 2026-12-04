@@ -63,7 +63,7 @@ export function NextMDView({ runtime, renderers, className, colorScheme = 'inher
     const c: RenderContext = { uid, animations: () => runtime.render().animations, acquireAnimation: () => runtime.meter.acquire('animations'), live: { subscribe: runtime.subscribe.bind(runtime), version: () => runtime.getVersion() }, suspended: () => runtime.suspended, isTarget: (id) => runtime.render().targets.has(id), gate: runtime.gate, withOrigin: (o, fn) => runtime.withOrigin(o, fn), policy: runtime.policy, resources: runtime.resources, dark, overlay: overlays, userGesture: () => Date.now() - gesture.current < 1500, renderNodes: (ns) => renderNodes(ns, map, c) };
     return c;
   }, [runtime, map, dark, overlays]);
-  const mark = (e?: { nativeEvent?: Event }) => { gesture.current = Date.now(); runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true); };
+  const mark = (e?: { nativeEvent?: Event }) => { gesture.current = runtime.noteUserEvent(e?.nativeEvent?.isTrusted === true) ? Date.now() : -Infinity; };
   const locked = runtime.gate.locked;
   // Locked = safe static preview. The gate already refuses every operation; this stops the UI from pretending to be interactive.
   const block = locked ? (e: { stopPropagation(): void; preventDefault(): void }) => { e.stopPropagation(); e.preventDefault(); } : undefined;

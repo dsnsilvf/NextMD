@@ -138,6 +138,8 @@ export interface ManagerOptions {
 let reqSeq = 0, grantSeq = 0;
 
 /** Per-document permission state. Host-side only (never handed to the document). */
+const askKey = (p: PermissionId, scope: Scope | undefined): string => `${p}|${scope?.resource ?? ''}|${scope?.event ?? ''}`;
+
 export class PermissionManager {
   private grants: Grant[] = [];
   private policy: Partial<Record<PermissionId, PolicyRule>>;
@@ -149,6 +151,8 @@ export class PermissionManager {
   private denials = new Map<string, { count: number; until: number }>();
   private askStamps: number[] = [];
   private openRequests = new Set<string>();
+  /** keys (permission|resource|event) already shown in an open request: asking for the same thing again must not stack prompts */
+  private openKeys = new Map<string, Set<string>>();
   /** Permissions the host revoked: even when the policy says `allow`, they need a new explicit grant. */
   private revoked = new Set<PermissionId>();
   readonly now: () => number;
@@ -286,8 +290,9 @@ export class PermissionManager {
     if (d && (d.count >= (this.o.maxDenials ?? 3) || d.until > t)) return 'suppressed';
     this.askStamps = this.askStamps.filter((s) => t - s < 60_000);
     if (this.askStamps.length >= (this.o.maxRequestsPerMinute ?? 6)) return 'suppressed';
-    const key = `${p}|${scope?.resource ?? ''}|${scope?.event ?? ''}`;
-    if (this.pendingAsk.has(key) || [...this.openRequests].length > 3) return 'suppressed';
+    const key = askKey(p, scope);
+    if (this.pendingAsk.has(key) || this.openRequests.size > 3) return 'suppressed';
+    for (const ks of this.openKeys.values()) if (ks.has(key)) return 'suppressed';
     this.pendingAsk.set(key, { permission: p, risk: PERMISSION_INFO[p].risk, scope, why, documentNote: documentNote?.slice(0, 200) });
     if (!this.flushScheduled) { this.flushScheduled = true; queueMicrotask(() => this.flush()); }
     return 'queued';
@@ -315,7 +320,7 @@ export class PermissionManager {
       id, createdAt: this.now(), docId: this.o.docId, items,
       get open() { return open; },
       approve(opts = {}) {
-        if (!open) return; open = false; self.openRequests.delete(id);
+        if (!open) return; open = false; self.openRequests.delete(id); self.openKeys.delete(id);
         const only = opts.permissions ? new Set(opts.permissions) : null;
         for (const it of items) {
           if (only && !only.has(it.permission)) continue;
@@ -331,13 +336,14 @@ export class PermissionManager {
         self.log('approve', { detail: id });
       },
       deny(opts = {}) {
-        if (!open) return; open = false; self.openRequests.delete(id);
+        if (!open) return; open = false; self.openRequests.delete(id); self.openKeys.delete(id);
         const t = self.now();
         for (const it of items) { const d = self.denials.get(it.permission) ?? { count: 0, until: 0 }; d.count++; d.until = t + (self.o.denyCooldownMs ?? 30_000); self.denials.set(it.permission, d); if (opts.remember) self.policy[it.permission] = 'deny'; }
         self.log('reject', { detail: id });
       },
     };
     this.openRequests.add(id);
+    this.openKeys.set(id, new Set(items.map((i) => askKey(i.permission, i.scope))));
     this.log('request', { detail: items.map((i) => i.permission).join(',') });
     try { this.o.onRequest!(req); } catch { /* a faulty host UI must not break the document */ }
     return req;
@@ -355,5 +361,5 @@ export class PermissionManager {
   auditLog(): AuditEntry[] { return [...this.audit]; }
   subscribe(l: (e: GateEvent) => void): () => void { this.listeners.add(l); return () => this.listeners.delete(l); }
   emit(e: GateEvent): void { for (const l of [...this.listeners]) { try { l(e); } catch { /* ignore */ } } }
-  dispose(): void { this.listeners.clear(); this.grants = []; this.pendingAsk.clear(); this.openRequests.clear(); }
+  dispose(): void { this.listeners.clear(); this.grants = []; this.pendingAsk.clear(); this.openRequests.clear(); this.openKeys.clear(); }
 }

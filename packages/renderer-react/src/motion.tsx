@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type AnimationEvent as RAnimationEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type AnimationEvent as RAnimationEvent } from 'react';
 import { paletteColor, rawUiEvent, type AnimationDef, type Deco, type EventHandler, type RElement } from '@nextmd/core';
 import type { RenderContext } from './components';
 
@@ -9,6 +9,11 @@ import type { RenderContext } from './components';
  */
 const RADII: Record<string, string> = { none: '0', sm: '4px', md: '8px', lg: '16px', full: '9999px' };
 const EASE: Record<string, string> = { linear: 'linear', ease: 'ease', 'ease-in': 'ease-in', 'ease-out': 'ease-out', 'ease-in-out': 'ease-in-out' };
+/** Motion may move content only inside the message: the root clips as soon as any element moves or animates (styled by `.nmd-root[data-nmd-motion]`). */
+export const confineMotion = (el: Element | null | undefined): void => { el?.closest('.nmd-root')?.setAttribute('data-nmd-motion', ''); };
+/** Own-property lookup: document-supplied names (`constructor`, `__proto__`…) must never resolve through Object.prototype. */
+const own = <T,>(o: Record<string, T> | undefined, k: unknown): T | undefined => (o && typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : undefined);
+const ease = (k: unknown): string => own(EASE, k) ?? 'ease';
 const DIR = new Set(['normal', 'reverse', 'alternate', 'alternate-reverse']);
 const FILL = new Set(['none', 'forwards', 'backwards', 'both']);
 const BUILTIN = new Set(['pulse', 'fade', 'spin', 'draw']);
@@ -48,7 +53,7 @@ const animName = (uid: string, name: string) => `nmd-${uid}-${name.replace(/[^\w
 const iter = (d: AnimationDef) => (d.repeat === 'infinite' ? 'infinite' : String(Math.min(1000, Math.max(1, Math.trunc(d.repeat)))));
 function animShorthand(uid: string, d: AnimationDef): string {
   const dir = DIR.has(d.direction) ? d.direction : 'normal', fill = FILL.has(d.fill) ? d.fill : 'none';
-  return `${animName(uid, d.name)} ${Math.round(d.duration)}ms ${EASE[d.easing] ?? 'ease'} ${Math.round(d.delay)}ms ${iter(d)} ${dir} ${fill}`;
+  return `${animName(uid, d.name)} ${Math.round(d.duration)}ms ${ease(d.easing)} ${Math.round(d.delay)}ms ${iter(d)} ${dir} ${fill}`;
 }
 
 /** Document-level `<style>` with the keyframes of every `@animation` (names are prefixed per document: no clashes, no global style). */
@@ -93,11 +98,11 @@ export function Decorated({ deco, ctx, id, events, children }: { deco: Deco; ctx
     if (deco.w !== undefined) props.push('width');
     if (deco.h !== undefined) props.push('height');
     if (deco.rounded !== undefined) props.push('border-radius');
-    if (props.length) style.transition = props.map((p) => `${p} ${Math.round(deco.transition!)}ms ${EASE[deco.ease ?? 'ease'] ?? 'ease'} ${Math.round(deco.delay ?? 0)}ms`).join(', ');
+    if (props.length) style.transition = props.map((p) => `${p} ${Math.round(deco.transition!)}ms ${ease(deco.ease)} ${Math.round(deco.delay ?? 0)}ms`).join(', ');
   }
   // keyframe animation by name
   const name = deco.animate && deco.animate !== 'none' ? deco.animate : undefined;
-  const def = name ? ctx.animations?.()[name] : undefined;
+  const def = name ? own(ctx.animations?.(), name) : undefined;
   const builtin = name && !def && BUILTIN.has(name) ? name : undefined;
   const infinite = def?.repeat === 'infinite' || (builtin !== undefined && builtin !== 'draw');
   const want = !!(name && (def || builtin)) && allowed && !calm && (!infinite || !ctx.gate || ctx.gate.can('animation', { resource: 'infinite' }));
@@ -116,6 +121,8 @@ export function Decorated({ deco, ctx, id, events, children }: { deco: Deco; ctx
   const ev = (k: string) => events?.[k];
   const fire = (k: string, e: RAnimationEvent) => { const h = ev(k); if (h && e.target === e.currentTarget) { const raw = rawUiEvent({ type: k, id, animation: name }); if (ctx.withOrigin) ctx.withOrigin('animation', () => h(raw)); else h(raw); } };
   const ref = useRef<HTMLDivElement>(null);
+  const confine = moving || deco.animate !== undefined;
+  useLayoutEffect(() => { if (confine) confineMotion(ref.current); }, [confine]);
   useEffect(() => {
     const el = ref.current;
     if (!el || !ev('animationCancel')) return;
@@ -148,7 +155,7 @@ export function planTimeline(node: RElement): { steps: Step[]; total: number } {
     const dur = Math.min(60_000, Math.max(16, Number(c.props.duration) || 300)), delay = Math.min(10_000, Math.max(0, Number(c.props.delay) || 0));
     if (!f || !/^[\w.-]{1,64}$/.test(target) || steps.length >= 50) return at;
     const start = at + delay;
-    steps.push({ target, frames: f, duration: dur, start, easing: EASE[String(c.props.easing)] ?? 'ease' });
+    steps.push({ target, frames: f, duration: dur, start, easing: ease(c.props.easing) });
     return start + dur;
   };
   for (const c of node.children) {
@@ -182,6 +189,7 @@ export function Timeline({ node, ctx }: { node: RElement; ctx: RenderContext }) 
         if (anims.length >= 200) break outer;
         if (!targets.has(s.target)) targets.set(s.target, root.querySelector(`[data-nmd-id="${s.target}"]`)?.firstElementChild ?? null);   // only inside this document's own root
         const el = targets.get(s.target);
+        if (el?.animate) confineMotion(el);
         if (el?.animate) anims.push(el.animate(s.frames, { duration: s.duration, delay: r * total + s.start, easing: s.easing, fill: 'both' }));
       }
     }

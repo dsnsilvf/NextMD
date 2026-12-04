@@ -71,7 +71,7 @@ export class Resolver {
     const all = this.nodesOf(this.doc.children, null, 'r', 0);
     const theme = emptyTheme();
     const nodes: RNode[] = [];
-    const animations: Record<string, AnimationDef> = {};
+    const animations: Record<string, AnimationDef> = Object.create(null);
     for (const n of all) {
       if (n.type === 'element' && n.name === 'animation') { const d = this.animDef(n); if (d && Object.keys(animations).length < 50) animations[d.name] = d; continue; }
       if (n.type === 'element' && n.name === 'theme' && n.theme) { theme.base = { ...theme.base, ...n.theme.base }; theme.light = { ...theme.light, ...n.theme.light }; theme.dark = { ...theme.dark, ...n.theme.dark }; theme.mode = n.theme.mode ?? theme.mode; }

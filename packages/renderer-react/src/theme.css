@@ -68,6 +68,7 @@
 .nmd-group:has(> .nmd-split-caret) > .nmd-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
 /* A contained modal/drawer needs room inside the message: grow the view while one is open. */
+.nmd-root[data-nmd-motion] { overflow: clip; }
 .nmd-root:has([data-nmd-backdrop='contained']) { min-height: 24rem; }
 
 /* Suspended documents (off-screen / paused by the host) stop all CSS animation and transition work. */
