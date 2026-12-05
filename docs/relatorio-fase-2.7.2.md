@@ -9,7 +9,7 @@ Depois de uma primeira versão que o dono do projeto considerou "interessante, m
 
 ## 2. Estado inicial e final
 * **Inicial (2.7.1):** CI verde, 969 testes Vitest, orçamentos iguais aos da 2.7.1. Capturas "antes" em `docs/phase-2.7.2/before/` (+ `audit-baseline.md`).
-* **Final:** 1009 testes Vitest passam (sem a auditoria de props universais, que roda à parte); regressão visual 16 casos por engine; ver seção 9 para a rodada completa de CI/browsers/fuzz.
+* **Final:** 1016 testes Vitest passam (CI verde); browsers 154/153/153; regressão visual 16 casos por engine; ver seção 9.
 
 ## 3. Decisões de design
 1. **Neutro primeiro.** Primário quase-preto no claro e quase-branco no escuro (como shadcn). O azul ficou só nos gráficos (`--nmd-c1`). Primeira versão com acento azul foi **rejeitada pelo dono**; mudança feita e justificada pela comparação.
@@ -43,7 +43,12 @@ Botão: primary, secondary, outline, ghost, danger, (link via `@link`); tamanhos
 `benchmarks/visual-compare/` (README, `build.ts`, `capture.ts`, `sheet.mdx2`, `out/comparison-{light,dark}.png`). Diferenças achadas **antes** da correção: controles nativos, rótulo antes do checkbox, switch escuro invisível, badge/alert azuis, tabela com borda e faixa, card apertado, superfície escura quase igual ao fundo. Corrigidas. **Ainda diferentes:** texto base 14 px vs 16 px, badge de status em tons semânticos (não secondary/destructive), slider nativo com `accent-color`, select só com seta custom.
 
 ## 9. Verificação
-(preenchido após a última rodada; ver `docs/phase-2.7.2/verification.md`)
+Rodada final, depois da última alteração de código, sem outra carga na máquina:
+* `npm run ci`: typecheck, **1016 testes Vitest (92 arquivos) passam**, build e orçamentos OK (`exit 0`).
+* `npm run test:browsers`: **Chromium 154/154; Firefox 153 + 1 skip esperado; WebKit 153 + 1 skip esperado** (o skip é o teste I5 da 2.6/2.7.1).
+* Fuzz `FUZZ_RUNS=2000` + `tests/security`: 23 arquivos, **272 testes passam** (rodada anterior ao último ajuste de CSS; o último ajuste não toca runtime/segurança).
+* Evidência desfavorável preservada: numa rodada anterior o WebKit reprovou 3 casos de acessibilidade (slider sem foco visível por causa do novo estilo de foco). Era regressão real minha; corrigida e coberta pelo teste existente (`a11y-audit`). Também houve falhas intermitentes de browser e timeout de worker sob carga de memória, que sumiram ao rodar isoladas.
+* Contraste: 39 testes de tokens passam; ressalva da borda de input na seção 5.
 
 ## 10. Matriz de auditoria
 `docs/phase-2.7.2/component-audit-matrix.md` (gerada por `benchmarks/visual/matrix.ts`). **Critério honesto:** "revisado" = aparece em interface/galeria renderizada e inspecionada. Só uma fração dos 153 componentes foi revisada; os demais constam como **NÃO**.
