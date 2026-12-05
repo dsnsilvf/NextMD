@@ -17,5 +17,5 @@ For each task `T` (the scenario briefs in `benchmarks/expressiveness/scenarios/*
 ## Runner
 `npx tsx benchmarks/ai-harness/run.ts --dry-run` validates the harness itself with fixtures (the reference NextMD solutions must pass; a deliberately broken document must fail). `--provider <module>` plugs in a provider implementing `complete(prompt): Promise<{text, inputTokens, outputTokens}>`; running it requires the owner's explicit go-ahead.
 
-## Dry-run findings (2025-12, harness validated offline)
+## Dry-run findings (2026-12-04, harness validated offline)
 The harness validated the 10 NextMD references: 8 pass; B06 and B10 fail for known reasons recorded in `run.ts` (default UI strings are Portuguese; interaction-only text inside a closed modal).
