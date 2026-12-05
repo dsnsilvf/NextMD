@@ -68,6 +68,6 @@ describe('dual-syntax scenarios: references pass in every syntax; observed-failu
   it('a profile document with naming violations is NOT clean even though its task is satisfied (no hidden repair); silent failures are flagged', () => {
     const s = SCENARIOS[0]!; const g = gradeProfile('@canvas(200, 200) {\n  @circle(100, 100, 40, fill="#e11d48")\n}\n', 'human', s); expect(g.taskSatisfiedLenient).toBe(true);   // positional-only: conformant
     const g2 = gradeProfile('@box(bg="red")', 'human', { check: () => null, requiredText: [] }); expect(g2.taskSatisfiedLenient).toBe(true); expect(g2.profileConformant).toBe(false); expect(g2.clean).toBe(false);
-    const g3 = gradeProfile('@badge("Items: {{ n }}")\n', 'canonical', { check: (e) => (e.text().includes('{{') ? 'literal braces' : null), requiredText: [] }); expect(g3.silentFailure).toBe(true);
+    const g3 = gradeProfile('@badge("Items: {{ n }}")\n', 'canonical', { check: (e) => (e.text().includes('{{') ? 'literal braces' : null), requiredText: [] }); expect(g3.silentFailure).toBe(false); expect(g3.warningFree).toBe(false);   // 2.7.5: the interpolation trap now raises `interpolation-in-string`, so it is no longer SILENT
   });
 });

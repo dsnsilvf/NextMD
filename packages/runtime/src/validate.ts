@@ -180,6 +180,20 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit', 'event'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
     checkCalls(e, opts.action);
     typeCheck(e);
+    // Silent trap (2.7.4.1): `{{ x }}` inside a string ARGUMENT is not interpolated and renders literally. Say so, with the equivalent expression.
+    const lit = (x: Expr): void => {
+      switch (x.type) {
+        case 'Literal': { if (typeof x.value === 'string') { const m = /\{\{\s*([^{}]+?)\s*\}\}/.exec(x.value); if (m) { const parts = x.value.split(/\{\{\s*[^{}]+?\s*\}\}/); const ex = (m[1] ?? '').trim(); add('warning', 'interpolation-in-string', `"{{ ${ex} }}" inside a string argument is not interpolated: it renders literally`, x.span, parts.length === 2 ? `Concatenate instead: ${JSON.stringify(parts[0])} + ${ex}${parts[1] ? ' + ' + JSON.stringify(parts[1]) : ''}. {{ }} only works in Markdown text lines.` : 'Concatenate with +. {{ }} only works in Markdown text lines.'); } } break; }
+        case 'Binary': lit(x.left); lit(x.right); break;
+        case 'Conditional': lit(x.test); lit(x.then); lit(x.else); break;
+        case 'Call': x.args.forEach(lit); break;
+        case 'Array': x.items.forEach(lit); break;
+        case 'Object': x.entries.forEach((en) => lit(en.value)); break;
+        case 'Unary': lit(x.arg); break;
+        default: break;
+      }
+    };
+    lit(e);
     const checkAssign = (x: Expr): void => {
       if (x.type === 'Assign') {
         let root: Expr = x.target;

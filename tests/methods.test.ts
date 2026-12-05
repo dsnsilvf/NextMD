@@ -86,3 +86,13 @@ describe('method dispatch cannot reach the host (adversarial)', () => {
     expect(ev('s.split("")', big).errs.length).toBeGreaterThan(0);   // 88k parts exceeds the list limit
   });
 });
+
+describe('silent interpolation trap (2.7.4.1) is now diagnosed', () => {
+  it('warns on {{ }} inside a string argument, with the equivalent expression', () => {
+    const d = compile('@state n = 2\n@badge("Cart: {{ n }}")', reg).diagnostics.filter((x) => x.code === 'interpolation-in-string');
+    expect(d).toHaveLength(1); expect(d[0]!.severity).toBe('warning'); expect(JSON.stringify(d[0])).toMatch(/Cart: \\"\s\+ n/);
+  });
+  it('does not fire for Markdown interpolation or ordinary strings', () => {
+    expect(compile('@state n = 2\nTotal: {{ n }}\n@badge("Cart")\n@badge("a { b }")', reg).diagnostics.filter((x) => x.code === 'interpolation-in-string')).toHaveLength(0);
+  });
+});

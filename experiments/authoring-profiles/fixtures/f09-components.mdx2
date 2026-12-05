@@ -1,5 +1,5 @@
 @component Tag(label, n: number = 1, hot: boolean = false) {
-  @badge("{{ label }} x{{ n }}", color=hot ? red : gray)
+  @badge(label + " x" + n, color=hot ? red : gray)
 }
 @component Panel(heading, open: boolean = true) {
   @card(heading, pad=4) {
