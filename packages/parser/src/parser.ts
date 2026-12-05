@@ -49,6 +49,7 @@ const isHBlank = (c: string | undefined) => c === ' ' || c === '\t' || c === '\r
 interface MdLine { start: number; end: number }
 type ElseMarker = { else: true; test: Expr | null; span: Span; children: Node[] };
 
+const SHEET = new Set(['theme', 'style', 'variant']);
 class Parser {
   diags: Diagnostic[] = [];
   nodeCount = 0;
@@ -167,7 +168,7 @@ class Parser {
         continue;
       }
       if (!atStart) {
-        this.diag('error', 'unexpected-text', 'Unexpected text after a component on the same line', this.sp(q, e), 'Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only.');
+        this.diag('error', 'unexpected-text', 'Unexpected text after a component on the same line', this.sp(q, e), opener && SHEET.has(opener.name) ? `Declarations go one per line inside @${opener.name}: write "bg: \"#fff\"" on its own line, not inline after "{".` : 'Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only.');
         this.p = e; continue;
       }
       if (e - ls > this.lim.maxLineLength) {

@@ -894,7 +894,7 @@ export class Resolver {
         return v;
       }
       case 'boolean': return typeof raw === 'boolean' ? raw : bad(`"${p.name}" expects true or false`);
-      case 'array': return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list`);
+      case 'array': return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list${p.doc ? ` (${p.doc})` : ''}, not ${typeof raw === 'string' ? 'a string' : typeof raw}`);
       case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`);
       case 'color': {
         if (typeof raw === 'object' && (raw as { type?: string }).type === 'gradient') return raw;

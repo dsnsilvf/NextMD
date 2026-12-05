@@ -1,0 +1,795 @@
+[
+ {
+  "scenario": "B01",
+  "sample": 0,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B01",
+  "sample": 1,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B01",
+  "sample": 2,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B01",
+  "sample": 3,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B01",
+  "sample": 4,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B02",
+  "sample": 0,
+  "firstTryPass": false,
+  "errors": [],
+  "missing": [
+   "Incorrect email or password"
+  ]
+ },
+ {
+  "scenario": "B02",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [],
+  "missing": [
+   "Incorrect email or password"
+  ]
+ },
+ {
+  "scenario": "B02",
+  "sample": 2,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B02",
+  "sample": 3,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B02",
+  "sample": 4,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B03",
+  "sample": 0,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B03",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [
+   "warning:invalid-child: @row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B03",
+  "sample": 2,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B03",
+  "sample": 3,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B03",
+  "sample": 4,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B04",
+  "sample": 0,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B04",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unclosed-block: Missing \"}\" for the @accordion block opened here",
+   "unclosed-block: Missing \"}\" for the @accordions block opened here",
+   "unclosed-block: Missing \"}\" for the @column block opened here",
+   "unclosed-block: Missing \"}\" for the @column block opened here",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unclosed-block: Missing \"}\" for the @accordion block opened here",
+   "error:unclosed-block: Missing \"}\" for the @accordions block opened here",
+   "error:unclosed-block: Missing \"}\" for the @column block opened here",
+   "error:unclosed-block: Missing \"}\" for the @column block opened here"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B04",
+  "sample": 2,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B04",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "undefined-variable: Undefined variable \"space\"",
+   "undefined-variable: Undefined variable \"between\"",
+   "undefined-variable: Undefined variable \"space\"",
+   "undefined-variable: Undefined variable \"between\"",
+   "undefined-variable: Undefined variable \"space\"",
+   "undefined-variable: Undefined variable \"space\"",
+   "error:undefined-variable: Undefined variable \"space\"",
+   "error:undefined-variable: Undefined variable \"between\"",
+   "error:undefined-variable: Undefined variable \"space\"",
+   "error:undefined-variable: Undefined variable \"between\"",
+   "error:undefined-variable: Undefined variable \"space\"",
+   "error:undefined-variable: Undefined variable \"space\""
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B04",
+  "sample": 4,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B05",
+  "sample": 0,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @text has no property \"bold\"",
+   "warning:bad-style-value: flex: must be row, column or true",
+   "warning:bad-style-value: flex: must be row, column or true",
+   "warning:bad-style-value: flex: must be row, column or true",
+   "warning:bad-style-value: flex: must be row, column or true",
+   "warning:bad-style-value: flex: must be row, column or true",
+   "warning:bad-style-value: flex: must be row, column or true"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B05",
+  "sample": 1,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B05",
+  "sample": 2,
+  "firstTryPass": false,
+  "errors": [
+   "warning:invalid-child: @row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B05",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @theme block opened here",
+   "decl-not-top-level: @state must be declared at the top level",
+   "decl-not-top-level: @state must be declared at the top level",
+   "bind-not-state: bind must reference a @state variable (\"draft\" is not one)",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @theme block opened here",
+   "warning:invalid-child: @style is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "warning:invalid-child: @useTheme is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "warning:invalid-child: @shell is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "error:decl-not-top-level: @state must be declared at the top level",
+   "error:decl-not-top-level: @state must be declared at the top level",
+   "warning:invalid-child: @row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)",
+   "error:bind-not-state: bind must reference a @state variable (\"draft\" is not one)"
+  ],
+  "missing": [
+   "Relay",
+   "# general",
+   "Channels",
+   "Members",
+   "Message #general",
+   "Online",
+   "Offline"
+  ]
+ },
+ {
+  "scenario": "B05",
+  "sample": 4,
+  "firstTryPass": false,
+  "errors": [
+   "warning:invalid-child: @row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B06",
+  "sample": 0,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B06",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [],
+  "missing": [
+   "Add to cart",
+   "Sold out",
+   "Sale"
+  ]
+ },
+ {
+  "scenario": "B06",
+  "sample": 2,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B06",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B06",
+  "sample": 4,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unclosed-block: Missing \"}\" for the @column block opened here",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unclosed-block: Missing \"}\" for the @column block opened here"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B07",
+  "sample": 0,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B07",
+  "sample": 1,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B07",
+  "sample": 2,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B07",
+  "sample": 3,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B07",
+  "sample": 4,
+  "firstTryPass": true,
+  "errors": [],
+  "missing": []
+ },
+ {
+  "scenario": "B08",
+  "sample": 0,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @arc has no property \"bw\"",
+   "warning:unknown-prop: @arc has no property \"bw\"",
+   "warning:unknown-prop: @arc has no property \"bw\"",
+   "warning:unknown-prop: @arc has no property \"bw\"",
+   "warning:unknown-prop: @line has no property \"bw\"",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B08",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @canvas has no property \"w\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"border\"",
+   "warning:unknown-prop: @path has no property \"bw\"",
+   "warning:unknown-prop: @path has no property \"border\"",
+   "warning:unknown-prop: @path has no property \"bw\"",
+   "warning:unknown-prop: @path has no property \"border\"",
+   "warning:unknown-prop: @path has no property \"bw\"",
+   "warning:unknown-prop: @polygon has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @polygon has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"border\"",
+   "warning:unknown-prop: @path has no property \"bw\"",
+   "warning:unknown-prop: @ellipse has no property \"bg\"",
+   "warning:unknown-prop: @ellipse has no property \"rotation\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B08",
+  "sample": 2,
+  "firstTryPass": false,
+  "errors": [
+   "invalid-value: \"shape\" must be one of: rect, pill, circle, diamond",
+   "warning:unknown-prop: @canvas has no property \"w\"",
+   "error:invalid-value: \"shape\" must be one of: rect, pill, circle, diamond",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @node: \"shape\" must be one of rect, pill, circle, diamond",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @node: \"shape\" must be one of rect, pill, circle, diamond"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B08",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @canvas has no property \"w\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @polygon has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @ellipse has no property \"bg\"",
+   "warning:unknown-prop: @ellipse has no property \"bg\"",
+   "warning:unknown-prop: @ellipse has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @triangle has no property \"bg\"",
+   "warning:unknown-prop: @arc has no property \"border\"",
+   "warning:unknown-prop: @arc has no property \"border\"",
+   "warning:unknown-prop: @ring has no property \"bg\"",
+   "warning:unknown-prop: @diamond has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"border\"",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B08",
+  "sample": 4,
+  "firstTryPass": false,
+  "errors": [
+   "undefined-variable: Undefined variable \"none\"",
+   "undefined-variable: Undefined variable \"none\"",
+   "warning:unknown-prop: @canvas has no property \"w\"",
+   "error:undefined-variable: Undefined variable \"none\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @star has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @line has no property \"border\"",
+   "warning:unknown-prop: @line has no property \"bw\"",
+   "warning:unknown-prop: @line has no property \"border\"",
+   "warning:unknown-prop: @line has no property \"bw\"",
+   "warning:unknown-prop: @line has no property \"border\"",
+   "warning:unknown-prop: @line has no property \"bw\"",
+   "warning:unknown-prop: @line has no property \"border\"",
+   "warning:unknown-prop: @line has no property \"bw\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @rect has no property \"bg\"",
+   "warning:unknown-prop: @path has no property \"bg\"",
+   "warning:unknown-prop: @circle has no property \"bg\"",
+   "error:undefined-variable: Undefined variable \"none\""
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B09",
+  "sample": 0,
+  "firstTryPass": false,
+  "errors": [
+   "bind-not-state: bind must reference a @state variable (\"email\" is not one)",
+   "error:bind-not-state: bind must reference a @state variable (\"email\" is not one)"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B09",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @text has no property \"color\"",
+   "warning:bad-token: @theme: font must be a plain family name",
+   "warning:bad-style-value: font: \"Georgia, serif\" is not an allowed font",
+   "warning:bad-token: @theme: font must be a plain family name",
+   "warning:bad-style-value: font: \"Georgia, serif\" is not an allowed font",
+   "warning:bad-style-value: font: \"Georgia, serif\" is not an allowed font"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B09",
+  "sample": 2,
+  "firstTryPass": false,
+  "errors": [
+   "warning:bad-token: @theme: font must be a plain family name",
+   "warning:bad-token: @theme: font must be a plain family name"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B09",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "bind-not-state: bind must reference a @state variable (\"em\" is not one)",
+   "error:bind-not-state: bind must reference a @state variable (\"em\" is not one)",
+   "warning:bad-token: @theme: font must be a plain family name",
+   "warning:bad-token: @theme: font must be a plain family name"
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B09",
+  "sample": 4,
+  "firstTryPass": false,
+  "errors": [
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unexpected-text: Unexpected text after a component on the same line",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @hover block opened here",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @hover block opened here",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @theme block opened here",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @hover block opened here",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @hover block opened here",
+   "unclosed-block: Missing \"}\" for the @style block opened here",
+   "unclosed-block: Missing \"}\" for the @theme block opened here",
+   "decl-not-top-level: @state must be declared at the top level",
+   "decl-not-top-level: @state must be declared at the top level",
+   "bind-not-state: bind must reference a @state variable (\"dark\" is not one)",
+   "undefined-variable: Undefined variable \"dark\"",
+   "bind-not-state: bind must reference a @state variable (\"email\" is not one)",
+   "undefined-variable: Undefined variable \"email\"",
+   "bind-not-state: bind must reference a @state variable (\"email\" is not one)",
+   "undefined-variable: Undefined variable \"email\"",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unexpected-text: Unexpected text after a component on the same line",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @hover block opened here",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @hover block opened here",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @theme block opened here",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @hover block opened here",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @hover block opened here",
+   "error:unclosed-block: Missing \"}\" for the @style block opened here",
+   "error:unclosed-block: Missing \"}\" for the @theme block opened here",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @theme is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @useTheme is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "warning:invalid-child: @container is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+   "warning:invalid-child: @disabled is not allowed inside @hover (expected: )",
+   "warning:invalid-child: @style is not allowed inside @hover (expected: )",
+   "error:decl-not-top-level: @state must be declared at the top level",
+   "error:decl-not-top-level: @state must be declared at the top level",
+   "error:bind-not-state: bind must reference a @state variable (\"dark\" is not one)",
+   "error:undefined-variable: Undefined variable \"dark\"",
+   "error:bind-not-state: bind must reference a @state variable (\"email\" is not one)",
+   "error:undefined-variable: Undefined variable \"email\"",
+   "error:bind-not-state: bind must reference a @state variable (\"email\" is not one)",
+   "error:undefined-variable: Undefined variable \"email\""
+  ],
+  "missing": []
+ },
+ {
+  "scenario": "B10",
+  "sample": 0,
+  "firstTryPass": false,
+  "errors": [
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "invalid-color: \"2\" is not a valid color",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "warning:unknown-prop: @path has no property \"color\"",
+   "error:invalid-color: \"2\" is not a valid color",
+   "warning:unknown-prop: @circle has no property \"color\"",
+   "warning:unknown-prop: @circle has no property \"color\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "warning:bad-prop: @path: \"2\" is not a valid color",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "warning:bad-prop: @path: \"2\" is not a valid color"
+  ],
+  "missing": [
+   "Open orders",
+   "Save",
+   "Cancel"
+  ]
+ },
+ {
+  "scenario": "B10",
+  "sample": 1,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @path has no property \"color\""
+  ],
+  "missing": [
+   "Save",
+   "Cancel"
+  ]
+ },
+ {
+  "scenario": "B10",
+  "sample": 2,
+  "firstTryPass": false,
+  "errors": [
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "unknown-component: Unknown component \"@use\"",
+   "undefined-variable: Undefined variable \"StatCard\"",
+   "unknown-function: Unknown function \"StatCard\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "render-error: Unknown component \"@use\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "error:unknown-component: Unknown component \"@use\"",
+   "error:undefined-variable: Undefined variable \"StatCard\"",
+   "error:unknown-function: Unknown function \"StatCard\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @line has no property \"color\"",
+   "warning:unknown-prop: @circle has no property \"color\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\"",
+   "error:render-error: Unknown component \"@use\""
+  ],
+  "missing": [
+   "Open orders",
+   "Save",
+   "Cancel"
+  ]
+ },
+ {
+  "scenario": "B10",
+  "sample": 3,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @polygon has no property \"color\"",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list"
+  ],
+  "missing": [
+   "Save",
+   "Cancel"
+  ]
+ },
+ {
+  "scenario": "B10",
+  "sample": 4,
+  "firstTryPass": false,
+  "errors": [
+   "warning:unknown-prop: @polygon has no property \"color\"",
+   "warning:bad-prop: @polygon: \"points\" expects a list",
+   "warning:bad-prop: @polygon: \"points\" expects a list"
+  ],
+  "missing": [
+   "Save",
+   "Cancel"
+  ]
+ }
+]

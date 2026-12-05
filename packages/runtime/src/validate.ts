@@ -13,6 +13,11 @@ const usesSlot = (ns: readonly Node[], depth = 0): boolean => depth < 60 && ns.s
   const kids = (c as { children?: Node[] }).children;
   return Array.isArray(kids) && usesSlot(kids, depth + 1);
 });
+/** Habits from CSS/SVG/Tailwind that do not exist here, mapped to the property this component really has (only suggested when the component has it). */
+const FOREIGN: Record<string, string[]> = { w: ['width'], h: ['height'], bg: ['fill'], color: ['fill', 'stroke'], border: ['stroke'], bw: ['strokeWidth'], borderWidth: ['strokeWidth'], rotation: ['rotate'], bold: ['weight'], background: ['bg', 'fill'] };
+const foreignAlt = (name: string, props: string[]) => { const c = (FOREIGN[name] ?? []).filter((x) => props.includes(x)); return c.length ? c.map((x) => `"${x}"`).join(' or ') : undefined; };
+const HYPHEN_WORDS = new Set(['space', 'between', 'around', 'evenly', 'start', 'end', 'center', 'flex', 'self', 'justify']);
+
 export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
   const out: Diagnostic[] = [];
   const add = (severity: Diagnostic['severity'], code: string, message: string, span: Span, hint?: string) =>
@@ -132,7 +137,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   const undefinedVar = (name: string, span: Span, scope: Set<string>) => {
     if (isColorWord(name)) return;
     const s = nearest(name, [...scope, ...globals]);
-    add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : undefined);
+    add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : HYPHEN_WORDS.has(name) ? 'A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it.' : /^[A-Z]/.test(name) ? `Not a variable. A component declared with @component is called directly: @${name}(…).` : undefined);
   };
   // Parameters passed by reference inside the component currently being walked.
   let refKinds = new Map<string, 'binding' | 'action'>();
@@ -304,7 +309,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       if (a.name && !prop) {
         const s = nearest(aname!, spec.props.map((p) => p.name));
         const guardTypo = !!nearest(aname!, ['disabled', 'readonly', 'loading']);
-        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
+        const alt = s ? undefined : foreignAlt(aname!, spec.props.map((p) => p.name));
+        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : alt ? `@${n.name} uses ${alt} instead of "${aname}". Properties: ${spec.props.map((p) => p.name).join(', ')}` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
         checkExpr(a.value, scope, { bareOk: true });
         continue;
       }
