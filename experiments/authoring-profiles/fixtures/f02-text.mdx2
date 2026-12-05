@@ -1,0 +1,6 @@
+# Typography
+@heading("Title", level=2, fg="#0f172a", fs=28, weight=bold, ta=center)
+@text("Body copy", fg="#334155", fs=16, ta=left)
+@caption("small print", fg="#64748b", fs=12)
+@badge("New", color=green)
+Plain **markdown** with {{ 1 + 1 }} interpolation.

@@ -1,0 +1,10 @@
+@state items = [{id: 1, name: "Pen", price: 3}, {id: 2, name: "Ink", price: 9}]
+@computed total = len(items)
+@column(gap=2) {
+  @for i, it in items key=it.id {
+    @row(justify=between, items=center, pad=2, border="#e2e8f0", bw=1, rounded=md) {
+      @text(it.name, weight=semibold)
+      @badge("{{ it.price }}")
+    }
+  }
+}

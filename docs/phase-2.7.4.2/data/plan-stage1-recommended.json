@@ -1,0 +1,44 @@
+{
+ "stage": 1,
+ "configs": [
+  "A-current",
+  "B-human"
+ ],
+ "tasks": [
+  "S1",
+  "S2",
+  "S3",
+  "S4",
+  "S5",
+  "S6"
+ ],
+ "samplesPerCell": 3,
+ "initialCalls": 36,
+ "repairCalls": 0,
+ "order": "interleaved: configurations rotate per (task, sample); independent sessions (one `claude -p` per call, no shared context)",
+ "model": "same alias and same parameters for every call; the CLI provider cannot set temperature (recorded as null)",
+ "estimates": {
+  "LABEL": "ESTIMATE, not a measurement",
+  "perConfig": {
+   "A-current": {
+    "referenceTokensExact_o200k": 1949,
+    "estInputPerCall": 14099,
+    "estOutputPerCall": 400
+   },
+   "B-human": {
+    "referenceTokensExact_o200k": 2033,
+    "estInputPerCall": 14183,
+    "estOutputPerCall": 400
+   }
+  },
+  "totalInputTokens": 509076,
+  "totalOutputTokens": 14400
+ },
+ "stopConditions": [
+  "--max-calls reached",
+  "3 consecutive provider failures",
+  "owner interrupts (every completed call is already on disk; re-running the same --run-id skips them)"
+ ],
+ "successCriteriaPreRegistered": "docs/phase-2.7.4.2/pre-registration.md",
+ "command": "npx tsx benchmarks/ai-harness/lab/dual-cli.ts --run --authorized=\"<owner sentence>\" --run-id=dual-s1 --stage=1 --configs=A,B --samples=3 --max-calls=36"
+}

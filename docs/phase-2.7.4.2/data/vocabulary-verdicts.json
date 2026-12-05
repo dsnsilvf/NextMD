@@ -1,0 +1,585 @@
+[
+ {
+  "id": "size.width",
+  "human": "width",
+  "compact": "w",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "size.height",
+  "human": "height",
+  "compact": "h",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "size.minWidth",
+  "human": "minWidth",
+  "compact": "minw",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 5,
+    "cl100k": 5,
+    "claudeLegacy": 5
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": -1,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "WORSE in an exact tokenizer"
+ },
+ {
+  "id": "size.maxWidth",
+  "human": "maxWidth",
+  "compact": "maxw",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 5,
+    "cl100k": 5,
+    "claudeLegacy": 5
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": -1,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "WORSE in an exact tokenizer"
+ },
+ {
+  "id": "size.minHeight",
+  "human": "minHeight",
+  "compact": "minh",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 5,
+    "claudeLegacy": 5
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": -1,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "WORSE in an exact tokenizer"
+ },
+ {
+  "id": "size.maxHeight",
+  "human": "maxHeight",
+  "compact": "maxh",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 5,
+    "cl100k": 5,
+    "claudeLegacy": 5
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": -1,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "WORSE in an exact tokenizer"
+ },
+ {
+  "id": "space.margin",
+  "human": "margin",
+  "compact": "m",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "space.marginTop",
+  "human": "marginTop",
+  "compact": "mt",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.marginRight",
+  "human": "marginRight",
+  "compact": "mr",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.marginBottom",
+  "human": "marginBottom",
+  "compact": "mb",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.marginLeft",
+  "human": "marginLeft",
+  "compact": "ml",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.padding",
+  "human": "padding",
+  "compact": "p",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "space.paddingTop",
+  "human": "paddingTop",
+  "compact": "pt",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.paddingRight",
+  "human": "paddingRight",
+  "compact": "pr",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.paddingBottom",
+  "human": "paddingBottom",
+  "compact": "pb",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "space.paddingLeft",
+  "human": "paddingLeft",
+  "compact": "pl",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "surface.background",
+  "human": "background",
+  "compact": "bg",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "surface.borderColor",
+  "human": "borderColor",
+  "compact": "border",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "surface.borderWidth",
+  "human": "borderWidth",
+  "compact": "bw",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "text.color",
+  "human": "color",
+  "compact": "fg",
+  "tokens": {
+   "human": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "text.fontSize",
+  "human": "fontSize",
+  "compact": "fs",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "text.fontWeight",
+  "human": "fontWeight",
+  "compact": "weight",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "text.textAlign",
+  "human": "textAlign",
+  "compact": "ta",
+  "tokens": {
+   "human": {
+    "o200k": 5,
+    "cl100k": 4,
+    "claudeLegacy": 5
+   },
+   "compact": {
+    "o200k": 4,
+    "cl100k": 4,
+    "claudeLegacy": 4
+   }
+  },
+  "saving": {
+   "o200k": 1,
+   "cl100k": 0,
+   "claudeLegacy": 1
+  },
+  "keep": true,
+  "reason": "saves ≥1 exact token, never worse"
+ },
+ {
+  "id": "surface.radius",
+  "human": "rounded",
+  "compact": "rounded",
+  "keep": false,
+  "reason": "identical names (nothing to abbreviate)"
+ },
+ {
+  "id": "layout.column",
+  "human": "column",
+  "compact": "col",
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ },
+ {
+  "id": "control.button",
+  "human": "button",
+  "compact": "btn",
+  "saving": {
+   "o200k": 0,
+   "cl100k": 0,
+   "claudeLegacy": 0
+  },
+  "keep": false,
+  "reason": "no saving in any exact tokenizer"
+ }
+]

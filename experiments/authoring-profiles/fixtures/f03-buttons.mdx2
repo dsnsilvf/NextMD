@@ -1,0 +1,8 @@
+@state clicks = 0
+@state armed = true
+@row(gap=2) {
+  @button("Add", click=clicks += 1, variant=primary, color=blue, fg="#ffffff", size=lg)
+  @button("Reset", click=clicks = 0, variant=ghost, disabled=clicks < 1)
+  @button("Arm", click=armed = !armed, variant=outline, bg="#ffffff", border="#0f172a", bw=2)
+}
+Clicks: {{ clicks }}

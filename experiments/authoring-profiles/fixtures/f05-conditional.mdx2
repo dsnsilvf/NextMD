@@ -1,0 +1,12 @@
+@state level = 2
+@button("Up", click=level += 1)
+@if level > 3 {
+  @badge("High", color=red)
+} @else if level > 1 {
+  @badge("Mid", color=amber)
+} @else {
+  @badge("Low", color=green)
+}
+@box(visible=level > 0, opacity=0.5, pad=2) {
+  shown
+}

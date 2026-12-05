@@ -1,0 +1,25 @@
+// Layout and containers
+@column(gap=4, pad=6, bg="#f8fafc", rounded=lg) {
+  @row(justify=between, items=center, gap=2, mb=3) {
+    @box(w=120, h=40, bg="#e0f2fe", border="#0284c7", bw=1, rounded=md)
+    @box(minw=80, maxw=200, minh=20, maxh=60, bg="#fee2e2", pt=2, pb=2, pl=4, pr=4)
+    @box(grow=1, mt=-2, ml=2)
+  }
+  @row(justify=around, items=stretch) {
+    @card("A") {
+      Alpha
+    }
+    @card("B") {
+      Beta
+    }
+  }
+  @grid(cols=3, gap=2) {
+    @box(bg="#fef3c7", pad=2)
+    @box(bg="#dcfce7", pad=2)
+    @box(bg="#ede9fe", pad=2)
+  }
+  @row(justify=evenly) {
+    @badge("x")
+    @badge("y")
+  }
+}

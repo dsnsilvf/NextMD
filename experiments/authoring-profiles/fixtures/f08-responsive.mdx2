@@ -1,0 +1,6 @@
+@grid(cols=4, md.cols=2, sm.cols=1, gap=3, md.gap=2, pad=4) {
+  @card("1", hover.bg="#f1f5f9")
+  @card("2")
+  @card("3")
+  @card("4")
+}

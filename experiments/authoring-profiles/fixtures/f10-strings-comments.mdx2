@@ -1,0 +1,10 @@
+// background=red between "w=300" in a comment must survive untouched
+@column(gap=2) {
+  @text("literal: background=red, justify=between, w=300, @column(pad=6)")
+  @badge("bg=blue")
+}
+Markdown line mentioning @button and bg=green and justify=between, {{ 2 + 2 }}.
+
+```text
+@box(bg="red", justify=between)
+```

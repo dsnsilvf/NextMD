@@ -1,0 +1,11 @@
+@theme(brand) {
+  primary: "#0ea5e9"
+  @style(panel) {
+    bg: "#f8fafc"
+    rounded: 12
+  }
+}
+@useTheme("brand")
+@box(style=panel, pad=4) {
+  Themed
+}

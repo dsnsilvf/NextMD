@@ -1,0 +1,25 @@
+@state period = "Month"
+@state sales = 1200
+@computed fmt = format.currency(sales, "USD")
+@column(gap=4, pad=6, bg="#ffffff") {
+  @row(justify=between, items=center) {
+    @heading("Dashboard", level=1, fs=24, weight=bold)
+    @select("Period", bind=period, options=["Week", "Month"])
+  }
+  @grid(cols=3, md.cols=1, gap=3) {
+    @card("Sales") {
+      @metric("Sales", fmt)
+    }
+    @card("Users") {
+      1,204
+    }
+    @card("Churn") {
+      2.4%
+    }
+  }
+  @canvas(200, 80) {
+    @rect(0, 0, 200, 80, fill="#f1f5f9")
+    @circle(100, 40, 20, fill="#0ea5e9", stroke="#0369a1", strokeWidth=2)
+  }
+  @button("Refresh", click=sales += 100, variant=secondary, w="full", mt=2)
+}

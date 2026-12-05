@@ -1,0 +1,14 @@
+@state qty = 1
+@state name = ""
+@state agree = false
+@state plan = "Free"
+@computed total = qty * 12
+@column(gap=3, pad=4, w=420) {
+  @input("Name", bind=name, placeholder="Your name", required=true, error=len(name) == 0 ? "Required" : "")
+  @input("Quantity", bind=qty, type=number)
+  @select("Plan", bind=plan, options=["Free", "Pro"])
+  @checkbox("I agree", bind=agree)
+  @switch("Gift wrap", bind=agree)
+  @button("Buy", disabled=qty < 1 || !agree, click=qty = 1, w="full")
+  Total: {{ total }}
+}

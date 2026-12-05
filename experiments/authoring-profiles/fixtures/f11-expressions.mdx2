@@ -1,0 +1,7 @@
+@state wide = true
+@state hot = false
+@state n = 2
+@row(justify=wide ? "between" : "center", items=hot ? "start" : "center", gap=n, pad=n + 1, bw=n > 1 ? 2 : 0, border=hot ? "#dc2626" : "#94a3b8") {
+  @box(bg=hot ? "#fee2e2" : "#f1f5f9", w=n * 50, rounded=hot ? "lg" : "sm")
+}
+@button("Toggle", click=wide = !wide)

@@ -1,0 +1,788 @@
+{
+ "note": "marginal tokens of the name inside a realistic header; o200k/cl100k exact for OpenAI encodings (proxy for Claude); claudeLegacy is legacy",
+ "rows": [
+  {
+   "kind": "component",
+   "long": "column",
+   "short": "col",
+   "chars": [
+    6,
+    3
+   ],
+   "o200k": {
+    "long": 0,
+    "short": 0
+   },
+   "cl100k": {
+    "long": 0,
+    "short": 0
+   },
+   "claudeLegacy": {
+    "long": 0,
+    "short": 0
+   }
+  },
+  {
+   "kind": "component",
+   "long": "button",
+   "short": "btn",
+   "chars": [
+    6,
+    3
+   ],
+   "o200k": {
+    "long": 0,
+    "short": 0
+   },
+   "cl100k": {
+    "long": 0,
+    "short": 0
+   },
+   "claudeLegacy": {
+    "long": 0,
+    "short": 0
+   }
+  },
+  {
+   "kind": "component",
+   "long": "checkbox",
+   "short": "check",
+   "chars": [
+    8,
+    5
+   ],
+   "o200k": {
+    "long": 0,
+    "short": 0
+   },
+   "cl100k": {
+    "long": 0,
+    "short": 0
+   },
+   "claudeLegacy": {
+    "long": 0,
+    "short": 0
+   }
+  },
+  {
+   "kind": "component",
+   "long": "accordion",
+   "short": "acc",
+   "chars": [
+    9,
+    3
+   ],
+   "o200k": {
+    "long": 0,
+    "short": 0
+   },
+   "cl100k": {
+    "long": 0,
+    "short": 0
+   },
+   "claudeLegacy": {
+    "long": 1,
+    "short": 0
+   }
+  },
+  {
+   "kind": "component",
+   "long": "heading",
+   "short": "h",
+   "chars": [
+    7,
+    1
+   ],
+   "o200k": {
+    "long": 0,
+    "short": 0
+   },
+   "cl100k": {
+    "long": 0,
+    "short": 0
+   },
+   "claudeLegacy": {
+    "long": 0,
+    "short": 0
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "background",
+   "short": "bg",
+   "chars": [
+    10,
+    2
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "color",
+   "short": "fg",
+   "chars": [
+    5,
+    2
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "textColor",
+   "short": "fg",
+   "chars": [
+    9,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "width",
+   "short": "w",
+   "chars": [
+    5,
+    1
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "height",
+   "short": "h",
+   "chars": [
+    6,
+    1
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "padding",
+   "short": "pad",
+   "chars": [
+    7,
+    3
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "padding",
+   "short": "p",
+   "chars": [
+    7,
+    1
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "margin",
+   "short": "m",
+   "chars": [
+    6,
+    1
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "borderWidth",
+   "short": "bw",
+   "chars": [
+    11,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "borderColor",
+   "short": "border",
+   "chars": [
+    11,
+    6
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "minWidth",
+   "short": "minw",
+   "chars": [
+    8,
+    4
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 5
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 5
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 5
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "maxWidth",
+   "short": "maxw",
+   "chars": [
+    8,
+    4
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 5
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 5
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 5
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "minHeight",
+   "short": "minh",
+   "chars": [
+    9,
+    4
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 5
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 5
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "maxHeight",
+   "short": "maxh",
+   "chars": [
+    9,
+    4
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 5
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 5
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 5
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "marginTop",
+   "short": "mt",
+   "chars": [
+    9,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "paddingTop",
+   "short": "pt",
+   "chars": [
+    10,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "paddingLeft",
+   "short": "pl",
+   "chars": [
+    11,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "fontSize",
+   "short": "fs",
+   "chars": [
+    8,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "fontWeight",
+   "short": "weight",
+   "chars": [
+    10,
+    6
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "textAlign",
+   "short": "ta",
+   "chars": [
+    9,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "borderRadius",
+   "short": "rounded",
+   "chars": [
+    12,
+    7
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 5,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "justify",
+   "short": "justify",
+   "chars": [
+    7,
+    7
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "align",
+   "short": "align",
+   "chars": [
+    5,
+    5
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "visible",
+   "short": "visible",
+   "chars": [
+    7,
+    7
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "strokeWidth",
+   "short": "sw",
+   "chars": [
+    11,
+    2
+   ],
+   "o200k": {
+    "long": 5,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  },
+  {
+   "kind": "prop",
+   "long": "opacity",
+   "short": "opacity",
+   "chars": [
+    7,
+    7
+   ],
+   "o200k": {
+    "long": 4,
+    "short": 4
+   },
+   "cl100k": {
+    "long": 4,
+    "short": 4
+   },
+   "claudeLegacy": {
+    "long": 4,
+    "short": 4
+   }
+  }
+ ],
+ "valueRows": [
+  {
+   "long": "space-between",
+   "short": "between",
+   "o200k": [
+    9,
+    8
+   ],
+   "cl100k": [
+    9,
+    8
+   ],
+   "claudeLegacy": [
+    9,
+    7
+   ]
+  },
+  {
+   "long": "space-around",
+   "short": "around",
+   "o200k": [
+    9,
+    8
+   ],
+   "cl100k": [
+    9,
+    8
+   ],
+   "claudeLegacy": [
+    9,
+    7
+   ]
+  },
+  {
+   "long": "space-evenly",
+   "short": "evenly",
+   "o200k": [
+    10,
+    9
+   ],
+   "cl100k": [
+    10,
+    9
+   ],
+   "claudeLegacy": [
+    10,
+    8
+   ]
+  }
+ ],
+ "quoteRows": [
+  {
+   "bare": "@box(gap=4, pad=6, w=300)",
+   "quoted": "@box(gap=\"4\", pad=\"6\", w=\"300\")",
+   "o200k": [
+    15,
+    15
+   ],
+   "cl100k": [
+    15,
+    15
+   ],
+   "claudeLegacy": [
+    15,
+    15
+   ],
+   "chars": [
+    25,
+    31
+   ]
+  },
+  {
+   "bare": "@button(\"Buy\", disabled=true, size=lg)",
+   "quoted": "@button(\"Buy\", disabled=\"true\", size=\"lg\")",
+   "o200k": [
+    12,
+    13
+   ],
+   "cl100k": [
+    12,
+    13
+   ],
+   "claudeLegacy": [
+    13,
+    13
+   ],
+   "chars": [
+    38,
+    42
+   ]
+  },
+  {
+   "bare": "@row(justify=between, items=center)",
+   "quoted": "@row(justify=\"between\", items=\"center\")",
+   "o200k": [
+    11,
+    12
+   ],
+   "cl100k": [
+    11,
+    12
+   ],
+   "claudeLegacy": [
+    11,
+    11
+   ],
+   "chars": [
+    35,
+    39
+   ]
+  },
+  {
+   "bare": "@circle(100, 100, 40, fill=\"#e11d48\", opacity=0.5)",
+   "quoted": "@circle(100, 100, 40, fill=\"#e11d48\", opacity=\"0.5\")",
+   "o200k": [
+    24,
+    24
+   ],
+   "cl100k": [
+    24,
+    24
+   ],
+   "claudeLegacy": [
+    22,
+    22
+   ],
+   "chars": [
+    50,
+    52
+   ]
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+@canvas(320, 180, bg="#0f172a") {
+  @rect(10, 10, 300, 160, radius=12, fill="#1e293b", stroke="#38bdf8", strokeWidth=2)
+  @circle(160, 90, 40, fill="#e11d48", opacity=0.8)
+  @polygon([[40, 150], [80, 100], [120, 150]], fill="#16a34a")
+  @path("M200 150 Q240 90 280 150", stroke="#fbbf24", strokeWidth=3)
+  @text(160, 20, "Scene", color="#ffffff", size=14, bold=true)
+}

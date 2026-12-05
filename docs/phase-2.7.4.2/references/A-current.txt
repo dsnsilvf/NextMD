@@ -1,0 +1,117 @@
+# NextMD authoring reference — current syntax
+Output ONE document (.mdx2): Markdown + `@components`. Children go in `{ … }` opening on the SAME line; leaf components take no block. Indentation is cosmetic. `//` starts a comment.
+## Syntax
+- Strings and hex colours are quoted. Numbers, true/false and enum/palette words are written bare in named arguments: `gap=4`, `visible=false`, `justify=between`, `color=green`. Inside an expression a word must be a quoted string: `justify=wide ? "between" : "center"`.
+- Text never shares a line with `{` or with another component: `@card("A") { text }` and `@glyph("x") text` are errors. Put text on its own line inside the block.
+- `{{ expr }}` interpolates ONLY in Markdown lines. String arguments are not interpolated: write `@badge("Items: " + n)`, not `@badge("Items: {{ n }}")`.
+- `@state n = 0` · `@computed total = a * b` · `@if cond { … } @else { … }` · `@for i, x in list key=x.id { … }` (two names = index, item) · `@component Name(a, n: number = 1, v: binding) { … @slot }`.
+- Call local components directly (`@Name(...)`); `@use` imports modules. A parameter that writes back to caller state is declared `v: binding`; `bind=` only accepts a `@state` name (or a binding parameter).
+- Events/actions: `click=n += 1`, `click=name = ""`, `change=…`; expressions: `+ - * / % == != < > && || ?? ?:`, `a.b`, `a[i]`, `len() sum() format.currency()`.
+## Components (signature: positional first, then named)
+- @row(gap?, align=, wrap=)
+- @column(gap?, align=)
+- @box(gap?, align=)
+- @grid(cols?, gap?)
+- @card(title?, subtitle?)
+- @heading(text, level?)
+- @text(text)
+- @caption(text)
+- @badge(text?, variant=, color=) { children }
+- @button(text?, variant=, icon=, iconPosition=, color=, size=, disabled=, loading=) { children }
+- @input(label?, bind=, change=, placeholder=, type=, disabled=, readonly=, required=)
+- @checkbox(label?, bind=, change=, disabled=, readonly=, required=, error=, helperText=)
+- @select(label?, bind=, change=, options=, placeholder=, disabled=, readonly=, required=)
+- @switch(label?, bind=, change=, disabled=, readonly=, required=, error=, helperText=)
+- @accordion(title?, open?, bind=, change=)
+- @canvas(width?, height?, bg=, padding=, grid=)
+- @rect(x?, y?, width?, height?, radius=, fill=, stroke=, strokeWidth=, opacity=, rotate=)
+- @circle(cx?, cy?, r?, fill=, stroke=, strokeWidth=, opacity=, rotate=)
+- @polygon(points, fill=, stroke=, strokeWidth=, opacity=, rotate=)
+- @path(d, fill=, stroke=, strokeWidth=, opacity=, rotate=)
+- @text(x?, y?, text, color=, size=, anchor=, bold=, gap=, align=)  (inside @canvas)
+## Style properties (boxes and text; NOT drawing shapes)
+- w h — number (px), "50%", "full", "auto", "fit"
+- pad m — spacing SCALE (×4 px): `6` = 24 px; `"24px"` = px; sides: pt mt …
+- bg — colour, token, palette name or gradient
+- border bw — border colour / width in px
+- rounded — none | sm | md | lg | full | px
+- gap — spacing scale
+- fs weight ta — px · thin…black or 100–900 · left|center|right|justify
+- items justify — items: start | center | end | stretch | baseline; justify: start | center | end | between | around | evenly
+- grow opacity visible — number · 0–1 · true|false
+- tracks / cols — grid `cols` number; responsive prefixes `md.` `sm.` (`md.cols`)
+- Boxes: `w` `h` `minw` `maxw` `minh` `maxh`. `@canvas` and `@rect` take `width`/`height` (positional); `w=`/`h=` are NOT accepted there.
+- Text colour: `fg` (not `color`). Surface: `bg`. Accent of @button/@badge: `color`. In @canvas, `@text` uses `color`.
+## Drawing
+- Inside `@canvas` shapes use `fill`, `stroke` and `strokeWidth` (a NUMBER), `opacity`, `rotate`. Do NOT use the box properties (bg, border, bw) on shapes.
+- `@polygon([[x, y], …], fill=…)` takes a LIST of pairs (not an SVG string); `@path("M0 0 L10 10 Z")` takes SVG path data. `@text(x, y, "label", color=, size=, anchor=start|middle|end, bold=)` draws text in a canvas.
+## Examples (all valid)
+```mdx2
+// Layout and containers
+@column(gap=4, pad=6, bg="#f8fafc", rounded=lg) {
+  @row(justify=between, items=center, gap=2, mb=3) {
+    @box(w=120, h=40, bg="#e0f2fe", border="#0284c7", bw=1, rounded=md)
+    @box(minw=80, maxw=200, minh=20, maxh=60, bg="#fee2e2", pt=2, pb=2, pl=4, pr=4)
+    @box(grow=1, mt=-2, ml=2)
+  }
+  @row(justify=around, items=stretch) {
+    @card("A") {
+      Alpha
+    }
+    @card("B") {
+      Beta
+    }
+  }
+  @grid(cols=3, gap=2) {
+    @box(bg="#fef3c7", pad=2)
+    @box(bg="#dcfce7", pad=2)
+    @box(bg="#ede9fe", pad=2)
+  }
+  @row(justify=evenly) {
+    @badge("x")
+    @badge("y")
+  }
+}
+```
+```mdx2
+@state qty = 1
+@state name = ""
+@state agree = false
+@state plan = "Free"
+@computed total = qty * 12
+@column(gap=3, pad=4, w=420) {
+  @input("Name", bind=name, placeholder="Your name", required=true, error=len(name) == 0 ? "Required" : "")
+  @input("Quantity", bind=qty, type=number)
+  @select("Plan", bind=plan, options=["Free", "Pro"])
+  @checkbox("I agree", bind=agree)
+  @switch("Gift wrap", bind=agree)
+  @button("Buy", disabled=qty < 1 || !agree, click=qty = 1, w="full")
+  Total: {{ total }}
+}
+```
+```mdx2
+@canvas(320, 180, bg="#0f172a") {
+  @rect(10, 10, 300, 160, radius=12, fill="#1e293b", stroke="#38bdf8", strokeWidth=2)
+  @circle(160, 90, 40, fill="#e11d48", opacity=0.8)
+  @polygon([[40, 150], [80, 100], [120, 150]], fill="#16a34a")
+  @path("M200 150 Q240 90 280 150", stroke="#fbbf24", strokeWidth=3)
+  @text(160, 20, "Scene", color="#ffffff", size=14, bold=true)
+}
+```
+```mdx2
+@component Tag(label, n: number = 1, hot: boolean = false) {
+  @badge("{{ label }} x{{ n }}", color=hot ? red : gray)
+}
+@component Panel(heading, open: boolean = true) {
+  @card(heading, pad=4) {
+    @slot()
+  }
+}
+@row(gap=2) {
+  @Tag("alpha", n=3, hot=true)
+  @Tag("beta")
+}
+@Panel("Box", open=false) {
+  Hello
+}
+```

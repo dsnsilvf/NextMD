@@ -1,0 +1,994 @@
+{
+ "exactNote": "o200k/cl100k are exact for OpenAI encodings and PROXIES for Claude; claudeLegacy is legacy",
+ "docs": 22,
+ "perSyntax": {
+  "canonical": {
+   "o200k": 2190,
+   "cl100k": 2187,
+   "claudeLegacy": 2229,
+   "chars": 5714
+  },
+  "human": {
+   "o200k": 2241,
+   "cl100k": 2206,
+   "claudeLegacy": 2279,
+   "chars": 6373
+  },
+  "compact": {
+   "o200k": 2206,
+   "cl100k": 2203,
+   "claudeLegacy": 2243,
+   "chars": 5892
+  },
+  "lean": {
+   "o200k": 2209,
+   "cl100k": 2200,
+   "claudeLegacy": 2245,
+   "chars": 6179
+  },
+  "quoted": {
+   "o200k": 2206,
+   "cl100k": 2203,
+   "claudeLegacy": 2243,
+   "chars": 5970
+  },
+  "canonical+tight": {
+   "o200k": 1989,
+   "cl100k": 1986,
+   "claudeLegacy": 2173,
+   "chars": 5173
+  },
+  "human+tight": {
+   "o200k": 2041,
+   "cl100k": 2026,
+   "claudeLegacy": 2233,
+   "chars": 5818
+  },
+  "compact+tight": {
+   "o200k": 2011,
+   "cl100k": 2008,
+   "claudeLegacy": 2209,
+   "chars": 5351
+  },
+  "lean+tight": {
+   "o200k": 2016,
+   "cl100k": 2013,
+   "claudeLegacy": 2211,
+   "chars": 5638
+  },
+  "quoted+tight": {
+   "o200k": 2014,
+   "cl100k": 2011,
+   "claudeLegacy": 2209,
+   "chars": 5429
+  }
+ },
+ "relativeTo_human": {
+  "compact": {
+   "o200k": -1.56,
+   "cl100k": -0.14,
+   "claudeLegacy": -1.58,
+   "chars": -7.55
+  },
+  "lean": {
+   "o200k": -1.43,
+   "cl100k": -0.27,
+   "claudeLegacy": -1.49,
+   "chars": -3.04
+  },
+  "compactTight": {
+   "o200k": -10.26,
+   "cl100k": -8.98,
+   "claudeLegacy": -3.07,
+   "chars": -16.04
+  },
+  "humanTight": {
+   "o200k": -8.92,
+   "cl100k": -8.16,
+   "claudeLegacy": -2.02,
+   "chars": -8.71
+  }
+ },
+ "relativeTo_canonical": {
+  "human": {
+   "o200k": 2.33,
+   "cl100k": 0.87,
+   "claudeLegacy": 2.24,
+   "chars": 11.53
+  },
+  "compact": {
+   "o200k": 0.73,
+   "cl100k": 0.73,
+   "claudeLegacy": 0.63,
+   "chars": 3.12
+  },
+  "lean": {
+   "o200k": 0.87,
+   "cl100k": 0.59,
+   "claudeLegacy": 0.72,
+   "chars": 8.14
+  },
+  "quoted": {
+   "o200k": 0.73,
+   "cl100k": 0.73,
+   "claudeLegacy": 0.63,
+   "chars": 4.48
+  },
+  "humanVsQuoted": {
+   "o200k": 1.59,
+   "cl100k": 0.14,
+   "claudeLegacy": 1.6,
+   "chars": 6.75
+  }
+ },
+ "perDoc": {
+  "f01-layout": {
+   "canonical": {
+    "o200k": 268,
+    "cl100k": 267,
+    "claudeLegacy": 273,
+    "chars": 613
+   },
+   "human": {
+    "o200k": 282,
+    "cl100k": 268,
+    "claudeLegacy": 288,
+    "chars": 859
+   },
+   "compact": {
+    "o200k": 272,
+    "cl100k": 271,
+    "claudeLegacy": 279,
+    "chars": 680
+   },
+   "lean": {
+    "o200k": 273,
+    "cl100k": 268,
+    "claudeLegacy": 279,
+    "chars": 782
+   },
+   "quoted": {
+    "o200k": 272,
+    "cl100k": 271,
+    "claudeLegacy": 279,
+    "chars": 691
+   }
+  },
+  "f02-text": {
+   "canonical": {
+    "o200k": 88,
+    "cl100k": 88,
+    "claudeLegacy": 93,
+    "chars": 257
+   },
+   "human": {
+    "o200k": 95,
+    "cl100k": 89,
+    "claudeLegacy": 99,
+    "chars": 318
+   },
+   "compact": {
+    "o200k": 89,
+    "cl100k": 89,
+    "claudeLegacy": 93,
+    "chars": 273
+   },
+   "lean": {
+    "o200k": 89,
+    "cl100k": 89,
+    "claudeLegacy": 93,
+    "chars": 282
+   },
+   "quoted": {
+    "o200k": 89,
+    "cl100k": 89,
+    "claudeLegacy": 93,
+    "chars": 273
+   }
+  },
+  "f03-buttons": {
+   "canonical": {
+    "o200k": 115,
+    "cl100k": 116,
+    "claudeLegacy": 112,
+    "chars": 330
+   },
+   "human": {
+    "o200k": 118,
+    "cl100k": 116,
+    "claudeLegacy": 115,
+    "chars": 373
+   },
+   "compact": {
+    "o200k": 115,
+    "cl100k": 116,
+    "claudeLegacy": 112,
+    "chars": 335
+   },
+   "lean": {
+    "o200k": 116,
+    "cl100k": 116,
+    "claudeLegacy": 113,
+    "chars": 359
+   },
+   "quoted": {
+    "o200k": 115,
+    "cl100k": 116,
+    "claudeLegacy": 112,
+    "chars": 344
+   }
+  },
+  "f04-form": {
+   "canonical": {
+    "o200k": 167,
+    "cl100k": 167,
+    "claudeLegacy": 171,
+    "chars": 501
+   },
+   "human": {
+    "o200k": 168,
+    "cl100k": 168,
+    "claudeLegacy": 171,
+    "chars": 523
+   },
+   "compact": {
+    "o200k": 168,
+    "cl100k": 168,
+    "claudeLegacy": 171,
+    "chars": 503
+   },
+   "lean": {
+    "o200k": 168,
+    "cl100k": 168,
+    "claudeLegacy": 171,
+    "chars": 523
+   },
+   "quoted": {
+    "o200k": 168,
+    "cl100k": 168,
+    "claudeLegacy": 171,
+    "chars": 511
+   }
+  },
+  "f05-conditional": {
+   "canonical": {
+    "o200k": 94,
+    "cl100k": 93,
+    "claudeLegacy": 96,
+    "chars": 242
+   },
+   "human": {
+    "o200k": 94,
+    "cl100k": 93,
+    "claudeLegacy": 96,
+    "chars": 256
+   },
+   "compact": {
+    "o200k": 94,
+    "cl100k": 93,
+    "claudeLegacy": 96,
+    "chars": 247
+   },
+   "lean": {
+    "o200k": 94,
+    "cl100k": 93,
+    "claudeLegacy": 96,
+    "chars": 256
+   },
+   "quoted": {
+    "o200k": 94,
+    "cl100k": 93,
+    "claudeLegacy": 96,
+    "chars": 252
+   }
+  },
+  "f06-repeat": {
+   "canonical": {
+    "o200k": 123,
+    "cl100k": 124,
+    "claudeLegacy": 130,
+    "chars": 330
+   },
+   "human": {
+    "o200k": 128,
+    "cl100k": 126,
+    "claudeLegacy": 135,
+    "chars": 372
+   },
+   "compact": {
+    "o200k": 125,
+    "cl100k": 126,
+    "claudeLegacy": 132,
+    "chars": 345
+   },
+   "lean": {
+    "o200k": 125,
+    "cl100k": 126,
+    "claudeLegacy": 132,
+    "chars": 354
+   },
+   "quoted": {
+    "o200k": 125,
+    "cl100k": 126,
+    "claudeLegacy": 132,
+    "chars": 350
+   }
+  },
+  "f07-canvas": {
+   "canonical": {
+    "o200k": 160,
+    "cl100k": 158,
+    "claudeLegacy": 147,
+    "chars": 369
+   },
+   "human": {
+    "o200k": 161,
+    "cl100k": 159,
+    "claudeLegacy": 147,
+    "chars": 389
+   },
+   "compact": {
+    "o200k": 161,
+    "cl100k": 159,
+    "claudeLegacy": 147,
+    "chars": 378
+   },
+   "lean": {
+    "o200k": 161,
+    "cl100k": 159,
+    "claudeLegacy": 147,
+    "chars": 389
+   },
+   "quoted": {
+    "o200k": 161,
+    "cl100k": 159,
+    "claudeLegacy": 147,
+    "chars": 381
+   }
+  },
+  "f08-responsive": {
+   "canonical": {
+    "o200k": 66,
+    "cl100k": 66,
+    "claudeLegacy": 72,
+    "chars": 136
+   },
+   "human": {
+    "o200k": 66,
+    "cl100k": 66,
+    "claudeLegacy": 72,
+    "chars": 160
+   },
+   "compact": {
+    "o200k": 66,
+    "cl100k": 66,
+    "claudeLegacy": 72,
+    "chars": 146
+   },
+   "lean": {
+    "o200k": 66,
+    "cl100k": 66,
+    "claudeLegacy": 72,
+    "chars": 160
+   },
+   "quoted": {
+    "o200k": 66,
+    "cl100k": 66,
+    "claudeLegacy": 72,
+    "chars": 148
+   }
+  },
+  "f09-components": {
+   "canonical": {
+    "o200k": 112,
+    "cl100k": 112,
+    "claudeLegacy": 121,
+    "chars": 314
+   },
+   "human": {
+    "o200k": 114,
+    "cl100k": 114,
+    "claudeLegacy": 121,
+    "chars": 328
+   },
+   "compact": {
+    "o200k": 114,
+    "cl100k": 114,
+    "claudeLegacy": 121,
+    "chars": 322
+   },
+   "lean": {
+    "o200k": 114,
+    "cl100k": 114,
+    "claudeLegacy": 121,
+    "chars": 328
+   },
+   "quoted": {
+    "o200k": 114,
+    "cl100k": 114,
+    "claudeLegacy": 121,
+    "chars": 324
+   }
+  },
+  "f10-strings-comments": {
+   "canonical": {
+    "o200k": 96,
+    "cl100k": 95,
+    "claudeLegacy": 100,
+    "chars": 309
+   },
+   "human": {
+    "o200k": 96,
+    "cl100k": 95,
+    "claudeLegacy": 100,
+    "chars": 311
+   },
+   "compact": {
+    "o200k": 96,
+    "cl100k": 95,
+    "claudeLegacy": 100,
+    "chars": 308
+   },
+   "lean": {
+    "o200k": 96,
+    "cl100k": 95,
+    "claudeLegacy": 100,
+    "chars": 311
+   },
+   "quoted": {
+    "o200k": 96,
+    "cl100k": 95,
+    "claudeLegacy": 100,
+    "chars": 311
+   }
+  },
+  "f11-expressions": {
+   "canonical": {
+    "o200k": 136,
+    "cl100k": 136,
+    "claudeLegacy": 137,
+    "chars": 315
+   },
+   "human": {
+    "o200k": 145,
+    "cl100k": 143,
+    "claudeLegacy": 149,
+    "chars": 365
+   },
+   "compact": {
+    "o200k": 137,
+    "cl100k": 137,
+    "claudeLegacy": 139,
+    "chars": 316
+   },
+   "lean": {
+    "o200k": 137,
+    "cl100k": 137,
+    "claudeLegacy": 139,
+    "chars": 337
+   },
+   "quoted": {
+    "o200k": 137,
+    "cl100k": 137,
+    "claudeLegacy": 139,
+    "chars": 321
+   }
+  },
+  "f12-theme": {
+   "canonical": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 67,
+    "chars": 152
+   },
+   "human": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 67,
+    "chars": 158
+   },
+   "compact": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 67,
+    "chars": 152
+   },
+   "lean": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 67,
+    "chars": 158
+   },
+   "quoted": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 67,
+    "chars": 154
+   }
+  },
+  "f13-dashboard": {
+   "canonical": {
+    "o200k": 254,
+    "cl100k": 253,
+    "claudeLegacy": 248,
+    "chars": 679
+   },
+   "human": {
+    "o200k": 259,
+    "cl100k": 255,
+    "claudeLegacy": 253,
+    "chars": 744
+   },
+   "compact": {
+    "o200k": 256,
+    "cl100k": 255,
+    "claudeLegacy": 250,
+    "chars": 703
+   },
+   "lean": {
+    "o200k": 256,
+    "cl100k": 255,
+    "claudeLegacy": 250,
+    "chars": 727
+   },
+   "quoted": {
+    "o200k": 256,
+    "cl100k": 255,
+    "claudeLegacy": 250,
+    "chars": 711
+   }
+  },
+  "S1": {
+   "canonical": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 28,
+    "chars": 62
+   },
+   "human": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 28,
+    "chars": 62
+   },
+   "compact": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 28,
+    "chars": 62
+   },
+   "lean": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 28,
+    "chars": 62
+   },
+   "quoted": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 28,
+    "chars": 62
+   }
+  },
+  "S2": {
+   "canonical": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 31,
+    "chars": 62
+   },
+   "human": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 31,
+    "chars": 62
+   },
+   "compact": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 31,
+    "chars": 62
+   },
+   "lean": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 31,
+    "chars": 62
+   },
+   "quoted": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 31,
+    "chars": 62
+   }
+  },
+  "S3": {
+   "canonical": {
+    "o200k": 28,
+    "cl100k": 28,
+    "claudeLegacy": 29,
+    "chars": 68
+   },
+   "human": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 31,
+    "chars": 76
+   },
+   "compact": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 31,
+    "chars": 76
+   },
+   "lean": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 31,
+    "chars": 76
+   },
+   "quoted": {
+    "o200k": 29,
+    "cl100k": 29,
+    "claudeLegacy": 31,
+    "chars": 76
+   }
+  },
+  "S4": {
+   "canonical": {
+    "o200k": 28,
+    "cl100k": 28,
+    "claudeLegacy": 30,
+    "chars": 79
+   },
+   "human": {
+    "o200k": 30,
+    "cl100k": 28,
+    "claudeLegacy": 32,
+    "chars": 99
+   },
+   "compact": {
+    "o200k": 28,
+    "cl100k": 28,
+    "claudeLegacy": 30,
+    "chars": 82
+   },
+   "lean": {
+    "o200k": 29,
+    "cl100k": 28,
+    "claudeLegacy": 31,
+    "chars": 95
+   },
+   "quoted": {
+    "o200k": 28,
+    "cl100k": 28,
+    "claudeLegacy": 30,
+    "chars": 85
+   }
+  },
+  "S5": {
+   "canonical": {
+    "o200k": 37,
+    "cl100k": 37,
+    "claudeLegacy": 38,
+    "chars": 100
+   },
+   "human": {
+    "o200k": 37,
+    "cl100k": 37,
+    "claudeLegacy": 38,
+    "chars": 102
+   },
+   "compact": {
+    "o200k": 37,
+    "cl100k": 37,
+    "claudeLegacy": 38,
+    "chars": 99
+   },
+   "lean": {
+    "o200k": 37,
+    "cl100k": 37,
+    "claudeLegacy": 38,
+    "chars": 102
+   },
+   "quoted": {
+    "o200k": 37,
+    "cl100k": 37,
+    "claudeLegacy": 38,
+    "chars": 102
+   }
+  },
+  "S6": {
+   "canonical": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 68,
+    "chars": 140
+   },
+   "human": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 68,
+    "chars": 156
+   },
+   "compact": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 68,
+    "chars": 152
+   },
+   "lean": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 68,
+    "chars": 156
+   },
+   "quoted": {
+    "o200k": 62,
+    "cl100k": 62,
+    "claudeLegacy": 68,
+    "chars": 152
+   }
+  },
+  "H1": {
+   "canonical": {
+    "o200k": 78,
+    "cl100k": 79,
+    "claudeLegacy": 79,
+    "chars": 252
+   },
+   "human": {
+    "o200k": 78,
+    "cl100k": 79,
+    "claudeLegacy": 79,
+    "chars": 252
+   },
+   "compact": {
+    "o200k": 78,
+    "cl100k": 79,
+    "claudeLegacy": 79,
+    "chars": 249
+   },
+   "lean": {
+    "o200k": 78,
+    "cl100k": 79,
+    "claudeLegacy": 79,
+    "chars": 252
+   },
+   "quoted": {
+    "o200k": 78,
+    "cl100k": 79,
+    "claudeLegacy": 79,
+    "chars": 252
+   }
+  },
+  "H2": {
+   "canonical": {
+    "o200k": 65,
+    "cl100k": 65,
+    "claudeLegacy": 63,
+    "chars": 136
+   },
+   "human": {
+    "o200k": 65,
+    "cl100k": 65,
+    "claudeLegacy": 63,
+    "chars": 136
+   },
+   "compact": {
+    "o200k": 65,
+    "cl100k": 65,
+    "claudeLegacy": 63,
+    "chars": 136
+   },
+   "lean": {
+    "o200k": 65,
+    "cl100k": 65,
+    "claudeLegacy": 63,
+    "chars": 136
+   },
+   "quoted": {
+    "o200k": 65,
+    "cl100k": 65,
+    "claudeLegacy": 63,
+    "chars": 136
+   }
+  },
+  "H3": {
+   "canonical": {
+    "o200k": 89,
+    "cl100k": 89,
+    "claudeLegacy": 96,
+    "chars": 268
+   },
+   "human": {
+    "o200k": 90,
+    "cl100k": 90,
+    "claudeLegacy": 96,
+    "chars": 272
+   },
+   "compact": {
+    "o200k": 90,
+    "cl100k": 90,
+    "claudeLegacy": 96,
+    "chars": 266
+   },
+   "lean": {
+    "o200k": 90,
+    "cl100k": 90,
+    "claudeLegacy": 96,
+    "chars": 272
+   },
+   "quoted": {
+    "o200k": 90,
+    "cl100k": 90,
+    "claudeLegacy": 96,
+    "chars": 272
+   }
+  }
+ },
+ "diagRows": [
+  {
+   "src": "@box(backgroud=\"red\", gap=\"4\")",
+   "syntax": "human",
+   "humanReadable": {
+    "o200k": 49,
+    "cl100k": 48,
+    "claudeLegacy": 50,
+    "chars": 176
+   },
+   "machineReadable": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 34,
+    "chars": 125
+   }
+  },
+  {
+   "src": "@col(gap=4, padding=\"6\")",
+   "syntax": "compact",
+   "humanReadable": {
+    "o200k": 52,
+    "cl100k": 51,
+    "claudeLegacy": 57,
+    "chars": 196
+   },
+   "machineReadable": {
+    "o200k": 69,
+    "cl100k": 69,
+    "claudeLegacy": 72,
+    "chars": 217
+   }
+  },
+  {
+   "src": "@row(justify=\"between\")",
+   "syntax": "human",
+   "humanReadable": {
+    "o200k": 24,
+    "cl100k": 24,
+    "claudeLegacy": 27,
+    "chars": 106
+   },
+   "machineReadable": {
+    "o200k": 40,
+    "cl100k": 40,
+    "claudeLegacy": 44,
+    "chars": 137
+   }
+  },
+  {
+   "src": "@box(bg=\"red\", background=\"blue\")",
+   "syntax": "human",
+   "humanReadable": {
+    "o200k": 69,
+    "cl100k": 67,
+    "claudeLegacy": 73,
+    "chars": 257
+   },
+   "machineReadable": {
+    "o200k": 48,
+    "cl100k": 46,
+    "claudeLegacy": 49,
+    "chars": 166
+   }
+  },
+  {
+   "src": "@colum(gap=\"4\")",
+   "syntax": "human",
+   "humanReadable": {
+    "o200k": 38,
+    "cl100k": 38,
+    "claudeLegacy": 40,
+    "chars": 156
+   },
+   "machineReadable": {
+    "o200k": 33,
+    "cl100k": 33,
+    "claudeLegacy": 34,
+    "chars": 116
+   }
+  },
+  {
+   "src": "@box(width=\"abc\", opacity=\"9x\")",
+   "syntax": "human",
+   "humanReadable": {
+    "o200k": 34,
+    "cl100k": 34,
+    "claudeLegacy": 36,
+    "chars": 120
+   },
+   "machineReadable": {
+    "o200k": 14,
+    "cl100k": 14,
+    "claudeLegacy": 16,
+    "chars": 44
+   }
+  }
+ ],
+ "perf": {
+  "unit": "ms per operation, mean of 400",
+  "doc": "f13-dashboard",
+  "parseOnly_canonical": 0.0853,
+  "parseAndAdapt_human": 0.1768,
+  "parseAndAdapt_compact": 0.1467,
+  "checkFull_canonical": 0.2016,
+  "checkFull_human": 0.2936,
+  "checkFull_compact": 0.2832,
+  "runtimeCreateAndRender_canonical": 0.2435,
+  "runtimeCreateAndRender_viaHuman": 0.329,
+  "convert_human_to_compact": 0.2667
+ },
+ "cost": {
+  "experimentalFiles": [
+   {
+    "file": "experiments/authoring-profiles/vocabulary.ts",
+    "nonCommentLines": 49
+   },
+   {
+    "file": "experiments/authoring-profiles/adapter.ts",
+    "nonCommentLines": 231
+   },
+   {
+    "file": "experiments/authoring-profiles/index.ts",
+    "nonCommentLines": 74
+   },
+   {
+    "file": "experiments/authoring-profiles/cli.ts",
+    "nonCommentLines": 20
+   },
+   {
+    "file": "experiments/authoring-profiles/gen-references.ts",
+    "nonCommentLines": 63
+   },
+   {
+    "file": "experiments/authoring-profiles/tokenizer-study.mts",
+    "nonCommentLines": 45
+   },
+   {
+    "file": "experiments/authoring-profiles/measure.mts",
+    "nonCommentLines": 43
+   }
+  ],
+  "symbolMappings": {
+   "componentSymbols": 2,
+   "propertySymbols": 24,
+   "valueMaps": 1,
+   "valueMapEntries": 3,
+   "compactFrozenSymbols": 13
+  },
+  "productionFilesModified": 0,
+  "grammarRulesAdded": 0,
+  "parserLinesChanged": 0,
+  "specialCases": [
+   "own prop spelled like a profile name wins (identity)",
+   "text.color context rule (own `color` vs universal fg → textColor)",
+   "canonical-spelling fallback when a symbol name collides with another own prop",
+   "shadowed universal props (own+universal duplicates) are non-expressible in Compact (15 spec/prop pairs)",
+   "language forms (slot/fill/use/module/render/main) pass through",
+   "user components never renamed; typed number/boolean params follow the literal rule",
+   "enum values inside conditional/?? results mapped; other expression strings untouched",
+   "canvas `padding` (px) deliberately NOT unified with `padding` (scale)",
+   "positional args and structured values never quoted"
+  ]
+ }
+}

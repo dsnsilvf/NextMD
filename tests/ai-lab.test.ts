@@ -51,3 +51,23 @@ describe('micro-challenges: references pass, observed-failure traps fail', () =>
     });
   }
 });
+
+import { SCENARIOS } from '../benchmarks/ai-harness/lab/scenarios.ts';
+import { gradeProfile } from '../benchmarks/ai-harness/lab/profile-grade.ts';
+import { convert, type ProfileName } from '../experiments/authoring-profiles/index.ts';
+describe('dual-syntax scenarios: references pass in every syntax; observed-failure traps fail', () => {
+  for (const s of SCENARIOS) {
+    it(`${s.id} ${s.concept}`, () => {
+      for (const syn of ['canonical', 'human', 'compact'] as const) {
+        const doc = syn === 'canonical' ? s.reference : convert(s.reference, 'canonical', syn as ProfileName).text; const g = gradeProfile(doc, syn, s);
+        expect(g.clean, `${syn}: ${g.failure} ${JSON.stringify(g.categories)}`).toBe(true);
+      }
+      for (const t of s.traps) { const syn = /human|Human/.test(t.class) ? 'human' : 'canonical'; const g = gradeProfile(t.src, syn, s); expect(g.clean, `trap "${t.class}" must fail`).toBe(false); }
+    });
+  }
+  it('a profile document with naming violations is NOT clean even though its task is satisfied (no hidden repair); silent failures are flagged', () => {
+    const s = SCENARIOS[0]!; const g = gradeProfile('@canvas(200, 200) {\n  @circle(100, 100, 40, fill="#e11d48")\n}\n', 'human', s); expect(g.taskSatisfiedLenient).toBe(true);   // positional-only: conformant
+    const g2 = gradeProfile('@box(bg="red")', 'human', { check: () => null, requiredText: [] }); expect(g2.taskSatisfiedLenient).toBe(true); expect(g2.profileConformant).toBe(false); expect(g2.clean).toBe(false);
+    const g3 = gradeProfile('@badge("Items: {{ n }}")\n', 'canonical', { check: (e) => (e.text().includes('{{') ? 'literal braces' : null), requiredText: [] }); expect(g3.silentFailure).toBe(true);
+  });
+});
