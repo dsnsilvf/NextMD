@@ -34,12 +34,26 @@ Typecheck limpo, 790/790 testes Vitest, bundles idênticos ao relatório da 2.7.
 * **Design system padrão e 5 temas:** os 5 temas distintos da 2.7 (saas, mono, devtools, editorial, enterprise) continuam válidos e públicos; o redesenho do tema padrão **não** foi feito nesta fase.
 * **Streaming:** robustez verificada por testes; **nova série de medições de vazão não foi produzida**.
 
+## 4b. Adicionado depois da primeira versão deste relatório
+| Item | Resultado | Evidência |
+|---|---|---|
+| Playground | aba **Medidas** (caracteres, bytes UTF-8, linhas, tokens **estimados** e rotulados como tal), copiar link, exportar/importar `.mdx2`, árvore renderizada, presets de largura da superfície | `apps/playground/src/Measure.tsx`; `tests/playground-share.test.ts`; verificado no navegador |
+| README | galeria de documentos reais e capacidades da 2.7.1 | `README.md`, `docs/assets/phase271/` |
+| Baseline B04 | HTML+CSS, Tailwind, Bootstrap, React+Tailwind, React+CSS escritos e renderizados; tokens: NextMD 1223, React+Tailwind 1541, React+CSS 1732, HTML+CSS 1807, Bootstrap 1961, Tailwind 2329 (o200k). **Um cenário, uma implementação por tecnologia, sem geração por IA.** Achou e corrigiu: `@heading(fs=…)` ignorado | `docs/phase-2.7.1/baselines-b04.md` |
+| Harness de IA | runner offline validado com as 10 referências NextMD (8 passam; B06 e B10 falham por motivos conhecidos e registrados). **Nenhum modelo foi chamado; não há resultados** | `benchmarks/ai-harness/` |
+| Protocolo humano | apenas o protocolo; **nada foi executado** | `docs/phase-2.7.1/human-evaluation-protocol.md` |
+| Performance | parse/compile/resolve dos documentos A–G, 3 rodadas, ambiente declarado; coluna de heap marcada como não confiável | `docs/phase-2.7.1/performance.md` |
+| Fuzzing | `FUZZ_RUNS=2000`: 6 arquivos, 28 testes passam | execução local |
+| Segurança | análise de ameaças por recurso visual | `docs/phase-2.7.1/security-visual-features.md` |
+
 ## 5. Não feito (explícito)
-* Redesenho do playground (contador de tokens/bytes, AST, árvore renderizada, inspetor de estilos computados, presets de largura, compartilhar/importar/exportar, desfazer/refazer).
-* Ferramentas orientadas a schema além das já existentes (sugestões "did you mean" da 2.7 permanecem).
-* Baselines B04–B10 em HTML+CSS, Tailwind, Bootstrap, React+Tailwind, React+CSS; reexecução dos benchmarks com critérios de prontidão; custo de edição iterativa (19/78, 28/164, 12/65 **não** reconfirmados); modos A/B/C de design systems reutilizáveis.
-* Harness de eficiência de geração por IA e pacote independente verificado em ambiente limpo; protocolo de validação humana (pendente — sem participantes inventados).
-* Dogfooding do site oficial; auditoria de acessibilidade com ferramentas automatizadas (apenas as verificações de navegador acima); fuzzing e benchmark de performance ampliados; atualização do README com capturas.
+* Baselines **B05–B10** nas outras 5 tecnologias (exigem comportamento interativo em cada uma); reexecução dos benchmarks com critérios de prontidão e fidelidade por pixel para B04; custo de edição iterativa (19/78, 28/164, 12/65 **não** reconfirmados); modos A/B/C de design systems reutilizáveis.
+* Resultados de geração por IA e pacote independente verificado em ambiente limpo (exigem chamar um modelo: sem autorização/chave).
+* Estudo com humanos (só o protocolo).
+* Auditoria de acessibilidade com ferramenta automatizada (axe-core não está instalado e instalar exige baixar um pacote; só há as verificações de navegador listadas).
+* Redesenho do tema/design system padrão; dogfooding do site oficial; inspetor de estilos computados e desfazer/refazer próprios no playground (o editor tem o histórico nativo); ferramentas orientadas a schema além das existentes.
+* Corpo rico em `@item`/lista/célula; título de eixo e escala log em gráficos.
+* **Achado novo:** textos padrão da UI (paginação, "Fechar", "Abrir") estão em português; a biblioteca ainda não permite localizá-los.
 
 ## 6. Dívidas de DX encontradas e não corrigidas
 `@row` quebra linha por padrão (sidebar+main exige `wrap=false`); argumentos string não interpolam `{{ }}`; a linguagem de expressões não tem métodos de string; o texto dos eixos dos gráficos escala com a largura.
