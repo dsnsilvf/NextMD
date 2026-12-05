@@ -1,0 +1,179 @@
+{
+ "provider": "claude-cli:sonnet",
+ "model": "sonnet",
+ "temperature": 0,
+ "samples": 3,
+ "repairs": 1,
+ "referenceFile": "docs/ai/llms.txt",
+ "cells": [
+  {
+   "scenario": "B01",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19450,
+   "outputTokens": 121,
+   "ms": 5398,
+   "errors": [],
+   "outputs": [
+    "@card(w=360, pad=6, rounded=16, shadow=sm) {\n  @caption(\"Total revenue\")\n  @heading(\"$48,250\", level=1, fs=32, weight=bold)\n  @row(gap=2, align=center) {\n    @badge(\"+12.8%\", color=green)\n    @caption(\"vs last month\")\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B01",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19455,
+   "outputTokens": 121,
+   "ms": 5011,
+   "errors": [],
+   "outputs": [
+    "@card(w=360, pad=6, rounded=16, shadow=sm) {\n  @caption(\"Total revenue\")\n  @heading(\"$48,250\", level=1, fs=32, weight=bold)\n  @row(gap=2, align=center) {\n    @badge(\"+12.8%\", color=green)\n    @caption(\"vs last month\")\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B01",
+   "sample": 2,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19451,
+   "outputTokens": 121,
+   "ms": 5254,
+   "errors": [],
+   "outputs": [
+    "@card(w=360, pad=6, rounded=16, shadow=sm) {\n  @caption(\"Total revenue\")\n  @heading(\"$48,250\", level=1, fs=32, weight=bold)\n  @row(gap=2, align=center) {\n    @badge(\"+12.8%\", color=green)\n    @caption(\"vs last month\")\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B02",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19485,
+   "outputTokens": 552,
+   "ms": 7641,
+   "errors": [],
+   "outputs": [
+    "@state email = \"\"\n@state password = \"\"\n@state remember = true\n@state failed = true\n\n@theme(nimbus) {\n  primary: \"#4f46e5\"\n  background: \"#f3f4f6\"\n}\n@useTheme(\"nimbus\")\n\n@column(grow=1, justify=center, align=center, pad=6) {\n  @card(w=400, maxw=\"100%\", pad=8, rounded=16, shadow=md) {\n    @column(gap=4) {\n      @row(gap=2, align=center) {\n        @box(w=36, h=36, bg=\"#4f46e5\", rounded=10, align=center, justify=center) {\n          @glyph(\"cloud\", size=20, color=\"#ffffff\")\n        }\n        @heading(\"Nimbus\", level=2)\n      }\n      @heading(\"Welcome back\", level=1, fs=24, weight=bold)\n      @caption(\"Sign in to continue to your workspace\")\n      @alert.error(\"Incorrect email or password\")\n      @input(\"Email\", bind=email, type=\"email\", placeholder=\"you@company.com\")\n      @input(\"Password\", bind=password, type=\"password\", placeholder=\"Your password\")\n      @row(justify=between, align=center) {\n        @checkbox(\"Remember me\", bind=remember)\n        @link(\"Forgot password?\", href=\"#forgot\")\n      }\n      @button(\"Sign in\", block=true, disabled=len(email) == 0 || len(password) == 0)\n      @divider(\"or\")\n      @button(\"Continue with SSO\", block=true, variant=outline)\n      @row(gap=1, justify=center) {\n        @caption(\"New to Nimbus?\")\n        @link(\"Create one\", href=\"#signup\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B02",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19488,
+   "outputTokens": 518,
+   "ms": 8229,
+   "errors": [],
+   "outputs": [
+    "@state email = \"\"\n@state password = \"\"\n@state remember = false\n@state failed = true\n\n@theme(nimbus) {\n  primary: \"#4f46e5\"\n  background: \"#f3f4f6\"\n}\n@useTheme(\"nimbus\")\n\n@column(grow=1, justify=center, align=center, pad=6) {\n  @card(w=400, maxw=\"100%\", pad=6, rounded=16, shadow=md) {\n    @column(gap=4) {\n      @row(gap=2, align=center) {\n        @glyph(\"cloud\", 28, color=\"#4f46e5\")\n        @heading(\"Nimbus\", level=2)\n      }\n      @heading(\"Welcome back\", level=1, fs=24, weight=bold)\n      @caption(\"Sign in to continue to your account\")\n      @if failed {\n        @alert.error(\"Incorrect email or password\")\n      }\n      @input(\"Email\", bind=email, type=\"email\", placeholder=\"you@example.com\")\n      @input(\"Password\", bind=password, type=\"password\", placeholder=\"Your password\")\n      @row(justify=between, align=center) {\n        @checkbox(\"Remember me\", bind=remember)\n        @link(\"Forgot password?\", href=\"#forgot\")\n      }\n      @button(\"Sign in\", block=true, disabled=len(email) == 0 || len(password) == 0)\n      @divider(\"or\")\n      @button(\"Continue with SSO\", block=true, variant=outline)\n      @row(gap=1, justify=center) {\n        @caption(\"New to Nimbus?\")\n        @link(\"Create one\", href=\"#signup\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B02",
+   "sample": 2,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19488,
+   "outputTokens": 527,
+   "ms": 7096,
+   "errors": [],
+   "outputs": [
+    "@state email = \"\"\n@state password = \"\"\n@state remember = true\n@state failed = true\n\n@theme(nimbus) {\n  primary: \"#4f46e5\"\n  background: \"#f3f4f6\"\n  radius: 12\n}\n@useTheme(\"nimbus\")\n\n@column(grow=1, justify=center, align=center, pad=6) {\n  @card(w=400, maxw=\"100%\", pad=6, rounded=16, shadow=md) {\n    @column(gap=4) {\n      @row(gap=2, align=center, justify=center) {\n        @box(w=40, h=40, bg=\"#4f46e5\", rounded=full, align=center, justify=center) {\n          @glyph(\"cloud\", size=20, color=\"#ffffff\")\n        }\n        @heading(\"Nimbus\", level=2)\n      }\n      @heading(\"Welcome back\", level=1, ta=center)\n      @alert.error(\"Incorrect email or password\")\n      @input(\"Email\", bind=email, type=email, placeholder=\"you@example.com\")\n      @input(\"Password\", bind=password, type=password)\n      @row(justify=between, align=center) {\n        @checkbox(\"Remember me\", bind=remember)\n        @link(\"Forgot password?\", href=\"#forgot\")\n      }\n      @button(\"Sign in\", block=true, disabled=len(email) == 0 || len(password) == 0)\n      @divider\n      @button(\"Continue with SSO\", block=true, variant=outline)\n      @row(gap=1, justify=center) {\n        @caption(\"New to Nimbus?\")\n        @link(\"Create one\", href=\"#signup\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B03",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19691,
+   "outputTokens": 1236,
+   "ms": 10981,
+   "errors": [],
+   "outputs": [
+    "@theme(nexus) {\n  primary: \"#6366f1\"\n  background: \"#0b1020\"\n  surface: \"#121a2f\"\n  text: \"#e5e7eb\"\n  muted: \"#94a3b8\"\n  border: \"#1f2a44\"\n  radius: 12\n  breakpoint.tablet: 1024\n  @style(panel) {\n    bg: \"#121a2f\"\n    border: \"#1f2a44\"\n    rounded: 12\n    pad: 4\n  }\n}\n@useTheme(\"nexus\")\n\n@state rows = [\n  [\"1\", \"Olivia Martin\", \"$1,999.00\", \"Paid\"],\n  [\"2\", \"Noah Patel\", \"$349.00\", \"Pending\"],\n  [\"3\", \"Emma Johnson\", \"$89.50\", \"Paid\"],\n  [\"4\", \"Liam Chen\", \"$1,250.00\", \"Failed\"],\n  [\"5\", \"Sofia Garcia\", \"$720.00\", \"Paid\"],\n  [\"6\", \"Lucas Silva\", \"$149.00\", \"Pending\"]\n]\n\n@shell(collapseBelow=640, height=900) {\n  @sidebar(w=220, md.visible=true, sm.visible=false, bg=\"#121a2f\", border=\"#1f2a44\", pad=4) {\n    @column(gap=2) {\n      @heading(\"Nexus Analytics\", level=3, fg=\"#e5e7eb\")\n      @navitem(\"Dashboard\", icon=\"chart\", active=true)\n      @navitem(\"Customers\", icon=\"user\")\n      @navitem(\"Reports\", icon=\"file\")\n      @navitem(\"Settings\", icon=\"settings\")\n    }\n  }\n  @header(h=56, bg=\"#121a2f\", border=\"#1f2a44\", pad=4) {\n    @row(align=center, gap=3, justify=between) {\n      @heading(\"Overview\", level=3, fg=\"#e5e7eb\")\n      @badge(\"Live\", color=green)\n    }\n  }\n  @main(pad=5, bg=\"#0b1020\") {\n    @column(gap=5) {\n      @grid(cols=4, tablet.cols=2, sm.cols=1, gap=4) {\n        @card(style=panel) {\n          @metric(\"Total revenue\", \"$48,250\", trend=\"+12.8%\")\n        }\n        @card(style=panel) {\n          @metric(\"Orders\", \"2,845\", trend=\"+8.2%\")\n        }\n        @card(style=panel) {\n          @metric(\"Conversion\", \"4.82%\", trend=\"+1.4%\")\n        }\n        @card(style=panel) {\n          @metric(\"Active sessions\", \"1,024\", trend=\"+18.6%\")\n        }\n      }\n      @card(\"Revenue\", style=panel) {\n        @chart.area(height=240, color=\"#6366f1\", gradient=true, grid=false, markers=false, stroke=2) {\n          Jan: 18\n          Feb: 22\n          Mar: 20\n          Apr: 27\n          May: 31\n          Jun: 29\n          Jul: 35\n          Aug: 38\n          Sep: 36\n          Oct: 42\n          Nov: 45\n          Dec: 48\n        }\n      }\n      @card(\"Transactions\", style=panel) {\n        @table(hover=true) {\n          @thead {\n            @tr {\n              @th(\"Customer\")\n              @th(\"Amount\", align=right)\n              @th(\"Status\")\n            }\n          }\n          @tbody {\n            @for r in rows key=r[0] {\n              @tr {\n                @td(text=r[1])\n                @td(text=r[2], align=right)\n                @td {\n                  @badge(r[3], color=r[3] == \"Paid\" ? \"green\" : (r[3] == \"Pending\" ? \"yellow\" : \"red\"))\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B03",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19691,
+   "outputTokens": 1223,
+   "ms": 10682,
+   "errors": [],
+   "outputs": [
+    "@theme(nexus) {\n  primary: \"#6366f1\"\n  background: \"#0b1020\"\n  surface: \"#121a2f\"\n  text: \"#e5e7eb\"\n  muted: \"#94a3b8\"\n  border: \"#1f2a44\"\n  radius: 12\n  breakpoint.tablet: 1024\n  @style(panel) {\n    bg: \"#121a2f\"\n    border: \"#1f2a44\"\n    rounded: 12\n    pad: 4\n  }\n}\n@useTheme(\"nexus\")\n\n@state rows = [\n  [\"1\", \"Olivia Martin\", \"$1,999.00\", \"Paid\"],\n  [\"2\", \"Noah Patel\", \"$349.00\", \"Pending\"],\n  [\"3\", \"Emma Johnson\", \"$89.50\", \"Paid\"],\n  [\"4\", \"Liam Chen\", \"$1,250.00\", \"Failed\"],\n  [\"5\", \"Ava Garcia\", \"$720.00\", \"Paid\"],\n  [\"6\", \"Lucas Silva\", \"$215.00\", \"Pending\"]\n]\n\n@shell(height=900) {\n  @sidebar(w=220, md.visible=false, bg=\"#121a2f\", border=\"#1f2a44\", pad=4) {\n    @column(gap=2) {\n      @heading(\"Nexus Analytics\", level=3, fs=18, weight=bold)\n      @navitem(\"Overview\", icon=\"home\", active=true)\n      @navitem(\"Reports\", icon=\"chart\")\n      @navitem(\"Customers\", icon=\"user\")\n      @navitem(\"Settings\", icon=\"settings\")\n    }\n  }\n  @header(h=56, bg=\"#121a2f\", border=\"#1f2a44\", bw=0, bb=1, pad=4) {\n    @row(align=center, gap=3) {\n      @heading(\"Dashboard\", level=2, fs=18)\n      @spacer\n      @badge(\"Live\", color=green)\n    }\n  }\n  @main(pad=5) {\n    @column(gap=5) {\n      @grid(cols=4, tablet.cols=2, md.cols=2, sm.cols=1, gap=4) {\n        @card(style=panel) {\n          @metric(\"Total revenue\", \"$48,250\", trend=\"+12.8%\")\n        }\n        @card(style=panel) {\n          @metric(\"New customers\", \"2,845\", trend=\"+8.2%\")\n        }\n        @card(style=panel) {\n          @metric(\"Conversion rate\", \"4.82%\", trend=\"+1.4%\")\n        }\n        @card(style=panel) {\n          @metric(\"Active sessions\", \"1,024\", trend=\"+18.6%\")\n        }\n      }\n      @card(\"Revenue (12 months)\", style=panel) {\n        @chart.area(height=240, color=\"#6366f1\", gradient=true, grid=false, markers=false, stroke=2) {\n          Jan: 18\n          Feb: 22\n          Mar: 20\n          Apr: 27\n          May: 31\n          Jun: 29\n          Jul: 35\n          Aug: 38\n          Sep: 36\n          Oct: 42\n          Nov: 45\n          Dec: 48\n        }\n      }\n      @card(\"Recent transactions\", style=panel) {\n        @table {\n          @thead {\n            @tr {\n              @th(\"Customer\")\n              @th(\"Amount\", align=right)\n              @th(\"Status\")\n            }\n          }\n          @tbody {\n            @for r in rows key=r[0] {\n              @tr {\n                @td(text=r[1])\n                @td(text=r[2], align=right)\n                @td {\n                  @badge(r[3], color=r[3] == \"Paid\" ? \"green\" : (r[3] == \"Pending\" ? \"orange\" : \"red\"))\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B03",
+   "sample": 2,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19692,
+   "outputTokens": 1494,
+   "ms": 12287,
+   "errors": [],
+   "outputs": [
+    "@theme(nexus) {\n  primary: \"#6366f1\"\n  background: \"#0b1020\"\n  surface: \"#121a2f\"\n  text: \"#e5e7eb\"\n  muted: \"#94a3b8\"\n  border: \"#1f2a44\"\n  breakpoint.tablet: 1024\n  @style(panel) {\n    bg: \"#121a2f\"\n    border: \"#1f2a44\"\n    rounded: 12\n    pad: 4\n  }\n}\n@useTheme(\"nexus\")\n\n@state page = \"Dashboard\"\n@state rows = [\n  { id: 1, name: \"Olivia Martin\", amount: \"$1,999.00\", status: \"Paid\" },\n  { id: 2, name: \"Noah Patel\", amount: \"$39.00\", status: \"Pending\" },\n  { id: 3, name: \"Emma Johnson\", amount: \"$299.00\", status: \"Paid\" },\n  { id: 4, name: \"Liam Garcia\", amount: \"$99.00\", status: \"Failed\" },\n  { id: 5, name: \"Ava Chen\", amount: \"$450.00\", status: \"Paid\" },\n  { id: 6, name: \"Lucas Silva\", amount: \"$75.00\", status: \"Pending\" }\n]\n\n@column(h=full, gap=0, bg=\"#0b1020\", fg=\"#e5e7eb\") {\n  @row(h=56, items=center, justify=between, pad=4, bg=\"#121a2f\", bb=1, bw=0, border=\"#1f2a44\") {\n    @heading(\"Nexus Analytics\", level=3)\n    @row(gap=3, items=center) {\n      @badge(\"Live\", color=green)\n      @avatar(\"Olivia Martin\", size=32)\n    }\n  }\n  @row(grow=1, wrap=false, items=stretch, gap=0) {\n    @sidebar(w=220, md.visible=false, sm.visible=false, bg=\"#121a2f\", pad=4) {\n      @navigation {\n        @navitem(\"Dashboard\", icon=\"home\", active=page == \"Dashboard\", click=page = \"Dashboard\")\n        @navitem(\"Reports\", icon=\"chart\", active=page == \"Reports\", click=page = \"Reports\")\n        @navitem(\"Customers\", icon=\"user\", active=page == \"Customers\", click=page = \"Customers\")\n        @navitem(\"Settings\", icon=\"settings\", active=page == \"Settings\", click=page = \"Settings\")\n      }\n    }\n    @scrollarea(grow=1) {\n      @column(gap=5, pad=5) {\n        @grid(cols=4, tablet.cols=2, md.cols=2, sm.cols=1, gap=4) {\n          @card(style=panel) {\n            @caption(\"Total revenue\", color=\"#94a3b8\")\n            @heading(\"$48,250\", level=2)\n            @badge(\"+12.8%\", color=green)\n          }\n          @card(style=panel) {\n            @caption(\"New customers\", color=\"#94a3b8\")\n            @heading(\"2,845\", level=2)\n            @badge(\"+8.2%\", color=green)\n          }\n          @card(style=panel) {\n            @caption(\"Conversion rate\", color=\"#94a3b8\")\n            @heading(\"4.82%\", level=2)\n            @badge(\"+1.4%\", color=green)\n          }\n          @card(style=panel) {\n            @caption(\"Active sessions\", color=\"#94a3b8\")\n            @heading(\"1,024\", level=2)\n            @badge(\"+18.6%\", color=green)\n          }\n        }\n        @card(\"Revenue\", style=panel) {\n          @chart.area(height=240, color=\"#6366f1\", gradient=true, grid=false) {\n            Jan: 18\n            Feb: 22\n            Mar: 21\n            Apr: 27\n            May: 30\n            Jun: 28\n            Jul: 34\n            Aug: 37\n            Sep: 35\n            Oct: 41\n            Nov: 45\n            Dec: 48\n          }\n        }\n        @card(\"Transactions\", style=panel) {\n          @table(hover=true) {\n            @thead {\n              @tr {\n                @th(\"Customer\")\n                @th(\"Amount\", align=right)\n                @th(\"Status\")\n              }\n            }\n            @tbody {\n              @for r in rows key=r.id {\n                @tr {\n                  @td(text=r.name)\n                  @td(align=right, text=r.amount)\n                  @td {\n                    @badge(r.status, color=r.status == \"Paid\" ? \"green\" : (r.status == \"Failed\" ? \"red\" : \"yellow\"))\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B04",
+   "sample": 0,
+   "rounds": 2,
+   "pass": true,
+   "firstTryPass": false,
+   "inputTokens": 41143,
+   "outputTokens": 3326,
+   "ms": 25715,
+   "errors": [],
+   "outputs": [
+    "@theme(orbit) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#475569\"\n  border: \"#e2e8f0\"\n  @style(alt) {\n    bg: \"#f8fafc\"\n  }\n}\n@useTheme(\"orbit\")\n\n@state q = 0\n\n@column(gap=0, w=\"full\") {\n  @row(pad=4, align=center, justify=space-between, bb=1, bw=0, border=\"#e2e8f0\", bg=\"#ffffff\", wrap=true, gap=4) {\n    @row(gap=2, align=center) {\n      @glyph(\"globe\", 24, color=\"#4f46e5\")\n      @heading(\"Orbit\", level=3)\n    }\n    @row(gap=4, align=center, wrap=true) {\n      @link(\"Features\", href=\"#features\")\n      @link(\"Pricing\", href=\"#pricing\")\n      @link(\"FAQ\", href=\"#faq\")\n      @button(\"Get started\", variant=primary)\n    }\n  }\n\n  @column(pad=12, gap=4, align=center, bg=\"#ffffff\") {\n    @heading(\"Ship faster with Orbit\", level=1, fs=44, weight=bold, ta=center)\n    @text(\"The all-in-one platform to plan, build and launch your product without the busywork.\", fg=\"#475569\", ta=center, maxw=560)\n    @row(gap=3, wrap=true, justify=center) {\n      @button(\"Get started\", variant=primary, size=lg)\n      @button(\"Book a demo\", variant=outline, size=lg)\n    }\n  }\n\n  @column(id=\"features\", pad=10, gap=6, bg=\"#f8fafc\") {\n    @heading(\"Features\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Lightning builds\") {\n        @glyph(\"bolt\", 28, color=\"#4f46e5\")\n        @text(\"Deploy in seconds with instant previews.\", fg=\"#475569\")\n      }\n      @card(\"Secure by default\") {\n        @glyph(\"lock\", 28, color=\"#4f46e5\")\n        @text(\"Encryption and access control built in.\", fg=\"#475569\")\n      }\n      @card(\"Live analytics\") {\n        @glyph(\"chart\", 28, color=\"#4f46e5\")\n        @text(\"Understand usage with real-time dashboards.\", fg=\"#475569\")\n      }\n    }\n  }\n\n  @column(id=\"pricing\", pad=10, gap=6, bg=\"#ffffff\") {\n    @heading(\"Pricing\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Starter\", subtitle=\"For individuals\") {\n        @heading(\"$0\", level=2)\n        @list(ordered=false) {\n          1 project\n          Community support\n          Basic analytics\n        }\n        @button(\"Get started\", block=true, variant=outline)\n      }\n      @card(\"Pro\", subtitle=\"Most popular\", border=\"#4f46e5\", bw=2, shadow=md) {\n        @badge(\"Popular\", color=green)\n        @heading(\"$29\", level=2)\n        @list(ordered=false) {\n          Unlimited projects\n          Priority support\n          Advanced analytics\n        }\n        @button(\"Get started\", block=true, variant=primary)\n      }\n      @card(\"Team\", subtitle=\"For organizations\") {\n        @heading(\"$79\", level=2)\n        @list(ordered=false) {\n          Everything in Pro\n          SSO and roles\n          Audit logs\n        }\n        @button(\"Get started\", block=true, variant=outline)\n      }\n    }\n    @heading(\"Compare plans\", level=3, ta=center)\n    @table(striped=true) {\nFeature | Starter | Pro | Team\nProjects | 1 | Unlimited | Unlimited\nSupport | Community | Priority | Dedicated\nAnalytics | Basic | Advanced | Advanced\nSSO | No | No | Yes\n    }\n  }\n\n  @column(id=\"faq\", pad=10, gap=4, bg=\"#f8fafc\") {\n    @heading(\"FAQ\", level=2, ta=center)\n    @accordions {\n      @accordion(\"Can I cancel anytime?\") {\n        Yes. Cancel from your account settings and you won't be billed again.\n      }\n      @accordion(\"Is there a free plan?\") {\n        Yes, Starter is free forever for individuals.\n      }\n      @accordion(\"Do you offer discounts?\") {\n        Annual billing saves 20%, and nonprofits get special pricing.\n      }\n      @accordion(\"How do I get support?\") {\n        Pro and Team include priority support by email and chat.\n      }\n    }\n  }\n\n  @row(pad=6, justify=space-between, align=center, wrap=true, bt=1, bw=0, border=\"#e2e8f0\", bg=\"#ffffff\") {\n    @heading(\"Orbit\", level=4)\n    @caption(\"© 2026 Orbit Inc. All rights reserved.\")\n  }\n}\n",
+    "@theme(orbit) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#475569\"\n  border: \"#e2e8f0\"\n  @style(alt) {\n    bg: \"#f8fafc\"\n  }\n}\n@useTheme(\"orbit\")\n\n@state q = 0\n\n@column(gap=0, w=\"full\") {\n  @row(pad=4, align=center, justify=\"space-between\", bb=1, bw=0, border=\"#e2e8f0\", bg=\"#ffffff\", wrap=true, gap=4) {\n    @row(gap=2, align=center) {\n      @glyph(\"globe\", 24, color=\"#4f46e5\")\n      @heading(\"Orbit\", level=3)\n    }\n    @row(gap=4, align=center, wrap=true) {\n      @link(\"Features\", href=\"#features\")\n      @link(\"Pricing\", href=\"#pricing\")\n      @link(\"FAQ\", href=\"#faq\")\n      @button(\"Get started\", variant=primary)\n    }\n  }\n\n  @column(pad=12, gap=4, align=center, bg=\"#ffffff\") {\n    @heading(\"Ship faster with Orbit\", level=1, fs=44, weight=bold, ta=center)\n    @text(\"The all-in-one platform to plan, build and launch your product without the busywork.\", fg=\"#475569\", ta=center, maxw=560)\n    @row(gap=3, wrap=true, justify=center) {\n      @button(\"Get started\", variant=primary, size=lg)\n      @button(\"Book a demo\", variant=outline, size=lg)\n    }\n  }\n\n  @column(id=\"features\", pad=10, gap=6, bg=\"#f8fafc\") {\n    @heading(\"Features\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Lightning builds\") {\n        @glyph(\"bolt\", 28, color=\"#4f46e5\")\n        @text(\"Deploy in seconds with instant previews.\", fg=\"#475569\")\n      }\n      @card(\"Secure by default\") {\n        @glyph(\"lock\", 28, color=\"#4f46e5\")\n        @text(\"Encryption and access control built in.\", fg=\"#475569\")\n      }\n      @card(\"Live analytics\") {\n        @glyph(\"chart\", 28, color=\"#4f46e5\")\n        @text(\"Understand usage with real-time dashboards.\", fg=\"#475569\")\n      }\n    }\n  }\n\n  @column(id=\"pricing\", pad=10, gap=6, bg=\"#ffffff\") {\n    @heading(\"Pricing\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Starter\", subtitle=\"For individuals\") {\n        @heading(\"$0\", level=2)\n        @list(ordered=false) {\n          1 project\n          Community support\n          Basic analytics\n        }\n        @button(\"Get started\", block=true, variant=outline)\n      }\n      @card(\"Pro\", subtitle=\"Most popular\", border=\"#4f46e5\", bw=2, shadow=md) {\n        @badge(\"Popular\", color=green)\n        @heading(\"$29\", level=2)\n        @list(ordered=false) {\n          Unlimited projects\n          Priority support\n          Advanced analytics\n        }\n        @button(\"Get started\", block=true, variant=primary)\n      }\n      @card(\"Team\", subtitle=\"For organizations\") {\n        @heading(\"$79\", level=2)\n        @list(ordered=false) {\n          Everything in Pro\n          SSO and roles\n          Audit logs\n        }\n        @button(\"Get started\", block=true, variant=outline)\n      }\n    }\n    @heading(\"Compare plans\", level=3, ta=center)\n    @table(striped=true) {\nFeature | Starter | Pro | Team\nProjects | 1 | Unlimited | Unlimited\nSupport | Community | Priority | Dedicated\nAnalytics | Basic | Advanced | Advanced\nSSO | No | No | Yes\n    }\n  }\n\n  @column(id=\"faq\", pad=10, gap=4, bg=\"#f8fafc\") {\n    @heading(\"FAQ\", level=2, ta=center)\n    @accordions {\n      @accordion(\"Can I cancel anytime?\") {\n        Yes. Cancel from your account settings and you won't be billed again.\n      }\n      @accordion(\"Is there a free plan?\") {\n        Yes, Starter is free forever for individuals.\n      }\n      @accordion(\"Do you offer discounts?\") {\n        Annual billing saves 20%, and nonprofits get special pricing.\n      }\n      @accordion(\"How do I get support?\") {\n        Pro and Team include priority support by email and chat.\n      }\n    }\n  }\n\n  @row(pad=6, justify=\"space-between\", align=center, wrap=true, bt=1, bw=0, border=\"#e2e8f0\", bg=\"#ffffff\") {\n    @heading(\"Orbit\", level=4)\n    @caption(\"© 2026 Orbit Inc. All rights reserved.\")\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B04",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19672,
+   "outputTokens": 1914,
+   "ms": 15380,
+   "errors": [],
+   "outputs": [
+    "@theme(orbit) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#475569\"\n  border: \"#e2e8f0\"\n}\n@useTheme(\"orbit\")\n\n@state q = 0\n@state plans = [[\"Starter\", \"$0\", \"For hobby projects\", \"1 project|Community support|1 GB storage\"], [\"Pro\", \"$29\", \"For growing teams\", \"Unlimited projects|Priority support|100 GB storage\"], [\"Team\", \"$79\", \"For organizations\", \"Everything in Pro|SSO and audit logs|1 TB storage\"]]\n@state faqs = [[\"Can I cancel anytime?\", \"Yes. Cancel from your account settings and you will not be billed again.\"], [\"Is there a free plan?\", \"Yes. Starter is free forever for small projects.\"], [\"Do you offer discounts?\", \"Annual billing saves 20 percent on Pro and Team.\"], [\"How do I get support?\", \"Email us any time. Pro and Team get priority responses.\"]]\n\n@column(gap=0, bg=\"#ffffff\", fg=\"#0f172a\") {\n\n  @row(pad=4, align=center, justify=between, bb=1, bw=0, border=\"#e2e8f0\", wrap=true, gap=4) {\n    @row(gap=2, align=center) {\n      @glyph(\"bolt\", 24, color=\"#4f46e5\")\n      @heading(\"Orbit\", level=3)\n    }\n    @row(gap=4, align=center, wrap=true) {\n      @link(\"Features\", href=\"#features\")\n      @link(\"Pricing\", href=\"#pricing\")\n      @link(\"FAQ\", href=\"#faq\")\n      @button(\"Get started\", variant=primary)\n    }\n  }\n\n  @column(pad=12, gap=4, align=center, bg=\"#f8fafc\", ta=center) {\n    @heading(\"Ship faster with Orbit\", level=1, fs=40, weight=bold)\n    @text(\"The all-in-one platform to build, deploy and scale your product.\", fg=\"#475569\")\n    @row(gap=3, justify=center, wrap=true) {\n      @button(\"Get started\", variant=primary)\n      @button(\"Book a demo\")\n    }\n  }\n\n  @column(pad=10, gap=6, id=\"features\") {\n    @heading(\"Features\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Fast deploys\", border=\"#e2e8f0\") {\n        @glyph(\"bolt\", 28, color=\"#4f46e5\")\n        Deploy in seconds with zero configuration.\n      }\n      @card(\"Secure by default\", border=\"#e2e8f0\") {\n        @glyph(\"lock\", 28, color=\"#4f46e5\")\n        Encryption and access controls built in.\n      }\n      @card(\"Live analytics\", border=\"#e2e8f0\") {\n        @glyph(\"chart\", 28, color=\"#4f46e5\")\n        Understand usage with real-time dashboards.\n      }\n    }\n  }\n\n  @column(pad=10, gap=6, bg=\"#f8fafc\", id=\"pricing\") {\n    @heading(\"Pricing\", level=2, ta=center)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @for i, p in plans key=p[0] {\n        @card(p[0], subtitle=p[2], border=p[0] == \"Pro\" ? \"#4f46e5\" : \"#e2e8f0\", bw=p[0] == \"Pro\" ? 2 : 1, bg=\"#ffffff\") {\n          @heading(p[1], level=1, fs=32, weight=bold)\n          @caption(\"per month\")\n          @if p[0] == \"Pro\" {\n            @badge(\"Most popular\", color=blue)\n          }\n          @for f in str.split(p[3], \"|\") key=f {\n            @row(gap=2, align=center) {\n              @glyph(\"check\", 16, color=\"#16a34a\")\n              {{ f }}\n            }\n          }\n          @button(\"Get started\", block=true, variant=p[0] == \"Pro\" ? \"primary\" : \"secondary\")\n        }\n      }\n    }\n\n    @heading(\"Compare plans\", level=3, ta=center)\n    @table(striped=true) {\n      @thead {\n        @tr {\n          @th(\"Feature\")\n          @th(\"Starter\")\n          @th(\"Pro\")\n          @th(\"Team\")\n        }\n      }\n      @tbody {\n        @tr {\n          @td(\"Projects\")\n          @td(\"1\")\n          @td(\"Unlimited\")\n          @td(\"Unlimited\")\n        }\n        @tr {\n          @td(\"Storage\")\n          @td(\"1 GB\")\n          @td(\"100 GB\")\n          @td(\"1 TB\")\n        }\n        @tr {\n          @td(\"Support\")\n          @td(\"Community\")\n          @td(\"Priority\")\n          @td(\"Priority\")\n        }\n        @tr {\n          @td(\"SSO and audit logs\")\n          @td(\"No\")\n          @td(\"No\")\n          @td(\"Yes\")\n        }\n      }\n    }\n  }\n\n  @column(pad=10, gap=4, id=\"faq\") {\n    @heading(\"FAQ\", level=2, ta=center)\n    @accordions {\n      @for f in faqs key=f[0] {\n        @accordion(f[0]) {\n          {{ f[1] }}\n        }\n      }\n    }\n  }\n\n  @row(pad=6, justify=between, align=center, wrap=true, gap=4, bg=\"#f8fafc\", bt=1, bw=0, border=\"#e2e8f0\") {\n    @row(gap=2, align=center) {\n      @glyph(\"bolt\", 18, color=\"#4f46e5\")\n      @text(\"Orbit\", weight=bold)\n    }\n    @caption(\"© 2026 Orbit Inc. All rights reserved.\")\n  }\n}\n"
+   ]
+  },
+  {
+   "scenario": "B04",
+   "sample": 2,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "inputTokens": 19678,
+   "outputTokens": 1554,
+   "ms": 13333,
+   "errors": [],
+   "outputs": [
+    "@theme(orbit) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#475569\"\n  border: \"#e2e8f0\"\n}\n@useTheme(\"orbit\")\n\n@state q = 0\n\n@column(gap=0) {\n\n  @row(pad=4, border=\"#e2e8f0\", bw=0, bb=1, items=center, justify=between, wrap=true, gap=4) {\n    @row(gap=2, items=center) {\n      @glyph(\"globe\", 24, color=\"#4f46e5\")\n      @heading(\"Orbit\", level=3)\n    }\n    @row(gap=4, items=center, wrap=true) {\n      @link(\"Features\", href=\"#features\")\n      @link(\"Pricing\", href=\"#pricing\")\n      @link(\"FAQ\", href=\"#faq\")\n      @button(\"Get started\")\n    }\n  }\n\n  @column(pad=12, gap=4, items=center, ta=center, bg=\"#f8fafc\") {\n    @heading(\"Ship faster with Orbit\", level=1, fs=44, weight=bold)\n    @text(\"The all-in-one platform to plan, build and launch your product with your team.\", fg=\"#475569\")\n    @row(gap=3, justify=center, wrap=true) {\n      @button(\"Get started\")\n      @button(\"Watch demo\", variant=outline)\n    }\n  }\n\n  @column(pad=10, gap=6, id=\"features\") {\n    @heading(\"Features\", level=2)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Fast builds\", subtitle=\"Deploy in seconds\") {\n        @glyph(\"bolt\", 28, color=\"#4f46e5\")\n        Instant previews and zero-config pipelines.\n      }\n      @card(\"Secure by default\", subtitle=\"Built-in protection\") {\n        @glyph(\"lock\", 28, color=\"#4f46e5\")\n        Encryption, SSO and audit logs included.\n      }\n      @card(\"Insightful analytics\", subtitle=\"Know what works\") {\n        @glyph(\"chart\", 28, color=\"#4f46e5\")\n        Dashboards that track growth in real time.\n      }\n    }\n  }\n\n  @column(pad=10, gap=6, id=\"pricing\", bg=\"#f8fafc\") {\n    @heading(\"Pricing\", level=2)\n    @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n      @card(\"Starter\", subtitle=\"For individuals\") {\n        @heading(\"$0\", level=2)\n        @list {\n          1 project\n          Community support\n          Basic analytics\n        }\n      }\n      @card(\"Pro\", subtitle=\"Most popular\", border=\"#4f46e5\", bw=2, shadow=md) {\n        @badge(\"Popular\", color=green)\n        @heading(\"$29\", level=2)\n        @list {\n          Unlimited projects\n          Priority support\n          Advanced analytics\n        }\n      }\n      @card(\"Team\", subtitle=\"For organizations\") {\n        @heading(\"$79\", level=2)\n        @list {\n          Everything in Pro\n          SSO and audit logs\n          Dedicated manager\n        }\n      }\n    }\n\n    @heading(\"Compare plans\", level=3)\n    @table(striped=true) {\n      Feature | Starter | Pro | Team\n      Projects | 1 | Unlimited | Unlimited\n      Support | Community | Priority | Dedicated\n      Analytics | Basic | Advanced | Advanced\n      SSO | No | No | Yes\n    }\n  }\n\n  @column(pad=10, gap=4, id=\"faq\") {\n    @heading(\"FAQ\", level=2)\n    @accordions {\n      @accordion(\"Can I cancel anytime?\") {\n        Yes, cancel in one click with no fees.\n      }\n      @accordion(\"Is there a free plan?\") {\n        Starter is free forever.\n      }\n      @accordion(\"Do you offer discounts?\") {\n        Yes, for nonprofits and annual billing.\n      }\n      @accordion(\"How does support work?\") {\n        Email for all plans, priority for Pro and Team.\n      }\n    }\n  }\n\n  @row(pad=6, bg=\"#f8fafc\", border=\"#e2e8f0\", bw=0, bt=1, justify=between, items=center, wrap=true, gap=4) {\n    @row(gap=2, items=center) {\n      @glyph(\"globe\", 20, color=\"#4f46e5\")\n      @caption(\"© 2026 Orbit. All rights reserved.\")\n    }\n    @row(gap=4) {\n      @link(\"Features\", href=\"#features\")\n      @link(\"Pricing\", href=\"#pricing\")\n      @link(\"FAQ\", href=\"#faq\")\n    }\n  }\n}\n"
+   ]
+  }
+ ]
+}

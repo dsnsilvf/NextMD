@@ -1,0 +1,130 @@
+{
+ "source": "benchmarks/ai-harness/results/run-1796471125898.json",
+ "provider": "claude-cli:sonnet",
+ "rows": [
+  {
+   "scenario": "B01",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 0.22,
+   "referenceNextmdDiffVsHtmlRef": 0.16
+  },
+  {
+   "scenario": "B01",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 0.22,
+   "referenceNextmdDiffVsHtmlRef": 0.16
+  },
+  {
+   "scenario": "B01",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 0.22,
+   "referenceNextmdDiffVsHtmlRef": 0.16
+  },
+  {
+   "scenario": "B02",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 1.92,
+   "referenceNextmdDiffVsHtmlRef": 1.52
+  },
+  {
+   "scenario": "B02",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 1.94,
+   "referenceNextmdDiffVsHtmlRef": 1.52
+  },
+  {
+   "scenario": "B02",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.05,
+   "referenceNextmdDiffVsHtmlRef": 1.52
+  },
+  {
+   "scenario": "B03",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.45,
+   "referenceNextmdDiffVsHtmlRef": 2.08
+  },
+  {
+   "scenario": "B03",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.45,
+   "referenceNextmdDiffVsHtmlRef": 2.08
+  },
+  {
+   "scenario": "B03",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 4,
+   "warningCodes": [
+    "unknown-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": 2.6,
+   "referenceNextmdDiffVsHtmlRef": 2.08
+  },
+  {
+   "scenario": "B04",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 3,
+   "warningCodes": [
+    "bad-style-value"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": 2.75,
+   "referenceNextmdDiffVsHtmlRef": 3.57
+  },
+  {
+   "scenario": "B04",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.58,
+   "referenceNextmdDiffVsHtmlRef": 3.57
+  },
+  {
+   "scenario": "B04",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.28,
+   "referenceNextmdDiffVsHtmlRef": 3.57
+  }
+ ]
+}
