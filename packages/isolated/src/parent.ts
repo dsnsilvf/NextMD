@@ -41,7 +41,7 @@ export interface IsolatedOptions {
 export interface IsolatedView {
   readonly instanceId: string; readonly iframe: HTMLIFrameElement; readonly state: Lifecycle;
   update(source: string): void; patch(text: string): void; lock(): void; unlock(): void; suspend(): void; resume(): void;
-  resize(width: number, height: number): void; setAccessibility(a: { highContrast: boolean; reducedMotion: boolean }): void;
+  resize(width: number, height: number): void; setAccessibility(a: { highContrast: boolean; reducedMotion: boolean }): void; setColorScheme(colorScheme: 'light' | 'dark' | 'auto' | 'inherit', lockTheme?: boolean): void;
   /** Immediate, uncooperative termination: the iframe is removed and the channel closed. Idempotent. */
   terminate(reason?: string): void;
   stats(): { received: number; rejected: number; violations: number };
@@ -146,6 +146,7 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
     resume: () => { if (state === 'suspended') { state = 'active'; send({ t: 'resume' }); } },
     resize: (w, h) => { const s = clamp(w, h); iframe.style.width = `${s.width}px`; iframe.style.height = `${s.height}px`; send({ t: 'resize', ...s }); },
     setAccessibility: (a) => send({ t: 'a11y', ...a }),
+    setColorScheme: (colorScheme, lockTheme) => send({ t: 'scheme', colorScheme, lockTheme }),
     terminate, stats: () => ({ received, rejected, violations }),
   };
 }

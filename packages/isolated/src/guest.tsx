@@ -42,6 +42,8 @@ function start(port: MessagePort, inst: string) {
     mount.setAttribute('data-nmd-stopped', '');
     root?.render(createElement('div', { role: 'alert', style: { padding: 12, font: '13px system-ui', color: 'CanvasText', background: 'Canvas', border: '1px dashed currentColor' } }, 'This document was stopped (resource limit).'));
   };
+  let scheme: { colorScheme: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme: boolean } = { colorScheme: 'inherit', lockTheme: false };
+  const renderView = (cfg: GuestConfig) => { if (root && remote) root.render(createElement(NextMDView, { runtime: remote as never, overlays: 'contained', highContrast: !!cfg.highContrast, colorScheme: scheme.colorScheme, lockTheme: scheme.lockTheme })); };
   const startWorker = (cfg: GuestConfig, source: string) => {
     const text = document.getElementById('nmd-worker')?.textContent ?? '';
     if (!text) { send({ t: 'violation', kind: 'no-worker', detail: 'worker source missing' }); return; }
@@ -65,7 +67,7 @@ function start(port: MessagePort, inst: string) {
     lastPong = Date.now();
     beat = setInterval(() => { if (Date.now() - lastPong > WORKER_TIMEOUT_MS) killWorker('worker unresponsive'); else toWorker({ t: 'ping', n: ++pingN }); }, WORKER_BEAT_MS);
     root = createRoot(mount);
-    root.render(createElement(NextMDView, { runtime: remote as never, overlays: 'contained', highContrast: !!cfg.highContrast }));
+    scheme = { colorScheme: cfg.colorScheme ?? 'inherit', lockTheme: !!cfg.lockTheme }; renderView(cfg);
     toWorker({ t: 'init', source, config: cfg });
   };
   const teardown = () => { dead = true; try { toWorker({ t: 'destroy' }); worker?.terminate(); root?.unmount(); } catch { /* ignore */ } if (beat) clearInterval(beat); port.close(); for (const p of pending.values()) p.reject(new Error('destroyed')); pending.clear(); mount.textContent = ''; };
@@ -89,6 +91,7 @@ function start(port: MessagePort, inst: string) {
       case 'resume': toWorker({ t: 'suspend', on: false }); break;
       case 'resize': toWorker({ t: 'surface', width: m.width, height: m.height }); break;
       case 'a11y': document.documentElement.toggleAttribute('data-nmd-hc', m.highContrast); document.documentElement.toggleAttribute('data-nmd-rm', m.reducedMotion); break;
+      case 'scheme': scheme = { colorScheme: m.colorScheme, lockTheme: !!m.lockTheme }; if (config) renderView(config); break;
       case 'ping': send({ t: 'pong', n: m.n }); break;
       case 'destroy': send({ t: 'destroyed' }); teardown(); break;
     }

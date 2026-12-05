@@ -4,24 +4,23 @@ import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setup } from '../../tests/browser/env';
 
-const [outArg, docArg, filter] = process.argv.slice(2); const OUT = resolve(outArg!); mkdirSync(OUT, { recursive: true });
+const [outArg, docArg, filter, darkBg = '#0f1420'] = process.argv.slice(2); const OUT = resolve(outArg!); mkdirSync(OUT, { recursive: true });
 const SIZES = { desktop: [1200, 800], tablet: [768, 700], mobile: [390, 700] } as const;
 const docs = readdirSync(resolve(docArg!)).filter((f) => f.endsWith('.mdx2') && (!filter || f.includes(filter))).sort();
 const env = await setup(); await env.page.evaluate('window.__name = (f) => f');
 for (const scheme of ['light', 'dark'] as const) {
   await env.page.emulateMedia({ colorScheme: scheme });
   for (const f of docs) {
-    const raw = readFileSync(join(resolve(docArg!), f), 'utf8');
-    // isolated mode has no host colour-scheme channel yet (2.7.1): force the scheme through the document's own `mode` token
-    const source = scheme === 'dark' && !raw.includes('@theme') ? '@theme(shoot) {\n  mode: dark\n}\n' + raw : raw;
+    const source = readFileSync(join(resolve(docArg!), f), 'utf8');
     for (const [name, [w, h]] of Object.entries(SIZES)) {
       await env.page.setViewportSize({ width: w + 40, height: h + 40 });
-      await env.page.evaluate(async ({ source, guest, guestCss, worker, w, h }) => {
+      await env.page.evaluate((bg) => { document.body.style.background = bg; document.body.style.margin = '0'; }, scheme === 'dark' ? darkBg : '#ffffff'); // the HOST owns the page background; the runtime root is transparent by design
+      await env.page.evaluate(async ({ scheme, source, guest, guestCss, worker, w, h }) => {
         const NM = (window as any).NM; const app = document.getElementById('app')!; app.innerHTML = '';
         const broker = new NM.CapabilityBroker(); const resources = new NM.ResourceBroker(); NM.registerDefaultCapabilities(broker, resources, () => ({ ok: true }));
-        (window as any).__view = NM.createIsolatedView({ container: app, source, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', surface: { type: 'application', width: w, height: h } } });
+        (window as any).__view = NM.createIsolatedView({ container: app, source, guestScript: guest, guestCss, workerScript: worker, broker, resources, config: { profile: 'untrusted', colorScheme: scheme, lockTheme: scheme === 'dark', surface: { type: 'application', width: w, height: h } } });
         await new Promise((r) => setTimeout(r, 1000)); (window as any).__view.unlock(); await new Promise((r) => setTimeout(r, 500));
-      }, { source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, w, h });
+      }, { scheme, source, guest: env.guest, guestCss: env.guestCss, worker: env.worker, w, h });
       await env.page.screenshot({ path: join(OUT, `${f.replace('.mdx2', '')}-${scheme}-${name}.png`), clip: { x: 0, y: 0, width: w, height: h } });
     }
   }
