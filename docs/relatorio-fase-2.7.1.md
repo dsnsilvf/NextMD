@@ -1,4 +1,4 @@
-# NextMD — Fase 2.7.1: relatório final (PARCIAL)
+# NextMD — Fase 2.7.1: relatório final completo (PARCIAL no escopo; v3)
 
 Branch `phase-2.7.1-design-completeness`. Este relatório separa o que foi **feito e verificado**, o que ficou **parcial** e o que **não foi feito**. Nenhum item pendente é apresentado como concluído. A Fase 3.0 continua suspensa.
 
@@ -40,7 +40,7 @@ Typecheck limpo, 790/790 testes Vitest, bundles idênticos ao relatório da 2.7.
 | Playground | aba **Medidas** (caracteres, bytes UTF-8, linhas, tokens **estimados** e rotulados como tal), copiar link, exportar/importar `.mdx2`, árvore renderizada, presets de largura da superfície | `apps/playground/src/Measure.tsx`; `tests/playground-share.test.ts`; verificado no navegador |
 | README | galeria de documentos reais e capacidades da 2.7.1 | `README.md`, `docs/assets/phase271/` |
 | Baseline B04 | HTML+CSS, Tailwind, Bootstrap, React+Tailwind, React+CSS escritos e renderizados; tokens: NextMD 1223, React+Tailwind 1541, React+CSS 1732, HTML+CSS 1807, Bootstrap 1961, Tailwind 2329 (o200k). **Um cenário, uma implementação por tecnologia, sem geração por IA.** Achou e corrigiu: `@heading(fs=…)` ignorado | `docs/phase-2.7.1/baselines-b04.md` |
-| Harness de IA | runner offline validado com as 10 referências NextMD (8 passam; B06 e B10 falham por motivos conhecidos e registrados). **Nenhum modelo foi chamado; não há resultados** | `benchmarks/ai-harness/` |
+| Harness de IA | runner validado offline com as 10 referências NextMD (8 passam; B06 e B10 falham por lacunas conhecidas e registradas). **Depois, rodado com modelo real: ver seção 8** | `benchmarks/ai-harness/` |
 | Protocolo humano | apenas o protocolo; **nada foi executado** | `docs/phase-2.7.1/human-evaluation-protocol.md` |
 | Performance | parse/compile/resolve dos documentos A–G, 3 rodadas, ambiente declarado; coluna de heap marcada como não confiável | `docs/phase-2.7.1/performance.md` |
 | Fuzzing | `FUZZ_RUNS=2000`: 6 arquivos, 28 testes passam | execução local |
@@ -48,7 +48,7 @@ Typecheck limpo, 790/790 testes Vitest, bundles idênticos ao relatório da 2.7.
 
 ## 5. Não feito (explícito)
 * Baselines **B05–B10** nas outras 5 tecnologias (exigem comportamento interativo em cada uma); reexecução dos benchmarks com critérios de prontidão e fidelidade por pixel para B04; custo de edição iterativa (19/78, 28/164, 12/65 **não** reconfirmados); modos A/B/C de design systems reutilizáveis.
-* Resultados de geração por IA e pacote independente verificado em ambiente limpo (exigem chamar um modelo: sem autorização/chave).
+* Geração por IA com **vários modelos e temperatura fixada** (só um modelo, Sonnet via `claude -p`, foi usado; ver seção 8) e pacote independente verificado em ambiente limpo.
 * Estudo com humanos (só o protocolo).
 * Auditoria de acessibilidade com ferramenta automatizada (axe-core não está instalado e instalar exige baixar um pacote; só há as verificações de navegador listadas).
 * Redesenho do tema/design system padrão; dogfooding do site oficial; inspetor de estilos computados e desfazer/refazer próprios no playground (o editor tem o histórico nativo); ferramentas orientadas a schema além das existentes.
@@ -60,3 +60,30 @@ Typecheck limpo, 790/790 testes Vitest, bundles idênticos ao relatório da 2.7.
 
 ## 7. Limites
 Nada aqui prova qualidade visual universal nem superioridade de benchmark; os documentos de estresse são exemplos de expressividade, não uma pesquisa. Sem alegação de WCAG completo nem de prontidão para conteúdo hostil.
+
+## 8. Geração por IA — rodada real (preliminar)
+Detalhe completo e tabela por cenário: `docs/phase-2.7.1/ai-generation-preliminary.md`; dados brutos: `benchmarks/ai-harness/results/`.
+
+**Configuração.** Modelo `sonnet` via `claude -p` (login do dono, sem ferramentas, temperatura do CLI **não fixada**), cenários B01–B10, até 5 amostras por célula, 1 rodada de reparo, teto de 140 chamadas. NextMD recebe `docs/ai/llms.txt` (~19 mil tokens); HTML não recebe referência. Critério estrito: passa = 0 erros e textos exigidos presentes; limpo = além disso 0 avisos.
+
+| | NextMD | HTML |
+|---|---|---|
+| gerações | 50 | 46 |
+| passaram | 49 | 41 |
+| limpas | 42 | 41 |
+| de primeira | 22 | 31 |
+| saída mediana (tokens) | 2104 | 3106 |
+
+**Leitura.**
+* B01 e B07: NextMD acerta de primeira em 5/5. B08 (geometria): HTML 0/5, NextMD 5/5 passam mas só 2/5 limpas (`bad-prop`, `unknown-prop`).
+* B10 (app shell): NextMD 4/5 passam, 2/5 limpas (`bad-prop`, `invalid-color`, `unknown-prop`); HTML ficou com 1 amostra (o teto de chamadas cortou o resto).
+* Erros recorrentes da IA no NextMD: `bad-prop`/`unknown-prop` (props inventadas), `invalid-child`, `bad-style-value` — insumo direto para melhorar docs e mensagens de diagnóstico.
+* Distância visual (pixelmatch contra a referência NextMD): baixa na maioria; B06/B09 16–48% e B08 90–94% (desenho muito diferente). **Métrica fraca**; só o NextMD foi renderizado.
+
+**O que não se pode concluir.** Superioridade de tecnologia: os dois lados têm rigor de checagem diferente (HTML sem diagnóstico, checagem mais frouxa) e contextos diferentes. Um modelo, um dia, N=5, cenários e referências escritos pelo mesmo agente que construiu o repositório; sem revisão humana. Custo não comparável (tokens de entrada incluem o prompt-base do CLI).
+
+## 9. Resumo do que falta
+B05–B10 nas outras 5 tecnologias; reconfirmar custo de edição; redesenho do design system; axe-core; corpo rico em menu/lista/tabela; título de eixo e escala log; localização dos textos padrão; HTML B10 com mais amostras; estudo com humanos (só o protocolo existe).
+
+## 10. Pacote
+`nextmd-fase-2.7.1-v3.zip` é só arquivo de repasse (fora do git; `*.zip` ignorado). Zips antigos de versões anteriores ainda existem no histórico remoto; removê-los exige reescrever histórico e force-push, não feito sem pedido explícito.
