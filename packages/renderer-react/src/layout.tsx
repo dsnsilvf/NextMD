@@ -67,13 +67,15 @@ export const layoutRenderers: RendererMap = {
   },
   toolbar: ({ node, children }) => <div role="toolbar" aria-label={s(P(node).label)} className="flex flex-wrap items-center gap-2">{children}</div>,
   breadcrumb: ({ node }) => {
+    const t = useT();
     const lines = node.data?.kind === 'lines' ? node.data.lines.map((l) => l.trim()).filter(Boolean).slice(0, 12) : [];
-    return <nav aria-label="Caminho"><ol className="flex flex-wrap items-center gap-1 text-sm text-muted">{lines.map((l, i) => <li key={i} aria-current={i === lines.length - 1 ? 'page' : undefined} className={i === lines.length - 1 ? 'font-medium text-fg' : ''}>{i > 0 ? <span aria-hidden="true"> / </span> : null}{l}</li>)}</ol></nav>;
+    return <nav aria-label={t.breadcrumb}><ol className="flex flex-wrap items-center gap-1 text-sm text-muted">{lines.map((l, i) => <li key={i} aria-current={i === lines.length - 1 ? 'page' : undefined} className={i === lines.length - 1 ? 'font-medium text-fg' : ''}>{i > 0 ? <span aria-hidden="true"> / </span> : null}{l}</li>)}</ol></nav>;
   },
   splitpane: ({ node, children }) => <Split node={node} children={Array.isArray(children) ? children : [children]} />,
   scrollarea: ({ node, children }) => {
+    const t = useT();
     const d = P(node).direction;
-    return <div tabIndex={0} role="region" aria-label="Área rolável" className={`min-h-0 ${d === 'x' ? 'overflow-x-auto' : d === 'both' ? 'overflow-auto' : 'overflow-y-auto'}`} style={P(node).height === undefined || P(node).height === null ? undefined : { maxHeight: num(P(node).height, 40, 1200, 200) }}>{children}</div>;
+    return <div tabIndex={0} role="region" aria-label={t.scrollArea} className={`min-h-0 ${d === 'x' ? 'overflow-x-auto' : d === 'both' ? 'overflow-auto' : 'overflow-y-auto'}`} style={P(node).height === undefined || P(node).height === null ? undefined : { maxHeight: num(P(node).height, 40, 1200, 200) }}>{children}</div>;
   },
   anchor: ({ node, children }) => { const p = P(node); const at = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(4000, v))}px` : typeof v === 'string' && /^\d{1,3}(\.\d+)?%$/.test(v) ? `${Math.min(100, parseFloat(v))}%` : undefined); return <div className="nmd-anchor" style={{ position: 'absolute', left: at(p.left), top: at(p.top), right: at(p.right), bottom: at(p.bottom), maxWidth: '100%', maxHeight: '100%' }}>{children}</div>; },
   layer: ({ node, children }) => <div className="nmd-overlay relative overflow-hidden" style={{ height: num(P(node).height, 16, 1200, 160), width: P(node).w ? num(P(node).w, 16, 4000, 200) : undefined }}>{children}</div>,

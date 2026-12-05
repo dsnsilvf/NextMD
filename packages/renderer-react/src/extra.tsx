@@ -82,7 +82,7 @@ function Carousel({ node, ctx }: RendererProps) {
       {n > 1 ? (
         <div className="flex items-center justify-center gap-3">
           <button className="nmd-btn nmd-btn-secondary" aria-label={t.previous} onClick={() => go(idx - 1)}>‹</button>
-          {P(node).dots !== false ? <div className="flex gap-1.5">{node.children.map((c, i) => <button key={c.key} aria-label={`Slide ${i + 1}`} aria-current={i === idx} onClick={() => go(i)} className={`h-2 w-2 rounded-full ${i === idx ? 'bg-accent' : 'bg-line'}`} />)}</div> : null}
+          {P(node).dots !== false ? <div className="flex gap-1.5">{node.children.map((c, i) => <button key={c.key} aria-label={`${t.slide} ${i + 1}`} aria-current={i === idx} onClick={() => go(i)} className={`h-2 w-2 rounded-full ${i === idx ? 'bg-accent' : 'bg-line'}`} />)}</div> : null}
           <button className="nmd-btn nmd-btn-secondary" aria-label={t.next} onClick={() => go(idx + 1)}>›</button>
         </div>
       ) : null}
@@ -114,7 +114,7 @@ function Pagination({ node }: RendererProps) {
   const go = (i: number) => { const v = Math.min(pages, Math.max(1, i)); b ? b.set(v) : setLocal(v); };
   const list = Array.from({ length: pages }, (_, i) => i + 1).filter((i) => i === 1 || i === pages || Math.abs(i - cur) <= 1);
   return (
-    <nav aria-label="Paginação" className="flex flex-wrap items-center gap-1 text-sm">
+    <nav aria-label={t.pagination} className="flex flex-wrap items-center gap-1 text-sm">
       <button className="nmd-btn nmd-btn-ghost" disabled={cur === 1} onClick={() => go(cur - 1)} aria-label={t.previous}>‹</button>
       {list.map((i, k) => <span key={i} className="flex items-center gap-1">{k > 0 && i - list[k - 1]! > 1 ? <span className="text-muted">…</span> : null}<button aria-current={i === cur ? 'page' : undefined} onClick={() => go(i)} className={`h-8 min-w-8 rounded-[var(--nmd-radius,8px)] px-2 ${i === cur ? 'bg-accent text-[var(--nmd-accent-fg)]' : 'hover:bg-surface2'}`}>{i}</button></span>)}
       <button className="nmd-btn nmd-btn-ghost" disabled={cur === pages} onClick={() => go(cur + 1)} aria-label={t.next}>›</button>

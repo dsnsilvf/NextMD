@@ -63,12 +63,12 @@ describe('button family', () => {
   it('split: main action and secondary menu are independent', async () => {
     const { inst } = mountDoc('@state n = 0\n@split("Salvar", click=n++) {\n  @item("Salvar e fechar", click=n += 10)\n}');
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' })); expect(st(inst).n).toBe(1);
-    await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Salvar e fechar' })); expect(st(inst).n).toBe(11);
   });
   it('disabled split / dropdown cannot open or run', async () => {
     const { inst } = mountDoc('@state n = 0\n@split("S", click=n++, disabled=true) {\n  @item("x", click=n += 5)\n}');
-    await userEvent.click(screen.getByRole('button', { name: 'S' })); await userEvent.click(screen.getByRole('button', { name: 'Mais ações' }));
+    await userEvent.click(screen.getByRole('button', { name: 'S' })); await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
     expect(screen.queryByRole('menu')).toBeNull(); expect(st(inst).n).toBe(0);
   });
 });

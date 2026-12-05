@@ -54,7 +54,7 @@ describe('composition and new components', () => {
   });
   it('new charts and controls render', () => {
     const h = mk('@chart.gauge(72, label="CPU")\n@chart.pie {\n  A: 1\n  B: 2\n}\n@chart.area {\n  a: 1\n  b: 3\n}\n@chart.heatmap {\n  d | x | y\n  a | 1 | 2\n}\n@state d = "2025-01-01"\n@datepicker("D", bind=d)\n@state c = "#112233"\n@colorpicker("C", bind=c)\n@stepper {\n  @step("A") {\n    hi\n  }\n}\n@pagination(50, 10)').html();
-    for (const w of ['role="meter"', 'type="date"', 'type="color"', 'Paginação', 'aria-current="step"']) expect(h).toContain(w);
+    for (const w of ['role="meter"', 'type="date"', 'type="color"', 'Pagination', 'aria-current="step"']) expect(h).toContain(w);
   });
 });
 

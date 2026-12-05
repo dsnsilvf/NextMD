@@ -143,7 +143,7 @@ const number = ({ node }: RendererProps) => {
 };
 const colorpicker = ({ node }: RendererProps) => {
   const f = useField(node), v = s(bind(node)?.value) || '#000000';
-  return <Shell f={f} label={P(node).label}><div className="flex items-center gap-2"><input {...f.attrs} disabled={f.ro} type="color" className="h-9 w-12 cursor-pointer rounded border border-line bg-transparent" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'} onChange={(e) => write(node, e.target.value)} /><code className="text-xs text-muted">{v}</code></div></Shell>;
+  return <Shell f={f} label={P(node).label}><div className="flex items-center gap-2"><span className="relative block overflow-hidden rounded-md border border-line focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent" style={{ width: 36, height: 36, background: v }}><input {...f.attrs} disabled={f.ro} type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'} onChange={(e) => write(node, e.target.value)} /></span><code className="text-xs text-muted">{v}</code></div></Shell>;
 };
 const datepicker = ({ node }: RendererProps) => {
   const f = useField(node);
@@ -273,6 +273,7 @@ const rangeslider = ({ node }: RendererProps) => {
 };
 
 const rating = ({ node }: RendererProps) => {
+  const t = useT();
   const f = useField(node), n = Math.max(1, Math.min(10, Number(P(node).max) || 5)), v = Number(bind(node)?.value) || 0;
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const set = (x: number) => write(node, x === v && P(node).clearable !== false ? 0 : x);
@@ -283,7 +284,7 @@ const rating = ({ node }: RendererProps) => {
   };
   return (
     <Shell f={f} group label={P(node).label}>
-      <div role="radiogroup" aria-label={s(P(node).label) || 'Avaliação'} aria-describedby={f.descId} className="flex gap-0.5">
+      <div role="radiogroup" aria-label={s(P(node).label) || t.rating} aria-describedby={f.descId} className="flex gap-0.5">
         {Array.from({ length: n }, (_, i) => i + 1).map((i) => (
           <button key={i} ref={(el) => { refs.current[i - 1] = el; }} type="button" role="radio" aria-checked={i === v} aria-label={`${i} de ${n}`} disabled={f.ro} tabIndex={i === (v || 1) ? 0 : -1}
             className="rounded p-0.5 text-lg leading-none transition disabled:cursor-not-allowed" style={{ color: i <= v ? 'var(--nmd-warn)' : 'color-mix(in srgb, var(--nmd-muted) 70%, var(--nmd-bg, transparent))' }} onClick={() => set(i)} onKeyDown={(e) => key(e, i)}>★</button>
@@ -321,7 +322,7 @@ const toggle = ({ node }: RendererProps) => {
 const iconbutton = ({ node }: RendererProps) => <Btn {...btnProps(node)} text="" variant={s(P(node).variant) || 'ghost'} onClick={act(node, 'click')} />;
 
 function MenuButton({ node, split, ctx }: { node: RElement; split: boolean; ctx: RendererProps['ctx'] }) {
-  const [open, setOpen] = useState(false);
+  const t = useT(), [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null), trig = useRef<HTMLButtonElement | null>(null), items = useRef<(HTMLButtonElement | null)[]>([]);
   const entries = node.children.filter((c): c is RElement => c.type === 'element' && (c.name === 'item' || c.name === 'divider'));
   const actionable = entries.map((e, i) => (e.name === 'item' && e.props.disabled !== true ? i : -1)).filter((i) => i >= 0);
@@ -344,7 +345,7 @@ function MenuButton({ node, split, ctx }: { node: RElement; split: boolean; ctx:
     if (to !== undefined) { e.preventDefault(); items.current[to]?.focus(); }
   };
   const openKey = (e: KeyboardEvent) => { if (e.key === 'ArrowDown' && !off) { e.preventDefault(); setOpen(true); } };
-  const caret = <Btn {...props} text="" icon="chevron-down" label="Mais ações" btnRef={(el) => { trig.current = el; }} disabled={off} extra={{ 'aria-haspopup': 'menu', 'aria-expanded': open }} onClick={() => setOpen(!open)} onKeyDown={openKey} className={split ? 'nmd-split-caret' : ''} />;
+  const caret = <Btn {...props} text="" icon="chevron-down" label={t.moreActions} btnRef={(el) => { trig.current = el; }} disabled={off} extra={{ 'aria-haspopup': 'menu', 'aria-expanded': open }} onClick={() => setOpen(!open)} onKeyDown={openKey} className={split ? 'nmd-split-caret' : ''} />;
   return (
     <div ref={box} className="relative inline-flex">
       {split ? (
