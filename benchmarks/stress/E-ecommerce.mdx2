@@ -1,0 +1,34 @@
+@state qty = 1
+@state size = "M"
+@state items = [["Camiseta", "R$ 89"], ["Tênis", "R$ 399"], ["Boné", "R$ 59"], ["Mochila", "R$ 219"]]
+@column(pad=4, gap=4) {
+  @grid(cols=surface.width < 520 ? 1 : 2, gap=4) {
+    @box(ratio="4/3", bg=linear("#c7d2fe", "#fbcfe8", 135), rounded=12, items=center, justify=center) {
+      @glyph("heart", size=48, color="#4f46e5")
+    }
+    @column(gap=3) {
+      @heading("Camiseta Essencial", level=2)
+      @row(gap=2, items=center) {
+        @heading("R$ 89", level=3)
+        @badge("-20%", color=green)
+      }
+      @radio("Tamanho", bind=size, options=["P", "M", "G"])
+      @row(gap=2, items=center) {
+        @button("-", click=qty = max(1, qty - 1), variant=outline, size=sm)
+        @text(qty)
+        @button("+", click=qty += 1, variant=outline, size=sm)
+      }
+      @button("Adicionar ao carrinho (" + qty + ")", size=lg, hover.scale=1.02, pressed.scale=0.98)
+    }
+  }
+  @heading("Você também pode gostar", level=3)
+  @grid(cols=surface.width < 520 ? 2 : 4, gap=3) {
+    @for p in items key=p[0] {
+      @card {
+        @box(ratio=1, bg="#f1f5f9", rounded=8)
+        @text(p[0], weight=bold)
+        @caption(p[1])
+      }
+    }
+  }
+}

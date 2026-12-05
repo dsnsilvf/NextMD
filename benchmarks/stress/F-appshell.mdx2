@@ -1,0 +1,33 @@
+@state page = "home"
+@state nav = [["home", "Início"], ["user", "Equipe"], ["settings", "Ajustes"]]
+@shell(h=full) {
+  @sidebar(w=surface.width < 600 ? 64 : 200) {
+    @navigation {
+      @for n in nav key=n[0] {
+        @navitem(icon=n[0], active=page == n[0], click=page = n[0]) {
+          @text(surface.width < 600 ? "" : n[1])
+        }
+      }
+    }
+  }
+  @main(pad=0, gap=0) {
+    @header(pad=3) {
+      @row(w=full, justify=between, items=center) {
+        @heading(page, level=3)
+        @dropdown("Conta") {
+          @item("Perfil")
+          @item("Sair")
+        }
+      }
+    }
+    @scrollarea(grow=1) {
+      @column(pad=4, gap=3) {
+        @for n in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] key=n {
+          @card("Item {{ n }}") {
+            Conteúdo da seção {{ page }}.
+          }
+        }
+      }
+    }
+  }
+}

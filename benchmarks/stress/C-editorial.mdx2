@@ -1,0 +1,28 @@
+@theme(ed) {
+  primary: "#9a3412"
+  background: "#fffaf0"
+  surface: "#fffaf0"
+  text: "#1c1917"
+  muted: "#78716c"
+  border: "#d6d3d1"
+  font: "Georgia"
+}
+@useTheme("ed")
+@column(pad=6, gap=4, maxw=720, place=center) {
+  @caption("ENSAIO · 12 min", tt=uppercase, ls=2)
+  @heading("A lenta arte de escrever interfaces", level=1, fs=40, lh=1.1)
+  @text("Uma reflexão sobre texto, ritmo e a distância entre o que se descreve e o que se vê.", fs=20, fg=muted)
+  @divider
+  Parágrafo de abertura com **ênfase** e um [link](#fim). A medida do texto fica entre 60 e 75 caracteres por linha.
+
+  > Escrever é decidir o que ficará de fora.
+
+  @row(gap=3) {
+    @badge("Design")
+    @badge("Escrita", color=orange)
+  }
+  @card(bg="#fef3c7", border="#f59e0b") {
+    @heading("Nota do editor", level=4)
+    Os exemplos deste ensaio são verificáveis.
+  }
+}

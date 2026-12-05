@@ -1,0 +1,23 @@
+| document | size | diagnostics | h-overflow | doc scroll | tokens(chars) |
+|---|---|---|---|---|---|
+| A-financial.mdx2 | desktop 1200×800 | 0 | 0 | 17 | 1016 |
+| A-financial.mdx2 | tablet 768×700 | 0 | 0 | 110 | 1016 |
+| A-financial.mdx2 | mobile 390×700 | 0 | 0 | 258 | 1016 |
+| B-messaging.mdx2 | desktop 1200×800 | 0 | 0 | 0 | 1159 |
+| B-messaging.mdx2 | tablet 768×700 | 0 | 0 | 0 | 1159 |
+| B-messaging.mdx2 | mobile 390×700 | 0 | 0 | 0 | 1159 |
+| C-editorial.mdx2 | desktop 1200×800 | 0 | 0 | 0 | 844 |
+| C-editorial.mdx2 | tablet 768×700 | 0 | 0 | 0 | 844 |
+| C-editorial.mdx2 | mobile 390×700 | 0 | 0 | 0 | 844 |
+| D-devtools.mdx2 | desktop 1200×800 | 0 | 0 | 0 | 860 |
+| D-devtools.mdx2 | tablet 768×700 | 0 | 0 | 0 | 860 |
+| D-devtools.mdx2 | mobile 390×700 | 0 | 0 | 0 | 860 |
+| E-ecommerce.mdx2 | desktop 1200×800 | 0 | 0 | 71 | 1184 |
+| E-ecommerce.mdx2 | tablet 768×700 | 0 | 0 | 0 | 1184 |
+| E-ecommerce.mdx2 | mobile 390×700 | 0 | 0 | 1634 | 1184 |
+| F-appshell.mdx2 | desktop 1200×800 | 0 | 0 | 0 | 832 |
+| F-appshell.mdx2 | tablet 768×700 | 0 | 0 | 0 | 832 |
+| F-appshell.mdx2 | mobile 390×700 | 0 | 0 | 0 | 832 |
+| G-library.mdx2 | desktop 1200×800 | 0 | 0 | 0 | 1059 |
+| G-library.mdx2 | tablet 768×700 | 0 | 0 | 0 | 1059 |
+| G-library.mdx2 | mobile 390×700 | 0 | 0 | 0 | 1059 |

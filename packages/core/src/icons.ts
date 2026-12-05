@@ -1,0 +1,2 @@
+/** Names of the built-in icons (`@glyph("home")`, `icon=`). Kept in core so the validator can diagnose unknown names without bundling the drawing data; `tests/icons.test.ts` keeps it equal to the canvas icon set. */
+export const ICON_NAMES: readonly string[] = ["power","power-off","plus","minus","trash","edit","chevron-down","chevron-up","loader","save","filter","play","pause","user","database","server","cloud","check","x","star","heart","home","mail","settings","bolt","globe","lock","search","file","chart","arrow"];

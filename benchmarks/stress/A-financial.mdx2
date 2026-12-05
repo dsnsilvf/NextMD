@@ -1,0 +1,43 @@
+@theme(fin) {
+  primary: "#0f766e"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 8
+}
+@useTheme("fin")
+@state range = 0
+@state kpis = [["Receita", "R$ 1,24 mi", "+8,2%", "green"], ["Despesas", "R$ 0,81 mi", "-2,1%", "red"], ["Margem", "34,7%", "+1,3%", "green"], ["Caixa", "R$ 3,9 mi", "+0,4%", "green"]]
+@column(pad=5, gap=4) {
+  @row(justify=between, items=center) {
+    @heading("Painel financeiro", level=2)
+    @tabs(bind=range) {
+      @tab("7d") {
+        Últimos 7 dias
+      }
+      @tab("30d") {
+        Últimos 30 dias
+      }
+    }
+  }
+  @grid(cols=surface.width < 500 ? 1 : surface.width < 900 ? 2 : 4, gap=3) {
+    @for k in kpis key=k[0] {
+      @card {
+        @caption(k[0])
+        @heading(k[1], level=3)
+        @badge(k[2], color=k[3])
+      }
+    }
+  }
+  @card("Fluxo de caixa") {
+    @chart.area(aspect=3, gradient=true, format="compact") {
+      Jan: 120
+      Fev: 180
+      Mar: 150
+      Abr: 240
+      Mai: 210
+    }
+  }
+}

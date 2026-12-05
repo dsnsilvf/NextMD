@@ -10,3 +10,4 @@ export * from './style';
 
 export * from './resource-broker';
 export * from './breakpoints';
+export * from './icons';

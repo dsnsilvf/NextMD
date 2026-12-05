@@ -78,7 +78,7 @@ export function Decorated({ deco, sx, ctx, id, events, children }: { deco?: Deco
   const box = sx?.box;
   // sized wrapper: the visible element inside it fills the declared size, so size and appearance describe ONE box (see theme.css)
   const sizedW = box?.width !== undefined || box?.minWidth !== undefined || box?.maxWidth !== undefined, sizedH = box?.height !== undefined || box?.minHeight !== undefined || box?.maxHeight !== undefined;
-  const grows = box?.flexGrow !== undefined && Number(box.flexGrow) > 0;   // `grow` makes the wrapper larger than its content: the visible element must fill it too
+  const grows = (box?.flexGrow !== undefined && Number(box.flexGrow) > 0) || box?.aspectRatio !== undefined;   // `grow` makes the wrapper larger than its content: the visible element must fill it too
   const boxed = deco.opacity !== undefined || moving || deco.animate !== undefined || !!box;
   const style: CSSProperties = {};
   if (!boxed) style.display = 'contents';

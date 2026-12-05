@@ -296,7 +296,7 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
     }
   }
   // Flex-item defaults that make application layouts work without extra props (an explicit `shrink` / `minh` / `minw` always wins):
-  const bx = out.box, fixed = (k: string) => bx[k] !== undefined && bx[k] !== 'auto' && bx[k] !== 'fit-content';
+  const bx = out.box, fixed = (k: string) => /px$/.test(String(bx[k] ?? ''));   // only absolute sizes: relative ones (100%, 50%) must still be able to shrink
   if (!('shrink' in raw) && (fixed('width') || fixed('height'))) bx.flexShrink = '0';           // a declared size is honoured inside a row/column
   if (Number(bx.flexGrow) > 0) { if (!('minh' in raw)) bx.minHeight = '0px'; if (!('minw' in raw)) bx.minWidth = '0px'; }   // a growing item may shrink below its content
   return out;

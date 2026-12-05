@@ -1,0 +1,32 @@
+@theme(dev) {
+  mode: dark
+  primary: "#22d3ee"
+  background: "#0b0f14"
+  surface: "#121821"
+  text: "#e6edf3"
+  muted: "#9aa7b4"
+  border: "#263241"
+  radius: 6
+  font: "JetBrains Mono"
+}
+@useTheme("dev")
+@state on = true
+@state logs = [["12:01:03", "info", "server listening :8080"], ["12:01:07", "warn", "slow query 412ms"], ["12:01:09", "error", "ECONNRESET upstream"], ["12:01:12", "info", "job done"]]
+@column(h=full, gap=0) {
+  @toolbar(pad=2, gap=2) {
+    @chip("all", bind=on)
+    @button("Limpar", variant=ghost, size=sm)
+    @button("Exportar", variant=outline, size=sm)
+  }
+  @scrollarea(grow=1) {
+    @column(pad=3, gap=1) {
+      @for l in logs key=l[0] {
+        @row(gap=3) {
+          @caption(l[0])
+          @badge(l[1], color=l[1] == "error" ? "red" : l[1] == "warn" ? "orange" : "blue")
+          @text(l[2])
+        }
+      }
+    }
+  }
+}

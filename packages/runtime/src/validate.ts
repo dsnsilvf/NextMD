@@ -1,7 +1,7 @@
 // (breakpoints come from @nextmd/core)
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
-import { BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
@@ -201,6 +201,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   for (const n of computeds.keys()) visit(n, []);
 
   // ---- tree walk ----
+  let tb: Set<string> | undefined;   // breakpoints a theme of this document declares (`breakpoint.compact: 480`); host themes are checked by the resolver
+  const themeBps = () => (tb ??= new Set([...JSON.stringify(doc).matchAll(/breakpoint\.([A-Za-z][A-Za-z0-9]*)/g)].map((m) => m[1]!)));
   const walk = (nodes: Node[], scope: Set<string>, top: boolean, inComponent: boolean) => {
     for (const n of nodes) {
       switch (n.type) {
@@ -294,7 +296,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     for (const a of n.args) {
       // responsive form `md.cols=2`: the breakpoint prefix is validated here, the property after it like any other
       const bpm = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null;
-      if (bpm && !Object.hasOwn(BREAKPOINTS, bpm[1]!)) { add('error', 'unknown-breakpoint', `Unknown breakpoint "${bpm[1]}" in "${a.name}"`, a.span, dym(bpm[1]!, Object.keys(BREAKPOINTS), ` Breakpoints: ${Object.keys(BREAKPOINTS).join(', ')}`)); checkExpr(a.value, scope, { bareOk: true }); continue; }
+      if (bpm && !Object.hasOwn(BREAKPOINTS, bpm[1]!) && !isVisualState(bpm[1]!) && !themeBps().has(bpm[1]!)) { add('error', 'unknown-breakpoint', `Unknown breakpoint "${bpm[1]}" in "${a.name}"`, a.span, dym(bpm[1]!, [...Object.keys(BREAKPOINTS), ...themeBps()], ` Breakpoints: ${[...Object.keys(BREAKPOINTS), ...themeBps()].join(', ')}`)); checkExpr(a.value, scope, { bareOk: true }); continue; }
       const aname = bpm ? bpm[2]! : a.name;
       const prop = aname ? findProp(spec, aname) : pos[pi++];
       if (bpm && prop && (prop.type === 'bind' || prop.type === 'action' || prop.name === 'id' || prop.name === 'name')) { add('error', 'responsive-unsupported', `"${prop.name}" cannot vary by breakpoint`, a.span); continue; }
@@ -305,6 +307,9 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
         checkExpr(a.value, scope, { bareOk: true });
         continue;
+      }
+      if (prop && (prop.name === 'icon' || (n.name === 'glyph' && prop.name === 'name')) && a.value.type === 'Literal' && typeof a.value.value === 'string' && a.value.value && !ICON_NAMES.includes(a.value.value)) {
+        const m = nearest(a.value.value, ICON_NAMES); add('warning', 'unknown-icon', `Unknown icon "${a.value.value}"${m ? ` (did you mean "${m}"?)` : ''}`, a.span, `Built-in icons: ${ICON_NAMES.join(', ')}`);
       }
       if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
       if (!bpm && given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);

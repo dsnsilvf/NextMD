@@ -1,0 +1,49 @@
+@component Stat(label, value, delta="", tone="green") {
+  @card(pad=3, gap=1) {
+    @caption(label)
+    @heading(value, level=3)
+    @if delta != "" {
+      @badge(delta, color=tone)
+    }
+  }
+}
+@component Section(title) {
+  @column(gap=2) {
+    @row(justify=between, items=center) {
+      @heading(title, level=3)
+      @slot(actions)
+    }
+    @slot {
+      Sem conteúdo
+    }
+  }
+}
+@component Table2(rows) {
+  @column(gap=0) {
+    @for r in rows key=r[0] {
+      @row(pad=2, justify=between, border="#e2e8f0", bb=1) {
+        @slot(cell, name=r[0], val=r[1])
+      }
+    }
+  }
+}
+@column(pad=4, gap=4) {
+  @Section("Resumo") {
+    @fill(actions) {
+      @button("Atualizar", size=sm, variant=outline)
+    }
+    @grid(cols=surface.width < 500 ? 1 : 3, gap=3) {
+      @Stat("Usuários", "12.480", "+4%")
+      @Stat("Erros", "37", "-12%", "red")
+      @Stat("Latência", "182 ms")
+    }
+  }
+  @Section("Detalhes") {
+    @Table2(rows=[["a", 10], ["b", 20]]) {
+      @fill(cell, as=d) {
+        @text(d.name, weight=bold)
+        @text(d.val)
+      }
+    }
+  }
+}
