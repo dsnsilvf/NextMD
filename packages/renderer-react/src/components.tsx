@@ -142,7 +142,7 @@ function Avatar({ node, ctx }: RendererProps) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
   return url && !failed
     ? <img src={url} alt={name} referrerPolicy="no-referrer" onError={() => setFailed(true)} className="rounded-full object-cover" style={{ width: size, height: size }} />
-    : <span className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white" style={{ width: size, height: size, fontSize: size * 0.4 }} title={name}>{initials || '?'}</span>;
+    : <span className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-[var(--nmd-accent-fg)]" style={{ width: size, height: size, fontSize: size * 0.4 }} title={name}>{initials || '?'}</span>;
 }
 
 /** Component default gaps, unless the document set `gapx` / `gapy` (class rules cannot beat inline styles, so the default must step aside). */
@@ -219,7 +219,7 @@ export const baseRenderers: RendererMap = {
     const t = s(P(node).trend), neg = t.trim().startsWith('-');
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium uppercase tracking-wide text-muted">{s(P(node).label)}</span>
+        <span className="text-sm font-medium text-muted">{s(P(node).label)}</span>
         <span className="text-2xl font-semibold tabular-nums">{s(P(node).value)}</span>
         {t ? <span className="text-xs font-medium" style={{ color: neg ? 'var(--nmd-err)' : 'var(--nmd-ok)' }}>{neg ? '▼' : '▲'} {t}</span> : null}
       </div>

@@ -99,7 +99,7 @@ function Stepper({ node, ctx }: RendererProps) {
   return (
     <div className="flex flex-col gap-4">
       <ol className="m-0 flex list-none flex-wrap gap-3 p-0">
-        {steps.map((st, i) => <li key={st.key} aria-current={i === idx ? 'step' : undefined} className="flex items-center gap-2 text-sm"><button onClick={() => go(i)} className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${i < idx ? 'bg-ok text-white' : i === idx ? 'bg-accent text-white' : 'bg-line text-muted'}`}>{i < idx ? '✓' : i + 1}</button><span className={i === idx ? 'font-medium' : 'text-muted'}>{s(st.props.title)}</span></li>)}
+        {steps.map((st, i) => <li key={st.key} aria-current={i === idx ? 'step' : undefined} className="flex items-center gap-2 text-sm"><button onClick={() => go(i)} className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${i < idx ? 'bg-ok text-[var(--nmd-accent-fg)]' : i === idx ? 'bg-accent text-[var(--nmd-accent-fg)]' : 'bg-line text-muted'}`}>{i < idx ? '✓' : i + 1}</button><span className={i === idx ? 'font-medium' : 'text-muted'}>{s(st.props.title)}</span></li>)}
       </ol>
       <div className="flex flex-col gap-3">{steps[idx] ? ctx.renderNodes(steps[idx]!.children) : null}</div>
       <div className="flex gap-2"><button className="nmd-btn nmd-btn-secondary" disabled={idx === 0} onClick={() => go(idx - 1)}>{t.back}</button><button className="nmd-btn nmd-btn-primary" disabled={idx >= steps.length - 1} onClick={() => go(idx + 1)}>{t.continue}</button></div>
@@ -116,7 +116,7 @@ function Pagination({ node }: RendererProps) {
   return (
     <nav aria-label="Paginação" className="flex flex-wrap items-center gap-1 text-sm">
       <button className="nmd-btn nmd-btn-ghost" disabled={cur === 1} onClick={() => go(cur - 1)} aria-label={t.previous}>‹</button>
-      {list.map((i, k) => <span key={i} className="flex items-center gap-1">{k > 0 && i - list[k - 1]! > 1 ? <span className="text-muted">…</span> : null}<button aria-current={i === cur ? 'page' : undefined} onClick={() => go(i)} className={`h-8 min-w-8 rounded-[var(--nmd-radius,8px)] px-2 ${i === cur ? 'bg-accent text-white' : 'hover:bg-surface2'}`}>{i}</button></span>)}
+      {list.map((i, k) => <span key={i} className="flex items-center gap-1">{k > 0 && i - list[k - 1]! > 1 ? <span className="text-muted">…</span> : null}<button aria-current={i === cur ? 'page' : undefined} onClick={() => go(i)} className={`h-8 min-w-8 rounded-[var(--nmd-radius,8px)] px-2 ${i === cur ? 'bg-accent text-[var(--nmd-accent-fg)]' : 'hover:bg-surface2'}`}>{i}</button></span>)}
       <button className="nmd-btn nmd-btn-ghost" disabled={cur === pages} onClick={() => go(cur + 1)} aria-label={t.next}>›</button>
     </nav>
   );

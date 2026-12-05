@@ -3,19 +3,19 @@
    Scales: space 4px steps; radius sm/md/lg/xl; shadow xs/sm/md; type 12/13/14/16/20/24/30. */
 :root, .nmd-root.nmd-light {
   --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #c4c4ca;
-  --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #3b5bdb; --nmd-accent-fg: #ffffff; --nmd-ring: rgb(59 91 219 / .45);
+  --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #18181b; --nmd-accent-fg: #fafafa; --nmd-ring: rgb(113 113 122 / .4);
   --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
-  --nmd-c1: #3b5bdb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
-  --nmd-node-fill: rgba(59,91,219,.12); --nmd-node-stroke: #3b5bdb;
+  --nmd-c1: #2563eb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
+  --nmd-node-fill: rgba(37,99,235,.12); --nmd-node-stroke: #2563eb;
   --nmd-shadow-xs: 0 1px 2px rgb(9 9 11 / .05); --nmd-shadow-sm: 0 1px 3px rgb(9 9 11 / .08), 0 1px 2px rgb(9 9 11 / .04);
 }
 .dark, .nmd-root.nmd-dark {
   color-scheme: dark;
   --nmd-bg: #09090b; --nmd-surface: #121214; --nmd-surface2: #1c1c1f; --nmd-border: #2a2a2e; --nmd-input: #3a3a40;
-  --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #7c93f5; --nmd-accent-fg: #0b0d1a; --nmd-ring: rgb(124 147 245 / .5);
+  --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #fafafa; --nmd-accent-fg: #18181b; --nmd-ring: rgb(212 212 216 / .35);
   --nmd-info: #60a5fa; --nmd-ok: #4ade80; --nmd-warn: #fbbf24; --nmd-err: #f87171;
-  --nmd-c1: #7c93f5; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #38bdf8; --nmd-c6: #a3e635;
-  --nmd-node-fill: rgba(124,147,245,.16); --nmd-node-stroke: #7c93f5;
+  --nmd-c1: #60a5fa; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #38bdf8; --nmd-c6: #a3e635;
+  --nmd-node-fill: rgba(96,165,250,.16); --nmd-node-stroke: #60a5fa;
   --nmd-shadow-xs: 0 1px 2px rgb(0 0 0 / .4); --nmd-shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
 }
 .nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 14px); line-height: 1.6; }
@@ -45,7 +45,7 @@
 .nmd-spin { display: inline-flex; animation: nmd-rot .8s linear infinite; } @keyframes nmd-rot { to { transform: rotate(360deg); } }
 .nmd-prose > :first-child { margin-top: 0; } .nmd-prose > :last-child { margin-bottom: 0; }
 .nmd-prose h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; margin: 0 0 .75rem; letter-spacing: -.03em; }
-.nmd-prose h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; margin: 2rem 0 .6rem; letter-spacing: -.02em; padding-bottom: .35rem; border-bottom: 1px solid var(--nmd-border); }
+.nmd-prose h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; margin: 2rem 0 .6rem; letter-spacing: -.02em; }
 .nmd-prose h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; margin: 1.5rem 0 .4rem; letter-spacing: -.01em; }
 .nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-size: .9375rem; font-weight: 600; margin: 1.25rem 0 .3rem; }
 .nmd-prose p { margin: .75rem 0; }
@@ -131,7 +131,7 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; }
 .nmd-root:not([data-nmd-ds]) :is(input[type=checkbox], input[type=radio]) { width: 1rem; height: 1rem; margin: 0; }
-.nmd-root:not([data-nmd-ds]) .nmd-link { color: var(--nmd-accent); text-underline-offset: 3px; } .nmd-root:not([data-nmd-ds]) .nmd-link:hover { text-decoration: underline; }
+.nmd-root:not([data-nmd-ds]) .nmd-link { color: var(--nmd-accent); text-underline-offset: 3px; }
 .nmd-root:not([data-nmd-ds]) button[role=switch]:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
 
 /* chart text: constant pixel size regardless of width (see charts.tsx Frame) */

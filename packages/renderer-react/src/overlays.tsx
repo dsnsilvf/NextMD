@@ -134,10 +134,10 @@ function Tabs({ node, ctx }: RendererProps) {
   };
   return (
     <div>
-      <div role="tablist" className="flex gap-1 border-b border-line">
+      <div role="tablist" className="mb-2 inline-flex w-fit gap-1 rounded-lg bg-surface2 p-1">
         {tabs.map((t, i) => (
           <button key={t.key} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p`} aria-selected={i === idx} tabIndex={i === idx ? 0 : -1} onClick={() => go(i)} onKeyDown={(e) => key(e, i)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${i === idx ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{labelOf(t, ctx)}</button>
+            className={`rounded-md px-3 py-1 text-sm font-medium transition ${i === idx ? 'bg-bg text-fg shadow-[var(--nmd-shadow-xs)]' : 'text-muted hover:text-fg'}`}>{labelOf(t, ctx)}</button>
         ))}
       </div>
       <div role="tabpanel" id={`${uid}-p`} aria-labelledby={`${uid}-t${idx}`} className="flex flex-col gap-3 pt-4">{tabs[idx] ? bodyOf(tabs[idx]!, ctx) : null}</div>
