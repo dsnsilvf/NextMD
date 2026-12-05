@@ -4,7 +4,7 @@ Branch `phase-2.7.4-authoring-efficiency` (a partir de `phase-2.7.3-component-po
 
 ## 0. Resumo honesto
 **Entregue e verificado:** encerramento da 2.7.3 (calendário integrado, orçamentos novos aplicados), auditoria de tokens, análise causal das falhas de geração a partir dos dados brutos, diagnósticos acionáveis, **Core Reference de 3.163 tokens** (meta ≤4.000) + 11 módulos + referência completa, todos **gerados do registro e validados pelo compilador**, medição sintética dos modos A/B/C, harness atualizado, CLI com formato compacto para agentes, **kit de autoria independente verificado em diretório limpo**, ADRs.
-**Não feito / pendente:** **nenhuma geração por IA foi executada** (sem autorização de chamadas pagas) — portanto **as metas experimentais (≥85% de primeira tentativa, ≥95% sem avisos) NÃO foram medidas** e nada é alegado sobre elas; tokenizador oficial Claude não executado; **nenhuma mudança de sintaxe** (decisão fundamentada, ADR-2.7.4-1); expressões/interpolação e edição incremental estrutural não foram alteradas.
+**Benchmark com IA:** executado parcialmente após sua autorização (interrompido por uso) — **a meta de 85% na primeira tentativa não foi atingida (56–63%)**; **Não feito / pendente:** tokenizador oficial Claude não executado; **nenhuma mudança de sintaxe** (decisão fundamentada, ADR-2.7.4-1); expressões/interpolação e edição incremental estrutural não foram alteradas.
 
 ## 1. Estado inicial e final
 | item | inicial (fim da 2.7.3) | final (2.7.4) |
@@ -55,8 +55,18 @@ Diagnósticos com forma correta: dica de `fill/stroke` em vez de `bg/border` (s�
 ## 9. Benchmark da linguagem 2.7.3 → 2.7.4
 Como a sintaxe não mudou, os tokens de código-fonte dos 10 cenários são **idênticos** (nenhuma melhoria alegada). A melhoria é no custo de *aprender* (Core 3.163 vs `llms.txt` 5.207, −39% proxy) e na *corrigibilidade*. Tempos de parsing/validação/renderização, memória e fidelidade visual por cenário **não foram re-medidos nesta fase** (sem mudança em parser/renderizador além de strings de dica; suítes visuais dos 3 motores seguem verdes).
 
-## 10. Benchmark com IA (`benchmarks/ai-harness/MATRIX-2.7.4.md`)
-Harness atualizado (referências por arquivo, módulos automáticos por cenário em `modules.json` decididos antes de qualquer execução, `firstErrors`, rótulo, diagnóstico com dica). **Todas as 5 configurações: PENDENTES** (nenhum modelo chamado). Linha de base 2.7.3 existente: 22/50 limpas na 1ª, 49/50 aprovadas após ≤1 reparo, 42/50 sem avisos, mediana de saída 2.104 tokens.
+## 10. Benchmark com IA — resultados PARCIAIS (autorizado por você; interrompido por limite de uso)
+Sonnet via CLI (`claude-cli:sonnet`), 10 cenários × 5 amostras planejadas por configuração, 1 reparo, validador desta branch, avaliação mecânica (aviso conta como falha). **As execuções foram interrompidas a pedido (uso a 99%)**: cada configuração tem 46–47 de 50 gerações (as últimas amostras de B10 faltam). Os dados vêm dos **logs** (`benchmarks/ai-harness/results/274-partial-from-logs.json`); **as saídas brutas dos documentos não foram gravadas** (o harness só grava ao final). Contexto frio (referência inteira em toda chamada); inclui ~12 mil tokens de sobrecarga fixa do CLI na entrada.
+
+| config | gerações | 1ª tentativa limpa | aprovadas (final) | limpas (final) | mediana entrada | mediana saída | chamadas |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| 2.7.3 docs (llms.txt) | 46 | 26 (56%) | 45 (97%) | 41 (89%) | 19793 | 1729 | 66 |
+| 2.7.4 core | 46 | 28 (60%) | 46 (100%) | 46 (100%) | 16790 | 1851 | 64 |
+| 2.7.4 core+módulos | 46 | 27 (58%) | 44 (95%) | 44 (95%) | 21570 | 2022 | 65 |
+| 2.7.4 completa | 47 | 29 (61%) | 46 (97%) | 46 (97%) | 41865 | 1914 | 65 |
+| 2.7.4 core+design system | 46 | 29 (63%) | 42 (91%) | 42 (91%) | 17010 | 1892 | 63 |
+
+Leitura prudente: **a 1ª tentativa limpa ficou em 56–63% em todas as configurações — a meta ≥85% NÃO foi atingida**; as diferenças entre configurações (±2–3 gerações) estão dentro do ruído com n≈46. O Core (3,2k tokens) igualou ou superou a referência antiga com ~15% menos tokens de entrada (mediana 16.790 vs 19.793) e foi a única com 100% aprovada/limpa ao final (46/46); a referência completa custa o dobro de entrada (41.865) sem ganho; core+módulos e core+design system não melhoraram (design system: 91% final — não investigado; pode ser falha do ambiente de teste ou da instrução). Tokens de raciocínio, custo financeiro, qualidade visual e equivalência funcional **não foram medidos**. A referência antiga re-executada deu 56% de 1ª tentativa (vs 44% na rodada original): variação entre rodadas é grande, o que limita qualquer comparação com a linha de base anterior.
 
 ## 11. Pacote independente (`nextmd-authoring-kit.zip`)
 Core, módulos, referência completa, `schema/registry.json`, 10 exemplos validados, `bin/nextmd.mjs` (validador/formatador, `--agent`), `bin/tokens.mjs`, 10 desafios (só enunciados, **sem soluções**), README. **Verificado em diretório limpo, só Node** (10/10 exemplos `--strict` limpos, `fmt --check` ok, contador de tokens ok). **Parcial:** não inclui o renderizador visual nem captura de screenshots (exigem o monorepo/navegador).
@@ -81,8 +91,8 @@ Nada em sandbox/worker/CSP/brokers/limites foi tocado; mudanças só em mensagen
 | 13 | edição incremental | **parcial** (só troca global de tema medida, sintética) |
 | 14 | modos A/B/C | **concluído** (sintético) |
 | 15 | benchmark da linguagem | **parcial** (ver §9) |
-| 16 | benchmark com IA | **bloqueado** (autorização) — harness pronto |
-| 17 | metas experimentais | **pendente**: só a meta do Core (≤4.000) foi atingida |
+| 16 | benchmark com IA | **parcial** (46–47/50 por configuração, sem saídas brutas; sem raciocínio/custo/visual) |
+| 17 | metas experimentais | Core ≤4.000: **atingida**; 1ª tentativa ≥85%: **não atingida** (56–63%); pós-reparo ≥98%: atingida só pelo Core (100%); sem avisos ≥95%: Core 100%, antiga 89% (parcial, n≈46) |
 | 18 | pacote independente | **parcial** |
 | 19 | experiência humana | **parcial** (formatador e round-trip existentes e verdes; sem avaliação com humanos — nenhum participante inventado) |
 | 20 | segurança/regressões | **concluído** |
