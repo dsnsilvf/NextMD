@@ -1,0 +1,74 @@
+@theme(kit) {
+  primary: "#0f766e"
+  radius: 10
+  @variant(badge.brand) {
+    bg: "#0f766e"
+    fg: "#ffffff"
+  }
+}
+@useTheme(kit)
+@component StatCard(label, value, trend = "") {
+  @card(pad=5) {
+    @column(gap=1) {
+      @text(label, fg=muted, fs=12)
+      @heading(value, level=2)
+      @slot(footer) {
+        @text(trend, fg=muted, fs=12)
+      }
+    }
+  }
+}
+@component Panel(title) {
+  @card(pad=5) {
+    @column(gap=3) {
+      @row(justify=between, items=center) {
+        @heading(title, level=3)
+        @slot(actions)
+      }
+      @divider()
+      @slot
+    }
+  }
+}
+@component PersonRow(name, email) {
+  @row(items=center, gap=3) {
+    @avatar(name, size=32)
+    @column(gap=0, grow=1) {
+      @text(name)
+      @text(email, fg=muted, fs=12)
+    }
+    @slot
+  }
+}
+@state invited = 0
+@column(pad=6, gap=5, maxw=860) {
+  @column(gap=0) {
+    @heading("Custom components", level=2)
+    @text("Components defined in the document itself: typed props, named slots, defaults. No JavaScript, no renderer changes.", fg=muted)
+  }
+  @grid(cols=3, md.cols=1, gap=4) {
+    @StatCard(label="Members", value="128", trend="+6 this week")
+    @StatCard(label="Seats left", value="22")
+    @StatCard(label="Invites sent", value=invited) {
+      @fill(footer) {
+        @text("click Invite to add one", fg=muted, fs=12)
+      }
+    }
+  }
+  @Panel(title="Team") {
+    @fill(actions) {
+      @button("Invite", size=sm, click=invited++)
+    }
+    @column(gap=3) {
+      @PersonRow(name="Ada Lovelace", email="ada@acme.dev") {
+        @badge("Admin", variant=secondary)
+      }
+      @PersonRow(name="Alan Turing", email="alan@acme.dev") {
+        @badge("Member", variant=outline)
+      }
+      @PersonRow(name="Grace Hopper", email="grace@acme.dev") {
+        @badge("Owner", variant=default)
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+@theme(term) {
+  mode: dark
+  primary: "#4ade80"
+  background: "#0a0e0a"
+  surface: "#0f150f"
+  text: "#d1fae5"
+  muted: "#6ee7a0"
+  border: "#1f3d1f"
+  radius: 0
+  shadow: none
+  font: "JetBrains Mono"
+  fontSize: 13
+  @style(card) {
+    bg: "#0f150f"
+    border: "#1f3d1f"
+    rounded: 0
+  }
+  @style(button) {
+    bg: none
+    fg: "#4ade80"
+    border: "#4ade80"
+    rounded: 0
+    @hover {
+      bg: "#4ade80"
+      fg: "#0a0e0a"
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#6ee7a0"
+    border: none
+  }
+  @variant(button.danger) {
+    bg: none
+    fg: "#f87171"
+    border: "#f87171"
+  }
+}
+@useTheme(term)
+@state name = "ada"
+@state theme = "dark"
+@state emails = true
+@column(pad=4, gap=3, maxw=640) {
+  @text("$ cat ~/.config/profile", fg=primary)
+  @card {
+    @column(gap=3) {
+      @input(label="name", bind=name)
+      @select(label="theme", bind=theme, options=["system", "light", "dark"])
+      @switch(label="emails", bind=emails)
+      @row(gap=2) {
+        @button("[ save ]", variant=primary)
+        @button("[ rm account ]", variant=danger)
+      }
+    }
+  }
+}

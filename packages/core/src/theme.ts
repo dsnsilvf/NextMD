@@ -80,7 +80,7 @@ export function themeVars(t: ThemeSet, dark: boolean): Record<string, string> {
   if (k.density !== undefined) v['--nmd-density'] = String(DENSITY[String(k.density)] ?? 1);
   if (k.spacing !== undefined) v['--nmd-space'] = `${k.spacing}px`;
   if (k.fontSize !== undefined) v['--nmd-font-size'] = `${k.fontSize}px`;
-  if (k.font !== undefined) v['--nmd-font'] = `"${String(k.font)}", ui-sans-serif, system-ui, sans-serif`;
+  if (k.font !== undefined) { const f = String(k.font).replace(/[^\w .-]/g, '').slice(0, 60); v['--nmd-font'] = `"${f}", ${/mono|code|consolas|menlo|courier/i.test(f) ? 'ui-monospace, SFMono-Regular, monospace' : /georgia|times|serif|garamond|palatino|charter|merriweather|playfair|lora/i.test(f) && !/sans/i.test(f) ? 'ui-serif, Georgia, "Times New Roman", serif' : 'ui-sans-serif, system-ui, sans-serif'}`; }
   if (k.shadow !== undefined) v['--nmd-shadow'] = { none: 'none', sm: '0 1px 2px rgb(0 0 0/.08)', md: '0 4px 12px rgb(0 0 0/.12)', lg: '0 12px 32px rgb(0 0 0/.18)' }[String(k.shadow)] ?? 'none';
   for (const [name, val] of Object.entries(k)) { if (!name.includes('.')) continue; const css = tokenCssValue(name, val); if (css !== undefined) v[tokenVarName(name)] = css; }
   return v;

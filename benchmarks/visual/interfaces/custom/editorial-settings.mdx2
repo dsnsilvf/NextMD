@@ -1,0 +1,57 @@
+@theme(ed) {
+  primary: "#9a3412"
+  background: "#fbf7f0"
+  surface: "#fffdf8"
+  text: "#1c1917"
+  muted: "#57534e"
+  border: "#d9cbb4"
+  radius: 0
+  shadow: none
+  font: Georgia
+  fontSize: 17
+  @style(card) {
+    bg: none
+    border: none
+    rounded: 0
+    pad: 0
+  }
+  @style(button) {
+    bg: "#1c1917"
+    fg: "#fbf7f0"
+    rounded: 0
+    @hover {
+      bg: "#9a3412"
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#9a3412"
+    border: none
+  }
+  @variant(button.outline) {
+    bg: none
+    fg: "#1c1917"
+    border: "#1c1917"
+  }
+  @variant(button.danger) {
+    bg: "#7f1d1d"
+    fg: "#fbf7f0"
+  }
+}
+@useTheme(ed)
+@state name = "Ada Lovelace"
+@state digest = true
+@column(pad=8, gap=5, maxw=620) {
+  @heading("Preferences", level=1)
+  @text("How the paper reaches you.", fg=muted)
+  @divider()
+  @heading("Byline", level=3)
+  @input(label="Display name", bind=name)
+  @divider()
+  @heading("Delivery", level=3)
+  @switch(label="Send the weekly letter", bind=digest)
+  @row(gap=3) {
+    @button("Save", variant=primary)
+    @button("Cancel", variant=outline)
+  }
+}

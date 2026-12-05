@@ -1,0 +1,22 @@
+@state q = 40
+@state r = [20, 80]
+@state plan = "Pro"
+@state tags = ["a"]
+@state on = true
+@column(pad=5, gap=4, maxw=640) {
+  @heading("Controls", level=3)
+  @slider("Volume", bind=q, min=0, max=100)
+  @rangeslider("Price", bind=r, min=0, max=100)
+  @select("Plan", bind=plan, options=["Free", "Pro", "Team"])
+  @multiselect("Tags", bind=tags, options=["a", "b", "c"])
+  @switch(label="Notifications", bind=on)
+  @list {
+    @listitem("Ada Lovelace", description="ada@acme.dev", icon="user") { @badge("Admin") }
+    @listitem("Alan Turing", description="alan@acme.dev", icon="user") { @badge("Member", variant=outline) }
+  }
+  @chart.bar(height=160, xlabel="Month", ylabel="Units") {
+    Jan: 12
+    Feb: 18
+    Mar: 9
+  }
+}

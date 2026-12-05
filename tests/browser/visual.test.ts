@@ -11,14 +11,23 @@ try { const req = createRequire(join(import.meta.dirname, '../../benchmarks/expr
 let env: Env;
 beforeAll(async () => { if (hasBrowser && tools) env = await setup(); }, 60000);
 afterAll(async () => { await env?.close(); });
-const DOCS = ['01-auth', '02-dashboard', '05-settings', '10-complex-form'];
-const SIZES = { desktop: [900, 600], mobile: [390, 640] } as const;
+type Size = 'desktop' | 'mobile' | 'tablet' | 'embedded';
+const SIZES: Record<Size, readonly [number, number]> = { desktop: [900, 600], mobile: [390, 640], tablet: [768, 700], embedded: [320, 260] };
+// [directory, document, sizes]. 2.7.2 set first (unchanged), then the 2.7.3 additions: Custom interfaces in three directions, the custom-components demo,
+// a control probe (slider, range, select, multiselect, switch, rich list, chart with axis titles) and tablet / small embedded surfaces.
+const CASES: [string, string, Size[]][] = [
+  ...['01-auth', '02-dashboard', '05-settings', '10-complex-form'].map((n): [string, string, Size[]] => ['default', n, ['desktop', 'mobile']]),
+  ['default', '02-dashboard', ['tablet']], ['default', '05-settings', ['tablet']],
+  ...['editorial', 'terminal', 'saas'].flatMap((dir) => ['auth', 'dashboard', 'settings'].map((n): [string, string, Size[]] => ['custom', `${dir}-${n}`, ['desktop']])),
+  ['components', 'custom-components', ['desktop']], ['components', 'controls-probe', ['desktop', 'tablet', 'embedded']],
+];
 const DIR = join(import.meta.dirname, '__visual__', ENGINE);
 const d = hasBrowser && tools ? describe : describe.skip;
 d(`visual regression (real ${ENGINE})`, { timeout: 60000 }, () => {
-  for (const doc of DOCS) for (const scheme of ['light', 'dark'] as const) for (const [size, [w, h]] of Object.entries(SIZES)) {
+  for (const [dir, doc, sizes] of CASES) for (const scheme of ['light', 'dark'] as const) for (const size of sizes) {
+    const [w, h] = SIZES[size];
     it(`${doc} ${scheme} ${size}`, async () => {
-      const source = readFileSync(join(import.meta.dirname, '../../benchmarks/visual/interfaces/default', `${doc}.mdx2`), 'utf8');
+      const source = readFileSync(join(import.meta.dirname, '../../benchmarks/visual/interfaces', dir, `${doc}.mdx2`), 'utf8');
       await env.page.setViewportSize({ width: w + 20, height: h + 20 });
       await env.page.evaluate(({ bg }) => { document.body.style.margin = '0'; document.body.style.background = bg; }, { bg: scheme === 'dark' ? '#09090b' : '#ffffff' });
       await env.page.evaluate(async ({ source, guest, guestCss, worker, scheme, w, h }) => {

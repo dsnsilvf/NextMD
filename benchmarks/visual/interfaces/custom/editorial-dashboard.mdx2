@@ -1,0 +1,60 @@
+@theme(ed) {
+  primary: "#9a3412"
+  background: "#fbf7f0"
+  surface: "#fffdf8"
+  text: "#1c1917"
+  muted: "#57534e"
+  border: "#d9cbb4"
+  radius: 0
+  shadow: none
+  font: Georgia
+  fontSize: 17
+  @style(card) {
+    bg: none
+    border: none
+    rounded: 0
+    pad: 0
+  }
+  @style(button) {
+    bg: "#1c1917"
+    fg: "#fbf7f0"
+    rounded: 0
+    @hover {
+      bg: "#9a3412"
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#9a3412"
+    border: none
+  }
+  @variant(button.outline) {
+    bg: none
+    fg: "#1c1917"
+    border: "#1c1917"
+  }
+  @variant(button.danger) {
+    bg: "#7f1d1d"
+    fg: "#fbf7f0"
+  }
+}
+@useTheme(ed)
+@column(pad=8, gap=6, maxw=900) {
+  @text("MONTHLY REPORT · JUNE", fs=12, fg=muted)
+  @heading("Revenue grew for the fifth month running", level=1)
+  @text("Subscriptions drove most of the gain; churn stayed below two percent.", fg=muted)
+  @divider()
+  @row(gap=8, wrap=true) {
+    @metric("Revenue", "$48,210", trend="+12.4%")
+    @metric("Subscriptions", "2,350", trend="+4.1%")
+    @metric("Churn", "1.8%", trend="-0.3%")
+  }
+  @divider()
+  @heading("Figures", level=3)
+  @table(striped=false) {
+    Month | Revenue | Orders
+    Apr | $24,000 | 410
+    May | $22,000 | 388
+    Jun | $31,000 | 502
+  }
+}

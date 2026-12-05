@@ -96,7 +96,7 @@ export function Bar({ node }: { node: RElement }) {
           <g key={i}>
             <rect x={L + i * bw + bw * 0.18} y={T + ph - h} width={bw * 0.64} height={h} rx={o.radius} fill={o.gradient ? `url(#${id})` : o.color(node.props.colors ? i : 0)}>{o.tooltip ? <title>{`${r.label}: ${fmt(v, f)}`}</title> : null}</rect>
             {showLabels ? <text x={L + i * bw + bw / 2} y={T + ph - h - 4} textAnchor="middle" fontSize="10" fill="var(--nmd-fg)">{fmt(v, f)}</text> : null}
-            {o.axes ? <text x={L + i * bw + bw / 2} y={H - B + 14} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text> : null}
+            {o.axes ? <text x={L + i * bw + bw / 2} y={H - 8 - (node.props.xlabel ? 14 : 0)} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text> : null}
           </g>
         );
       })}
@@ -129,7 +129,7 @@ export function Line({ node, area }: { node: RElement; area?: boolean }) {
           </g>
         );
       })}
-      {o.axes ? rows.map((r, i) => <text key={i} x={x(i)} y={H - B + 14} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>) : null}
+      {o.axes ? rows.map((r, i) => <text key={i} x={x(i)} y={H - 8 - (node.props.xlabel ? 14 : 0)} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>) : null}
     </Frame>
   );
 }

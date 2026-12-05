@@ -1,9 +1,5 @@
 [
  {
-  "category": "Forms",
-  "name": "select"
- },
- {
   "category": "Controls",
   "name": "combobox"
  },

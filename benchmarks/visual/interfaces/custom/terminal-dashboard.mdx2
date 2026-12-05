@@ -1,0 +1,57 @@
+@theme(term) {
+  mode: dark
+  primary: "#4ade80"
+  background: "#0a0e0a"
+  surface: "#0f150f"
+  text: "#d1fae5"
+  muted: "#6ee7a0"
+  border: "#1f3d1f"
+  radius: 0
+  shadow: none
+  font: "JetBrains Mono"
+  fontSize: 13
+  @style(card) {
+    bg: "#0f150f"
+    border: "#1f3d1f"
+    rounded: 0
+  }
+  @style(button) {
+    bg: none
+    fg: "#4ade80"
+    border: "#4ade80"
+    rounded: 0
+    @hover {
+      bg: "#4ade80"
+      fg: "#0a0e0a"
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#6ee7a0"
+    border: none
+  }
+  @variant(button.danger) {
+    bg: none
+    fg: "#f87171"
+    border: "#f87171"
+  }
+}
+@useTheme(term)
+@column(pad=4, gap=3) {
+  @text("$ nm stats --range 30d", fg=primary)
+  @grid(cols=4, md.cols=2, sm.cols=1, gap=2) {
+    @card { @metric("rev", "$48,210", trend="+12.4%") }
+    @card { @metric("subs", "2,350", trend="+4.1%") }
+    @card { @metric("churn", "1.8%", trend="-0.3%") }
+    @card { @metric("live", "573", trend="+19") }
+  }
+  @text("$ nm chart revenue", fg=primary)
+  @chart.bar(height=180, grid=true, labels=true, radius=0, xlabel="month", ylabel="usd") {
+    Jan: 12
+    Feb: 18
+    Mar: 15
+    Apr: 24
+    May: 22
+    Jun: 31
+  }
+}

@@ -1,0 +1,58 @@
+@theme(ed) {
+  primary: "#9a3412"
+  background: "#fbf7f0"
+  surface: "#fffdf8"
+  text: "#1c1917"
+  muted: "#57534e"
+  border: "#d9cbb4"
+  radius: 0
+  shadow: none
+  font: Georgia
+  fontSize: 17
+  @style(card) {
+    bg: none
+    border: none
+    rounded: 0
+    pad: 0
+  }
+  @style(button) {
+    bg: "#1c1917"
+    fg: "#fbf7f0"
+    rounded: 0
+    @hover {
+      bg: "#9a3412"
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#9a3412"
+    border: none
+  }
+  @variant(button.outline) {
+    bg: none
+    fg: "#1c1917"
+    border: "#1c1917"
+  }
+  @variant(button.danger) {
+    bg: "#7f1d1d"
+    fg: "#fbf7f0"
+  }
+}
+@useTheme(ed)
+@state email = ""
+@state pw = ""
+@column(pad=8, gap=6, maxw=520) {
+  @text("THE LEDGER — MEMBERS", fs=12, fg=muted)
+  @heading("Sign in to read on.", level=1)
+  @text("Members get the full archive, the weekly letters and the notebook. Everyone else gets the headlines.", fg=muted)
+  @divider()
+  @column(gap=4) {
+    @input(label="Email address", bind=email, type=email)
+    @input(label="Password", bind=pw, type=password)
+    @row(gap=3, items=center) {
+      @button("Continue", variant=primary)
+      @link("Forgot your password?", href="#reset")
+    }
+  }
+  @text("No account? Subscriptions start at one dollar a month.", fg=muted, fs=14)
+}

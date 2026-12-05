@@ -239,7 +239,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
             return <span key={i} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-xs">{x?.label ?? s(c)}<button type="button" aria-label={`${t.remove} ${x?.label ?? s(c)}`} disabled={f.ro} className="rounded text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => write(node, chosen.filter((y) => !same(y, c)))}>✕</button></span>;
           }) : null}
           <input {...f.attrs} role="combobox" aria-expanded={open} aria-controls={`${uid}-l`} aria-autocomplete="list" aria-activedescendant={open && shown[hi] ? `${uid}-o${hi}` : undefined} readOnly={f.ro}
-            className="min-w-[6ch] flex-1 bg-transparent py-0.5 outline-none" placeholder={ph} value={text} autoComplete="off"
+            className="min-w-[6ch] flex-1 bg-transparent outline-none" style={{ border: 0, boxShadow: 'none', height: 'auto', padding: '.125rem 0' }} placeholder={ph} value={text} autoComplete="off"
             onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); setHi(0); }} onKeyDown={key} />
         </div>
         {open ? (

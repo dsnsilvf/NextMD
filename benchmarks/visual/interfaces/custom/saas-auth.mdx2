@@ -1,0 +1,54 @@
+@theme(sx) {
+  primary: "#6366f1"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 14
+  shadow: md
+  font: Inter
+  @style(card) {
+    bg: "#ffffff"
+    border: "#e2e8f0"
+    rounded: 18
+    shadow: md
+  }
+  @style(button) {
+    bg: linear("#6366f1","#8b5cf6",90)
+    fg: "#ffffff"
+    rounded: 12
+    @hover {
+      shadow: md
+    }
+  }
+  @variant(button.ghost) {
+    bg: none
+    fg: "#6366f1"
+  }
+  @variant(button.outline) {
+    bg: "#ffffff"
+    fg: "#0f172a"
+    border: "#cbd5e1"
+  }
+}
+@useTheme(sx)
+@state email = ""
+@state pw = ""
+@column(pad=6, gap=5, align=center, justify=center, h=full) {
+  @column(w=full, maxw=420, gap=5) {
+    @column(gap=1, align=center) {
+      @badge("New · v2.0", variant=secondary)
+      @heading("Welcome back", level=2)
+      @text("Pick up right where you left off.", fg=muted)
+    }
+    @card(pad=8) {
+      @column(gap=4) {
+        @input(label="Work email", bind=email, type=email)
+        @input(label="Password", bind=pw, type=password)
+        @button("Sign in", variant=primary, block=true)
+        @button("Continue with Google", variant=outline, block=true)
+      }
+    }
+  }
+}
