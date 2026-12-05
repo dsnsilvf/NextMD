@@ -1,0 +1,56 @@
+@state range = "30d"
+@column(pad=6, gap=5) {
+  @row(justify=between, items=center) {
+    @column(gap=0) {
+      @heading("Overview", level=2)
+      @text("Revenue and activity for your workspace.", fg=muted)
+    }
+    @segmented(bind=range, options=["7d", "30d", "90d"])
+  }
+  @grid(cols=4, md.cols=2, sm.cols=1, gap=4) {
+    @metric("Revenue", "$48,210", trend="+12.4%")
+    @metric("Subscriptions", "2,350", trend="+4.1%")
+    @metric("Churn", "1.8%", trend="-0.3%")
+    @metric("Active now", "573", trend="+19")
+  }
+  @grid(cols=2, sm.cols=1, gap=4) {
+    @card("Revenue", subtitle="Monthly recurring revenue") {
+      @chart.area(height=220, markers=false, grid=true, tooltip=true) {
+        Jan: 12
+        Feb: 18
+        Mar: 15
+        Apr: 24
+        May: 22
+        Jun: 31
+      }
+    }
+    @card("Recent sales", subtitle="Last 5 orders") {
+      @column(gap=3) {
+        @row(items=center, gap=3) {
+          @avatar("Olivia Martin", size=32)
+          @column(gap=0, grow=1) {
+            @text("Olivia Martin")
+            @text("olivia@acme.io", fg=muted, fs=12)
+          }
+          @text("+$1,999")
+        }
+        @row(items=center, gap=3) {
+          @avatar("Jackson Lee", size=32)
+          @column(gap=0, grow=1) {
+            @text("Jackson Lee")
+            @text("jackson@acme.io", fg=muted, fs=12)
+          }
+          @text("+$39")
+        }
+        @row(items=center, gap=3) {
+          @avatar("Isabella Nguyen", size=32)
+          @column(gap=0, grow=1) {
+            @text("Isabella Nguyen")
+            @text("isabella@acme.io", fg=muted, fs=12)
+          }
+          @text("+$299")
+        }
+      }
+    }
+  }
+}

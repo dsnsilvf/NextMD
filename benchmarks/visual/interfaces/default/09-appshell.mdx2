@@ -1,0 +1,47 @@
+@state page = "home"
+@shell(h=full) {
+  @sidebar(w=surface.width < 600 ? 64 : 232) {
+    @column(pad=3, gap=4, h=full) {
+      @row(items=center, gap=2) {
+        @glyph("database", 18)
+        @text(surface.width < 600 ? "" : "Acme Inc", weight=semibold)
+      }
+      @navigation {
+        @navitem(icon="home", active=page == "home", click=page = "home") {
+          @text(surface.width < 600 ? "" : "Overview")
+        }
+        @navitem(icon="user", active=page == "team", click=page = "team") {
+          @text(surface.width < 600 ? "" : "Team")
+        }
+        @navitem(icon="settings", active=page == "settings", click=page = "settings") {
+          @text(surface.width < 600 ? "" : "Settings")
+        }
+      }
+    }
+  }
+  @main(pad=0, gap=0) {
+    @header(pad=3) {
+      @row(w=full, justify=between, items=center) {
+        @heading(page == "home" ? "Overview" : page == "team" ? "Team" : "Settings", level=4)
+        @dropdown("Account") {
+          @item("Profile")
+          @item("Billing")
+          @item("Sign out")
+        }
+      }
+    }
+    @scrollarea(grow=1) {
+      @column(pad=5, gap=4) {
+        @grid(cols=3, sm.cols=1, gap=4) {
+          @metric("Projects", "24", trend="+3")
+          @metric("Members", "8", trend="+1")
+          @metric("Storage", "62%", trend="+4%")
+        }
+        @card("Activity", subtitle="What happened in the last 24 hours") {
+          @text("Deployed v2.4.1 to production.")
+          @text("Maria invited two members.", fg=muted)
+        }
+      }
+    }
+  }
+}

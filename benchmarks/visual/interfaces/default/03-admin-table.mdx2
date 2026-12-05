@@ -1,0 +1,27 @@
+@state q = ""
+@state status = "all"
+@column(pad=6, gap=4) {
+  @row(justify=between, items=center) {
+    @column(gap=0) {
+      @heading("Customers", level=2)
+      @text("Search, filter and manage your customer base.", fg=muted)
+    }
+    @button("Add customer", variant=primary, icon="plus")
+  }
+  @row(gap=3, items=center) {
+    @input(bind=q, placeholder="Search by name or email…", maxw=320)
+    @select(bind=status, options=["all", "active", "paused", "churned"], w=160)
+  }
+  @table(striped=false) {
+    Name | Email | Plan | Status | MRR
+    Olivia Martin | olivia@acme.io | Team | Active | $299
+    Jackson Lee | jackson@acme.io | Pro | Active | $39
+    Isabella Nguyen | isabella@acme.io | Team | Paused | $299
+    William Kim | will@acme.io | Free | Churned | $0
+    Sofia Davis | sofia@acme.io | Pro | Active | $39
+  }
+  @row(justify=between, items=center) {
+    @text("Showing 5 of 128 customers", fg=muted, fs=13)
+    @pagination(total=128, pageSize=5)
+  }
+}

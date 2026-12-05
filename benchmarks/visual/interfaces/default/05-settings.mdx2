@@ -1,0 +1,34 @@
+@state name = "Ada Lovelace"
+@state bio = ""
+@state theme = "system"
+@state emails = true
+@state digest = false
+@column(pad=6, gap=5, maxw=720) {
+  @column(gap=0) {
+    @heading("Settings", level=2)
+    @text("Manage your account and notification preferences.", fg=muted)
+  }
+  @tabs {
+    @tab("Profile") {
+      @column(gap=4, pad=0) {
+        @input(label="Display name", bind=name)
+        @textarea(label="Bio", bind=bio, placeholder="Tell us a little about yourself", rows=3)
+        @select(label="Theme", bind=theme, options=["system", "light", "dark"])
+        @row(gap=2) {
+          @button("Save changes", variant=primary)
+          @button("Cancel", variant=ghost)
+        }
+      }
+    }
+    @tab("Notifications") {
+      @column(gap=4) {
+        @switch(label="Product emails", bind=emails)
+        @switch(label="Weekly digest", bind=digest)
+      }
+    }
+    @tab("Danger zone") {
+      @alert.error("Deleting your account is permanent and cannot be undone.", title="Delete account")
+      @button("Delete account", variant=danger)
+    }
+  }
+}

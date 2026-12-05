@@ -1,0 +1,24 @@
+@state name = ""
+@state email = ""
+@state plan = "pro"
+@state seats = 3
+@state agree = false
+@state sent = false
+@column(pad=6, gap=4, maxw=640) {
+  @heading("Create workspace", level=2)
+  @text("Invalid fields show their state; the submit button stays disabled until the form is valid.", fg=muted)
+  @card {
+    @column(gap=4) {
+      @input(label="Workspace name", bind=name, placeholder="Acme Inc", required=true)
+      @input(label="Billing email", bind=email, type=email, placeholder="billing@acme.io")
+      @radio(label="Plan", bind=plan, options=["free", "pro", "team"])
+      @slider(label="Seats", bind=seats, min=1, max=20, step=1)
+      @checkbox(label="I agree to the terms of service", bind=agree)
+      @row(gap=2) {
+        @button("Create workspace", variant=primary, disabled=name == "" || !agree, click=sent = true)
+        @button("Reset", variant=outline, click=name = "")
+      }
+      @alert.success("Workspace created.", title="Done")
+    }
+  }
+}

@@ -122,14 +122,15 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 .nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
 
 /* 2.7.2 form-control refinements. Extend mode only: replace/unstyled keep their own contract. */
-.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; height: 2.25rem; transition: border-color .15s, box-shadow .15s; }
-.nmd-root:not([data-nmd-ds]) textarea { height: auto; padding: .5rem .75rem; line-height: 1.5; }
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; transition: border-color .15s, box-shadow .15s; }
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { height: 2.25rem; }
+.nmd-root:not([data-nmd-ds]) textarea { padding: .5rem .75rem; line-height: 1.5; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); opacity: .8; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; cursor: not-allowed; }
 .nmd-root:not([data-nmd-ds]) :is(input[type=checkbox], input[type=radio]) { width: 1rem; height: 1rem; margin: 0; }
-.nmd-root:not([data-nmd-ds]) label:has(> input[type=checkbox], > input[type=radio]) { flex-direction: row-reverse; justify-content: flex-end; gap: .5rem; }
+.nmd-root:not([data-nmd-ds]) .nmd-link { color: var(--nmd-accent); text-underline-offset: 3px; } .nmd-root:not([data-nmd-ds]) .nmd-link:hover { text-decoration: underline; }
 .nmd-root:not([data-nmd-ds]) button[role=switch]:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
 
 /* chart text: constant pixel size regardless of width (see charts.tsx Frame) */

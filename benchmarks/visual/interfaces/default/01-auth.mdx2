@@ -1,0 +1,25 @@
+@state email = ""
+@state password = ""
+@state remember = true
+@column(align=center, pad=6, gap=4, h=full, justify=center) {
+  @column(w=full, maxw=380, gap=5) {
+    @column(gap=1, align=center) {
+      @heading("Welcome back", level=2)
+      @text("Sign in to continue to your workspace.", fg=muted)
+    }
+    @card {
+      @column(gap=4) {
+        @input(label="Email", bind=email, placeholder="you@company.com", type=email)
+        @input(label="Password", bind=password, type=password, placeholder="••••••••")
+        @row(justify=between, items=center) {
+          @checkbox(label="Remember me", bind=remember)
+          @link("Forgot password?", href="#reset")
+        }
+        @button("Sign in", variant=primary, block=true)
+        @divider("or")
+        @button("Continue with SSO", variant=outline, block=true)
+      }
+    }
+    @text("New here? Create an account", fg=muted, ta=center)
+  }
+}
