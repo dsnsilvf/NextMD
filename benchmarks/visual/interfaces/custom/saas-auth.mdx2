@@ -1,5 +1,5 @@
 @theme(sx) {
-  primary: "#6366f1"
+  primary: "#4f46e5"
   background: "#f8fafc"
   surface: "#ffffff"
   text: "#0f172a"
@@ -15,7 +15,7 @@
     shadow: md
   }
   @style(button) {
-    bg: linear("#6366f1","#8b5cf6",90)
+    bg: linear("#4f46e5","#6d28d9",90)
     fg: "#ffffff"
     rounded: 12
     @hover {
@@ -24,7 +24,7 @@
   }
   @variant(button.ghost) {
     bg: none
-    fg: "#6366f1"
+    fg: "#4f46e5"
   }
   @variant(button.outline) {
     bg: "#ffffff"

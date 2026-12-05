@@ -12,7 +12,7 @@ beforeAll(async () => { if (hasBrowser) env = await setup(); }, 60000);
 afterAll(async () => { await env?.close(); });
 const d = hasBrowser ? describe : describe.skip;
 const frame = () => env.page.frames().filter((f) => f !== env.page.mainFrame() && !f.isDetached()).slice(-1)[0]!;
-const dirs = ['examples', 'examples/style'];
+const dirs = ['examples', 'examples/style', 'benchmarks/visual/interfaces/components', 'benchmarks/visual/interfaces/custom'];   // 2.7.3: + custom controls probe, custom-components demo, Custom interfaces
 const files = hasBrowser ? dirs.flatMap((dir) => readdirSync(join(process.cwd(), dir)).filter((x) => x.endsWith('.mdx2') && !x.startsWith('seg-')).map((x) => join(dir, x))) : [];
 const report: string[] = [];
 
@@ -47,6 +47,7 @@ d(`accessibility audit of examples in the sandbox (real ${ENGINE})`, { timeout: 
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
           const t = n.textContent?.trim(); const el = n.parentElement; if (!t || !el || !visible(el) || ['SCRIPT', 'STYLE'].includes(el.tagName)) continue;
           const cs = getComputedStyle(el); const fg = parse(cs.color); if (!fg) continue; if (cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('none')) continue;   // gradients/images: not computable here
+          let onImage = false; for (let a: Element | null = el.parentElement; a && !onImage; a = a.parentElement) { const bi = getComputedStyle(a).backgroundImage; onImage = bi !== 'none' && !bi.startsWith('none'); } if (onImage) continue;   // 2.7.3: text on an ancestor gradient is not computable either (reported as skipped, not as a pass)
           const bg = bgOf(el); const op = Number(cs.opacity); const fgc = { r: fg.r * fg.a * op + bg.r * (1 - fg.a * op), g: fg.g * fg.a * op + bg.g * (1 - fg.a * op), b: fg.b * fg.a * op + bg.b * (1 - fg.a * op) };
           const l1 = lum(fgc), l2 = lum(bg), ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
           const size = parseFloat(cs.fontSize), bold = Number(cs.fontWeight) >= 700, large = size >= 24 || (size >= 18.66 && bold);
