@@ -33,7 +33,7 @@ describe('async resources in the renderer', () => {
     Object.defineProperty(img, 'naturalWidth', { value: 50 }); Object.defineProperty(img, 'naturalHeight', { value: 50 });
     await act(async () => { img.dispatchEvent(new Event('load')); });
     expect(m.container.querySelector('img')).toBeNull();
-    expect(m.container.textContent).toContain('Falha');
+    expect(m.container.textContent).toContain('failed to load');
   });
   it('a suspended document starts no new resource loads', async () => {
     let calls = 0;

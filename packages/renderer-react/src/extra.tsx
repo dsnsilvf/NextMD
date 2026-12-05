@@ -37,6 +37,7 @@ export function useResource(res: ResourceManager | undefined, src: unknown, kind
 }
 
 export function Img({ node, ctx }: RendererProps) {
+  const t = useT();
   const { url, error, loading } = useResource(ctx.resources, P(node).src, 'image');
   const [failed, setFailed] = useState(false);
   const ratio = /^\d+(\.\d+)?\/\d+(\.\d+)?$/.test(s(P(node).ratio)) ? s(P(node).ratio) : undefined;
@@ -45,7 +46,7 @@ export function Img({ node, ctx }: RendererProps) {
   return (
     <figure className="m-0 flex flex-col gap-1.5">
       {loading ? <div className="nmd-pulse rounded-[var(--nmd-radius,8px)] bg-line" style={{ minHeight: 64, ...box }} aria-busy="true" />
-        : error || failed || !url ? ph(error ? `Imagem indisponível: ${error}` : 'Falha ao carregar imagem')
+        : error || failed || !url ? ph(error ? `${t.imageUnavailable}: ${error}` : t.imageFailed)
         : <img src={url} alt={s(P(node).alt)} loading={P(node).lazy === false ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} onLoad={(e) => { const i = e.currentTarget, max = ctx.resources?.limits.maxPixels ?? 25_000_000; if (i.naturalWidth * i.naturalHeight > max) setFailed(true); }} className="block rounded-[var(--nmd-radius,8px)]" style={{ ...box, objectFit: s(P(node).fit) as CSSProperties['objectFit'], width: box.width ?? (ratio ? '100%' : 'auto'), height: box.height ?? 'auto' }} />}
       {P(node).caption ? <figcaption className="text-xs text-muted">{s(P(node).caption)}</figcaption> : null}
     </figure>

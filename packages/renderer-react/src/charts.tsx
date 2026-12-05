@@ -138,7 +138,7 @@ export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
   useLoc();
   const o = chartOpts(node), rows = rowsOf(node).filter((r) => (r.values[0] ?? 0) > 0), f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
-  const total = rows.reduce((a, r) => a + r.values[0]!, 0), R = 70, circ = 2 * Math.PI * R;
+  const total = rows.reduce((a, r) => a + r.values[0]!, 0), R = 70, rr = pie ? R / 2 : R, sw = pie ? R : o.stroke === 2.5 ? 28 : o.stroke * 6, circ = 2 * Math.PI * rr;       // a pie is a stroke of width R on a circle of radius R/2: a full disc, no hole
   let acc = 0;
   return (
     <figure className="m-0">
@@ -147,7 +147,7 @@ export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
         <svg viewBox="0 0 200 200" className="h-44 w-44 shrink-0" role="img" aria-label={String(node.props.title || 'donut')}>
           <g transform="rotate(-90 100 100)">
             {rows.map((r, i) => {
-              const len = (r.values[0]! / total) * circ, el = <circle key={i} cx="100" cy="100" r={pie ? R - 21 : R} fill="none" stroke={o.color(i)} strokeWidth={pie ? 70 : o.stroke === 2.5 ? 28 : o.stroke * 6} strokeDasharray={`${pie ? len * (R - 21) / R : len} ${circ}`} strokeDashoffset={-acc}>{o.tooltip ? <title>{`${r.label}: ${fmt(r.values[0], f)}`}</title> : null}</circle>;
+              const len = (r.values[0]! / total) * circ, el = <circle key={i} cx="100" cy="100" r={rr} fill="none" stroke={o.color(i)} strokeWidth={sw} strokeDasharray={`${len} ${circ}`} strokeDashoffset={-acc}>{o.tooltip ? <title>{`${r.label}: ${fmt(r.values[0], f)}`}</title> : null}</circle>;
               acc += len; return el;
             })}
           </g>

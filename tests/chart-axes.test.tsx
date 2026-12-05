@@ -45,3 +45,20 @@ describe('heatmap legibility (2.7.3)', () => {
     expect(c.innerHTML).not.toMatch(/color:\s*(#fff|white)/);
   });
 });
+
+describe('pie geometry (2.7.3)', () => {
+  it('slices are placed by cumulative share on ONE circle and cover the whole disc (no hole, no gap)', () => {
+    const { c } = mount('@chart.pie {\n  A: 60\n  B: 40\n}');
+    const cs = [...c.querySelectorAll('svg circle')]; expect(cs).toHaveLength(2);
+    const r = Number(cs[0]!.getAttribute('r')), sw = Number(cs[0]!.getAttribute('stroke-width')), circ = 2 * Math.PI * r;
+    expect(sw).toBeCloseTo(2 * r, 5);                                              // stroke width = diameter of the stroke circle → solid disc
+    const dash = cs.map((x) => Number(x.getAttribute('stroke-dasharray')!.split(' ')[0])), off = cs.map((x) => Number(x.getAttribute('stroke-dashoffset')));
+    expect(dash[0]! / circ).toBeCloseTo(0.6, 5); expect(dash[1]! / circ).toBeCloseTo(0.4, 5);
+    expect(-off[1]! / circ).toBeCloseTo(0.6, 5);                                    // the second slice starts exactly where the first ends
+  });
+  it('donut is unchanged: ring of width 28 on radius 70, share = fraction of the circumference', () => {
+    const { c } = mount('@chart.donut {\n  A: 65\n  B: 35\n}'); const cs = [...c.querySelectorAll('svg circle')];
+    expect(Number(cs[0]!.getAttribute('r'))).toBe(70); expect(Number(cs[0]!.getAttribute('stroke-width'))).toBe(28);
+    expect(Number(cs[0]!.getAttribute('stroke-dasharray')!.split(' ')[0]) / (2 * Math.PI * 70)).toBeCloseTo(0.65, 5);
+  });
+});

@@ -1,10 +1,10 @@
 [
  {
-  "category": "Controls",
-  "name": "combobox"
+  "category": "Data",
+  "name": "timeline"
  },
  {
-  "category": "Controls",
-  "name": "multiselect"
+  "category": "Visualization",
+  "name": "chart.pie"
  }
 ]

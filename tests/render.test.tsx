@@ -66,7 +66,7 @@ describe('security', () => {
   });
   it('allows external images only for allowed hosts', () => {
     expect(html('![a](https://cdn.ok/p.png)', { allowedHosts: ['cdn.ok'] }).html).toContain('https://cdn.ok/p.png');
-    expect(html('@image("https://evil.test/a.png")').html).toContain('indispon');
+    expect(html('@image("https://evil.test/a.png")').html).toContain('unavailable');
   });
   it('escapes text in component props and svg', () => {
     const h = html('@badge("<b onmouseover=x>")\n@canvas(50,50) {\n  @text(1,1,"</text><script>x</script>")\n}').html;

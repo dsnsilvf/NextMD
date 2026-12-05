@@ -204,7 +204,7 @@ export const baseRenderers: RendererMap = {
     );
   },
   timeline: ({ node }) => (
-    <ol className="m-0 list-none border-l-2 border-line p-0 pl-5">
+    <ol className="m-0 list-none border-l-2 border-line p-0 pl-5" style={{ marginLeft: 6 }}>
       {(node.data?.kind === 'pairs' ? node.data.rows : []).map((r, i) => <li key={i} className="relative pb-4 last:pb-0"><span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-accent bg-surface" /><div className="text-xs font-semibold text-accent">{r.label}</div><div className="text-sm">{r.values.join(', ')}</div></li>)}
     </ol>
   ),

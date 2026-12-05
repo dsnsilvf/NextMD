@@ -197,7 +197,7 @@ describe('resources', () => {
     expect(r.html()).not.toContain('big.png"');
     expect(await r.rt.resources.resolve('asset://logo', 'image')).toMatchObject({ status: 'error' });
     expect(r.rt.resources.peek('attachment://none', 'image').status).toBe('ready');
-    expect(mk('@image("attachment://x")').html()).toContain('Imagem indispon');
+    expect(mk('@image("attachment://x")').html()).toContain('Image unavailable');
   });
 });
 
