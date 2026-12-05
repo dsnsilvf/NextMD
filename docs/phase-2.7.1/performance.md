@@ -12,4 +12,6 @@ Ambiente: Node v26.13.1, Linux (CachyOS), máquina de desenvolvimento, **sem iso
 | F-appshell | 832 | 0.084 (min 0.082, máx 0.084) | 0.219 | 0.207 | 1.76 |
 | G-library | 1059 | 0.124 (min 0.123, máx 0.127) | 0.302 | 0.213 | -0.31 |
 
+**Aviso sobre a coluna de heap:** há valores negativos e grandes diferenças entre documentos (coleta de lixo não determinística); a coluna **não é confiável** e não deve ser citada. Só os tempos têm variação baixa entre rodadas.
+
 **Limites.** Isto mede parse/compilação/primeira resolução em Node, não renderização, layout nem pintura no navegador. Não é comparável com a série da 2.6/2.7 (outros documentos). Não há p95 (o script reporta mediana e p90).
