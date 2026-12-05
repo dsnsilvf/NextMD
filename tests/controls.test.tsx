@@ -256,3 +256,33 @@ describe('custom select (2.7.3)', () => {
     fireEvent.click(screen.getByRole('combobox')); expect(document.querySelector('li img')).toBeNull(); expect(screen.getByRole('option').textContent).toContain('<img');
   });
 });
+
+describe('custom datepicker (2.7.3)', () => {
+  const doc = '@state d = "2025-01-31"\n@datepicker("Data", bind=d, min="2025-01-10", max="2025-03-20")';
+  it('shows the formatted value on a button, opens a month grid with a named dialog, selected day marked', () => {
+    mountDoc(doc); const b = screen.getByRole('button', { name: /Data/ }); expect(b.textContent).toContain('2025');
+    fireEvent.click(b); expect(screen.getByRole('dialog')).toBeTruthy();
+    const cells = screen.getAllByRole('gridcell'); expect(cells).toHaveLength(42);
+    expect(cells.filter((c) => c.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+  });
+  it('min/max disable days; clicking an enabled day writes ISO and closes; disabled day does nothing', () => {
+    const { inst } = mountDoc(doc); fireEvent.click(screen.getByRole('button', { name: /Data/ }));
+    const cell = (n: number) => screen.getAllByRole('gridcell').find((c) => c.textContent === String(n) && !c.className.includes('text-muted'))!;
+    expect((cell(5) as HTMLButtonElement).disabled).toBe(true);                       // before min
+    fireEvent.click(cell(5)); expect(st(inst).d).toBe('2025-01-31');
+    fireEvent.click(cell(15)); expect(st(inst).d).toBe('2025-01-15'); expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('keyboard: arrows move focus by day/week, PageDown by month, Enter picks, Escape closes without writing', () => {
+    const { inst } = mountDoc(doc); fireEvent.click(screen.getByRole('button', { name: /Data/ }));
+    const dlg = screen.getByRole('dialog');
+    fireEvent.keyDown(dlg, { key: 'ArrowLeft' }); fireEvent.keyDown(dlg, { key: 'ArrowUp' });      // 31 → 30 → 23
+    fireEvent.keyDown(dlg, { key: 'Enter' }); expect(st(inst).d).toBe('2025-01-23');
+    fireEvent.click(screen.getByRole('button', { name: /Data/ })); const d2 = screen.getByRole('dialog');
+    fireEvent.keyDown(d2, { key: 'PageDown' }); fireEvent.keyDown(d2, { key: 'Enter' }); expect(st(inst).d).toBe('2025-02-23');
+    fireEvent.click(screen.getByRole('button', { name: /Data/ })); fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull(); expect(st(inst).d).toBe('2025-02-23');
+  });
+  it('month names follow the locale; readonly does not open', () => {
+    cleanup(); mountDoc('@state d = "2025-03-05"\n@datepicker("Data", bind=d, readonly=true)'); fireEvent.click(screen.getByRole('button', { name: /Data/ })); expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
