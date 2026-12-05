@@ -126,7 +126,7 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { height: 2.25rem; }
 .nmd-root:not([data-nmd-ds]) textarea { padding: .5rem .75rem; line-height: 1.5; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); }
-.nmd-root:not([data-nmd-ds]) :is(input:not([type=range]), select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
+.nmd-root:not([data-nmd-ds]) :is(.nmd-thumb, input:not([type=range]), select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; }
 /* shadcn-like custom controls (extend mode): checkbox / radio / select drawn with CSS only (no images, CSP-safe) */

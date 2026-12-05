@@ -199,13 +199,13 @@ export const baseRenderers: RendererMap = {
   textarea: ({ node }) => <Field label={P(node).label}><textarea className={ctl} rows={Number(P(node).rows) || 3} placeholder={s(P(node).placeholder)} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value)} /></Field>,
   slider: ({ node }) => (
     <Field label={<span className="flex w-full justify-between"><span>{s(P(node).label)}</span><span className="tabular-nums text-muted">{s(bind(node)?.value)}</span></span>}>
-      <input type="range" className="w-full accent-[var(--nmd-accent)]" min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => setB(node, Number(e.target.value))} />
+      <input type="range" className="w-full" min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => setB(node, Number(e.target.value))} />
     </Field>
   ),
   select: ({ node }) => { const o = opts(node); return <Field label={P(node).label}><select className={ctl} value={s(bind(node)?.value)} onChange={(e) => setB(node, (P(node).options as unknown[])[o.indexOf(e.target.value)])}>{o.map((x, i) => <option key={i}>{x}</option>)}</select></Field>; },
-  checkbox: ({ node }) => <Field inline label={P(node).label}><input type="checkbox" className="h-4 w-4 accent-[var(--nmd-accent)]" checked={bind(node)?.value === true} onChange={(e) => setB(node, e.target.checked)} /></Field>,
+  checkbox: ({ node }) => <Field inline label={P(node).label}><input type="checkbox" className="h-4 w-4" checked={bind(node)?.value === true} onChange={(e) => setB(node, e.target.checked)} /></Field>,
   switch: ({ node }) => { const on = bind(node)?.value === true; return <div className="flex items-center gap-2 text-sm"><button type="button" role="switch" aria-checked={on} onClick={() => setB(node, !on)} className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? 'bg-accent' : 'bg-[var(--nmd-input)]'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} /></button><span>{s(P(node).label)}</span></div>; },
-  radio: ({ node }) => { const o = opts(node); return <fieldset className="m-0 border-0 p-0"><legend className="mb-1.5 text-sm font-medium">{s(P(node).label)}</legend><div className="flex flex-wrap gap-4">{o.map((x, i) => <label key={i} className="flex items-center gap-2 text-sm"><input type="radio" className="accent-[var(--nmd-accent)]" checked={s(bind(node)?.value) === x} onChange={() => setB(node, (P(node).options as unknown[])[i])} />{x}</label>)}</div></fieldset>; },
+  radio: ({ node }) => { const o = opts(node); return <fieldset className="m-0 border-0 p-0"><legend className="mb-1.5 text-sm font-medium">{s(P(node).label)}</legend><div className="flex flex-wrap gap-4">{o.map((x, i) => <label key={i} className="flex items-center gap-2 text-sm"><input type="radio"  checked={s(bind(node)?.value) === x} onChange={() => setB(node, (P(node).options as unknown[])[i])} />{x}</label>)}</div></fieldset>; },
 
   'chart.bar': Bar, 'chart.line': Line, 'chart.donut': Donut, 'chart.scatter': Scatter, 'chart.radar': Radar,
 

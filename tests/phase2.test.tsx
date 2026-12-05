@@ -42,7 +42,7 @@ describe('themes', () => {
 describe('composition and new components', () => {
   it('carousel accepts any children', () => {
     const h = mk('@state q = 3\n@carousel {\n  @card("A") {\n    @chart.bar {\n      a: 1\n      b: 2\n    }\n  }\n  @card("B") {\n    @slider("Q", bind=q, min=1, max=9)\n  }\n}').html();
-    expect(h).toContain('carousel'); expect(h).toContain('<svg'); expect(h).toContain('type="range"');
+    expect(h).toContain('carousel'); expect(h).toContain('<svg'); expect(h).toContain('role="slider"');
   });
   it('flags invalid children and unsupported profile degrades gracefully', () => {
     expect(mk('@tabs {\n  @card("x")\n}').c.diagnostics.some((d) => d.code === 'invalid-child')).toBe(true);

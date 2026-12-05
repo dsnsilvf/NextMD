@@ -1,0 +1,522 @@
+[
+ {
+  "category": "Layout",
+  "name": "grid"
+ },
+ {
+  "category": "Layout",
+  "name": "row"
+ },
+ {
+  "category": "Layout",
+  "name": "column"
+ },
+ {
+  "category": "Layout",
+  "name": "box"
+ },
+ {
+  "category": "Layout",
+  "name": "stack"
+ },
+ {
+  "category": "Layout",
+  "name": "spacer"
+ },
+ {
+  "category": "Layout",
+  "name": "divider"
+ },
+ {
+  "category": "Interface",
+  "name": "card"
+ },
+ {
+  "category": "Interface",
+  "name": "badge"
+ },
+ {
+  "category": "Interface",
+  "name": "avatar"
+ },
+ {
+  "category": "Interface",
+  "name": "tabs"
+ },
+ {
+  "category": "Interface",
+  "name": "label"
+ },
+ {
+  "category": "Interface",
+  "name": "tab"
+ },
+ {
+  "category": "Interface",
+  "name": "accordion"
+ },
+ {
+  "category": "Interface",
+  "name": "accordions"
+ },
+ {
+  "category": "Interface",
+  "name": "link"
+ },
+ {
+  "category": "Interface",
+  "name": "button"
+ },
+ {
+  "category": "Interface",
+  "name": "modal"
+ },
+ {
+  "category": "Forms",
+  "name": "input"
+ },
+ {
+  "category": "Forms",
+  "name": "slider"
+ },
+ {
+  "category": "Forms",
+  "name": "select"
+ },
+ {
+  "category": "Forms",
+  "name": "checkbox"
+ },
+ {
+  "category": "Forms",
+  "name": "radio"
+ },
+ {
+  "category": "Forms",
+  "name": "textarea"
+ },
+ {
+  "category": "Forms",
+  "name": "switch"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.bar"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.line"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.donut"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.scatter"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.radar"
+ },
+ {
+  "category": "Data",
+  "name": "table"
+ },
+ {
+  "category": "Data",
+  "name": "thead"
+ },
+ {
+  "category": "Data",
+  "name": "tbody"
+ },
+ {
+  "category": "Data",
+  "name": "tfoot"
+ },
+ {
+  "category": "Data",
+  "name": "tr"
+ },
+ {
+  "category": "Data",
+  "name": "th"
+ },
+ {
+  "category": "Data",
+  "name": "td"
+ },
+ {
+  "category": "Data",
+  "name": "metric"
+ },
+ {
+  "category": "Data",
+  "name": "timeline"
+ },
+ {
+  "category": "Data",
+  "name": "tree"
+ },
+ {
+  "category": "Data",
+  "name": "list"
+ },
+ {
+  "category": "Drawing",
+  "name": "canvas"
+ },
+ {
+  "category": "Drawing",
+  "name": "rect"
+ },
+ {
+  "category": "Drawing",
+  "name": "circle"
+ },
+ {
+  "category": "Drawing",
+  "name": "ellipse"
+ },
+ {
+  "category": "Drawing",
+  "name": "line"
+ },
+ {
+  "category": "Drawing",
+  "name": "polygon"
+ },
+ {
+  "category": "Drawing",
+  "name": "star"
+ },
+ {
+  "category": "Drawing",
+  "name": "ngon"
+ },
+ {
+  "category": "Drawing",
+  "name": "triangle"
+ },
+ {
+  "category": "Drawing",
+  "name": "diamond"
+ },
+ {
+  "category": "Drawing",
+  "name": "arc"
+ },
+ {
+  "category": "Drawing",
+  "name": "sector"
+ },
+ {
+  "category": "Drawing",
+  "name": "ring"
+ },
+ {
+  "category": "Drawing",
+  "name": "arrow"
+ },
+ {
+  "category": "Drawing",
+  "name": "path"
+ },
+ {
+  "category": "Drawing",
+  "name": "text"
+ },
+ {
+  "category": "Drawing",
+  "name": "icon"
+ },
+ {
+  "category": "Drawing",
+  "name": "node"
+ },
+ {
+  "category": "Drawing",
+  "name": "connect"
+ },
+ {
+  "category": "Drawing",
+  "name": "group"
+ },
+ {
+  "category": "Drawing",
+  "name": "flow"
+ },
+ {
+  "category": "Feedback",
+  "name": "alert.info"
+ },
+ {
+  "category": "Feedback",
+  "name": "alert.success"
+ },
+ {
+  "category": "Feedback",
+  "name": "alert.warning"
+ },
+ {
+  "category": "Feedback",
+  "name": "alert.error"
+ },
+ {
+  "category": "Feedback",
+  "name": "progress"
+ },
+ {
+  "category": "Feedback",
+  "name": "tooltip"
+ },
+ {
+  "category": "Feedback",
+  "name": "skeleton"
+ },
+ {
+  "category": "Multimedia",
+  "name": "video"
+ },
+ {
+  "category": "Multimedia",
+  "name": "audio"
+ },
+ {
+  "category": "Buttons",
+  "name": "buttongroup"
+ },
+ {
+  "category": "Buttons",
+  "name": "segmented"
+ },
+ {
+  "category": "Buttons",
+  "name": "toggle"
+ },
+ {
+  "category": "Buttons",
+  "name": "iconbutton"
+ },
+ {
+  "category": "Buttons",
+  "name": "dropdown"
+ },
+ {
+  "category": "Buttons",
+  "name": "split"
+ },
+ {
+  "category": "Buttons",
+  "name": "item"
+ },
+ {
+  "category": "Controls",
+  "name": "combobox"
+ },
+ {
+  "category": "Controls",
+  "name": "multiselect"
+ },
+ {
+  "category": "Controls",
+  "name": "checkboxgroup"
+ },
+ {
+  "category": "Controls",
+  "name": "rangeslider"
+ },
+ {
+  "category": "Controls",
+  "name": "rating"
+ },
+ {
+  "category": "Controls",
+  "name": "counter"
+ },
+ {
+  "category": "Layout",
+  "name": "container"
+ },
+ {
+  "category": "Layout",
+  "name": "overlay"
+ },
+ {
+  "category": "Motion",
+  "name": "animation"
+ },
+ {
+  "category": "Motion",
+  "name": "keyframe"
+ },
+ {
+  "category": "Motion",
+  "name": "parallel"
+ },
+ {
+  "category": "Motion",
+  "name": "animate"
+ },
+ {
+  "category": "Interface",
+  "name": "glyph"
+ },
+ {
+  "category": "Interface",
+  "name": "chip"
+ },
+ {
+  "category": "Interface",
+  "name": "heading"
+ },
+ {
+  "category": "Interface",
+  "name": "text"
+ },
+ {
+  "category": "Interface",
+  "name": "caption"
+ },
+ {
+  "category": "Navigation",
+  "name": "carousel"
+ },
+ {
+  "category": "Navigation",
+  "name": "stepper"
+ },
+ {
+  "category": "Navigation",
+  "name": "step"
+ },
+ {
+  "category": "Navigation",
+  "name": "pagination"
+ },
+ {
+  "category": "Forms",
+  "name": "form"
+ },
+ {
+  "category": "Controls",
+  "name": "number"
+ },
+ {
+  "category": "Controls",
+  "name": "colorpicker"
+ },
+ {
+  "category": "Controls",
+  "name": "datepicker"
+ },
+ {
+  "category": "Feedback",
+  "name": "spinner"
+ },
+ {
+  "category": "Feedback",
+  "name": "empty"
+ },
+ {
+  "category": "Multimedia",
+  "name": "image"
+ },
+ {
+  "category": "Multimedia",
+  "name": "gallery"
+ },
+ {
+  "category": "Multimedia",
+  "name": "image.group"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.area"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.pie"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.gauge"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.heatmap"
+ },
+ {
+  "category": "Overlay",
+  "name": "drawer"
+ },
+ {
+  "category": "Overlay",
+  "name": "trigger"
+ },
+ {
+  "category": "Overlay",
+  "name": "popover"
+ },
+ {
+  "category": "Layout",
+  "name": "shell"
+ },
+ {
+  "category": "Layout",
+  "name": "sidebar"
+ },
+ {
+  "category": "Layout",
+  "name": "main"
+ },
+ {
+  "category": "Layout",
+  "name": "header"
+ },
+ {
+  "category": "Layout",
+  "name": "footer"
+ },
+ {
+  "category": "Layout",
+  "name": "navigation"
+ },
+ {
+  "category": "Layout",
+  "name": "navitem"
+ },
+ {
+  "category": "Layout",
+  "name": "toolbar"
+ },
+ {
+  "category": "Layout",
+  "name": "breadcrumb"
+ },
+ {
+  "category": "Layout",
+  "name": "splitpane"
+ },
+ {
+  "category": "Layout",
+  "name": "scrollarea"
+ },
+ {
+  "category": "Layout",
+  "name": "layer"
+ },
+ {
+  "category": "Layout",
+  "name": "anchor"
+ },
+ {
+  "category": "Navigation",
+  "name": "page"
+ },
+ {
+  "category": "Navigation",
+  "name": "outlet"
+ }
+]

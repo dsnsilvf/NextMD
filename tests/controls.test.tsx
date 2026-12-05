@@ -113,11 +113,24 @@ describe('selection controls', () => {
   });
   it('rangeslider keeps min <= max and writes [lo, hi]', () => {
     const { inst } = mountDoc('@state r = [20, 80]\n@rangeslider("Preço", bind=r, min=0, max=100)');
-    const [lo, hi] = screen.getAllByRole('slider') as HTMLInputElement[];
-    fireEvent.change(lo!, { target: { value: '90' } });
+    const [lo, hi] = screen.getAllByRole('slider') as HTMLElement[];
+    expect(lo!.getAttribute('aria-valuenow')).toBe('20'); expect(hi!.getAttribute('aria-valuenow')).toBe('80');
+    fireEvent.keyDown(lo!, { key: 'End' });
     expect(st(inst).r).toEqual([80, 80]);                                          // cannot cross the upper handle
-    fireEvent.change(hi!, { target: { value: '95' } });
-    expect(st(inst).r).toEqual([80, 95]);
+    fireEvent.keyDown(hi!, { key: 'End' });
+    expect(st(inst).r).toEqual([80, 100]);
+    fireEvent.keyDown(hi!, { key: 'ArrowLeft' }); expect(st(inst).r).toEqual([80, 99]);
+    fireEvent.keyDown(lo!, { key: 'Home' }); expect(st(inst).r).toEqual([0, 99]);
+  });
+  it('slider: role, aria-value*, keyboard step/min/max, readonly ignores keys', () => {
+    const { inst } = mountDoc('@state q = 5\n@slider("Qtd", bind=q, min=0, max=10, step=2)\n@slider("Ro", bind=q, readonly=true)');
+    const [a, b] = screen.getAllByRole('slider') as HTMLElement[];
+    expect([a!.getAttribute('aria-valuemin'), a!.getAttribute('aria-valuemax'), a!.getAttribute('aria-valuenow')]).toEqual(['0', '10', '5']);
+    fireEvent.keyDown(a!, { key: 'ArrowRight' }); expect(st(inst).q).toBe(8);   // 5+2=7 snaps to the 2-grid
+    fireEvent.keyDown(a!, { key: 'ArrowLeft' }); expect(st(inst).q).toBe(6);
+    fireEvent.keyDown(a!, { key: 'End' }); expect(st(inst).q).toBe(10);
+    fireEvent.keyDown(a!, { key: 'Home' }); expect(st(inst).q).toBe(0);
+    fireEvent.keyDown(b!, { key: 'End' }); expect(st(inst).q).toBe(0);               // readonly: no write
   });
   it('rating: click, clear, keyboard, readonly', async () => {
     const { inst } = mountDoc('@state n = 2\n@rating("Nota", bind=n)\n@rating("Fixo", bind=n, readonly=true)');

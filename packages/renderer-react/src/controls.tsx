@@ -24,11 +24,39 @@ const textarea = ({ node }: RendererProps) => {
   const f = useField(node);
   return <Shell f={f} label={P(node).label}><textarea {...f.attrs} className={ctl} rows={Number(P(node).rows) || 3} placeholder={s(P(node).placeholder)} readOnly={f.ro} value={s(bind(node)?.value)} onChange={(e) => write(node, e.target.value)} /></Shell>;
 };
+/** Accessible custom slider: one or two `role=slider` thumbs on a track. Pointer (drag, capture), keyboard (arrows/PageUp/PageDown/Home/End), min/max/step, disabled/readonly. Pure DOM + inline geometry: no images, no extra CSS. */
+function Track({ min, max, step, vals, label, labels, disabled, ro, onChange, attrs }: { min: number; max: number; step: number; vals: number[]; label: string; labels?: string[]; disabled: boolean; ro: boolean; onChange: (i: number, v: number) => void; attrs: Record<string, unknown> }) {
+  const ref = useRef<HTMLDivElement>(null), span = max - min || 1, st = step > 0 ? step : 1;
+  const pct = (v: number) => Math.min(100, Math.max(0, ((v - min) / span) * 100));
+  const snap = (v: number) => { const n = Math.round((v - min) / st) * st + min; return Math.min(max, Math.max(min, Number(n.toFixed(6)))); };
+  const at = (cx: number) => { const r = ref.current!.getBoundingClientRect(); return snap(min + ((cx - r.left) / (r.width || 1)) * span); };
+  const pick = (v: number) => vals.length === 2 && Math.abs(v - vals[1]!) < Math.abs(v - vals[0]!) ? 1 : 0;
+  const sorted = [...vals].sort((a, b) => a - b), from = vals.length === 2 ? pct(sorted[0]!) : 0, to = pct(vals.length === 2 ? sorted[1]! : vals[0]!);
+  const key = (i: number) => (e: KeyboardEvent) => {
+    if (ro) return;
+    const v = vals[i]!, big = Math.max(st, span / 10), d = { ArrowRight: st, ArrowUp: st, ArrowLeft: -st, ArrowDown: -st, PageUp: big, PageDown: -big }[e.key];
+    const n = e.key === 'Home' ? min : e.key === 'End' ? max : d !== undefined ? snap(v + d) : undefined;
+    if (n === undefined) return; e.preventDefault(); onChange(i, n);
+  };
+  const down = (e: React.PointerEvent) => {
+    if (ro || e.button !== 0) return; const v = at(e.clientX), i = pick(v); e.currentTarget.setPointerCapture(e.pointerId); (ref.current!.querySelectorAll('[role=slider]')[i] as HTMLElement).focus(); onChange(i, v); (ref.current as unknown as { _i: number })._i = i;
+  };
+  const move = (e: React.PointerEvent) => { if (ro || !e.currentTarget.hasPointerCapture(e.pointerId)) return; onChange((ref.current as unknown as { _i: number })._i, at(e.clientX)); };
+  return (
+    <div ref={ref} onPointerDown={down} onPointerMove={move} className="relative flex w-full items-center" style={{ height: 20, touchAction: 'none', userSelect: 'none', cursor: ro ? 'default' : 'pointer' }} aria-disabled={disabled || undefined}>
+      <div className="relative w-full rounded-full" style={{ height: 6, background: 'var(--nmd-input)' }}><div className="absolute h-full rounded-full bg-accent" style={{ left: `${from}%`, width: `${to - from}%` }} /></div>
+      {vals.map((v, i) => (
+        <div key={i} {...(i === 0 ? attrs : {})} role="slider" tabIndex={disabled ? -1 : 0} aria-label={labels?.[i] ?? label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-orientation="horizontal" aria-disabled={disabled || undefined} onKeyDown={key(i)}
+          className="absolute rounded-full border-2 border-accent bg-bg outline-none nmd-thumb" style={{ left: `${pct(v)}%`, top: '50%', width: 16, height: 16, transform: 'translate(-50%,-50%)' }} />
+      ))}
+    </div>
+  );
+}
 const slider = ({ node }: RendererProps) => {
   const f = useField(node);
   return (
     <Shell f={f} label={<span className="flex w-full justify-between"><span>{s(P(node).label)}</span><span className="tabular-nums text-muted">{s(bind(node)?.value)}</span></span>}>
-      <input {...f.attrs} type="range" className="w-full" style={{ '--p': `${Math.min(100, Math.max(0, ((Number(bind(node)?.value) || 0) - Number(P(node).min)) / ((Number(P(node).max) - Number(P(node).min)) || 1) * 100))}%` } as CSSProperties} min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => !f.ro && write(node, Number(e.target.value))} />
+      <Track attrs={f.attrs} min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} vals={[Number(bind(node)?.value) || 0]} label={s(P(node).label)} disabled={f.off} ro={f.ro} onChange={(_, v) => write(node, v)} />
     </Shell>
   );
 };
@@ -117,7 +145,7 @@ const checkboxgroup = ({ node }: RendererProps) => {
   return (
     <Shell f={f} group label={P(node).label}>
       <div role="group" aria-label={s(P(node).label) || undefined} aria-describedby={f.descId} className={`flex gap-3 ${P(node).inline === true ? 'flex-row flex-wrap' : 'flex-col'}`}>
-        {o.map((x, i) => <label key={i} className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--nmd-accent)]" disabled={f.ro || x.disabled} checked={cur.some((c) => same(c, x.value))} onChange={() => toggle(x.value)} />{x.label}</label>)}
+        {o.map((x, i) => <label key={i} className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4" disabled={f.ro || x.disabled} checked={cur.some((c) => same(c, x.value))} onChange={() => toggle(x.value)} />{x.label}</label>)}
       </div>
     </Shell>
   );
@@ -178,7 +206,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
             {shown.length ? shown.map((x, i) => (
               <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={isOn(x)} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(x); }} onMouseEnter={() => setHi(i)}
                 className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === hi ? 'bg-surface2' : ''} ${x.disabled ? 'opacity-50' : ''}`}>
-                {multiple ? <input type="checkbox" tabIndex={-1} readOnly checked={isOn(x)} className="accent-[var(--nmd-accent)]" /> : null}
+                {multiple ? <input type="checkbox" tabIndex={-1} readOnly checked={isOn(x)}  /> : null}
                 {x.icon ? <Gly name={x.icon} size={14} /> : null}{x.label}{!multiple && isOn(x) ? <span className="ml-auto text-accent">✓</span> : null}
               </li>
             )) : <li className="px-2 py-1.5 text-sm text-muted">{s(P(node).emptyText) || t.noResults}</li>}
@@ -192,15 +220,13 @@ const combobox = ({ node }: RendererProps) => <Combo node={node} multiple={false
 const multiselect = ({ node }: RendererProps) => <Combo node={node} multiple />;
 
 const rangeslider = ({ node }: RendererProps) => {
+  const tm = useT();
   const f = useField(node), min = Number(P(node).min) || 0, max = Number(P(node).max) || 100, step = Number(P(node).step) || 1;
   const v = list(node), lo = Number(v[0] ?? min), hi = Number(v[1] ?? max);
   const set = (a: number, b: number) => write(node, [Math.min(a, b), Math.max(a, b)]);
   return (
     <Shell f={f} group label={<span className="flex w-full justify-between"><span>{s(P(node).label)}</span><span className="tabular-nums text-muted">{lo} – {hi}</span></span>}>
-      <div className="flex flex-col gap-1" aria-describedby={f.descId}>
-        <input type="range" aria-label="Mínimo" disabled={f.ro} className="w-full accent-[var(--nmd-accent)]" min={min} max={max} step={step} value={lo} onChange={(e) => set(Math.min(Number(e.target.value), hi), hi)} />
-        <input type="range" aria-label="Máximo" disabled={f.ro} className="w-full accent-[var(--nmd-accent)]" min={min} max={max} step={step} value={hi} onChange={(e) => set(lo, Math.max(Number(e.target.value), lo))} />
-      </div>
+      <Track attrs={{ 'aria-describedby': f.descId }} min={min} max={max} step={step} vals={[lo, hi]} label={s(P(node).label)} labels={[tm.minimum, tm.maximum]} disabled={f.off} ro={f.ro} onChange={(i, v) => (i === 0 ? set(Math.min(v, hi), hi) : set(lo, Math.max(v, lo)))} />
     </Shell>
   );
 };
