@@ -12,17 +12,19 @@ import { examples } from './examples';
 import { AstView, Problems, StateInspector } from './Panels';
 import { CapsPanel, EventMonitor, Explorer, PatchPanel, ThemePanel } from './Tools';
 import { listModules } from './util';
+import { MeasurePanel, decodeShare } from './Measure';
 import type { Symbols } from './language';
 
-type Tab = 'preview' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security' | 'labs';
-const TABS: [Tab, string][] = [['preview', 'Preview'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['labs', 'Labs'], ['patch', 'Patch'], ['caps', 'Capacidades']];
+type Tab = 'preview' | 'measure' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security' | 'labs';
+const TABS: [Tab, string][] = [['preview', 'Preview'], ['measure', 'Medidas'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['labs', 'Labs'], ['patch', 'Patch'], ['caps', 'Capacidades']];
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 export function App() {
   const nm = useMemo(() => createNextMD({ security: { profile: 'trusted' } }), []);
   const [view, setView] = useState<'editor' | 'chat'>('editor');
-  const [source, setSource] = useState(() => load('nextmd-source') ?? examples[0]?.source ?? '');
+  const [source, setSource] = useState(() => decodeShare(location.hash) ?? load('nextmd-source') ?? examples[0]?.source ?? '');
+  const [width, setWidth] = useState<number | null>(null);
   const [project, setProject] = useState<Record<string, string> | null>(null);
   const [active, setActive] = useState('main.mdx2');
   const [tab, setTab] = useState<Tab>('preview');
@@ -168,7 +170,8 @@ export function App() {
               {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`-mb-px shrink-0 rounded-t-md border-b-2 px-3 py-1.5 text-xs font-medium ${tab === id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{label}</button>)}
             </div>
             <div className="min-h-0 flex-1 overflow-auto">
-              {tab === 'preview' ? <div className="mx-auto max-w-4xl p-5">{shown.rejected ? <div role="alert" className="mb-3 rounded-md border border-err/40 bg-err/10 px-3 py-2 text-sm text-err">Documento rejeitado pelo modo strict: corrija os erros listados em Problemas.</div> : null}<NextMDView runtime={shown.runtime} /></div> : null}
+              {tab === 'preview' ? <div className="mx-auto p-5" style={{ maxWidth: width ?? 896 }}><div className="mb-2 flex gap-1 text-xs" role="group" aria-label="Largura da superfície">{([['Auto', null], ['390', 390], ['768', 768], ['1024', 1024]] as const).map(([l, w]) => <button key={l} aria-pressed={width === w} onClick={() => setWidth(w)} className={`rounded border px-2 py-0.5 ${width === w ? 'border-accent text-fg' : 'border-line text-muted'}`}>{l}</button>)}</div>{shown.rejected ? <div role="alert" className="mb-3 rounded-md border border-err/40 bg-err/10 px-3 py-2 text-sm text-err">Documento rejeitado pelo modo strict: corrija os erros listados em Problemas.</div> : null}<NextMDView runtime={shown.runtime} /></div> : null}
+              {tab === 'measure' ? <MeasurePanel source={editorValue} setSource={setEditorValue} inst={shown} /> : null}
               {tab === 'ast' ? <AstView doc={shown.compiled.ast} /> : null}
               {tab === 'state' ? <StateInspector rt={shown.runtime} /> : null}
               {tab === 'theme' ? <ThemePanel inst={shown} source={editorValue} setSource={setEditorValue} /> : null}
