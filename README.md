@@ -98,6 +98,16 @@ When the quantity changes, dependent values update automatically.
 
 No event listeners, manual DOM updates or application-level JavaScript required for this interaction.
 
+## Written in NextMD
+
+Real documents from `benchmarks/stress/` (832–1182 characters each), rendered in the isolated mode of Chromium. Nothing here is a mock-up: run `npx tsx benchmarks/stress/run.ts` to regenerate them.
+
+| Financial dashboard | Messaging (independent scroll regions) |
+|---|---|
+| ![Financial dashboard](docs/assets/phase271/A-financial-desktop.png) | ![Messaging app](docs/assets/phase271/B-messaging-desktop.png) |
+| **E-commerce** | **Developer tools (dark theme)** |
+| ![Store page](docs/assets/phase271/E-ecommerce-desktop.png) | ![Dev tools](docs/assets/phase271/D-devtools-desktop.png) |
+
 ## Features
 
 | Capability | Description |
@@ -107,7 +117,8 @@ No event listeners, manual DOM updates or application-level JavaScript required 
 | Reactive runtime | State, computed values, bindings and declarative events. |
 | Token efficiency | Reduce repetitive syntax when generating interfaces with AI. |
 | Component composition | Build reusable interface structures and design patterns. |
-| Theming | Customize visual identities using tokens, styles and variants. |
+| Theming | Customize visual identities using tokens, styles, variants and theme-defined breakpoints. |
+| Application layouts | Fixed regions with independent scrolling (`@scrollarea(grow=1)`), states as props (`hover.bg=`), native gradients and layered shadows. |
 | Advanced geometry | Create diagrams and vector graphics using native primitives. |
 | Isolated execution | Worker-based computation and sandboxed rendering (Phase 2.6). |
 | Host integration | Embed documents into existing applications through host APIs. |
