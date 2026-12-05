@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type VisualState, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -11,7 +11,6 @@ import type { Deps, Store } from './store';
 const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
   gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
 };
-const ORIGINS = new Set(['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right']);
 const STYLE_DECLS = new Set<string>(['style', 'variant', 'useTheme', ...STATE_ORDER]);
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
 export interface StylingHolder { get(): StylingConfig; version(): number }
@@ -42,6 +41,8 @@ const scopeSig = (s: Scope | null): unknown[] => {
 const sigEq = (a: unknown[], b: unknown[]) => a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
 
 /** Resolves a document against the store. Keeps a per-node cache so unchanged subtrees keep their identity between renders. */
+const ORIGINS = new Set(['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right']);
+const MOTION_NAMES = ['scale', 'rotate', 'skew', 'dx', 'dy', 'origin', 'opacity'];
 export class Resolver {
   private cache = new Map<string, Entry>();
   private gen = 0;
@@ -312,7 +313,14 @@ export class Resolver {
     let pi = 0;
     const exprs = new Map<string, Expr>();
     let typoGuard = false;
+    let stateArgs: Partial<Record<VisualState, Record<string, unknown>>> | undefined;
     for (const a of this.responsiveArgs(n, scope)) {
+      const dot = a.name ? a.name.indexOf('.') : -1;
+      if (a.name && dot > 0 && isVisualState(a.name.slice(0, dot))) {          // `hover.bg=…`, `active.scale=0.95`, `disabled.opacity=.4`: a typed state override, validated like any style property
+        const st = a.name.slice(0, dot) as VisualState, sp = a.name.slice(dot + 1);
+        if (!isStyleProp(sp) && !MOTION_NAMES.includes(sp)) { this.diags.push({ severity: 'warning', code: 'unknown-state-prop', message: `"${a.name}": "${sp}" is not a style property`, span: a.value.span, phase: 'runtime' }); continue; }
+        ((stateArgs ??= {})[st] ??= {})[sp] = this.bare(a.value, scope); continue;
+      }
       const p = a.name ? findProp(spec, a.name!) : pos[pi++];
       if (p) exprs.set(p.name, a.value);
       else if (a.name && nearest(a.name, ['disabled', 'readonly', 'loading'])) typoGuard = true; // `disable=…` must never leave a control enabled
@@ -417,7 +425,7 @@ export class Resolver {
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
     if (n.name === 'scope') { const st = scoped ? this.themeNamed(scoped) : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
-    let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef, builtinVariant);
+    let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef, builtinVariant, stateArgs);
     // table parts must stay direct children of their table part in the DOM: they take no visual wrapper (so no universal visual props)
     if (TABLE_PARTS.has(spec.name) && (deco || sx)) {
       this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@${n.name} does not support visual style properties (they would break the table structure): style the content of its cells instead, e.g. @td { @box(bg=…) { … } }`, span: n.span, phase: 'runtime' });
@@ -448,7 +456,7 @@ export class Resolver {
     if (!n.args.some((a) => a.name && a.name.includes('.'))) return n.args;
     const w = this.safeEval({ type: 'Member', object: { type: 'Identifier', name: 'surface', span: n.span }, property: 'width', optional: false, span: n.span } as Expr, scope);
     const width = typeof w === 'number' ? w : null;
-    const base = n.args.filter((a) => !a.name || !a.name.includes('.'));
+    const base = n.args.filter((a) => !a.name || !a.name.includes('.') || isVisualState(a.name.slice(0, a.name.indexOf('.'))));   // state overrides (`hover.bg`) are not breakpoints: they pass through
     if (width === null) return base;
     const active = n.args.filter((a) => { const m = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null; return m && Object.hasOwn(BREAKPOINTS, m[1]!) && width <= BREAKPOINTS[m[1]!]!; })
       .sort((x, y) => BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(y.name!)![1]!]! - BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(x.name!)![1]!]!);   // widest first, so the smallest matching breakpoint is applied last
@@ -536,10 +544,10 @@ export class Resolver {
     return { deps: [...e.deps.keys()].sort(), steps: e.steps ?? 0, nodes: e.count };
   }
   /** The cascade for one element. Returns undefined when nothing styles it (the common case costs two property reads). */
-  private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown, builtinVariant?: string): Sx | undefined {
+  private styleFor(comp: string, ix: ReturnType<typeof propIndex>, inline: Record<string, unknown> | undefined, styleRef: unknown, variantRef: unknown, builtinVariant?: string, stateArgs?: Partial<Record<VisualState, Record<string, unknown>>>): Sx | undefined {
     const cfg = this.cx.styling.get();
     const src = this.sources();
-    if (!inline && styleRef === undefined && variantRef === undefined && builtinVariant === undefined && !src.some(([, t]) => t.components[comp])) return undefined;
+    if (!inline && !stateArgs && styleRef === undefined && variantRef === undefined && builtinVariant === undefined && !src.some(([, t]) => t.components[comp])) return undefined;
     const layers: Layer[] = [];
     let used = false;
     for (const [o, t] of src) if (t.components[comp]) { this.pushDef(layers, o, t.components[comp], src); used = o === 'document theme' || used; }
@@ -562,7 +570,7 @@ export class Resolver {
       }
     }
     if (used) this.cx.store.note(this.sheetDeps);
-    if (inline) layers.push({ origin: 'component properties', props: inline });
+    if (inline || stateArgs) layers.push({ origin: 'component properties', props: inline, states: stateArgs });
     return cascade(layers, this.styleCtx(), { trace: cfg.trace, supported: supportedStates(this.cx.registry.get(comp)!) });
   }
 

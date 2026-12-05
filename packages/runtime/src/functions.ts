@@ -20,6 +20,11 @@ const nums = (a: unknown[], name: string) => (a.length === 1 && Array.isArray(a[
 const safeIntl = <T>(f: () => T): T => { try { return f(); } catch (e) { throw new FnError(e instanceof Error ? e.message : 'formatting error'); } };
 const colorArg = (v: unknown): string => { const c = sanitizeColor(v); if (!c) throw new FnError(`gradient: invalid color "${str(v)}"`); return c; };
 
+const lin = (a: unknown[], who: string): Gradient => {
+  const last = a.at(-1), angle = typeof last === 'number' ? last : 90, stops = (typeof last === 'number' ? a.slice(0, -1) : a).map(colorArg);
+  if (stops.length < 2 || stops.length > 8) throw new FnError(`${who}: needs 2 to 8 colors`);
+  return { type: 'gradient', kind: 'linear', stops, angle };
+};
 export interface Gradient { type: 'gradient'; kind: 'linear' | 'radial'; stops: string[]; angle: number }
 
 const base = {
@@ -49,16 +54,11 @@ const base = {
   reverse: fn('reverse', ([v]) => [...arr(v, 'reverse')].reverse()),
   number: fn('number', ([v]) => num(v, 'number')),
   string: fn('string', ([v]) => str(v)),
-  gradient: fn('gradient', (a): Gradient => {
-    const last = a.at(-1);
-    const angle = typeof last === 'number' ? last : 90;
-    const stops = (typeof last === 'number' ? a.slice(0, -1) : a).map(colorArg);
-    if (stops.length < 2) throw new FnError('gradient: needs at least 2 colors');
-    return { type: 'gradient', kind: 'linear', stops, angle };
-  }),
+  gradient: fn('gradient', (a): Gradient => lin(a, 'gradient')),
+  linear: fn('linear', (a): Gradient => lin(a, 'linear')),
   radial: fn('radial', (a): Gradient => {
     const stops = a.map(colorArg);
-    if (stops.length < 2) throw new FnError('radial: needs at least 2 colors');
+    if (stops.length < 2 || stops.length > 8) throw new FnError('radial: needs 2 to 8 colors');
     return { type: 'gradient', kind: 'radial', stops, angle: 0 };
   }),
 };

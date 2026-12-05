@@ -204,3 +204,16 @@ Not yet covered: Escape during streaming, nested modals, near the rate limit (tr
 **Decision (c).** `ComponentSpec.scope?: 'canvas'`; `Registry.get(name, scope)` returns the scoped spec inside `@canvas` (at any depth, including groups) and the unscoped spec elsewhere. The resolver, validator and analyzer track `canvasDepth`. Flow `@text("…")` is a styled span (all universal style props apply); `@canvas { @text(x, y, "…") }` is unchanged. Schemas, diagnostics and the catalog list both entries under their own category (Interface / Drawing).
 **Why not namespaces.** Context is already how canvas children are understood (`@rect`, `@circle` only exist there); a second spelling would add syntax for no new expressiveness. No other name collisions exist today; the mechanism is generic if one appears.
 **Tests.** `tests/text-scope.test.tsx` (flow, canvas, nested group, coexistence). 793/793 Vitest pass; bundle budgets unchanged.
+
+## ADR-2.7.1-03 — Worker bundle drops docs-only spec examples
+
+Adding features (contextual `@text`, multiple/inner shadows, direct state props, `linear()`) pushed the worker to 92.6 KiB gz (budget 92, unchanged). Component `example` strings (≈3.3 KiB gz) are read only by tests and `gen-docs`; no runtime, host or schema code reads them. `scripts/build-guest.ts` now removes them from the **worker** bundle with a TypeScript-AST plugin (`mk(…, example, …)` 5th argument). Result: worker 90.0 KiB, budget not changed. Host/guest bundles are untouched; the examples remain in source and tests. This removes dead payload; no behavior moved elsewhere.
+
+## ADR-2.7.1-04 — Visual property completeness (first slice)
+
+* **Support matrix** (`tests/style/support-matrix.test.ts`, one row per registered style property): a documented sample compiles to CSS declarations with no diagnostics; an invalid value is reported. Adding a property without a row fails the suite. The matrix found one real gap (boolean props `truncate`/`wrap` silently ignored invalid values) — fixed.
+* **Transforms** already exist as universal motion props (`scale rotate skew dx dy origin`, bounded). They are now also valid in states, `@style` and `@theme` (`hover.scale=1.05`), composed through the individual CSS transform properties.
+* **State overrides as direct props:** `hover.bg=`, `focus.shadow=`, `pressed.scale=` etc. (before, the dotted name was dropped silently). Unknown property after a state → `unknown-state-prop`. Note: `active` keeps its existing meaning (current/selected item); the pressed state is `pressed`.
+* **Gradients:** `linear(c1, c2, …, angle?)` (alias of `gradient`) and `radial(…)`: 2–8 stops, colors sanitized, no URLs.
+* **Shadows:** a layer is `[x, y, blur, (spread,) color]`; a leading `"inset"` makes it inner; up to 4 layers.
+Still open in Stage B: positioning/layering review, theme-defined breakpoints, flexible `@scrollarea`, browser-computed-style verification of the matrix.

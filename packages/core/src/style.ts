@@ -173,10 +173,18 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('shadow', 'self', 'shadow', 'Shadow: none | sm | md | lg | xl | glow | inset, a shadow token, or [x, y, blur, color] / [x, y, blur, spread, color] (blur ≤ 64).', (v, c) => {
     if (typeof v === 'string' && Object.hasOwn(SHADOWS, v)) return [['boxShadow', SHADOWS[v]!]];
     if (typeof v === 'string') { const tv = c.tokenVar?.(v); if (tv) return [['boxShadow', `var(${tv})`]]; }
-    if (Array.isArray(v) && (v.length === 4 || v.length === 5)) {
-      const [x, y, b] = v.map(num); const s = v.length === 5 ? num(v[3]) : 0; const col = color(v[v.length - 1], c);
-      if (x === undefined || y === undefined || b === undefined || s === undefined || !col) return 'must be a preset or [x, y, blur, (spread,) color]';
-      return [['boxShadow', `${px(clamp(x, -64, 64))} ${px(clamp(y, -64, 64))} ${px(clamp(b, 0, 64))} ${px(clamp(s, -32, 32))} ${col}`]];
+    // one layer: [x, y, blur, (spread,) color] or ["inset", x, y, blur, (spread,) color]; several layers: a list of layers (≤ 4).
+    const layer = (l: unknown): string | undefined => {
+      if (!Array.isArray(l)) return undefined; const inset = l[0] === 'inset', a = inset ? l.slice(1) : l;
+      if (a.length !== 4 && a.length !== 5) return undefined;
+      const [x, y, b] = a.map(num); const sp = a.length === 5 ? num(a[3]) : 0; const col = color(a[a.length - 1], c);
+      if (x === undefined || y === undefined || b === undefined || sp === undefined || !col) return undefined;
+      return `${inset ? 'inset ' : ''}${px(clamp(x, -64, 64))} ${px(clamp(y, -64, 64))} ${px(clamp(b, 0, 64))} ${px(clamp(sp, -32, 32))} ${col}`;
+    };
+    if (Array.isArray(v) && v.length > 0) {
+      const layers = Array.isArray(v[0]) ? v : [v];
+      if (layers.length <= 4) { const out = layers.map(layer); if (out.every((x) => x !== undefined)) return [['boxShadow', out.join(', ')]]; }
+      return 'must be [x, y, blur, (spread,) color] ("inset" first = inner) or ≤ 4 such layers';
     }
     return 'must be none|sm|md|lg|xl|glow|inset, a token or [x, y, blur, color]';
   }, { animatable: true }),
@@ -193,7 +201,7 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('flex', 'self', 'enum', 'Lays children out with flexbox: row | column.', (v) => (v === 'row' || v === 'column' ? [['display', 'flex'], ['flexDirection', v]] : v === true ? [['display', 'flex']] : 'must be row, column or true'), { values: ['row', 'column'] }),
   def('items', 'self', 'enum', 'Cross-axis alignment of children: start | center | end | stretch | baseline.', kw('alignItems', FLEX_ALIGN), { values: Object.keys(FLEX_ALIGN) }),
   def('justify', 'self', 'enum', 'Main-axis distribution: start | center | end | between | around | evenly.', kw('justifyContent', FLEX_JUSTIFY), { values: Object.keys(FLEX_JUSTIFY) }),
-  def('wrap', 'self', 'bool', 'Wrap flex children onto several lines.', (v) => [['flexWrap', v === true || v === 'wrap' ? 'wrap' : 'nowrap']]),
+  def('wrap', 'self', 'bool', 'Wrap flex children onto several lines.', (v) => (v === true || v === false || v === 'wrap' || v === 'nowrap' ? [['flexWrap', v === true || v === 'wrap' ? 'wrap' : 'nowrap']] : 'must be true or false')),
   def('tracks', 'self', 'list', 'Grid columns: a list like [1, 2, "200px", "auto"] (numbers are fr units, max 12).', (v) => {
     if (!Array.isArray(v) || v.length < 1 || v.length > 12) return 'must be a list of 1–12 tracks';
     const out: string[] = [];
@@ -215,7 +223,7 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('ls', 'self', 'number', 'Letter spacing in px (−2…10).', range('letterSpacing', -2, 10, px)),
   def('ta', 'self', 'enum', 'Text alignment: left | center | right | justify.', same('textAlign', 'left', 'center', 'right', 'justify'), { values: ['left', 'center', 'right', 'justify'], aliases: ['textAlign'] }),
   def('decor', 'self', 'enum', 'Text decoration: none | underline | line-through | overline.', same('textDecorationLine', 'none', 'underline', 'line-through', 'overline'), { values: ['none', 'underline', 'line-through', 'overline'] }),
-  def('truncate', 'self', 'bool', 'Single line, cut with an ellipsis.', (v) => (v === true ? [['overflow', 'hidden'], ['textOverflow', 'ellipsis'], ['whiteSpace', 'nowrap']] : [])),
+  def('truncate', 'self', 'bool', 'Single line, cut with an ellipsis.', (v) => (v === true ? [['overflow', 'hidden'], ['textOverflow', 'ellipsis'], ['whiteSpace', 'nowrap']] : v === false ? [] : 'must be true or false')),
   def('textwrap', 'self', 'enum', 'wrap | nowrap | balance | pretty.', same('textWrap', 'wrap', 'nowrap', 'balance', 'pretty'), { values: ['wrap', 'nowrap', 'balance', 'pretty'] }),
   def('tt', 'self', 'enum', 'Text transform: none | uppercase | lowercase | capitalize.', same('textTransform', 'none', 'uppercase', 'lowercase', 'capitalize'), { values: ['none', 'uppercase', 'lowercase', 'capitalize'] }),
   def('clamp', 'self', 'int', 'Line clamp: show at most N lines (1–12), then an ellipsis.', (v) => { const n = num(v); return n === undefined ? 'must be a whole number of lines (1–12)' : [['display', '-webkit-box'], ['WebkitBoxOrient', 'vertical'], ['WebkitLineClamp', String(Math.round(clamp(n, 1, 12)))], ['overflow', 'hidden']]; }),
@@ -255,6 +263,8 @@ export const cssName = (camel: string): string => camel.replace(/[A-Z]/g, (m) =>
 // ------------------------------------------------------------------------------------------------ compiling raw values
 export interface Compiled { box: Bag; self: Bag; unknown: string[] }
 /** Validates raw style values (already evaluated) into canonical declarations. Unknown names and bad values are reported, never applied. */
+const MOTION_STYLE = new Set(['scale', 'rotate', 'skew', 'dx', 'dy', 'origin']);
+export const ORIGIN_CSS: Record<string, string> = { center: 'center', top: 'top', bottom: 'bottom', left: 'left', right: 'right', 'top-left': 'top left', 'top-right': 'top right', 'bottom-left': 'bottom left', 'bottom-right': 'bottom right' };
 export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compiled {
   const out: Compiled = { box: {}, self: {}, unknown: [] };
   for (const [name, v] of Object.entries(raw)) {
@@ -262,6 +272,16 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
     if (name === 'opacity') {   // allowed inside @style/@variant/states (the component-level `opacity=` prop is a motion prop handled by the renderer)
       const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN;
       if (Number.isFinite(n) && n >= 0 && n <= 1) out.self.opacity = String(n); else c.warn?.('bad-style-value', 'opacity: must be a number between 0 and 1');
+      continue;
+    }
+    if (MOTION_STYLE.has(name)) {   // transforms in states / @style / @theme: same bounds as the motion props, composed through the individual CSS transform properties
+      const n = name === 'origin' ? 0 : num(v), o = typeof v === 'string' ? ORIGIN_CSS[v] : undefined;
+      if (n === undefined || (name === 'origin' && !o)) c.warn?.('bad-style-value', `${name}: invalid`);
+      else if (name === 'origin') out.self.transformOrigin = o!;
+      else if (name === 'scale') out.self.scale = String(clamp(n, 0, 4));
+      else if (name === 'rotate') out.self.rotate = `${clamp(n, -3600, 3600)}deg`;
+      else if (name === 'skew') out.self.transform = `skewX(${clamp(n, -60, 60)}deg)`;
+      else out.self.translate = `${px(clamp(num(raw.dx) ?? 0, -300, 300))} ${px(clamp(num(raw.dy) ?? 0, -300, 300))}`;
       continue;
     }
     const d = BY_NAME.get(name);
