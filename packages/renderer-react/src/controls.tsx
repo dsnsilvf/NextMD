@@ -64,7 +64,9 @@ const slider = ({ node }: RendererProps) => {
 const select = ({ node }: RendererProps) => {
   const t = useT(), f = useField(node), uid = useId(), o = normOpts(P(node).options), cur = bind(node)?.value;
   const idx = o.findIndex((x) => same(x.value, cur));
-  const [open, setOpen] = useState(false), [hi, setHi] = useState(0), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), type = useRef({ s: '', t: 0 }), kb = useRef(0);
+  const [open, setOpenS] = useState(false), [hi, setHiS] = useState(0), live = useRef({ open: false, hi: 0 }), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), type = useRef({ s: '', t: 0 }), kb = useRef(0);
+  // keys can arrive faster than React re-renders: the handler reads/writes this synchronous mirror, never the possibly stale render values
+  const setOpen = (v: boolean) => { live.current.open = v; setOpenS(v); }, setHi = (v: number) => { live.current.hi = v; setHiS(v); };
   const listRef = useEdgeFit<HTMLUListElement>(open);
   const ok = (i: number) => i >= 0 && i < o.length && !o[i]!.disabled;
   const step = (from: number, d: number) => { for (let i = from + d; i >= 0 && i < o.length; i += d) if (ok(i)) return i; return from; };
@@ -78,12 +80,13 @@ const select = ({ node }: RendererProps) => {
   }, [open]);
   useEffect(() => { if (open) document.getElementById(`${uid}-o${hi}`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, hi, uid]);
   const key = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const k = e.key; if (k === 'Enter' || k === ' ') kb.current = Date.now();       // Firefox still fires `click` after a handled Enter/Space: swallow that one
-    if (!open) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(k)) { e.preventDefault(); show(); } return; }
-    if (k === 'ArrowDown') setHi((h) => step(h, 1)); else if (k === 'ArrowUp') setHi((h) => step(h, -1));
+    const k = e.key, { open: isOpen, hi: cur } = live.current; if (k === 'Enter' || k === ' ') kb.current = Date.now();       // Firefox still fires `click` after a handled Enter/Space: swallow that one
+    if (!isOpen) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(k)) { e.preventDefault(); show(); } return; }
+    const rep = (d: number, n: number) => { let x = cur; for (let i = 0; i < n; i++) x = step(x, d); return x; };
+    if (k === 'ArrowDown') setHi(rep(1, 1)); else if (k === 'ArrowUp') setHi(rep(-1, 1));
     else if (k === 'Home') setHi(step(-1, 1)); else if (k === 'End') setHi(step(o.length, -1));
-    else if (k === 'PageDown') setHi((h) => { let n = h; for (let i = 0; i < 5; i++) n = step(n, 1); return n; }); else if (k === 'PageUp') setHi((h) => { let n = h; for (let i = 0; i < 5; i++) n = step(n, -1); return n; });
-    else if (k === 'Enter' || k === ' ') pick(hi); else if (k === 'Escape') close(); else if (k === 'Tab') setOpen(false);
+    else if (k === 'PageDown') setHi(rep(1, 5)); else if (k === 'PageUp') setHi(rep(-1, 5));
+    else if (k === 'Enter' || k === ' ') pick(cur); else if (k === 'Escape') close(); else if (k === 'Tab') setOpen(false);
     else if (k.length === 1 && !e.ctrlKey && !e.metaKey) {
       const now = Date.now(), ty = type.current; ty.s = now - ty.t > 600 ? k.toLowerCase() : ty.s + k.toLowerCase(); ty.t = now;
       const n = o.findIndex((x, i) => ok(i) && x.label.toLowerCase().startsWith(ty.s)); if (n >= 0) setHi(n); return;
@@ -102,7 +105,7 @@ const select = ({ node }: RendererProps) => {
         {open ? (
           <ul ref={listRef} id={`${uid}-l`} role="listbox" className="absolute z-40 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
             {o.length ? o.map((x, i) => (
-              <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={i === idx} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(i); }} onMouseEnter={() => ok(i) && setHi(i)}
+              <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={i === idx} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(i); }} onMouseMove={() => ok(i) && live.current.hi !== i && setHi(i)}
                 className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === hi ? 'bg-surface2' : ''} ${x.disabled ? 'cursor-default opacity-50' : ''}`}>
                 {x.icon ? <Gly name={x.icon} size={14} /> : null}{x.label}{i === idx ? <span aria-hidden className="ml-auto text-accent">✓</span> : null}
               </li>
@@ -245,7 +248,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
         {open ? (
           <ul ref={listRef} id={`${uid}-l`} role="listbox" aria-multiselectable={multiple || undefined} className="absolute z-40 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
             {shown.length ? shown.map((x, i) => (
-              <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={isOn(x)} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(x); }} onMouseEnter={() => setHi(i)}
+              <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={isOn(x)} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(x); }} onMouseMove={() => setHi(i)}
                 className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === hi ? 'bg-surface2' : ''} ${x.disabled ? 'opacity-50' : ''}`}>
                 {multiple ? <input type="checkbox" tabIndex={-1} readOnly checked={isOn(x)}  /> : null}
                 {x.icon ? <Gly name={x.icon} size={14} /> : null}{x.label}{!multiple && isOn(x) ? <span className="ml-auto text-accent">✓</span> : null}
