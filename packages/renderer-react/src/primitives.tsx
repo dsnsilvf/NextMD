@@ -92,10 +92,11 @@ export function useEdgeFit<T extends HTMLElement>(open: boolean) {
     if (!open || !el || typeof window === 'undefined') return;
     const M = 8;
     const fit = () => {
-      el.style.transform = ''; el.style.top = ''; el.style.bottom = ''; el.style.maxHeight = ''; el.style.marginBottom = '';
-      const r = el.getBoundingClientRect();
+      el.style.transform = ''; el.style.width = ''; el.style.top = ''; el.style.bottom = ''; el.style.maxHeight = ''; el.style.marginBottom = '';
+      let r = el.getBoundingClientRect();
       if (!r.width && !r.height) return;                                   // no layout available
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      if (r.width > vw - 2 * M) { el.style.width = `${vw - 2 * M}px`; r = el.getBoundingClientRect(); }
       let dx = 0;
       if (r.right > vw - M) dx = vw - M - r.right;
       if (r.left + dx < M) dx = M - r.left;

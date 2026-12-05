@@ -223,3 +223,36 @@ describe('scalar vs collection bindings', () => {
   });
 });
 void within;
+
+describe('custom select (2.7.3)', () => {
+  const doc = '@state s = "b"\n@select("Letra", bind=s, options=[{label:"A",value:"a"},{label:"B",value:"b"},{label:"C (off)",value:"c",disabled:true},{label:"D",value:"d"}], placeholder="Escolha")';
+  it('renders a combobox button, opens a listbox, marks the selected option', () => {
+    mountDoc(doc);
+    const b = screen.getByRole('combobox', { name: 'Letra' }); expect(b.getAttribute('aria-expanded')).toBe('false'); expect(b.textContent).toContain('B');
+    fireEvent.click(b); expect(screen.getByRole('listbox')).toBeTruthy();
+    const opts = screen.getAllByRole('option'); expect(opts.map((x) => x.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false']);
+  });
+  it('keyboard: arrows skip disabled, Enter selects, Escape closes without writing, typeahead, Home/End', () => {
+    const { inst } = mountDoc(doc);
+    const b = screen.getByRole('combobox');
+    fireEvent.keyDown(b, { key: 'ArrowDown' }); expect(screen.getByRole('listbox')).toBeTruthy();
+    fireEvent.keyDown(b, { key: 'ArrowDown' });                                    // B -> (C disabled) -> D
+    fireEvent.keyDown(b, { key: 'Enter' }); expect(st(inst).s).toBe('d'); expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.keyDown(b, { key: 'Enter' }); fireEvent.keyDown(b, { key: 'Home' }); fireEvent.keyDown(b, { key: 'Escape' });
+    expect(st(inst).s).toBe('d'); expect(screen.queryByRole('listbox')).toBeNull();
+    fireEvent.keyDown(b, { key: 'ArrowDown' }); fireEvent.keyDown(b, { key: 'a' }); fireEvent.keyDown(b, { key: 'Enter' }); expect(st(inst).s).toBe('a');
+  });
+  it('mouse picks an option; disabled option cannot be picked; readonly does not open', () => {
+    const { inst } = mountDoc(doc);
+    fireEvent.click(screen.getByRole('combobox'));
+    fireEvent.mouseDown(screen.getByText('C (off)')); expect(st(inst).s).toBe('b');
+    fireEvent.mouseDown(screen.getByText('A')); expect(st(inst).s).toBe('a');
+    cleanup(); mountDoc('@state s = "a"\n@select("x", bind=s, options=["a","b"], readonly=true)');
+    fireEvent.click(screen.getByRole('combobox')); expect(screen.queryByRole('listbox')).toBeNull();
+  });
+  it('shows the placeholder when nothing is selected and renders option text as text, not HTML', () => {
+    mountDoc('@state s = null\n@select("x", bind=s, options=[{label:"<img src=x onerror=alert(1)>",value:1}], placeholder="Escolha")');
+    expect(screen.getByRole('combobox').textContent).toContain('Escolha');
+    fireEvent.click(screen.getByRole('combobox')); expect(document.querySelector('li img')).toBeNull(); expect(screen.getByRole('option').textContent).toContain('<img');
+  });
+});

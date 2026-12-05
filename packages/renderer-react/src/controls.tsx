@@ -60,15 +60,56 @@ const slider = ({ node }: RendererProps) => {
     </Shell>
   );
 };
+/** Custom select: a button (role=combobox) + listbox popup. Arrows/Home/End/PageUp/PageDown, typeahead, Enter/Space select, Escape/Tab/outside-click close, disabled options skipped. Option text is rendered as text (never HTML). */
 const select = ({ node }: RendererProps) => {
-  const f = useField(node), o = normOpts(P(node).options), cur = bind(node)?.value;
+  const t = useT(), f = useField(node), uid = useId(), o = normOpts(P(node).options), cur = bind(node)?.value;
   const idx = o.findIndex((x) => same(x.value, cur));
+  const [open, setOpen] = useState(false), [hi, setHi] = useState(0), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), type = useRef({ s: '', t: 0 });
+  const listRef = useEdgeFit<HTMLUListElement>(open);
+  const ok = (i: number) => i >= 0 && i < o.length && !o[i]!.disabled;
+  const step = (from: number, d: number) => { for (let i = from + d; i >= 0 && i < o.length; i += d) if (ok(i)) return i; return from; };
+  const show = () => { if (f.ro) return; setHi(idx >= 0 ? idx : step(-1, 1)); setOpen(true); };
+  const close = (refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); };
+  const pick = (i: number) => { if (!ok(i) || f.ro) return; write(node, o[i]!.value); close(); };
+  useEffect(() => {
+    if (!open) return;
+    const h = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h); return () => document.removeEventListener('mousedown', h);
+  }, [open]);
+  useEffect(() => { if (open) document.getElementById(`${uid}-o${hi}`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, hi, uid]);
+  const key = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const k = e.key;
+    if (!open) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(k)) { e.preventDefault(); show(); } return; }
+    if (k === 'ArrowDown') setHi((h) => step(h, 1)); else if (k === 'ArrowUp') setHi((h) => step(h, -1));
+    else if (k === 'Home') setHi(step(-1, 1)); else if (k === 'End') setHi(step(o.length, -1));
+    else if (k === 'PageDown') setHi((h) => { let n = h; for (let i = 0; i < 5; i++) n = step(n, 1); return n; }); else if (k === 'PageUp') setHi((h) => { let n = h; for (let i = 0; i < 5; i++) n = step(n, -1); return n; });
+    else if (k === 'Enter' || k === ' ') pick(hi); else if (k === 'Escape') close(); else if (k === 'Tab') setOpen(false);
+    else if (k.length === 1 && !e.ctrlKey && !e.metaKey) {
+      const now = Date.now(), ty = type.current; ty.s = now - ty.t > 600 ? k.toLowerCase() : ty.s + k.toLowerCase(); ty.t = now;
+      const n = o.findIndex((x, i) => ok(i) && x.label.toLowerCase().startsWith(ty.s)); if (n >= 0) setHi(n); return;
+    } else return;
+    e.preventDefault();
+  };
+  const sel = idx >= 0 ? o[idx] : undefined;
   return (
     <Shell f={f} label={P(node).label}>
-      <select {...f.attrs} disabled={f.ro} className={ctl} value={idx} onChange={(e) => { const x = o[Number(e.target.value)]; if (x) write(node, x.value); }}>
-        {idx < 0 ? <option value={-1} disabled>{s(P(node).placeholder) || '—'}</option> : null}
-        {o.map((x, i) => <option key={i} value={i} disabled={x.disabled}>{x.label}</option>)}
-      </select>
+      <div ref={box} className="relative">
+        <button ref={btn} {...f.attrs} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${uid}-l` : undefined} aria-activedescendant={open ? `${uid}-o${hi}` : undefined}
+          className={`${ctl} flex items-center justify-between gap-2 text-left ${f.ro ? 'cursor-default' : 'cursor-pointer'}`} onClick={() => (open ? close(false) : show())} onKeyDown={key}>
+          <span className={`flex items-center gap-2 truncate ${sel ? '' : 'text-muted'}`}>{sel?.icon ? <Gly name={sel.icon} size={14} /> : null}{sel ? sel.label : s(P(node).placeholder) || '—'}</span>
+          <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" className="shrink-0 text-muted"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        {open ? (
+          <ul ref={listRef} id={`${uid}-l`} role="listbox" className="absolute z-40 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-line bg-surface p-1 shadow-lg">
+            {o.length ? o.map((x, i) => (
+              <li key={i} id={`${uid}-o${i}`} role="option" aria-selected={i === idx} aria-disabled={x.disabled || undefined} onMouseDown={(e) => { e.preventDefault(); pick(i); }} onMouseEnter={() => ok(i) && setHi(i)}
+                className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm ${i === hi ? 'bg-surface2' : ''} ${x.disabled ? 'cursor-default opacity-50' : ''}`}>
+                {x.icon ? <Gly name={x.icon} size={14} /> : null}{x.label}{i === idx ? <span aria-hidden className="ml-auto text-accent">✓</span> : null}
+              </li>
+            )) : <li className="px-2 py-1.5 text-sm text-muted">{s(P(node).emptyText) || t.noResults}</li>}
+          </ul>
+        ) : null}
+      </div>
     </Shell>
   );
 };

@@ -51,7 +51,7 @@ export const nativeSpecs: ComponentSpec[] = [
   // Forms
   mk('Forms', 'input', 'Single-line text/number input.', field([p('placeholder', 'string', 'Placeholder', { ...named, default: '' }), e('type', ['text', 'number', 'email', 'password'], 'Input type', 'text', named)]), '', 'none'),
   mk('Forms', 'slider', 'Numeric slider.', field([p('min', 'number', 'Minimum', { ...named, default: 0 }), p('max', 'number', 'Maximum', { ...named, default: 100 }), p('step', 'number', 'Step', { ...named, default: 1 })]), '', 'none'),
-  mk('Forms', 'select', 'Dropdown select.', field([p('options', 'array', 'List of options', { ...named, default: [] })]), '', 'none'),
+  mk('Forms', 'select', 'Dropdown select.', field([p('options', 'array', 'List of options', { ...named, default: [] }), p('placeholder', 'string', 'Shown when nothing is selected', { ...named, default: '' }), p('emptyText', 'string', 'Shown when there are no options', { ...named, default: '' })]), '', 'none'),
   mk('Forms', 'checkbox', 'Boolean checkbox.', field([], 'boolean'), '', 'none'),
   mk('Forms', 'radio', 'Radio group.', field([p('options', 'array', 'List of options', { ...named, default: [] })]), '', 'none'),
   mk('Forms', 'textarea', 'Multi-line text input.', field([p('rows', 'number', 'Rows', { ...named, default: 3 }), p('placeholder', 'string', 'Placeholder', { ...named, default: '' })]), '', 'none'),
