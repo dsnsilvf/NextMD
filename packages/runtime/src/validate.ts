@@ -339,9 +339,9 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     }
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
     if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
-    if (n.name === 'button' || n.name === 'link') {
+    if (n.name === 'button' || n.name === 'link' || n.name === 'navitem' || (n.name === 'chip' && n.args.some((a) => a.name === 'click' || a.name === 'bind' || a.name === 'remove'))) {
       // an interactive control inside another one has undefined behaviour (which handler runs? which element takes focus?) and is invalid HTML
-      const INTERACTIVE = new Set(['button', 'link', 'input', 'select', 'checkbox', 'switch', 'textarea', 'slider', 'radio', 'combobox', 'tabs', 'toggle', 'iconbutton', 'dropdown', 'split']);
+      const INTERACTIVE = new Set(['button', 'link', 'input', 'select', 'checkbox', 'switch', 'textarea', 'slider', 'radio', 'combobox', 'tabs', 'toggle', 'iconbutton', 'dropdown', 'split', 'navitem']);
       const scanKids = (ns: Node[]): void => ns.forEach((c) => {
         if (c.type === 'Element') { if (INTERACTIVE.has(c.name)) add('error', 'nested-interactive', `@${c.name} cannot be placed inside @${n.name}: interactive controls must not be nested`, c.nameSpan); else scanKids(c.children); }
         else if (c.type === 'For' || c.type === 'Component') scanKids(c.children);

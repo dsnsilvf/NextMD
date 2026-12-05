@@ -34,7 +34,9 @@ function Trigger({ node, ctx, open, toggle, fallback }: { node: RElement; ctx: R
   if (!text) return null;
   return <button type="button" className="nmd-btn nmd-btn-secondary" aria-haspopup="dialog" aria-expanded={open} onClick={toggle}>{text}</button>;
 }
-const bodyOf = (node: RElement, ctx: RendererProps['ctx']): ReactNode => ctx.renderNodes(node.children.filter((c) => !(c.type === 'element' && c.name === 'trigger')));
+const bodyOf = (node: RElement, ctx: RendererProps['ctx']): ReactNode => ctx.renderNodes(node.children.filter((c) => !(c.type === 'element' && (c.name === 'trigger' || c.name === 'label'))));
+/** Rich header: a child `@label { … }` replaces the `title` text (tabs, accordions); the rest of the body is the panel. */
+const labelOf = (node: RElement, ctx: RendererProps['ctx']): ReactNode => { const l = node.children.find((c): c is RElement => c.type === 'element' && c.name === 'label'); return l ? ctx.renderNodes(l.children) : s(node.props.title); };
 
 /**
  * Overlay placement and focus. Whether an overlay may use the viewport or take focus is decided ONCE, when it opens: only a recent user
@@ -127,10 +129,10 @@ function Tabs({ node, ctx }: RendererProps) {
       <div role="tablist" className="flex gap-1 border-b border-line">
         {tabs.map((t, i) => (
           <button key={t.key} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p`} aria-selected={i === idx} tabIndex={i === idx ? 0 : -1} onClick={() => go(i)} onKeyDown={(e) => key(e, i)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${i === idx ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{s(t.props.title)}</button>
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${i === idx ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}>{labelOf(t, ctx)}</button>
         ))}
       </div>
-      <div role="tabpanel" id={`${uid}-p`} aria-labelledby={`${uid}-t${idx}`} className="flex flex-col gap-3 pt-4">{tabs[idx] ? ctx.renderNodes(tabs[idx]!.children) : null}</div>
+      <div role="tabpanel" id={`${uid}-p`} aria-labelledby={`${uid}-t${idx}`} className="flex flex-col gap-3 pt-4">{tabs[idx] ? bodyOf(tabs[idx]!, ctx) : null}</div>
     </div>
   );
 }
@@ -152,7 +154,7 @@ function Accordions({ node, children }: RendererProps) {
   return <GroupCtx.Provider value={g}><div className="flex flex-col gap-2">{children}</div></GroupCtx.Provider>;
 }
 
-function Accordion({ node, children }: RendererProps) {
+function Accordion({ node, ctx }: RendererProps) {
   const g = useContext(GroupCtx);
   const [v, set] = useControlled<unknown>(node, P(node).open === true);
   const k = tabKey(node);
@@ -160,8 +162,8 @@ function Accordion({ node, children }: RendererProps) {
   const toggle = () => (g ? g.toggle(k) : set(!open));
   return (
     <details open={open} className="group rounded-lg border border-line bg-surface">
-      <summary onClick={(e) => { e.preventDefault(); toggle(); }} aria-expanded={open} className="cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-['+'] group-open:after:content-['−']">{s(P(node).title)}</summary>
-      <div className="flex flex-col gap-3 border-t border-line px-4 py-3">{children}</div>
+      <summary onClick={(e) => { e.preventDefault(); toggle(); }} aria-expanded={open} className="cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-['+'] group-open:after:content-['−']">{labelOf(node, ctx)}</summary>
+      <div className="flex flex-col gap-3 border-t border-line px-4 py-3">{bodyOf(node, ctx)}</div>
     </details>
   );
 }

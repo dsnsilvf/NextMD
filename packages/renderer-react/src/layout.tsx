@@ -56,9 +56,9 @@ export const layoutRenderers: RendererMap = {
   header: ({ children }) => <header className={`flex flex-wrap items-center gap-3 border-b ${SEP} pb-2`}>{children}</header>,
   footer: ({ children }) => <footer className={`flex flex-wrap items-center gap-3 border-t ${SEP} pt-2 text-sm text-muted`}>{children}</footer>,
   navigation: ({ node, children }) => <nav aria-label={s(P(node).label)} className={`flex gap-1 ${P(node).direction === 'row' ? 'flex-row flex-wrap' : 'flex-col'}`}>{children}</nav>,
-  navitem: ({ node }) => {
+  navitem: ({ node, children }) => {
     const p = P(node), on = p.active === true;
-    return <button type="button" disabled={p.disabled === true} aria-current={on ? 'page' : undefined} onClick={act(node, 'click')} className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent/15 font-semibold text-accent' : 'text-fg'}`}>{p.icon ? <Gly name={s(p.icon)} size={16} /> : null}{s(p.text)}</button>;
+    return <button type="button" disabled={p.disabled === true} aria-current={on ? 'page' : undefined} onClick={act(node, 'click')} className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent/15 font-semibold text-accent' : 'text-fg'}`}>{p.icon ? <Gly name={s(p.icon)} size={16} /> : null}{node.children.length ? children : s(p.text)}</button>;
   },
   toolbar: ({ node, children }) => <div role="toolbar" aria-label={s(P(node).label)} className="flex flex-wrap items-center gap-2">{children}</div>,
   breadcrumb: ({ node }) => {

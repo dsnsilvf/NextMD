@@ -303,12 +303,12 @@ const split = ({ node }: RendererProps) => <MenuButton node={node} split />;
 
 // ------------------------------------------------------------------ chip
 const tint = (c: unknown) => { const col = paletteColor(String(c ?? 'gray')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };
-const chip = ({ node }: RendererProps) => {
+const chip = ({ node, children }: RendererProps) => {
   const p = P(node), b = bind(node), click = act(node, 'click'), remove = act(node, 'remove'), off = p.disabled === true;
   const selected = b ? b.value === true : p.selected === true;
   const interactive = !!b || !!click || p.selected !== undefined;
   const style = { ...tint(p.color), ...(selected ? { boxShadow: 'inset 0 0 0 1.5px currentColor' } : null) };
-  const body = <>{p.icon ? <Gly name={s(p.icon)} size={12} /> : null}{s(p.text)}</>;
+  const body = <>{p.icon ? <Gly name={s(p.icon)} size={12} /> : null}{node.children.length ? children : s(p.text)}</>;
   const cls = 'inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium';
   return (
     <span className={`${cls} ${off ? 'opacity-50' : ''}`} style={style}>

@@ -185,7 +185,7 @@ export const baseRenderers: RendererMap = {
     };
     return <a className="nmd-link" href={href} onClick={onClick} {...(kind === 'anchor' ? {} : { target: '_blank', rel: 'noopener noreferrer nofollow', referrerPolicy: 'no-referrer' as const })}>{body}</a>;
   },
-  badge: ({ node }) => <span className="inline-flex w-fit items-center rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{s(P(node).text)}</span>,
+  badge: ({ node, children }) => <span className="inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{node.children.length ? children : s(P(node).text)}</span>,
   avatar: Avatar,
   scope: ({ children }) => <>{children}</>,
   style: () => null, variant: () => null, useTheme: () => null,
