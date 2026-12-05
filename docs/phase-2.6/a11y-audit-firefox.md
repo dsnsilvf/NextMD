@@ -8,7 +8,7 @@ Rendered inside the sandbox. Name = approximate accessible-name computation (ari
 | examples/calculator.mdx2 | 5 | 0 | 19 | 0 | 6 | 0 | yes | 0 |
 | examples/carousel.mdx2 | 8 | 0 | 33 | 0 | 10 | 0 | yes | 0 |
 | examples/collections.mdx2 | 4 | 0 | 42 | 0 | 6 | 0 | — | 0 |
-| examples/components.mdx2 | 0 | 0 | 19 | 0 | 2 | 0 | yes | 0 |
+| examples/components.mdx2 | 0 | 0 | 19 | 0 | 0 | 0 | yes | 0 |
 | examples/controlled-modals.mdx2 | 8 | 0 | 14 | 0 | 9 | 0 | — | 0 |
 | examples/custom-params.mdx2 | 8 | 0 | 19 | 0 | 9 | 0 | yes | 0 |
 | examples/dashboard.mdx2 | 0 | 0 | 79 | 0 | 2 | 0 | yes | 0 |

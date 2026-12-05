@@ -36,7 +36,7 @@ function Cell({ title, src, prefix, nm, dark, locale, width }: { title: string; 
   const inst = useMemo(() => { const i = nm.create({ source: prefix + src }); return i; }, [nm, prefix, src]);
   return <section aria-label={title}><h3 className="mb-1 text-sm font-semibold">{title}</h3>
     <div className="grid gap-2 md:grid-cols-2">
-      <div className={`${dark ? 'dark' : ''} rounded-lg border border-line p-4`} style={{ background: dark ? '#09090b' : '#fff', maxWidth: width || undefined }}><NextMDView runtime={inst.runtime} colorScheme={dark ? 'dark' : 'light'} lockTheme locale={locale} /></div>
+      <div className={`${dark ? 'dark' : ''} rounded border border-line p-4`} style={{ background: dark ? '#09090b' : '#fff', maxWidth: width || undefined }}><NextMDView runtime={inst.runtime} colorScheme={dark ? 'dark' : 'light'} lockTheme locale={locale} /></div>
       <pre className="m-0 max-h-56 overflow-auto rounded bg-surface2 p-2 font-mono text-[11px]">{src}</pre>
     </div></section>;
 }

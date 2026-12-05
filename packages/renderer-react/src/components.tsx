@@ -39,6 +39,7 @@ const s = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'ob
 const bind = (n: RElement): Binding | undefined => n.props.bind as Binding | undefined;
 const act = (n: RElement, k: string) => (typeof n.props[k] === 'function' ? (n.props[k] as () => void) : undefined);
 const gap = (v: unknown) => `calc(${Number(v) || 0} * var(--nmd-space, 4px) * var(--nmd-density, 1))`;
+const BADGE: Record<string, string> = { default: 'border-transparent bg-accent text-[var(--nmd-accent-fg)]', secondary: 'border-transparent bg-surface2 text-fg', outline: 'border-line text-fg', destructive: 'border-transparent bg-err text-white' };
 const tint = (c: unknown): CSSProperties => { const col = paletteColor(String(c ?? 'blue')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };
 
 /** Maps a virtual SVG tree to React elements (React escapes everything by construction). */
@@ -96,9 +97,9 @@ const alertCls: Record<string, [string, string]> = { info: ['var(--nmd-info)', '
 const alertC = (kind: string): Renderer => ({ node }) => {
   const [c, icon] = alertCls[kind]!;
   return (
-    <div role="alert" className="flex gap-3 rounded-lg border p-3 text-sm" style={{ color: 'var(--nmd-fg)', background: `color-mix(in srgb, ${c} 12%, transparent)`, borderColor: `color-mix(in srgb, ${c} 40%, transparent)` }}>
-      <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: c }}>{icon}</span>
-      <div>{P(node).title ? <div className="font-semibold">{s(P(node).title)}</div> : null}{s(P(node).text)}</div>
+    <div role="alert" className="flex gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm" style={kind === 'error' ? { color: c } : undefined}>
+      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold" style={{ lineHeight: 1, color: c, borderColor: c }}>{icon}</span>
+      <div>{P(node).title ? <div className="font-medium tracking-tight">{s(P(node).title)}</div> : null}<div className={kind === 'error' ? '' : 'text-muted'}>{s(P(node).text)}</div></div>
     </div>
   );
 };
@@ -107,7 +108,7 @@ function TableView({ node, children }: RendererProps) {
   // rich table: semantic parts written with components (@thead / @tbody / @tr / @th / @td)
   if (node.children.some((c) => c.type === 'element' && ['thead', 'tbody', 'tfoot'].includes(c.name))) {
     return (
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div className="overflow-x-auto">
         <table className={`nmd-table w-full border-collapse text-sm${P(node).striped ? ' nmd-table-striped' : ''}${P(node).hover !== false ? ' nmd-table-hover' : ''}`}>{children}</table>
       </div>
     );
@@ -121,10 +122,10 @@ function TableView({ node, children }: RendererProps) {
   } else if (node.data?.kind === 'rows' && node.data.rows.length) { head = node.data.rows[0]!; body = node.data.rows.slice(1); }
   if (!head.length) return <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@table: no data</div>;
   return (
-    <div className="overflow-x-auto rounded-lg border border-line">
+    <div className="overflow-x-auto">
       <table className={`nmd-table w-full border-collapse text-sm${P(node).striped ? ' nmd-table-striped' : ''}${P(node).hover !== false ? ' nmd-table-hover' : ''}`}>
-        <thead><tr className="bg-surface2 text-left">{head.map((h, i) => <th key={i} scope="col" className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
-        <tbody>{body.map((r, i) => <tr key={i} className="border-t border-line">{head.map((_, j) => <td key={j} className="px-3 py-2">{r[j] ?? ''}</td>)}</tr>)}</tbody>
+        <thead><tr className="border-b border-line text-left">{head.map((h, i) => <th key={i} scope="col" className="h-10 px-2 font-medium">{h}</th>)}</tr></thead>
+        <tbody>{body.map((r, i) => <tr key={i} className="border-b border-line last:border-0">{head.map((_, j) => <td key={j} className="p-2">{r[j] ?? ''}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );
@@ -163,10 +164,10 @@ export const baseRenderers: RendererMap = {
   divider: ({ node }) => P(node).label ? <div className="flex items-center gap-3 text-xs text-muted"><hr className="flex-1 border-line" />{s(P(node).label)}<hr className="flex-1 border-line" /></div> : <hr className="w-full border-line" />,
 
   card: ({ node, children }) => (
-    <section data-nmd-box="" className="rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]" style={{ padding: padOf(node, 4) }}>
-      {P(node).title ? <h3 className="m-0 text-base font-semibold tracking-tight">{s(P(node).title)}</h3> : null}
-      {P(node).subtitle ? <p className="m-0 mt-1 text-sm text-muted">{s(P(node).subtitle)}</p> : null}
-      <div className={`flex flex-col gap-3 ${P(node).title ? 'mt-3' : ''}`}>{children}</div>
+    <section data-nmd-box="" className="rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]" style={{ padding: padOf(node, 6) }}>
+      {P(node).title ? <h3 className="m-0 text-base font-semibold" style={{ lineHeight: 1 }}>{s(P(node).title)}</h3> : null}
+      {P(node).subtitle ? <p className="m-0 mt-2 text-sm text-muted">{s(P(node).subtitle)}</p> : null}
+      <div className={`flex flex-col gap-4 ${P(node).title ? 'mt-6' : ''}`}>{children}</div>
     </section>
   ),
   link: ({ node, children, ctx }) => {
@@ -185,7 +186,7 @@ export const baseRenderers: RendererMap = {
     };
     return <a className="nmd-link" href={href} onClick={onClick} {...(kind === 'anchor' ? {} : { target: '_blank', rel: 'noopener noreferrer nofollow', referrerPolicy: 'no-referrer' as const })}>{body}</a>;
   },
-  badge: ({ node, children }) => <span className="inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{node.children.length ? children : s(P(node).text)}</span>,
+  badge: ({ node, children }) => { const c = P(node).color, v = s(P(node).variant) || 'default'; return <span className={`inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${c ? '' : BADGE[v] ?? BADGE.default}`} style={c ? tint(c) : undefined}>{node.children.length ? children : s(P(node).text)}</span>; },
   avatar: Avatar,
   scope: ({ children }) => <>{children}</>,
   style: () => null, variant: () => null, useTheme: () => null,
@@ -209,12 +210,12 @@ export const baseRenderers: RendererMap = {
   'chart.bar': Bar, 'chart.line': Line, 'chart.donut': Donut, 'chart.scatter': Scatter, 'chart.radar': Radar,
 
   table: TableView,
-  thead: ({ children }) => <thead className="bg-surface2 text-left">{children}</thead>,
+  thead: ({ children }) => <thead className="border-b border-line text-left">{children}</thead>,
   tbody: ({ children }) => <tbody>{children}</tbody>,
-  tfoot: ({ children }) => <tfoot className="border-t border-line bg-surface2 font-medium">{children}</tfoot>,
-  tr: ({ children }) => <tr className="border-t border-line first:border-t-0">{children}</tr>,
-  th: ({ node, children }) => <th scope="col" colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`px-3 py-2 font-semibold ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</th>,
-  td: ({ node, children }) => <td colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`px-3 py-2 align-middle ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</td>,
+  tfoot: ({ children }) => <tfoot className="border-t border-line font-medium">{children}</tfoot>,
+  tr: ({ children }) => <tr className="border-b border-line last:border-0">{children}</tr>,
+  th: ({ node, children }) => <th scope="col" colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`h-10 px-2 font-medium ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</th>,
+  td: ({ node, children }) => <td colSpan={Math.max(1, Number(P(node).colspan) || 1)} className={`p-2 align-middle ${ALIGN[s(P(node).align)] ?? 'text-left'}`}>{node.children.length ? children : s(P(node).text)}</td>,
   metric: ({ node }) => {
     const t = s(P(node).trend), neg = t.trim().startsWith('-');
     return (

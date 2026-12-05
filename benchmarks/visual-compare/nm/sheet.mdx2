@@ -1,0 +1,115 @@
+@state email = ""
+@state plan = "Pro"
+@state bio = ""
+@state terms = true
+@state notif = true
+@state billing = "Pro"
+@state seats = 8
+@state tab = "Account"
+@column(pad=6, gap=6, maxw=852) {
+  @column(gap=0) {
+    @heading("Components", level=2)
+    @text("The same sheet, built with NextMD.", fg=muted)
+  }
+  @row(gap=3, items=center) {
+    @button("Default")
+    @button("Secondary", variant=secondary)
+    @button("Outline", variant=outline)
+    @button("Ghost", variant=ghost)
+    @button("Destructive", variant=danger)
+    @button("Disabled", disabled=true)
+  }
+  @row(gap=3, items=center) {
+    @button("Small", size=sm)
+    @button("Default")
+    @button("Large", size=lg)
+    @iconbutton("plus", label="Add", variant=outline)
+    @button("Add item", variant=outline, icon="plus")
+  }
+  @card("Create account", subtitle="Enter your details below.", maxw=420) {
+    @column(gap=4) {
+      @input(label="Email", bind=email, placeholder="you@example.com")
+      @select(label="Plan", bind=plan, options=["Free", "Pro", "Team"])
+      @textarea(label="Bio", bind=bio, placeholder="Tell us about yourself", rows=3)
+      @checkbox(label="Accept terms", bind=terms)
+      @switch(label="Notifications", bind=notif)
+      @radio(label="Billing", bind=billing, options=["Free", "Pro", "Team"])
+      @slider(label="Seats", bind=seats, min=1, max=20, step=1)
+      @row(gap=2) {
+        @button("Create account")
+        @button("Cancel", variant=outline)
+      }
+    }
+  }
+  @row(gap=2, items=center) {
+    @badge("Default")
+    @badge("Secondary", variant=secondary)
+    @badge("Outline", variant=outline)
+    @badge("Destructive", variant=destructive)
+  }
+  @tabs(bind=tab) {
+    @tab("Account") {
+      Make changes to your account here.
+    }
+    @tab("Password") {
+      Change your password here.
+    }
+  }
+  @alert.info("You can add components to your app using the CLI.", title="Heads up!", maxw=520)
+  @progress(value=64, maxw=420)
+  @table(maxw=640) {
+    @thead {
+      @tr {
+        @th("Customer")
+        @th("Plan")
+        @th("Status")
+        @th("MRR", align=right)
+      }
+    }
+    @tbody {
+      @tr {
+        @td("Olivia Martin")
+        @td("Team")
+        @td {
+          @badge("Active", color=success)
+        }
+        @td("$299", align=right)
+      }
+      @tr {
+        @td("Jackson Lee")
+        @td("Pro")
+        @td {
+          @badge("Active", color=success)
+        }
+        @td("$39", align=right)
+      }
+      @tr {
+        @td("William Kim")
+        @td("Free")
+        @td {
+          @badge("Churned", color=danger)
+        }
+        @td("$0", align=right)
+      }
+    }
+  }
+  @row(gap=6, items=start) {
+    @avatar("Olivia Martin", size=32)
+    @dropdown("Account") {
+      @item {
+        @glyph("user", 14)
+        Profile
+      }
+      @item("Billing")
+      @divider
+      @item("Sign out")
+    }
+  }
+  @column(gap=2, maxw=640) {
+    ## Typography
+
+    The king, seeing how much happier his subjects were, realized the error of his ways. `inline code` and a [link](#).
+
+    > Design first, compression second.
+  }
+}

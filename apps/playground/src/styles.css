@@ -1,6 +1,8 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "../../../packages/renderer-react/src/theme.css";
 @source "../../../packages/renderer-react/src";
+@source "./";
+@source "../index.html";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
@@ -10,10 +12,9 @@
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-:root { --tok-kw: #c026d3; --tok-comp: #4f46e5; --tok-str: #15803d; --tok-num: #c2410c; --tok-prop: #0e7490; --tok-head: #1d4ed8; --tok-com: #94a3b8; --tok-meta: #b45309; --tok-op: #64748b; }
-.dark { --tok-kw: #e879f9; --tok-comp: #a5b4fc; --tok-str: #86efac; --tok-num: #fdba74; --tok-prop: #67e8f9; --tok-head: #93c5fd; --tok-com: #64748b; --tok-meta: #fcd34d; --tok-op: #94a3b8; }
+:root { --tok-kw: #c026d3; --tok-comp: #4f46e5; --tok-str: #15803d; --tok-num: #c2410c; --tok-prop: #0e7490; }
+.dark { --tok-kw: #e879f9; --tok-comp: #a5b4fc; --tok-str: #86efac; --tok-num: #fdba74; --tok-prop: #67e8f9; }
 html, body, #root { height: 100%; }
-body { background: var(--nmd-bg); color: var(--nmd-fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-* { scrollbar-width: thin; scrollbar-color: var(--nmd-border) transparent; }
+body { background: var(--nmd-bg); color: var(--nmd-fg); font-family: var(--font-sans); }
 .cm-editor { height: 100%; font-size: 13.5px; }
 .cm-editor.cm-focused { outline: none; }

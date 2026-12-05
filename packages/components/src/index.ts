@@ -38,7 +38,7 @@ export const nativeSpecs: ComponentSpec[] = [
   mk('Layout', 'divider', 'Horizontal rule with optional label.', [p('label', 'string', 'Centered label', { default: '' })], '', 'none'),
   // Interface
   mk('Interface', 'card', 'Surface container with optional title.', [p('title', 'string', 'Card title', { default: '' }), p('subtitle', 'string', 'Subtitle', { default: '' })], ''),
-  mk('Interface', 'badge', 'Small status label: text, or a block body (icon + text…).', [p('text', 'string', 'Label (or use a block body)', { default: '' }), p('color', 'color', 'Color', { default: 'blue' })], '', 'nodes'),
+  mk('Interface', 'badge', 'Small status label: text, or a block body (icon + text…).', [p('text', 'string', 'Label (or use a block body)', { default: '' }), e('variant', ['default', 'secondary', 'outline', 'destructive'], 'Neutral style (like @button). Ignored when `color` is given', 'default', named), p('color', 'color', 'Semantic tint (success, warning, danger, info, blue…); overrides `variant`', named)], '', 'nodes'),
   mk('Interface', 'avatar', 'Circular avatar with initials or image.', [p('name', 'string', 'Name (used for initials)', { default: '' }), p('src', 'url', 'Image URL (subject to resource policy)', named), p('size', 'number', 'Size in px', { default: 40 })], '', 'none'),
   mk('Interface', 'tabs', 'Tab container; children must be @tab. Optional bind= holds the active tab (index, or the tab title) so buttons/other components can switch tabs.', [p('bind', 'bind', 'State variable with the active tab (index or title)', named), p('change', 'action', 'Runs when the user switches tab', named)], ''),
   mk('Interface', 'label', 'Rich header of a @tab or @accordion (icon, badge, text…): replaces `title`.', [], '', 'nodes'),

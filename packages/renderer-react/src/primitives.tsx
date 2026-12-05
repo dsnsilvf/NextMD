@@ -70,8 +70,9 @@ export function Shell({ f, label, inline, children, group }: { f: ReturnType<typ
   const head = lab ? <span className="font-medium">{lab}{f.required ? <span aria-hidden className="ml-0.5 text-err">*</span> : null}</span> : null;
   return (
     <div className={`flex ${inline ? 'flex-row items-center gap-2' : 'flex-col gap-1.5'} text-sm ${f.off ? 'opacity-60' : ''}`} data-invalid={f.error ? '' : undefined}>
+      {inline ? children : null}
       {group ? head : lab ? <label htmlFor={f.id} className="font-medium">{lab}{f.required ? <span aria-hidden className="ml-0.5 text-err">*</span> : null}</label> : null}
-      {children}
+      {inline ? null : children}
       {f.error ? <p id={f.descId} role="alert" className="m-0 text-xs text-err">{f.error}</p> : f.helper ? <p id={f.descId} className="m-0 text-xs text-muted">{f.helper}</p> : null}
     </div>
   );

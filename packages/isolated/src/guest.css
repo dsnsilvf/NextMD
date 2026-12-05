@@ -1,6 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "../../renderer-react/src/theme.css";
 @source "../../renderer-react/src";
+@source "./";
 @custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --color-bg: var(--nmd-bg); --color-surface: var(--nmd-surface); --color-surface2: var(--nmd-surface2);

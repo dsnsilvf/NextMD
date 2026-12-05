@@ -3,22 +3,22 @@
    Scales: space 4px steps; radius sm/md/lg/xl; shadow xs/sm/md; type 12/13/14/16/20/24/30. */
 :root, .nmd-root.nmd-light {
   --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #c4c4ca;
-  --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #18181b; --nmd-accent-fg: #fafafa; --nmd-ring: rgb(113 113 122 / .4);
+  --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #18181b; --nmd-accent-fg: #fafafa; --nmd-ring: #71717a66;
   --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
   --nmd-c1: #2563eb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
   --nmd-node-fill: rgba(37,99,235,.12); --nmd-node-stroke: #2563eb;
-  --nmd-shadow-xs: 0 1px 2px rgb(9 9 11 / .05); --nmd-shadow-sm: 0 1px 3px rgb(9 9 11 / .08), 0 1px 2px rgb(9 9 11 / .04);
+  --nmd-shadow-xs: 0 1px 2px #09090b0d;
 }
 .dark, .nmd-root.nmd-dark {
   color-scheme: dark;
-  --nmd-bg: #09090b; --nmd-surface: #121214; --nmd-surface2: #1c1c1f; --nmd-border: #2a2a2e; --nmd-input: #3a3a40;
-  --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #fafafa; --nmd-accent-fg: #18181b; --nmd-ring: rgb(212 212 216 / .35);
+  --nmd-bg: #09090b; --nmd-surface: #18181b; --nmd-surface2: #27272a; --nmd-border: #27272a; --nmd-input: #3f3f46;
+  --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #fafafa; --nmd-accent-fg: #18181b; --nmd-ring: #d4d4d859;
   --nmd-info: #60a5fa; --nmd-ok: #4ade80; --nmd-warn: #fbbf24; --nmd-err: #f87171;
   --nmd-c1: #60a5fa; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #38bdf8; --nmd-c6: #a3e635;
   --nmd-node-fill: rgba(96,165,250,.16); --nmd-node-stroke: #60a5fa;
-  --nmd-shadow-xs: 0 1px 2px rgb(0 0 0 / .4); --nmd-shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
+  --nmd-shadow-xs: 0 1px 2px #0006;
 }
-.nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 14px); line-height: 1.6; }
+.nmd-root { accent-color: var(--nmd-accent); position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 14px); line-height: 1.6; }
 .nmd-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
 @media (max-width: 720px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
 @media (max-width: 460px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: minmax(0, 1fr); } }
@@ -27,7 +27,7 @@
 .nmd-btn:disabled { opacity: .5; }
 .nmd-btn:active:not(:disabled) { transform: scale(.98); }
 .nmd-btn:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
-.nmd-btn-sm { height: 2rem; padding: 0 .65rem; font-size: .8125rem; } .nmd-btn-lg { height: 2.75rem; padding: 0 1.25rem; font-size: .9375rem; }
+.nmd-btn-sm { height: 2rem; padding: 0 .65rem; font-size: .8rem; } .nmd-btn-lg { height: 2.75rem; padding: 0 1.25rem; }
 .nmd-btn-block { width: 100%; } .nmd-btn-icon { aspect-ratio: 1; padding: 0; }
 .nmd-btn-primary { background: var(--nmd-accent); color: var(--nmd-accent-fg); box-shadow: var(--nmd-shadow-xs); }
 .nmd-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--nmd-accent) 88%, var(--nmd-fg)); }
@@ -47,18 +47,18 @@
 .nmd-prose h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; margin: 0 0 .75rem; letter-spacing: -.03em; }
 .nmd-prose h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; margin: 2rem 0 .6rem; letter-spacing: -.02em; }
 .nmd-prose h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; margin: 1.5rem 0 .4rem; letter-spacing: -.01em; }
-.nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-size: .9375rem; font-weight: 600; margin: 1.25rem 0 .3rem; }
+.nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-weight: 600; margin: 1.25rem 0 .3rem; }
 .nmd-prose p { margin: .75rem 0; }
-.nmd-prose ul, .nmd-prose ol { margin: .75rem 0; padding-left: 1.4rem; } .nmd-prose ul { list-style: disc; } .nmd-prose ol { list-style: decimal; } .nmd-prose li { margin: .25rem 0; }
+.nmd-prose ul, .nmd-prose ol { margin: .75rem 0; padding-left: 1.4rem; } .nmd-prose ul { list-style: disc; } .nmd-prose ol { list-style: decimal; }
 
-.nmd-prose a { color: var(--nmd-accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--nmd-accent) 40%, transparent); text-underline-offset: 3px; }
+.nmd-prose a { color: var(--nmd-accent); text-decoration: underline; text-underline-offset: 3px; }
 .nmd-prose code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--nmd-surface2); border-radius: 4px; padding: .1rem .35rem; font-size: .85em; }
 .nmd-prose pre { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: calc(var(--nmd-radius, 8px) + 2px); padding: .875rem 1rem; overflow-x: auto; font-size: .8125rem; line-height: 1.65; }
 .nmd-prose pre code { background: none; padding: 0; font-size: inherit; }
 .nmd-prose blockquote { border-left: 2px solid var(--nmd-input); margin: 1rem 0; padding: .1rem 0 .1rem 1rem; color: var(--nmd-muted); }
-.nmd-prose table { border-collapse: separate; border-spacing: 0; margin: 1rem 0; font-size: .875rem; width: 100%; } .nmd-prose th, .nmd-prose td { border-bottom: 1px solid var(--nmd-border); padding: .5rem .75rem; text-align: left; } .nmd-prose th { font-weight: 600; color: var(--nmd-muted); font-size: .8125rem; }
+.nmd-prose table { border-collapse: collapse; margin: 1rem 0; font-size: .875rem; width: 100%; } .nmd-prose th, .nmd-prose td { border-bottom: 1px solid var(--nmd-border); padding: .5rem .75rem; text-align: left; }
 .nmd-prose hr { border: 0; border-top: 1px solid var(--nmd-border); margin: 1.75rem 0; }
-.nmd-prose img { max-width: 100%; border-radius: calc(var(--nmd-radius, 8px) + 2px); }
+.nmd-prose img { max-width: 100%; }
 .nmd-blocked { color: var(--nmd-warn); font-size: .85em; }
 .nmd-pulse, .nmd-anim-pulse { animation: nmd-pulse 1.6s ease-in-out infinite; }
 .nmd-anim-fade { animation: nmd-fade 1.2s ease both; }
@@ -97,12 +97,12 @@
 @media (max-width: 480px) { .nmd-shell-body { flex-direction: column; } .nmd-shell-body > .nmd-sidebar { width: auto !important; border-right: 0; border-bottom: 1px solid var(--nmd-border); } }
 
 /* Host-imposed high contrast (invariant: documents, themes and design modes cannot override it). System colors only; focus ring always visible. */
-.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root { forced-color-adjust: none; }
-.nmd-root[data-nmd-hc] *:not(svg *):not(svg), [data-nmd-hc] .nmd-root *:not(svg *):not(svg) { background-image: none !important; box-shadow: none !important; text-shadow: none !important; color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
-.nmd-root[data-nmd-hc] a, [data-nmd-hc] .nmd-root a { color: LinkText !important; text-decoration: underline !important; }
-.nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea), [data-nmd-hc] .nmd-root :is(button, [role=button], input, select, textarea) { border: 2px solid CanvasText !important; }
+:is(.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root) { forced-color-adjust: none; }
+:is(.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root) *:not(svg *):not(svg) { background-image: none !important; box-shadow: none !important; text-shadow: none !important; color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+:is(.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root) a { color: LinkText !important; text-decoration: underline !important; }
+:is(.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root) :is(button, [role=button], input, select, textarea) { border: 2px solid CanvasText !important; }
 .nmd-root[data-nmd-hc] :is(button, [role=button], input, select, textarea, a, summary, [tabindex]):focus-visible, [data-nmd-hc] .nmd-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
-.nmd-root[data-nmd-hc] :is(:disabled, [aria-disabled="true"]), [data-nmd-hc] .nmd-root :is(:disabled, [aria-disabled="true"]) { color: GrayText !important; border-style: dashed !important; }
+:is(.nmd-root[data-nmd-hc], [data-nmd-hc] .nmd-root) :is(:disabled, [aria-disabled="true"]) { color: GrayText !important; border-style: dashed !important; }
 
 /* Unified box model (Phase 2.7): when the author sizes a component, the wrapper that takes part in layout becomes a flex column and the visible
    element inside fills it, so width/height/min/max (wrapper) and background/radius/padding/alignment (visible element) describe one box. */
@@ -123,14 +123,20 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 .nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
 
 /* 2.7.2 form-control refinements. Extend mode only: replace/unstyled keep their own contract. */
-.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; transition: border-color .15s, box-shadow .15s; }
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; transition: border-color .15s; }
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { height: 2.25rem; }
 .nmd-root:not([data-nmd-ds]) textarea { padding: .5rem .75rem; line-height: 1.5; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); opacity: .8; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; }
-.nmd-root:not([data-nmd-ds]) :is(input[type=checkbox], input[type=radio]) { width: 1rem; height: 1rem; margin: 0; }
+/* shadcn-like custom controls (extend mode): checkbox / radio / select drawn with CSS only (no images, CSP-safe) */
+.nmd-root:not([data-nmd-ds]) :is(input[type=checkbox], input[type=radio]) { appearance: none; display: inline-grid; place-content: center; flex: none; width: 1rem; height: 1rem; margin: 0; border: 1px solid var(--nmd-input); background: transparent; }
+.nmd-root:not([data-nmd-ds]) input[type=checkbox] { border-radius: 4px; } .nmd-root:not([data-nmd-ds]) input[type=radio] { border-radius: 50%; }
+.nmd-root:not([data-nmd-ds]) input[type=checkbox]:checked { background: var(--nmd-accent); border-color: var(--nmd-accent); }
+.nmd-root:not([data-nmd-ds]) input[type=checkbox]:checked::before { content: ""; width: .3rem; height: .55rem; border: solid var(--nmd-accent-fg); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.nmd-root:not([data-nmd-ds]) input[type=radio]:checked::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--nmd-accent); }
+.nmd-root:not([data-nmd-ds]) select { appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, var(--nmd-muted) 50%), linear-gradient(135deg, var(--nmd-muted) 50%, transparent 50%); background-position: calc(100% - 1.1rem) 55%, calc(100% - .75rem) 55%; background-size: .35rem .35rem; background-repeat: no-repeat; }
 .nmd-root:not([data-nmd-ds]) .nmd-link { color: var(--nmd-accent); text-underline-offset: 3px; }
 .nmd-root:not([data-nmd-ds]) button[role=switch]:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
 

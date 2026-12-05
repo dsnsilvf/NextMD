@@ -49,11 +49,11 @@ export const nextmdHighlight = syntaxHighlighting(HighlightStyle.define([
   { tag: t.number, color: 'var(--tok-num)' },
   { tag: t.atom, color: 'var(--tok-num)' },
   { tag: t.propertyName, color: 'var(--tok-prop)' },
-  { tag: t.heading, color: 'var(--tok-head)', fontWeight: '700' },
+  { tag: t.heading, color: 'var(--tok-comp)', fontWeight: '700' },
   { tag: t.strong, fontWeight: '700' },
-  { tag: t.comment, color: 'var(--tok-com)', fontStyle: 'italic' },
-  { tag: t.meta, color: 'var(--tok-meta)' },
-  { tag: t.operator, color: 'var(--tok-op)' },
+  { tag: t.comment, color: 'var(--nmd-muted)', fontStyle: 'italic' },
+  { tag: t.meta, color: 'var(--tok-num)' },
+  { tag: t.operator, color: 'var(--nmd-muted)' },
 ]));
 
 export interface Symbols { states: string[]; computeds: string[]; components: string[] }

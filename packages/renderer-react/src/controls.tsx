@@ -1,5 +1,5 @@
 import { useT } from './i18n';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';
@@ -28,7 +28,7 @@ const slider = ({ node }: RendererProps) => {
   const f = useField(node);
   return (
     <Shell f={f} label={<span className="flex w-full justify-between"><span>{s(P(node).label)}</span><span className="tabular-nums text-muted">{s(bind(node)?.value)}</span></span>}>
-      <input {...f.attrs} type="range" className="w-full accent-[var(--nmd-accent)]" min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => !f.ro && write(node, Number(e.target.value))} />
+      <input {...f.attrs} type="range" className="w-full" style={{ '--p': `${Math.min(100, Math.max(0, ((Number(bind(node)?.value) || 0) - Number(P(node).min)) / ((Number(P(node).max) - Number(P(node).min)) || 1) * 100))}%` } as CSSProperties} min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => !f.ro && write(node, Number(e.target.value))} />
     </Shell>
   );
 };
@@ -46,14 +46,14 @@ const select = ({ node }: RendererProps) => {
 };
 const checkbox = ({ node }: RendererProps) => {
   const f = useField(node);
-  return <Shell f={f} inline label={P(node).label}><input {...f.attrs} disabled={f.ro} type="checkbox" className="h-4 w-4 accent-[var(--nmd-accent)]" checked={bind(node)?.value === true} onChange={(e) => write(node, e.target.checked)} /></Shell>;
+  return <Shell f={f} inline label={P(node).label}><input {...f.attrs} disabled={f.ro} type="checkbox" checked={bind(node)?.value === true} onChange={(e) => write(node, e.target.checked)} /></Shell>;
 };
 const switchC = ({ node }: RendererProps) => {
   const f = useField(node), on = bind(node)?.value === true;
   return (
     <Shell f={f} inline label={P(node).label}>
-      <button {...f.attrs} disabled={f.ro} type="button" role="switch" aria-checked={on} onClick={() => write(node, !on)} className={`relative h-6 w-11 rounded-full transition disabled:cursor-not-allowed ${on ? 'bg-accent' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      <button {...f.attrs} disabled={f.ro} type="button" role="switch" aria-checked={on} onClick={() => write(node, !on)} className="relative w-8 shrink-0 rounded-full transition disabled:cursor-not-allowed" style={{ height: '1.15rem', background: on ? 'var(--nmd-accent)' : 'var(--nmd-input)' }}>
+        <span className="absolute top-px block h-4 w-4 rounded-full bg-bg transition" style={{ left: on ? 'calc(100% - 1.1rem)' : '1px' }} />
       </button>
     </Shell>
   );
@@ -62,8 +62,8 @@ const radio = ({ node }: RendererProps) => {
   const f = useField(node), name = useId(), o = normOpts(P(node).options), cur = bind(node)?.value;
   return (
     <Shell f={f} group label={P(node).label}>
-      <div role="radiogroup" aria-label={s(P(node).label) || undefined} aria-describedby={f.descId} className="flex flex-wrap gap-4">
-        {o.map((x, i) => <label key={i} className="flex items-center gap-2"><input type="radio" name={name} disabled={f.ro || x.disabled} className="accent-[var(--nmd-accent)]" checked={same(x.value, cur)} onChange={() => write(node, x.value)} />{x.label}</label>)}
+      <div role="radiogroup" aria-label={s(P(node).label) || undefined} aria-describedby={f.descId} className="flex flex-col gap-3">
+        {o.map((x, i) => <label key={i} className="flex items-center gap-2"><input type="radio" name={name} disabled={f.ro || x.disabled} checked={same(x.value, cur)} onChange={() => write(node, x.value)} />{x.label}</label>)}
       </div>
     </Shell>
   );
