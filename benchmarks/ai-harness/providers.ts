@@ -13,6 +13,17 @@ export function anthropicApi(model: string, maxTokens = 6000): Provider {
   } };
 }
 
+/** OpenAI Chat Completions (needs OPENAI_API_KEY in the environment). Token counts are the provider's own `usage`. */
+export function openaiApi(model: string, maxTokens = 6000): Provider {
+  const key = process.env.OPENAI_API_KEY; if (!key) throw new Error('OPENAI_API_KEY is not set');
+  return { id: `openai:${model}`, async complete(prompt) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' }, body: JSON.stringify({ model, temperature: 0, max_completion_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] }) });
+    if (!r.ok) throw new Error(`OpenAI ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json() as { choices: { message: { content: string } }[]; usage: { prompt_tokens: number; completion_tokens: number } };
+    return { text: j.choices[0]?.message.content ?? '', inputTokens: j.usage.prompt_tokens, outputTokens: j.usage.completion_tokens };
+  } };
+}
+
 /** The user's own Claude Code login (`claude -p`, tools disabled): needs a valid `claude auth login` / CLAUDE_CODE_OAUTH_TOKEN. */
 export function claudeCli(model: string): Provider {
   return { id: `claude-cli:${model}`, async complete(prompt) {

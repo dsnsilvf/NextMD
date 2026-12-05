@@ -42,10 +42,10 @@ export async function runCell(p: import('./providers').Provider, s: { id: string
 }
 
 if (process.argv[1]?.endsWith('run.ts') && process.argv.includes('--run')) {
-  const { writeFileSync, mkdirSync, readFileSync: rf } = await import('node:fs'); const { anthropicApi, claudeCli } = await import('./providers');
+  const { writeFileSync, mkdirSync, readFileSync: rf } = await import('node:fs'); const { anthropicApi, claudeCli, openaiApi } = await import('./providers');
   const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
   const model = arg('model', 'claude-sonnet-5-5'), samples = +arg('samples', '3'), repairs = +arg('repairs', '1'), only = arg('scenarios', 'B01,B02,B03,B04').split(','), maxCalls = +arg('max-calls', '40');
-  const provider = arg('provider', 'api') === 'cli' ? claudeCli(model) : anthropicApi(model);
+  const pv = arg('provider', 'api'); const provider = pv === 'cli' ? claudeCli(model) : pv === 'openai' ? openaiApi(model) : anthropicApi(model);
   const ref = rf(join(import.meta.dirname, '../../docs/ai/llms.txt'), 'utf8'); const out: unknown[] = []; let calls = 0;
   for (const s of scenarios().filter((x) => only.includes(x.id))) {
     const m = JSON.parse(rf(join(ROOT, 'scenarios', s.id, 'manifest.json'), 'utf8')) as { design: { layout: string; theme: string } };
