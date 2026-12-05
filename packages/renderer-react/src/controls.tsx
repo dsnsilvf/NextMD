@@ -64,7 +64,7 @@ const slider = ({ node }: RendererProps) => {
 const select = ({ node }: RendererProps) => {
   const t = useT(), f = useField(node), uid = useId(), o = normOpts(P(node).options), cur = bind(node)?.value;
   const idx = o.findIndex((x) => same(x.value, cur));
-  const [open, setOpen] = useState(false), [hi, setHi] = useState(0), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), type = useRef({ s: '', t: 0 });
+  const [open, setOpen] = useState(false), [hi, setHi] = useState(0), box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), type = useRef({ s: '', t: 0 }), kb = useRef(0);
   const listRef = useEdgeFit<HTMLUListElement>(open);
   const ok = (i: number) => i >= 0 && i < o.length && !o[i]!.disabled;
   const step = (from: number, d: number) => { for (let i = from + d; i >= 0 && i < o.length; i += d) if (ok(i)) return i; return from; };
@@ -78,7 +78,7 @@ const select = ({ node }: RendererProps) => {
   }, [open]);
   useEffect(() => { if (open) document.getElementById(`${uid}-o${hi}`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, hi, uid]);
   const key = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const k = e.key;
+    const k = e.key; if (k === 'Enter' || k === ' ') kb.current = Date.now();       // Firefox still fires `click` after a handled Enter/Space: swallow that one
     if (!open) { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(k)) { e.preventDefault(); show(); } return; }
     if (k === 'ArrowDown') setHi((h) => step(h, 1)); else if (k === 'ArrowUp') setHi((h) => step(h, -1));
     else if (k === 'Home') setHi(step(-1, 1)); else if (k === 'End') setHi(step(o.length, -1));
@@ -95,7 +95,7 @@ const select = ({ node }: RendererProps) => {
     <Shell f={f} label={P(node).label}>
       <div ref={box} className="relative">
         <button ref={btn} {...f.attrs} type="button" role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${uid}-l` : undefined} aria-activedescendant={open ? `${uid}-o${hi}` : undefined}
-          className={`${ctl} flex items-center justify-between gap-2 text-left ${f.ro ? 'cursor-default' : 'cursor-pointer'}`} onClick={() => (open ? close(false) : show())} onKeyDown={key}>
+          className={`${ctl} flex items-center justify-between gap-2 text-left ${f.ro ? 'cursor-default' : 'cursor-pointer'}`} onClick={() => { if (Date.now() - kb.current < 500) return; open ? close(false) : show(); }} onKeyDown={key}>
           <span className={`flex items-center gap-2 truncate ${sel ? '' : 'text-muted'}`}>{sel?.icon ? <Gly name={sel.icon} size={14} /> : null}{sel ? sel.label : s(P(node).placeholder) || '—'}</span>
           <svg aria-hidden viewBox="0 0 16 16" width="14" height="14" className="shrink-0 text-muted"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
