@@ -18,7 +18,9 @@
         @button("Create workspace", variant=primary, disabled=name == "" || !agree, click=sent = true)
         @button("Reset", variant=outline, click=name = "")
       }
-      @alert.success("Workspace created.", title="Done")
+      @if sent {
+        @alert.success("Workspace created.", title="Done")
+      }
     }
   }
 }

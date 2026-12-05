@@ -9,8 +9,8 @@
     @button("Add customer", variant=primary, icon="plus")
   }
   @row(gap=3, items=center) {
-    @input(bind=q, placeholder="Search by name or email…", maxw=320)
-    @select(bind=status, options=["all", "active", "paused", "churned"], w=160)
+    @input(label="Search", bind=q, placeholder="Name or email…", maxw=320)
+    @select(label="Status", bind=status, options=["all", "active", "paused", "churned"], w=160)
   }
   @table {
     @thead {
