@@ -137,7 +137,7 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('mr', 'box', 'spacing', 'Right margin.', (v, c) => { const s = space(v, -12, 24, c); return s ? [['marginRight', s]] : 'must be a spacing number'; }),
   def('mb', 'box', 'spacing', 'Bottom margin.', (v, c) => { const s = space(v, -12, 24, c); return s ? [['marginBottom', s]] : 'must be a spacing number'; }),
   def('ml', 'box', 'spacing', 'Left margin.', (v, c) => { const s = space(v, -12, 24, c); return s ? [['marginLeft', s]] : 'must be a spacing number'; }),
-  def('grow', 'box', 'number', 'Flex grow (0–10).', range('flexGrow', 0, 10)),
+  def('grow', 'box', 'number', 'Flex grow (0–10). A growing item may shrink below its content (min-size 0), so scroll regions inside it scroll.', range('flexGrow', 0, 10)),
   def('shrink', 'box', 'number', 'Flex shrink (0–10).', range('flexShrink', 0, 10)),
   def('basis', 'box', 'length', 'Flex basis.', (v) => { const d = dim(v, 0, 4000, { auto: true }); return d ? [['flexBasis', d]] : 'must be px, a percentage or "auto"'; }),
   def('place', 'box', 'enum', 'Alignment of this component inside its parent (flex/grid): start | center | end | stretch.', kw('alignSelf', FLEX_ALIGN), { aliases: ['alignSelf'], values: Object.keys(FLEX_ALIGN) }),
@@ -295,6 +295,10 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
       (d.target === 'box' ? out.box : out.self)[k] = val;
     }
   }
+  // Flex-item defaults that make application layouts work without extra props (an explicit `shrink` / `minh` / `minw` always wins):
+  const bx = out.box, fixed = (k: string) => bx[k] !== undefined && bx[k] !== 'auto' && bx[k] !== 'fit-content';
+  if (!('shrink' in raw) && (fixed('width') || fixed('height'))) bx.flexShrink = '0';           // a declared size is honoured inside a row/column
+  if (Number(bx.flexGrow) > 0) { if (!('minh' in raw)) bx.minHeight = '0px'; if (!('minw' in raw)) bx.minWidth = '0px'; }   // a growing item may shrink below its content
   return out;
 }
 

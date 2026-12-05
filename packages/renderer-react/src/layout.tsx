@@ -68,7 +68,7 @@ export const layoutRenderers: RendererMap = {
   splitpane: ({ node, children }) => <Split node={node} children={Array.isArray(children) ? children : [children]} />,
   scrollarea: ({ node, children }) => {
     const d = P(node).direction;
-    return <div tabIndex={0} role="region" aria-label="Área rolável" className={`${d === 'x' ? 'overflow-x-auto' : d === 'both' ? 'overflow-auto' : 'overflow-y-auto'}`} style={{ maxHeight: num(P(node).height, 40, 1200, 200) }}>{children}</div>;
+    return <div tabIndex={0} role="region" aria-label="Área rolável" className={`min-h-0 ${d === 'x' ? 'overflow-x-auto' : d === 'both' ? 'overflow-auto' : 'overflow-y-auto'}`} style={P(node).height === undefined || P(node).height === null ? undefined : { maxHeight: num(P(node).height, 40, 1200, 200) }}>{children}</div>;
   },
   anchor: ({ node, children }) => { const p = P(node); const at = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? `${Math.max(0, Math.min(4000, v))}px` : typeof v === 'string' && /^\d{1,3}(\.\d+)?%$/.test(v) ? `${Math.min(100, parseFloat(v))}%` : undefined); return <div className="nmd-anchor" style={{ position: 'absolute', left: at(p.left), top: at(p.top), right: at(p.right), bottom: at(p.bottom), maxWidth: '100%', maxHeight: '100%' }}>{children}</div>; },
   layer: ({ node, children }) => <div className="nmd-overlay relative overflow-hidden" style={{ height: num(P(node).height, 16, 1200, 160), width: P(node).w ? num(P(node).w, 16, 4000, 200) : undefined }}>{children}</div>,

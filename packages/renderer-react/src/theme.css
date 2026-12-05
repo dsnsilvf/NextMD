@@ -104,7 +104,8 @@
 
 /* An `application` surface has a fixed size chosen by the host: the document's own surface (and its `background` token) covers all of it. */
 html[data-nmd-surface-fill], html[data-nmd-surface-fill] body, html[data-nmd-surface-fill] #nextmd-root { height: 100%; }
-html[data-nmd-surface-fill] .nmd-root { min-height: 100%; }
+/* application surface: the document is exactly as tall as the surface; regions (h=full / grow) share it and long plain documents scroll the root */
+html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 
 .nmd-table-striped tbody tr:nth-child(even) { background: color-mix(in srgb, var(--nmd-surface2) 50%, transparent); }
 .nmd-table-hover tbody tr:hover { background: var(--nmd-surface2); }

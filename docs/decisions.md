@@ -217,3 +217,9 @@ Adding features (contextual `@text`, multiple/inner shadows, direct state props,
 * **Gradients:** `linear(c1, c2, …, angle?)` (alias of `gradient`) and `radial(…)`: 2–8 stops, colors sanitized, no URLs.
 * **Shadows:** a layer is `[x, y, blur, (spread,) color]`; a leading `"inset"` makes it inner; up to 4 layers.
 Still open in Stage B: positioning/layering review, theme-defined breakpoints, flexible `@scrollarea`, browser-computed-style verification of the matrix.
+
+## ADR-2.7.1-05 — Application layouts: flexible @scrollarea
+
+Problem: `@scrollarea` forced `maxHeight: 200px` by default, the application-surface root grew with its content (`min-height:100%`) and flex items shrank below their declared size, so a messaging app (fixed header, scrolling list, fixed input bar) was impossible without arbitrary pixel heights.
+Fix (all in the public model, no special component): `@scrollarea` has no default height (optional `height` caps it); on `application` surfaces `.nmd-root` is exactly the surface height (`height:100%`, scrolls if plain content is longer); an item with a declared size does not flex-shrink (unless `shrink` is set); an item with `grow>0` may shrink below its content (min-size 0, unless `minh`/`minw`).
+Verified in Chromium, Firefox and WebKit at 900×600, 600×400, 420×320 and a live resize (`tests/browser/app-layout.test.ts`): header and input bar keep their size, only the list scrolls, the document never scrolls. Stress cases for dashboards, docs sidebars, long modals and nested layouts are part of Stage E (documents A–G).
