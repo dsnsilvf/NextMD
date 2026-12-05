@@ -1,0 +1,162 @@
+{
+ "label": "v2.7.1-stress",
+ "node": "v26.13.1",
+ "docs": {
+  "A-financial": {
+   "bytes": 1016,
+   "parse": {
+    "median": 0.154,
+    "p90": 0.214
+   },
+   "compile": {
+    "median": 0.247,
+    "p90": 0.46
+   },
+   "resolve": {
+    "median": 0.379,
+    "p90": 0.576
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.048
+   },
+   "reactive": null,
+   "heapMBper100": 0.27
+  },
+  "B-messaging": {
+   "bytes": 1159,
+   "parse": {
+    "median": 0.225,
+    "p90": 0.6
+   },
+   "compile": {
+    "median": 0.515,
+    "p90": 0.818
+   },
+   "resolve": {
+    "median": 0.563,
+    "p90": 0.818
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.028
+   },
+   "reactive": {
+    "median": 0.004,
+    "p90": 0.013
+   },
+   "heapMBper100": 0.93
+  },
+  "C-editorial": {
+   "bytes": 844,
+   "parse": {
+    "median": 0.065,
+    "p90": 0.143
+   },
+   "compile": {
+    "median": 0.166,
+    "p90": 0.342
+   },
+   "resolve": {
+    "median": 0.077,
+    "p90": 0.094
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.004
+   },
+   "reactive": null,
+   "heapMBper100": 12.43
+  },
+  "D-devtools": {
+   "bytes": 860,
+   "parse": {
+    "median": 0.106,
+    "p90": 0.147
+   },
+   "compile": {
+    "median": 0.272,
+    "p90": 0.319
+   },
+   "resolve": {
+    "median": 0.201,
+    "p90": 0.252
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.004
+   },
+   "reactive": null,
+   "heapMBper100": -2.2
+  },
+  "E-ecommerce": {
+   "bytes": 1184,
+   "parse": {
+    "median": 0.119,
+    "p90": 0.16
+   },
+   "compile": {
+    "median": 0.321,
+    "p90": 0.477
+   },
+   "resolve": {
+    "median": 0.328,
+    "p90": 0.509
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.057
+   },
+   "reactive": {
+    "median": 0.006,
+    "p90": 0.016
+   },
+   "heapMBper100": 4.14
+  },
+  "F-appshell": {
+   "bytes": 832,
+   "parse": {
+    "median": 0.082,
+    "p90": 0.095
+   },
+   "compile": {
+    "median": 0.221,
+    "p90": 0.286
+   },
+   "resolve": {
+    "median": 0.207,
+    "p90": 0.232
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.054
+   },
+   "reactive": {
+    "median": 0.003,
+    "p90": 0.004
+   },
+   "heapMBper100": 1.69
+  },
+  "G-library": {
+   "bytes": 1059,
+   "parse": {
+    "median": 0.123,
+    "p90": 0.132
+   },
+   "compile": {
+    "median": 0.306,
+    "p90": 0.401
+   },
+   "resolve": {
+    "median": 0.223,
+    "p90": 0.296
+   },
+   "responsive": {
+    "median": 0.001,
+    "p90": 0.088
+   },
+   "reactive": null,
+   "heapMBper100": -0.32
+  }
+ }
+}
