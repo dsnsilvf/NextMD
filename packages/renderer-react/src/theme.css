@@ -27,7 +27,7 @@
 .nmd-btn:disabled { opacity: .5; }
 .nmd-btn:active:not(:disabled) { transform: scale(.98); }
 .nmd-btn:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
-.nmd-btn-sm { height: 2rem; padding: 0 .65rem; font-size: .8rem; } .nmd-btn-lg { height: 2.75rem; padding: 0 1.25rem; }
+.nmd-btn-sm { height: 2rem; padding: 0 .65rem; } .nmd-btn-lg { height: 2.75rem; padding: 0 1.25rem; }
 .nmd-btn-block { width: 100%; } .nmd-btn-icon { aspect-ratio: 1; padding: 0; }
 .nmd-btn-primary { background: var(--nmd-accent); color: var(--nmd-accent-fg); box-shadow: var(--nmd-shadow-xs); }
 .nmd-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--nmd-accent) 88%, var(--nmd-fg)); }
@@ -123,11 +123,11 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 .nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
 
 /* 2.7.2 form-control refinements. Extend mode only: replace/unstyled keep their own contract. */
-.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; transition: border-color .15s; }
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); padding: 0 .75rem; transition: border-color .15s; }
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { height: 2.25rem; }
 .nmd-root:not([data-nmd-ds]) textarea { padding: .5rem .75rem; line-height: 1.5; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); opacity: .8; }
-.nmd-root:not([data-nmd-ds]) :is(input, select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=range]), select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; }
 /* shadcn-like custom controls (extend mode): checkbox / radio / select drawn with CSS only (no images, CSP-safe) */
