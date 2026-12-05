@@ -129,7 +129,7 @@ const baseExtra: RendererMap = {
   glyph: ({ node }) => <Gly name={s(P(node).name)} size={Number(P(node).size) || 20} color={P(node).color ? s(P(node).color) : undefined} />,
   chip: ({ node }) => <span className="inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{P(node).icon ? <Gly name={s(P(node).icon)} size={12} /> : null}{s(P(node).text)}</span>,
   text: ({ node }) => <span>{s(P(node).text)}</span>,
-  heading: ({ node }) => { const L = Math.min(6, Math.max(1, Number(P(node).level) || 2)); const Tag = `h${L}` as 'h2'; return <Tag className="m-0 font-semibold tracking-tight" style={{ fontSize: `${[1.9, 1.5, 1.25, 1.1, 1, 0.95][L - 1]}em` }}>{s(P(node).text)}</Tag>; },
+  heading: ({ node }) => { const L = Math.min(6, Math.max(1, Number(P(node).level) || 2)); const Tag = `h${L}` as 'h2'; return <Tag className="m-0 font-semibold tracking-tight" style={node.sx?.self?.fontSize !== undefined ? undefined : { fontSize: `${[1.9, 1.5, 1.25, 1.1, 1, 0.95][L - 1]}em` }}>{s(P(node).text)}</Tag>; },
   caption: ({ node }) => <span className="text-xs text-muted">{s(P(node).text)}</span>,
   carousel: Carousel, stepper: Stepper, step: ({ children }) => <>{children}</>, pagination: Pagination,
   form: ({ node, children }) => (

@@ -1,0 +1,94 @@
+{
+ "desktop": {
+  "text": "Orbit Features Pricing FAQ Get started Ship faster with Orbit Interfaces from text, safely. Describe it, review it, ship it. Get started Book a demo Features Instant setup Describe the UI and it renders. No build step. Secure by default Isolated execution, capabilities granted by the host. Built-in analytics Charts and tables that match your theme. Pricing Starter $0/mo 1 project Community support Choose Starter Pro Popular $29/mo Unlimited projects Priority support Custom themes Choose Pro Team $79/mo Everything in Pro SSO Audit log Choose Team Compare plans Feature Starter Pro Team Projects 1 Unlimited Unlimited Support Community Priority Priority SSO - - Included FAQ Can I cancel anytime? Is there a free plan? Do you offer discounts? Where is my data stored? © 2026 Orbit, Inc. Privacy Terms",
+  "elements": 124,
+  "interactive": 11,
+  "svgs": 12,
+  "scrollW": 1440,
+  "scrollH": 1895,
+  "colors": [
+   "bg:oklch(0.962 0.018 272.314)",
+   "bg:rgb(248, 250, 252)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(15, 23, 42)",
+   "rgb(255, 255, 255)",
+   "rgb(71, 85, 105)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "12px/400",
+   "15px/400",
+   "15px/500",
+   "15px/600",
+   "15px/700",
+   "18px/400",
+   "18px/700",
+   "28px/700",
+   "32px/700",
+   "44px/700"
+  ],
+  "loadMs": 335
+ },
+ "tablet": {
+  "text": "Orbit Features Pricing FAQ Get started Ship faster with Orbit Interfaces from text, safely. Describe it, review it, ship it. Get started Book a demo Features Instant setup Describe the UI and it renders. No build step. Secure by default Isolated execution, capabilities granted by the host. Built-in analytics Charts and tables that match your theme. Pricing Starter $0/mo 1 project Community support Choose Starter Pro Popular $29/mo Unlimited projects Priority support Custom themes Choose Pro Team $79/mo Everything in Pro SSO Audit log Choose Team Compare plans Feature Starter Pro Team Projects 1 Unlimited Unlimited Support Community Priority Priority SSO - - Included FAQ Can I cancel anytime? Is there a free plan? Do you offer discounts? Where is my data stored? © 2026 Orbit, Inc. Privacy Terms",
+  "elements": 124,
+  "interactive": 11,
+  "svgs": 12,
+  "scrollW": 768,
+  "scrollH": 2767,
+  "colors": [
+   "bg:oklch(0.962 0.018 272.314)",
+   "bg:rgb(248, 250, 252)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(15, 23, 42)",
+   "rgb(255, 255, 255)",
+   "rgb(71, 85, 105)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "12px/400",
+   "15px/400",
+   "15px/500",
+   "15px/600",
+   "15px/700",
+   "18px/400",
+   "18px/700",
+   "28px/700",
+   "32px/700",
+   "44px/700"
+  ],
+  "loadMs": 320
+ },
+ "mobile": {
+  "text": "Orbit Get started Ship faster with Orbit Interfaces from text, safely. Describe it, review it, ship it. Get started Book a demo Features Instant setup Describe the UI and it renders. No build step. Secure by default Isolated execution, capabilities granted by the host. Built-in analytics Charts and tables that match your theme. Pricing Starter $0/mo 1 project Community support Choose Starter Pro Popular $29/mo Unlimited projects Priority support Custom themes Choose Pro Team $79/mo Everything in Pro SSO Audit log Choose Team Compare plans Feature Starter Pro Team Projects 1 Unlimited Unlimited Support Community Priority Priority SSO - - Included FAQ Can I cancel anytime? Is there a free plan? Do you offer discounts? Where is my data stored? © 2026 Orbit, Inc. Privacy Terms",
+  "elements": 121,
+  "interactive": 8,
+  "svgs": 12,
+  "scrollW": 390,
+  "scrollH": 2892,
+  "colors": [
+   "bg:oklch(0.962 0.018 272.314)",
+   "bg:rgb(248, 250, 252)",
+   "bg:rgb(255, 255, 255)",
+   "bg:rgb(79, 70, 229)",
+   "rgb(15, 23, 42)",
+   "rgb(255, 255, 255)",
+   "rgb(71, 85, 105)",
+   "rgb(79, 70, 229)"
+  ],
+  "fonts": [
+   "12px/400",
+   "15px/400",
+   "15px/500",
+   "15px/600",
+   "15px/700",
+   "18px/400",
+   "18px/700",
+   "28px/700",
+   "32px/700"
+  ],
+  "loadMs": 314
+ }
+}

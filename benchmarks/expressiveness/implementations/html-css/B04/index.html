@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#0f172a;background:#fff;font-size:15px;line-height:1.5}
+a{color:inherit;text-decoration:none}svg.i{width:20px;height:20px;flex:none}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #e2e8f0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px}.logo{width:28px;height:28px;border-radius:8px;background:#4f46e5;display:grid;place-items:center;color:#fff}
+.links{display:flex;align-items:center;gap:20px}
+.btn{display:inline-block;border:1px solid #4f46e5;background:#4f46e5;color:#fff;border-radius:10px;padding:8px 16px;font-weight:500;cursor:pointer}.btn.ghost{background:transparent;color:#4f46e5;border-color:#c7d2fe}.btn.block{display:block;width:100%;text-align:center}
+section{padding:56px 24px}section.alt{background:#f8fafc}h1{font-size:44px;margin:0 0 12px}h2{font-size:28px;text-align:center;margin:0 0 24px}h3{margin:0;font-size:18px}p{margin:0;color:#475569}
+.hero{text-align:center}.hero p{font-size:18px}.cta{display:flex;gap:12px;justify-content:center;margin-top:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1040px;margin:0 auto}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}.card.pop{border-color:#4f46e5}
+.ico{width:40px;height:40px;border-radius:10px;background:#eef2ff;color:#4f46e5;display:grid;place-items:center}
+.row{display:flex;justify-content:space-between;align-items:center}.badge{background:#eef2ff;color:#4f46e5;border:1px solid #c7d2fe;border-radius:999px;padding:2px 10px;font-size:12px}
+.price{font-size:32px;font-weight:700;margin:0}.feat{display:flex;gap:8px;align-items:center;color:#475569}.feat svg{color:#16a34a}
+table{border-collapse:collapse;width:100%;max-width:1040px;margin:12px auto}th,td{border-bottom:1px solid #e2e8f0;padding:10px;text-align:left}
+details{max-width:720px;margin:0 auto 8px;border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;background:#fff}summary{cursor:pointer;font-weight:600}
+footer{display:flex;justify-content:space-between;padding:24px;border-top:1px solid #e2e8f0;color:#475569}footer div{display:flex;gap:16px}
+@media(max-width:1024px){.grid{grid-template-columns:1fr}}@media(max-width:640px){.links a:not(.btn){display:none}h1{font-size:32px}}
+</style>
+<body>
+<nav><div class="brand"><span class="logo"><svg class="i"><use href="icons.svg#bolt"/></svg></span>Orbit</div><div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn" href="#">Get started</a></div></nav>
+<section class="alt hero"><h1>Ship faster with Orbit</h1><p>Interfaces from text, safely. Describe it, review it, ship it.</p><div class="cta"><a class="btn" href="#">Get started</a><a class="btn ghost" href="#">Book a demo</a></div></section>
+<section id="features"><h2>Features</h2><div class="grid">
+<div class="card"><div class="ico"><svg class="i"><use href="icons.svg#bolt"/></svg></div><h3>Instant setup</h3><p>Describe the UI and it renders. No build step.</p></div>
+<div class="card"><div class="ico"><svg class="i"><use href="icons.svg#lock"/></svg></div><h3>Secure by default</h3><p>Isolated execution, capabilities granted by the host.</p></div>
+<div class="card"><div class="ico"><svg class="i"><use href="icons.svg#chart"/></svg></div><h3>Built-in analytics</h3><p>Charts and tables that match your theme.</p></div></div></section>
+<section class="alt" id="pricing"><h2>Pricing</h2><div class="grid">
+<div class="card"><div class="row"><h3>Starter</h3></div><p class="price">$0/mo</p><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>1 project</div><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Community support</div><a class="btn ghost block" href="#">Choose Starter</a></div>
+<div class="card pop"><div class="row"><h3>Pro</h3><span class="badge">Popular</span></div><p class="price">$29/mo</p><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Unlimited projects</div><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Priority support</div><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Custom themes</div><a class="btn block" href="#">Choose Pro</a></div>
+<div class="card"><div class="row"><h3>Team</h3></div><p class="price">$79/mo</p><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Everything in Pro</div><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>SSO</div><div class="feat"><svg class="i"><use href="icons.svg#check"/></svg>Audit log</div><a class="btn ghost block" href="#">Choose Team</a></div></div>
+<h3 style="text-align:center;margin-top:32px">Compare plans</h3>
+<table><tr><th>Feature</th><th>Starter</th><th>Pro</th><th>Team</th></tr><tr><td>Projects</td><td>1</td><td>Unlimited</td><td>Unlimited</td></tr><tr><td>Support</td><td>Community</td><td>Priority</td><td>Priority</td></tr><tr><td>SSO</td><td>-</td><td>-</td><td>Included</td></tr></table></section>
+<section id="faq"><h2>FAQ</h2>
+<details><summary>Can I cancel anytime?</summary><p>Yes. Plans are month to month.</p></details><details><summary>Is there a free plan?</summary><p>Starter is free forever.</p></details><details><summary>Do you offer discounts?</summary><p>Yearly billing saves 20%.</p></details><details><summary>Where is my data stored?</summary><p>In the region you choose.</p></details></section>
+<footer><span>© 2026 Orbit, Inc.</span><div><a href="#privacy">Privacy</a><a href="#terms">Terms</a></div></footer>
