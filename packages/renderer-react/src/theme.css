@@ -2,8 +2,8 @@
 /* NextMD default theme (2.7.2). Neutral zinc scale + one accent; every value is a public --nmd-* token that a .nmdtheme or host can override.
    Scales: space 4px steps; radius sm/md/lg/xl; shadow xs/sm/md; type 12/13/14/16/20/24/30. */
 :root, .nmd-root.nmd-light {
-  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #d4d4d8;
-  --nmd-fg: #18181b; --nmd-muted: #71717a; --nmd-accent: #3b5bdb; --nmd-accent-fg: #ffffff; --nmd-ring: rgb(59 91 219 / .45);
+  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #c4c4ca;
+  --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #3b5bdb; --nmd-accent-fg: #ffffff; --nmd-ring: rgb(59 91 219 / .45);
   --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
   --nmd-c1: #3b5bdb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
   --nmd-node-fill: rgba(59,91,219,.12); --nmd-node-stroke: #3b5bdb;
