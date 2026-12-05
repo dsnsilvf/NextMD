@@ -228,3 +228,11 @@ Verified in Chromium, Firefox and WebKit at 900×600, 600×400, 420×320 and a l
 
 `breakpoint.<name>: px` in a theme (host design system, surface theme or document theme; ≤ 8 custom names; sm/md/lg cannot be redefined) adds a breakpoint usable as `<name>.prop=` with the same semantics as sm/md/lg: it applies while the SURFACE (not the window) is at most that wide, the smallest matching breakpoint wins, and a resize re-resolves (rate-limited by `surface-rate`). A prefix that is neither a breakpoint nor a visual state is reported (`unknown-breakpoint`), never ignored. Tests: `tests/theme-breakpoints.test.tsx`. Positioning (relative/absolute/sticky, `z`) is verified inside the surface in three engines (`tests/browser/app-layout.test.ts`).
 **Stage B status:** done except the dashboard/docs-sidebar/long-modal/nested-layout stress documents, which are produced in Stage E.
+
+### Addendum to ADR-2.7.1-03 (Stage C)
+The examples are now moved out of the specs for good: `packages/components/src/examples.ts` (`exampleOf(spec)`, subpath `@nextmd/components/examples`) holds the 123 hand-written examples; docs tooling, the playground tool panel and tests import it; the runtime bundles no longer carry them (host 239.1 → 235.7 KiB). The build-time plugin for the worker stays only for the ~30 generated specs (shapes, states).
+
+## ADR-2.7.1-07 — Composition, slots, states
+* Compact and composed forms share one implementation: `@badge`, `@chip`, `@navitem` take text **or** a block body (icon + text…); `@tab` / `@accordion` take a child `@label { … }` for a rich header (body = panel). `button` and `link` already did. `nested-interactive` now also covers `navitem` and interactive chips.
+* Slots: named, `required`, `accepts`, `max`, fallback content and forwarding already existed; **scoped slots** added: `@slot(row, label=x)` passes data, `@fill(row, as=d)` receives it as `d` (evaluated in the caller's scope, bounded by the same node/iteration limits). Recursion is reported, not looped (`tests/slots-typed.test.tsx`).
+* States: verified in 3 engines (hover/focus computed styles, truly disabled controls, transitions honoured only with the `animation` grant). **Fix:** built-in micro-transitions (`.nmd-btn` 150 ms) were not suppressed under `prefers-reduced-motion`; they are now (`tests/browser/states.test.ts`).

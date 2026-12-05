@@ -1,3 +1,4 @@
+import { exampleOf } from '@nextmd/components/examples';
 import { describe, expect, it } from 'vitest';
 import { createDefaultRegistry, allSpecs } from '@nextmd/components';
 import { compile, createRuntime } from '@nextmd/runtime';
@@ -15,7 +16,7 @@ const errors = (d: { severity: string }[]) => d.filter((x) => x.severity === 'er
 describe('components registry', () => {
   it('every example compiles without errors and renders', () => {
     for (const s of allSpecs) {
-      const r = run(s.example ?? '');
+      const r = run(exampleOf(s));
       expect(errors(r.c.diagnostics), s.name).toEqual([]);
       expect(errors(r.out.diagnostics), s.name).toEqual([]);
     }

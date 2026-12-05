@@ -1,3 +1,4 @@
+import { exampleOf } from '@nextmd/components/examples';
 import { writeFileSync } from 'node:fs';
 import { createDefaultRegistry, logicDocs } from '@nextmd/components';
 import { GLOBAL_FUNCTIONS, NAMESPACES } from '@nextmd/runtime';
@@ -23,7 +24,7 @@ for (const cat of r.categories()) {
       }
       md += '\n';
     }
-    if (s.example) md += '```\n' + s.example + '\n```\n';
+    if (exampleOf(s)) md += '```\n' + exampleOf(s) + '\n```\n';
   }
 }
 writeFileSync(new URL('../docs/components.md', import.meta.url), md);

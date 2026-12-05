@@ -1,3 +1,4 @@
+import { exampleOf } from '@nextmd/components/examples';
 import { useState, useSyncExternalStore } from 'react';
 import { TOKEN_DEFS, themeVars, resolveScheme, type Capabilities, type ComponentSpec, type Feature, type Registry } from '@nextmd/core';
 import { FEATURES } from '@nextmd/core';
@@ -59,7 +60,7 @@ export function ThemePanel({ inst, source, setSource }: { inst: Instance; source
 }
 
 function Mini({ spec, registry }: { spec: ComponentSpec; registry: Registry }) {
-  const c = compile(spec.example ?? '', registry);
+  const c = compile(exampleOf(spec), registry);
   return <div className="rounded-md border border-line bg-bg p-3"><NextMDView runtime={createRuntime(c.document, registry)} /></div>;
 }
 export function Explorer({ registry, onInsert }: { registry: Registry; onInsert(text: string): void }) {
@@ -83,7 +84,7 @@ export function Explorer({ registry, onInsert }: { registry: Registry; onInsert(
             <table className="w-full border-collapse"><thead><tr className="text-left text-muted"><th>prop</th><th>tipo</th><th>padrão</th><th>descrição</th></tr></thead><tbody>
               {cur.props.filter((p) => p.name !== 'id').map((p) => <tr key={p.name} className="border-t border-line align-top"><td className="py-1 pr-2 font-mono font-semibold">{p.name}{p.required ? '*' : ''}{p.positional === false ? <span className="font-normal text-muted"> (nome)</span> : null}</td><td className="pr-2 font-mono text-accent">{p.type === 'enum' ? p.values!.join('|') : p.type}</td><td className="pr-2 font-mono">{p.default === undefined ? '' : JSON.stringify(p.default)}</td><td>{p.doc}</td></tr>)}
             </tbody></table>
-            {cur.example ? <><pre className="m-0 overflow-auto rounded-md border border-line bg-surface2 p-2 font-mono text-[11px]">{cur.example}</pre><div className="flex gap-2"><button className={btn} onClick={() => onInsert(cur.example!)}>Inserir no documento</button></div><Mini spec={cur} registry={registry} /></> : null}
+            {exampleOf(cur) ? <><pre className="m-0 overflow-auto rounded-md border border-line bg-surface2 p-2 font-mono text-[11px]">{exampleOf(cur)}</pre><div className="flex gap-2"><button className={btn} onClick={() => onInsert(cur.example!)}>Inserir no documento</button></div><Mini spec={cur} registry={registry} /></> : null}
           </div>
         ) : <div className="text-muted">Selecione um componente para ver schema, exemplo e preview.</div>}
       </div>

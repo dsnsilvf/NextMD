@@ -50,7 +50,7 @@ export class Resolver {
   private nodes = 0;
   private iterations = 0;
   private components = new Map<string, ComponentNode>();
-  private slots: { def: RNode[]; named: Map<string, RNode[]>; declared: Set<string>; comp: string }[] = [];
+  private slots: { def: RNode[]; named: Map<string, RNode[]>; declared: Set<string>; comp: string; lazy?: Map<string, { kids: Node[]; scope: Scope | null; key: string; as: string; outer: unknown[] }> }[] = [];
   private noCache = 0;
   private kidStack: string[][] = [[]];
   private hits = 0;
@@ -270,7 +270,15 @@ export class Resolver {
   private slotElement(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
       const fr = this.slots.at(-1), nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
       const required = n.args.some((a) => a.name === 'required' && this.staticTruthy(a.value));
-      const filled = nm ? fr?.named.get(nm) : fr?.def;
+      let filled = nm ? fr?.named.get(nm) : fr?.def;
+      const lz = nm ? fr?.lazy?.get(nm) : undefined;
+      if (lz && fr) {   // scoped slot: the caller's content sees the data this slot passes (`@slot(row, item=x)` → `@fill(row, as=d)` → `{{ d.item }}`)
+        const data: Record<string, unknown> = {};
+        for (const a of n.args) if (a.name && !['name', 'required', 'accepts', 'max'].includes(a.name)) data[a.name] = this.safeEval(a.value, scope);
+        const sc = new Scope(lz.scope); sc.vars.set(lz.as, data);
+        const saved = this.slots; this.slots = lz.outer as typeof this.slots;
+        try { filled = this.nodesOf(lz.kids, sc, `${lz.key}~${key}`, depth); } finally { this.slots = saved; }
+      }
       if (filled && filled.length) {
         const acc = n.args.find((a) => a.name === 'accepts'); const list = acc && acc.value.type === 'Literal' && typeof acc.value.value === 'string' ? acc.value.value.split(',').map((x) => x.trim()) : undefined;
         const maxA = n.args.find((a) => a.name === 'max'); const max = maxA && maxA.value.type === 'Literal' && typeof maxA.value.value === 'number' ? maxA.value.value : Infinity;
@@ -784,15 +792,17 @@ export class Resolver {
     const hasKids = n.children.length > 0;
     if (hasKids) this.noCache++;
     const declared = new Set<string>(); const scan = (ns: Node[]) => { for (const k of ns) { if (k.type === 'Element' && k.name === 'slot') { const d = this.nameArg(k.args.find((a) => !a.name || a.name === 'name')?.value); if (d) declared.add(d); } if ('children' in k) scan(k.children as Node[]); if (k.type === 'If') for (const b of k.branches) scan(b.children); } }; scan(c.children);
-    const named = new Map<string, RNode[]>();
+    const named = new Map<string, RNode[]>(); let lazy: Map<string, { kids: Node[]; scope: Scope | null; key: string; as: string; outer: unknown[] }> | undefined;
     for (const fl of fills) {
       const fname = this.nameArg(fl.args[0]?.value);
       if (!fname) { this.diags.push({ severity: 'error', code: 'bad-fill', message: '@fill needs a slot name: @fill(header)', span: fl.span, phase: 'runtime' }); continue; }
       if (!declared.has(fname)) { this.diags.push({ severity: 'warning', code: 'unknown-slot', message: `${c.name} has no slot named "${fname}" (declared: ${[...declared].join(', ') || 'none'})`, span: fl.span, phase: 'runtime' }); continue; }
       if (named.has(fname)) { this.diags.push({ severity: 'warning', code: 'duplicate-fill', message: `Slot "${fname}" is filled more than once; the first fill is used`, span: fl.span, phase: 'runtime' }); continue; }
+      const as = this.nameArg(fl.args.find((a) => a.name === 'as')?.value);
+      if (as) { (lazy ??= new Map()).set(fname, { kids: fl.children, scope, key: `${key}~f${fname}`, as, outer: this.slots.slice() }); named.set(fname, []); continue; }   // scoped slot: resolved where the slot is, with its data
       named.set(fname, this.nodesOf(fl.children, scope, `${key}~f${fname}`, depth));
     }
-    this.slots.push({ def: rest.length ? this.nodesOf(rest, scope, `${key}~s`, depth) : [], named, declared, comp: c.name });
+    this.slots.push({ def: rest.length ? this.nodesOf(rest, scope, `${key}~s`, depth) : [], named, declared, comp: c.name, lazy });
     try { return this.nodesOf(c.children, local, key, depth + 1); } finally { this.slots.pop(); if (hasKids) this.noCache--; }
   }
 
