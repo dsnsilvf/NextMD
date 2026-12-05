@@ -1,55 +1,63 @@
 /* NextMD default theme tokens. Override on :root or any container. */
+/* NextMD default theme (2.7.2). Neutral zinc scale + one accent; every value is a public --nmd-* token that a .nmdtheme or host can override.
+   Scales: space 4px steps; radius sm/md/lg/xl; shadow xs/sm/md; type 12/13/14/16/20/24/30. */
 :root, .nmd-root.nmd-light {
-  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f6fa; --nmd-border: #e3e7ee;
-  --nmd-fg: #172033; --nmd-muted: #566074; --nmd-accent: #4f46e5;
+  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #d4d4d8;
+  --nmd-fg: #18181b; --nmd-muted: #71717a; --nmd-accent: #3b5bdb; --nmd-accent-fg: #ffffff; --nmd-ring: rgb(59 91 219 / .45);
   --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
-  --nmd-c1: #5b5bf0; --nmd-c2: #14b8a6; --nmd-c3: #f59e0b; --nmd-c4: #ec4899; --nmd-c5: #3b82f6; --nmd-c6: #84cc16;
-  --nmd-node-fill: rgba(91,91,240,.12); --nmd-node-stroke: #5b5bf0;
+  --nmd-c1: #3b5bdb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
+  --nmd-node-fill: rgba(59,91,219,.12); --nmd-node-stroke: #3b5bdb;
+  --nmd-shadow-xs: 0 1px 2px rgb(9 9 11 / .05); --nmd-shadow-sm: 0 1px 3px rgb(9 9 11 / .08), 0 1px 2px rgb(9 9 11 / .04);
 }
 .dark, .nmd-root.nmd-dark {
-  --nmd-bg: #0f1420; --nmd-surface: #161c2b; --nmd-surface2: #1d2436; --nmd-border: #2a3348;
-  --nmd-fg: #e6eaf2; --nmd-muted: #8d98ad; --nmd-accent: #818cf8;
+  --nmd-bg: #09090b; --nmd-surface: #121214; --nmd-surface2: #1c1c1f; --nmd-border: #2a2a2e; --nmd-input: #3a3a40;
+  --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #7c93f5; --nmd-accent-fg: #0b0d1a; --nmd-ring: rgb(124 147 245 / .5);
   --nmd-info: #60a5fa; --nmd-ok: #4ade80; --nmd-warn: #fbbf24; --nmd-err: #f87171;
-  --nmd-c1: #818cf8; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #60a5fa; --nmd-c6: #a3e635;
-  --nmd-node-fill: rgba(129,140,248,.16); --nmd-node-stroke: #818cf8;
+  --nmd-c1: #7c93f5; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #38bdf8; --nmd-c6: #a3e635;
+  --nmd-node-fill: rgba(124,147,245,.16); --nmd-node-stroke: #7c93f5;
+  --nmd-shadow-xs: 0 1px 2px rgb(0 0 0 / .4); --nmd-shadow-sm: 0 1px 3px rgb(0 0 0 / .5);
 }
-.nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, inherit); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 15px); line-height: 1.55; }
+.nmd-root { position: relative; isolation: isolate; background: transparent; font-family: var(--nmd-font, "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif); display: flex; flex-direction: column; gap: 1rem; color: var(--nmd-fg); font-size: var(--nmd-font-size, 14px); line-height: 1.6; }
 .nmd-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
 @media (max-width: 720px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: repeat(min(var(--cols, 2), 2), minmax(0, 1fr)); } }
 @media (max-width: 460px) { .nmd-grid:not([data-nmd-r]) { grid-template-columns: minmax(0, 1fr); } }
 .nmd-overlay { display: grid; } .nmd-overlay > * { grid-area: 1 / 1; }
-.nmd-btn:disabled { opacity: .45; cursor: not-allowed; }
-.nmd-btn { cursor: pointer; border-radius: var(--nmd-radius, 8px); padding: .45rem .9rem; font-size: .875rem; font-weight: 500; border: 1px solid transparent; width: fit-content; transition: filter .15s, background .15s; }
-.nmd-btn:hover { filter: brightness(1.08); }
-.nmd-btn:active { transform: translateY(1px); }
-.nmd-btn { display: inline-flex; align-items: center; gap: .4rem; justify-content: center; }
-.nmd-btn-sm { padding: .25rem .6rem; font-size: .8rem; } .nmd-btn-lg { padding: .65rem 1.3rem; font-size: 1rem; }
-.nmd-btn-block { width: 100%; } .nmd-btn-icon { padding-inline: .5rem; aspect-ratio: 1; }
-.nmd-btn:focus-visible { outline: 2px solid var(--nmd-accent); outline-offset: 2px; }
-.nmd-btn-outline { background: transparent; color: var(--nmd-fg); border-color: var(--nmd-border); }
+.nmd-btn { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; width: fit-content; height: 2.25rem; padding: 0 .875rem; border-radius: var(--nmd-radius, 8px); border: 1px solid transparent; font-size: .875rem; font-weight: 500; line-height: 1; white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .1s; }
+.nmd-btn:disabled { opacity: .5; cursor: not-allowed; }
+.nmd-btn:active:not(:disabled) { transform: scale(.98); }
+.nmd-btn:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
+.nmd-btn-sm { height: 2rem; padding: 0 .65rem; font-size: .8125rem; } .nmd-btn-lg { height: 2.75rem; padding: 0 1.25rem; font-size: .9375rem; }
+.nmd-btn-block { width: 100%; } .nmd-btn-icon { aspect-ratio: 1; padding: 0; }
+.nmd-btn-primary { background: var(--nmd-accent); color: var(--nmd-accent-fg); box-shadow: var(--nmd-shadow-xs); }
+.nmd-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--nmd-accent) 88%, var(--nmd-fg)); }
+.nmd-btn-secondary { background: var(--nmd-surface2); color: var(--nmd-fg); }
+.nmd-btn-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--nmd-surface2) 85%, var(--nmd-fg)); }
+.nmd-btn-outline { background: var(--nmd-bg); color: var(--nmd-fg); border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); }
+.nmd-btn-outline:hover:not(:disabled) { background: var(--nmd-surface2); }
+.nmd-btn-ghost { background: transparent; color: var(--nmd-fg); }
+.nmd-btn-ghost:hover:not(:disabled) { background: var(--nmd-surface2); }
+.nmd-btn-danger { background: var(--nmd-err); color: #fff; box-shadow: var(--nmd-shadow-xs); }
+.nmd-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--nmd-err) 88%, #000); }
 .nmd-btn[data-color].nmd-btn-primary, .nmd-btn[data-color].nmd-btn-danger { background: var(--btn); color: #fff; border-color: transparent; }
 .nmd-btn[data-color].nmd-btn-secondary, .nmd-btn[data-color].nmd-btn-ghost, .nmd-btn[data-color].nmd-btn-outline { color: var(--btn); border-color: color-mix(in srgb, var(--btn) 40%, transparent); }
 .nmd-btn[data-pressed] { box-shadow: inset 0 0 0 2px var(--btn, var(--nmd-accent)); }
 .nmd-spin { display: inline-flex; animation: nmd-rot .8s linear infinite; } @keyframes nmd-rot { to { transform: rotate(360deg); } }
-.nmd-btn-primary { background: var(--nmd-accent); color: #fff; }
-.nmd-btn-secondary { background: var(--nmd-surface2); color: var(--nmd-fg); border-color: var(--nmd-border); }
-.nmd-btn-ghost { background: transparent; color: var(--nmd-fg); }
-.nmd-btn-danger { background: var(--nmd-err); color: #fff; }
 .nmd-prose > :first-child { margin-top: 0; } .nmd-prose > :last-child { margin-bottom: 0; }
-.nmd-prose h1 { font-size: 1.75rem; font-weight: 700; margin: 1.2rem 0 .5rem; letter-spacing: -.02em; }
-.nmd-prose h2 { font-size: 1.35rem; font-weight: 650; margin: 1.1rem 0 .4rem; }
-.nmd-prose h3 { font-size: 1.1rem; font-weight: 600; margin: 1rem 0 .3rem; }
-.nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-weight: 600; margin: .8rem 0 .3rem; }
-.nmd-prose p { margin: .5rem 0; }
-.nmd-prose ul, .nmd-prose ol { margin: .5rem 0; padding-left: 1.4rem; } .nmd-prose ul { list-style: disc; } .nmd-prose ol { list-style: decimal; }
-.nmd-prose a { color: var(--nmd-accent); text-decoration: underline; text-underline-offset: 2px; }
-.nmd-prose code { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: 5px; padding: .08rem .35rem; font-size: .88em; }
-.nmd-prose pre { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; }
-.nmd-prose pre code { background: none; border: 0; padding: 0; }
-.nmd-prose blockquote { border-left: 3px solid var(--nmd-accent); margin: .6rem 0; padding: .1rem 1rem; color: var(--nmd-muted); }
-.nmd-prose table { border-collapse: collapse; margin: .6rem 0; } .nmd-prose th, .nmd-prose td { border: 1px solid var(--nmd-border); padding: .35rem .7rem; }
-.nmd-prose hr { border: 0; border-top: 1px solid var(--nmd-border); margin: 1rem 0; }
-.nmd-prose img { max-width: 100%; border-radius: 8px; }
+.nmd-prose h1 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; margin: 0 0 .75rem; letter-spacing: -.03em; }
+.nmd-prose h2 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; margin: 2rem 0 .6rem; letter-spacing: -.02em; padding-bottom: .35rem; border-bottom: 1px solid var(--nmd-border); }
+.nmd-prose h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; margin: 1.5rem 0 .4rem; letter-spacing: -.01em; }
+.nmd-prose h4, .nmd-prose h5, .nmd-prose h6 { font-size: .9375rem; font-weight: 600; margin: 1.25rem 0 .3rem; }
+.nmd-prose p { margin: .75rem 0; }
+.nmd-prose ul, .nmd-prose ol { margin: .75rem 0; padding-left: 1.4rem; } .nmd-prose ul { list-style: disc; } .nmd-prose ol { list-style: decimal; } .nmd-prose li { margin: .25rem 0; }
+
+.nmd-prose a { color: var(--nmd-accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--nmd-accent) 40%, transparent); text-underline-offset: 3px; }
+.nmd-prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--nmd-surface2); border-radius: 4px; padding: .1rem .35rem; font-size: .85em; }
+.nmd-prose pre { background: var(--nmd-surface2); border: 1px solid var(--nmd-border); border-radius: calc(var(--nmd-radius, 8px) + 2px); padding: .875rem 1rem; overflow-x: auto; font-size: .8125rem; line-height: 1.65; }
+.nmd-prose pre code { background: none; padding: 0; font-size: inherit; }
+.nmd-prose blockquote { border-left: 2px solid var(--nmd-input); margin: 1rem 0; padding: .1rem 0 .1rem 1rem; color: var(--nmd-muted); }
+.nmd-prose table { border-collapse: separate; border-spacing: 0; margin: 1rem 0; font-size: .875rem; width: 100%; } .nmd-prose th, .nmd-prose td { border-bottom: 1px solid var(--nmd-border); padding: .5rem .75rem; text-align: left; } .nmd-prose th { font-weight: 600; color: var(--nmd-muted); font-size: .8125rem; }
+.nmd-prose hr { border: 0; border-top: 1px solid var(--nmd-border); margin: 1.75rem 0; }
+.nmd-prose img { max-width: 100%; border-radius: calc(var(--nmd-radius, 8px) + 2px); }
 .nmd-blocked { color: var(--nmd-warn); font-size: .85em; }
 .nmd-pulse, .nmd-anim-pulse { animation: nmd-pulse 1.6s ease-in-out infinite; }
 .nmd-anim-fade { animation: nmd-fade 1.2s ease both; }
@@ -112,3 +120,17 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 
 .nmd-btn .nmd-btn-content { display: inline-flex; align-items: center; gap: .5rem; }
 .nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
+
+/* 2.7.2 form-control refinements. Extend mode only: replace/unstyled keep their own contract. */
+.nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); font-size: .875rem; padding: 0 .75rem; height: 2.25rem; transition: border-color .15s, box-shadow .15s; }
+.nmd-root:not([data-nmd-ds]) textarea { height: auto; padding: .5rem .75rem; line-height: 1.5; }
+.nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); opacity: .8; }
+.nmd-root:not([data-nmd-ds]) :is(input, select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
+.nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
+.nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; cursor: not-allowed; }
+.nmd-root:not([data-nmd-ds]) :is(input[type=checkbox], input[type=radio]) { width: 1rem; height: 1rem; margin: 0; }
+.nmd-root:not([data-nmd-ds]) label:has(> input[type=checkbox], > input[type=radio]) { flex-direction: row-reverse; justify-content: flex-end; gap: .5rem; }
+.nmd-root:not([data-nmd-ds]) button[role=switch]:focus-visible { outline: 2px solid var(--nmd-ring); outline-offset: 2px; }
+
+/* chart text: constant pixel size regardless of width (see charts.tsx Frame) */
+.nmd-root .nmd-chart text { font-size: calc(11px * var(--k, 1)); font-family: inherit; font-variant-numeric: tabular-nums; }

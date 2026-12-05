@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setup } from '../../tests/browser/env';
 
-const [outArg, docArg, filter, darkBg = '#0f1420'] = process.argv.slice(2); const OUT = resolve(outArg!); mkdirSync(OUT, { recursive: true });
+const [outArg, docArg, filter, darkBg = '#09090b'] = process.argv.slice(2); const OUT = resolve(outArg!); mkdirSync(OUT, { recursive: true });
 const SIZES = { desktop: [1200, 800], tablet: [768, 700], mobile: [390, 700] } as const;
 const docs = readdirSync(resolve(docArg!)).filter((f) => f.endsWith('.mdx2') && (!filter || f.includes(filter))).sort();
 const env = await setup(); await env.page.evaluate('window.__name = (f) => f');

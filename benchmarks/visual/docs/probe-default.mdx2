@@ -7,7 +7,7 @@ A short paragraph with **bold**, *emphasis*, `inline code` and a [link](#top). N
 - First item
 - Second item
 
-@row(gap=12, wrap=false) {
+@row(gap=3, wrap=false) {
   @button("Default", click=none)
   @button("Secondary", variant=secondary)
   @button("Outline", variant=outline)

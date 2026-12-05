@@ -164,8 +164,8 @@ export const baseRenderers: RendererMap = {
 
   card: ({ node, children }) => (
     <section data-nmd-box="" className="rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]" style={{ padding: padOf(node, 4) }}>
-      {P(node).title ? <h3 className="m-0 text-sm font-semibold">{s(P(node).title)}</h3> : null}
-      {P(node).subtitle ? <p className="m-0 mt-0.5 text-xs text-muted">{s(P(node).subtitle)}</p> : null}
+      {P(node).title ? <h3 className="m-0 text-base font-semibold tracking-tight">{s(P(node).title)}</h3> : null}
+      {P(node).subtitle ? <p className="m-0 mt-1 text-sm text-muted">{s(P(node).subtitle)}</p> : null}
       <div className={`flex flex-col gap-3 ${P(node).title ? 'mt-3' : ''}`}>{children}</div>
     </section>
   ),
@@ -185,7 +185,7 @@ export const baseRenderers: RendererMap = {
     };
     return <a className="nmd-link" href={href} onClick={onClick} {...(kind === 'anchor' ? {} : { target: '_blank', rel: 'noopener noreferrer nofollow', referrerPolicy: 'no-referrer' as const })}>{body}</a>;
   },
-  badge: ({ node, children }) => <span className="inline-flex w-fit items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{node.children.length ? children : s(P(node).text)}</span>,
+  badge: ({ node, children }) => <span className="inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium" style={tint(P(node).color)}>{node.children.length ? children : s(P(node).text)}</span>,
   avatar: Avatar,
   scope: ({ children }) => <>{children}</>,
   style: () => null, variant: () => null, useTheme: () => null,
@@ -203,7 +203,7 @@ export const baseRenderers: RendererMap = {
   ),
   select: ({ node }) => { const o = opts(node); return <Field label={P(node).label}><select className={ctl} value={s(bind(node)?.value)} onChange={(e) => setB(node, (P(node).options as unknown[])[o.indexOf(e.target.value)])}>{o.map((x, i) => <option key={i}>{x}</option>)}</select></Field>; },
   checkbox: ({ node }) => <Field inline label={P(node).label}><input type="checkbox" className="h-4 w-4 accent-[var(--nmd-accent)]" checked={bind(node)?.value === true} onChange={(e) => setB(node, e.target.checked)} /></Field>,
-  switch: ({ node }) => { const on = bind(node)?.value === true; return <div className="flex items-center gap-2 text-sm"><button type="button" role="switch" aria-checked={on} onClick={() => setB(node, !on)} className={`relative h-6 w-11 rounded-full transition ${on ? 'bg-accent' : 'bg-line'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} /></button><span>{s(P(node).label)}</span></div>; },
+  switch: ({ node }) => { const on = bind(node)?.value === true; return <div className="flex items-center gap-2 text-sm"><button type="button" role="switch" aria-checked={on} onClick={() => setB(node, !on)} className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? 'bg-accent' : 'bg-[var(--nmd-input)]'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} /></button><span>{s(P(node).label)}</span></div>; },
   radio: ({ node }) => { const o = opts(node); return <fieldset className="m-0 border-0 p-0"><legend className="mb-1.5 text-sm font-medium">{s(P(node).label)}</legend><div className="flex flex-wrap gap-4">{o.map((x, i) => <label key={i} className="flex items-center gap-2 text-sm"><input type="radio" className="accent-[var(--nmd-accent)]" checked={s(bind(node)?.value) === x} onChange={() => setB(node, (P(node).options as unknown[])[i])} />{x}</label>)}</div></fieldset>; },
 
   'chart.bar': Bar, 'chart.line': Line, 'chart.donut': Donut, 'chart.scatter': Scatter, 'chart.radar': Radar,

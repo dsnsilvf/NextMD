@@ -1,4 +1,5 @@
 import type { RElement } from '@nextmd/core';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { fmt, niceMax } from './format';
 
 export interface Row { label: string; values: number[] }
@@ -38,13 +39,21 @@ const DataTable = ({ node }: { node: RElement }) => {
   const rows = rowsOf(node).slice(0, 50), f = String(node.props.format);
   return rows.length ? <table className="sr-only"><caption>{String(node.props.title || node.name)}</caption><tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th>{r.values.map((v, j) => <td key={j}>{fmt(v, f)}</td>)}</tr>)}</tbody></table> : null;
 };
-const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNode; h: number }) => (
-  <figure className="m-0">
-    {node.props.title ? <figcaption className="mb-2 text-sm font-medium text-muted">{String(node.props.title)}</figcaption> : null}
-    <svg viewBox={`0 0 ${W} ${h}`} className="block h-auto w-full" role="img" aria-label={String(node.props.title || node.name)}>{children}</svg>
-    <DataTable node={node} />
-  </figure>
-);
+/** Cartesian charts draw in a fixed 480-unit viewBox. Text is counter-scaled (`--k` = 480 / rendered width) so axis labels stay ~constant in px at any width (2.7.1 debt). */
+const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNode; h: number }) => {
+  const ref = useRef<SVGSVGElement>(null); const [k, setK] = useState(1);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return; const upd = () => { const w = el.getBoundingClientRect().width; if (w > 0) setK(W / w); };
+    upd(); if (typeof ResizeObserver === 'undefined') return; const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return (
+    <figure className="m-0">
+      {node.props.title ? <figcaption className="mb-2 text-sm font-medium text-muted">{String(node.props.title)}</figcaption> : null}
+      <svg ref={ref} viewBox={`0 0 ${W} ${h}`} className="nmd-chart block h-auto w-full" style={{ '--k': k } as React.CSSProperties} role="img" aria-label={String(node.props.title || node.name)}>{children}</svg>
+      <DataTable node={node} />
+    </figure>
+  );
+};
 const Empty = ({ name }: { name: string }) => <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{name}: no data</div>;
 
 export function Bar({ node }: { node: RElement }) {

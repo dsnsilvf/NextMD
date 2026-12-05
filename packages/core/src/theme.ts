@@ -70,7 +70,7 @@ export function themeVars(t: ThemeSet, dark: boolean): Record<string, string> {
   if (pal) pal.forEach((c, i) => { v[`--nmd-c${i + 1}`] = c; });
   if (pal) { v['--nmd-accent'] = pal[0]!; v['--nmd-node-stroke'] = pal[0]!; }
   const set = (css: string, x: string | number | undefined) => { const y = s(x); if (y !== undefined) v[css] = y; };
-  if (k.primary !== undefined) { set('--nmd-accent', k.primary); set('--nmd-c1', k.primary); set('--nmd-node-stroke', k.primary); v['--nmd-node-fill'] = `color-mix(in srgb, ${k.primary} 14%, transparent)`; }
+  if (k.primary !== undefined) { set('--nmd-accent', k.primary); v['--nmd-accent-fg'] = '#ffffff'; set('--nmd-c1', k.primary); set('--nmd-node-stroke', k.primary); v['--nmd-node-fill'] = `color-mix(in srgb, ${k.primary} 14%, transparent)`; }
   set('--nmd-c2', k.secondary);
   set('--nmd-bg', k.background);
   if (k.surface !== undefined) { set('--nmd-surface', k.surface); v['--nmd-surface2'] = `color-mix(in srgb, var(--nmd-fg) 6%, ${k.surface})`; }
