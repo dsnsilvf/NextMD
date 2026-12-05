@@ -18,6 +18,8 @@ export interface PropSpec {
 export type BodyKind = 'nodes' | 'pairs' | 'rows' | 'lines' | 'config' | 'sheet' | 'none';
 export interface ComponentSpec {
   name: string;
+  /** Contextual resolution (ADR-2.7.1-02): a spec with `scope: 'canvas'` is the meaning of `@name` only inside `@canvas`; elsewhere `@name` resolves to the unscoped spec of the same name. */
+  scope?: 'canvas';
   category: string;
   doc: string;
   props: PropSpec[];
@@ -102,15 +104,16 @@ export class Registry {
     if (!spec.noUniversal && !NO_UNIVERSAL.has(spec.name) && !NO_UNIVERSAL_CATEGORIES.has(spec.category) && !spec.props.some((p) => p.universal)) {
       spec = { ...spec, props: [...spec.props, ...UNIVERSAL_PROPS.filter((u) => !seen.has(u.name)), ...UNIVERSAL_EVENT_PROPS.filter((u) => !seen.has(u.name))] };
     }
-    this.specs.set(spec.name, spec);
+    this.specs.set(spec.scope ? `${spec.scope}:${spec.name}` : spec.name, spec);
     return this;
   }
   /** Independent copy (per-instance component scope). */
   clone(): Registry { return new Registry(this.all()); }
-  get(name: string): ComponentSpec | undefined { return this.specs.get(name); }
+  /** `scope` is the enclosing context ('canvas' inside @canvas): a scoped spec wins there, the plain one everywhere else. */
+  get(name: string, scope?: 'canvas'): ComponentSpec | undefined { return (scope && this.specs.get(`${scope}:${name}`)) || this.specs.get(name); }
   has(name: string): boolean { return this.specs.has(name); }
   all(): ComponentSpec[] { return [...this.specs.values()]; }
-  names(): string[] { return [...this.specs.keys()]; }
+  names(): string[] { return [...new Set(this.all().map((x) => x.name))]; }
   categories(): string[] { return [...new Set(this.all().map((s) => s.category))]; }
 }
 

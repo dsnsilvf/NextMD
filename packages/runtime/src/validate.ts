@@ -240,7 +240,11 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   };
   const walkLocal = (nodes: Node[], scope: Set<string>, inComponent: boolean) => walk(nodes, scope, false, inComponent);
 
+  let canvasDepth = 0;
   const element = (n: Extract<Node, { type: 'Element' }>, scope: Set<string>, inComponent: boolean) => {
+    if (n.name === 'canvas') { canvasDepth++; try { element0(n, scope, inComponent); } finally { canvasDepth--; } } else element0(n, scope, inComponent);
+  };
+  const element0 = (n: Extract<Node, { type: 'Element' }>, scope: Set<string>, inComponent: boolean) => {
     const user = components.get(n.name);
     if (n.name === 'fill') return walk(n.children, scope, false, inComponent);
     if (n.name === 'slot') {
@@ -276,7 +280,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       });
       return walk(n.children, scope, false, inComponent);
     }
-    const spec = registry.get(n.name);
+    const spec = registry.get(n.name, canvasDepth > 0 ? 'canvas' : undefined);
     if (!spec) {
       const s = nearest(n.name, [...registry.names(), ...components.keys()]);
       add('error', 'unknown-component', `Unknown component "@${n.name}"`, n.nameSpan, s ? `Did you mean "@${s}"?` : 'Declare it with @component or register it in the registry.');

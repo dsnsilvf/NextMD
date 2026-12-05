@@ -196,3 +196,11 @@ independent AI experiment is closed by the schema rule alone, with tests (tests/
 **Fix.** `ver = max(ver+1, m.version)` (strictly increasing) and an immutable `setLocal` that clones only the path to the binding. Backpressure, rate limits and the call protocol are untouched.
 **Regressions.** `tests/browser/escape.test.ts` (Chromium, Firefox, WebKit; no sleeps): Escape right after typing ×5, after a 10-character burst (value preserved), after a focus change, plus a negative control. Probe kept at `benchmarks/escape-probe.ts`.
 Not yet covered: Escape during streaming, nested modals, near the rate limit (tracked in the Stage D streaming work).
+
+## ADR-2.7.1-02 — `@text`: contextual schema resolution (not namespaces)
+
+**Problem.** `@text` was the canvas drawing text (x, y, content); in flow it resolved to that spec and rendered garbage (`@text("Total")` produced nothing useful). Authors and models naturally expect `@text("…")` to be styled text.
+**Options.** (a) namespaces (`@draw.text`) — extra syntax and a second spelling to learn, parser/formatter/completion changes; (b) rename one side — breaks existing canvas documents and the natural name; (c) contextual resolution by parent scope.
+**Decision (c).** `ComponentSpec.scope?: 'canvas'`; `Registry.get(name, scope)` returns the scoped spec inside `@canvas` (at any depth, including groups) and the unscoped spec elsewhere. The resolver, validator and analyzer track `canvasDepth`. Flow `@text("…")` is a styled span (all universal style props apply); `@canvas { @text(x, y, "…") }` is unchanged. Schemas, diagnostics and the catalog list both entries under their own category (Interface / Drawing).
+**Why not namespaces.** Context is already how canvas children are understood (`@rect`, `@circle` only exist there); a second spelling would add syntax for no new expressiveness. No other name collisions exist today; the mechanism is generic if one appears.
+**Tests.** `tests/text-scope.test.tsx` (flow, canvas, nested group, coexistence). 793/793 Vitest pass; bundle budgets unchanged.

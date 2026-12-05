@@ -284,12 +284,17 @@ export class Resolver {
   private fillOutside(n: ElementNode): RNode[] {
      this.diags.push({ severity: 'warning', code: 'fill-outside-call', message: '@fill only has meaning directly inside a call to a @component', span: n.span, phase: 'runtime' }); return [];
   }
+  private canvasDepth = 0;
   private element(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
+    if (n.name !== 'canvas') return this.element0(n, scope, key, depth);
+    this.canvasDepth++; try { return this.element0(n, scope, key, depth); } finally { this.canvasDepth--; }
+  }
+  private element0(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
     if (n.name === 'slot') return this.slotElement(n, scope, key, depth);
     if (n.name === 'fill') return this.fillOutside(n);
     const user = this.components.get(n.name);
     if (user) return this.userComponent(user, n, scope, key, depth);
-    const spec = this.cx.registry.get(n.name);
+    const spec = this.cx.registry.get(n.name, this.canvasDepth > 0 ? 'canvas' : undefined);
     if (!spec) return [this.err(key, `Unknown component "@${n.name}"`, n.nameSpan)];
     if (n.name === 'page') return [];
     if (n.name === 'outlet') return this.outlet(n, scope, key, depth);

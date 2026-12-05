@@ -96,13 +96,17 @@ export function analyze(doc: Document, registry: Registry): Analysis {
       case 'Element': element(n, top); break;
     }
   };
+  let canvasDepth = 0;
   const element = (n: ElementNode, top: boolean): void => {
+    if (n.name === 'canvas') { canvasDepth++; try { element0(n, top); } finally { canvasDepth--; } } else element0(n, top);
+  };
+  const element0 = (n: ElementNode, top: boolean): void => {
     if (n.name === 'permissions') {
       if (!top) diagnostics.push({ severity: 'warning', code: 'permissions-misplaced', message: '@permissions only counts at the top level of the document (ignored here)', span: n.span });
       else declare(n);
       return;
     }
-    const spec = registry.get(n.name);
+    const spec = registry.get(n.name, canvasDepth > 0 ? 'canvas' : undefined);
     const comp = components.get(n.name);
     const pos = spec ? positionalProps(spec) : [];
     let pi = 0;
