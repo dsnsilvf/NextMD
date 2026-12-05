@@ -1,5 +1,5 @@
 import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type VisualState, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Arg, type VisualState, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -351,7 +351,7 @@ export class Resolver {
         props.open = this.eventAction(call, scope, n.span, 'click', key + ':link');
       } else bad('relative references are not allowed (they would resolve against the host origin); use #id, https://, mailto: or tel:');
     }
-    if (n.args.some((a) => a.name && Object.hasOwn(BREAKPOINTS, a.name.split('.')[0]!) && a.name.includes('.'))) props.responsive = true;   // the author drives the layout: renderer defaults must not override it
+    if (n.args.some((a) => a.name && a.name.includes('.') && Object.hasOwn(this.bps(), a.name.split('.')[0]!))) props.responsive = true;   // the author drives the layout: renderer defaults must not override it
     // Universal props leave `props`: motion and visibility travel as `deco`, handlers as `events`, typed style properties go through the cascade.
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
@@ -452,19 +452,30 @@ export class Resolver {
    * Responsive arguments: `md.cols=2` replaces `cols` while the surface is at most `BREAKPOINTS.md` px wide (smaller breakpoints win). The width is read
    * through the expression environment, so the dependency is tracked and a surface resize re-resolves only what depends on it. Unmeasured surface: base values.
    */
-  private responsiveArgs(n: ElementNode, scope: Scope | null): import('@nextmd/core').Arg[] {
+  /** Built-in breakpoints plus the theme's own (`breakpoint.compact: 480`, ≤ 8 custom ones), from host design system / surface theme / document theme. */
+  private bps(): Record<string, number> {
+    const out: Record<string, number> = { ...BREAKPOINTS }; let n = 0;
+    for (const [, t] of this.sources()) for (const k of Object.keys(t.tokens.base)) {
+      const m = /^breakpoint\.([A-Za-z][A-Za-z0-9]*)$/.exec(k), v = Number(t.tokens.base[k]);
+      if (m && Number.isFinite(v) && v > 0 && v <= 8000 && !Object.hasOwn(BREAKPOINTS, m[1]!) && (Object.hasOwn(out, m[1]!) || n++ < 8)) out[m[1]!] = v;
+    }
+    return out;
+  }
+  private responsiveArgs(n: ElementNode, scope: Scope | null): Arg[] {
     if (!n.args.some((a) => a.name && a.name.includes('.'))) return n.args;
     const w = this.safeEval({ type: 'Member', object: { type: 'Identifier', name: 'surface', span: n.span }, property: 'width', optional: false, span: n.span } as Expr, scope);
     const width = typeof w === 'number' ? w : null;
     const base = n.args.filter((a) => !a.name || !a.name.includes('.') || isVisualState(a.name.slice(0, a.name.indexOf('.'))));   // state overrides (`hover.bg`) are not breakpoints: they pass through
     if (width === null) return base;
-    const active = n.args.filter((a) => { const m = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null; return m && Object.hasOwn(BREAKPOINTS, m[1]!) && width <= BREAKPOINTS[m[1]!]!; })
-      .sort((x, y) => BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(y.name!)![1]!]! - BREAKPOINTS[/^([A-Za-z][A-Za-z0-9]*)\./.exec(x.name!)![1]!]!);   // widest first, so the smallest matching breakpoint is applied last
+    const B = this.bps(), bp = (a: Arg) => /^([A-Za-z][A-Za-z0-9]*)\./.exec(a.name!)![1]!;
+    for (const a of n.args) { const pre = a.name?.split('.')[0]; if (pre && a.name!.includes('.') && !Object.hasOwn(B, pre) && !isVisualState(pre)) this.diags.push({ severity: 'warning', code: 'unknown-breakpoint', message: `"${pre}" is not a breakpoint (built-in: ${Object.keys(BREAKPOINTS).join(', ')}; themes add more with breakpoint.${pre}: px)`, span: a.span, phase: 'runtime' }); }
+    const active = n.args.filter((a) => { const m = a.name ? /^([A-Za-z][A-Za-z0-9]*)\.(.+)$/.exec(a.name) : null; return m && Object.hasOwn(B, m[1]!) && width <= B[m[1]!]!; })
+      .sort((x, y) => B[bp(y)]! - B[bp(x)]!);   // widest first, so the smallest matching breakpoint is applied last
     const out = base.slice();
     for (const a of active) {
       const prop = a.name!.replace(/^[A-Za-z]+\./, '');
       const at = out.findIndex((b) => b.name === prop);
-      const repl: import('@nextmd/core').Arg = { ...a, name: prop };
+      const repl: Arg = { ...a, name: prop };
       if (at >= 0) out[at] = repl; else out.push(repl);
     }
     return out;

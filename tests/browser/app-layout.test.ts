@@ -48,4 +48,17 @@ d(`application layouts (real ${ENGINE})`, { timeout: 60000 }, () => {
     const b1 = await read(); const b2 = await read();
     expect(a).toBeGreaterThan(b1); expect(b2).toBe(b1);
   });
+  it('positioning: absolute inside a relative box stays inside it; sticky header stays at the top of the scroll region; z orders layers', async () => {
+    const src = `@column(h=full, gap=0) {\n  @box(pos=relative, w=200, h=100, bg="#eeeeee") {\n    @box(pos=absolute, top=4, right=4, w=20, h=20, bg="#ff0000", z=5) {\n      b\n    }\n    @box(pos=absolute, top=4, right=4, w=20, h=20, bg="#0000ff", z=1) {\n      c\n    }\n  }\n  @scrollarea(grow=1) {\n    @box(pos=sticky, top=0, bg="#00ff00", h=24) {\n      sticky\n    }\n${LINES}\n  }\n}`;
+    await mount(src, 600, 400);
+    const r = await frame().evaluate(() => {
+      const boxes = [...document.querySelectorAll('[data-nmd-box]')] as HTMLElement[]; const by = (bg: string) => boxes.find((b) => getComputedStyle(b).backgroundColor === bg)!;
+      const parent = by('rgb(238, 238, 238)').getBoundingClientRect(), red = by('rgb(255, 0, 0)').getBoundingClientRect(), sticky = by('rgb(0, 255, 0)');
+      const region = document.querySelector('[role=region]') as HTMLElement; region.scrollTop = 400;
+      const top = region.getBoundingClientRect().top, st = sticky.getBoundingClientRect();
+      const hit = document.elementFromPoint(red.x + 5, red.y + 5) as HTMLElement;
+      return { inside: red.left >= parent.left && red.right <= parent.right && red.top >= parent.top && red.bottom <= parent.bottom, stickyDelta: Math.abs(st.top - top), hitBg: getComputedStyle(hit.closest('[data-nmd-box]') ?? hit).backgroundColor };
+    });
+    expect(r.inside).toBe(true); expect(r.stickyDelta).toBeLessThanOrEqual(2); expect(r.hitBg).toBe('rgb(255, 0, 0)');
+  });
 });
