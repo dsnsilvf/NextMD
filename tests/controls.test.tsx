@@ -134,7 +134,7 @@ describe('selection controls', () => {
   });
   it('rating: click, clear, keyboard, readonly', async () => {
     const { inst } = mountDoc('@state n = 2\n@rating("Nota", bind=n)\n@rating("Fixo", bind=n, readonly=true)');
-    const stars = () => screen.getAllByRole('radio', { name: /de 5/ }) as HTMLButtonElement[];
+    const stars = () => screen.getAllByRole('radio', { name: /of 5/ }) as HTMLButtonElement[];
     await userEvent.click(stars()[3]!); expect(st(inst).n).toBe(4);
     await userEvent.click(stars()[3]!); expect(st(inst).n).toBe(0);                // clicking the current value clears
     stars()[1]!.focus(); await userEvent.keyboard('{ArrowRight}'); expect(st(inst).n).toBe(3);
@@ -142,7 +142,7 @@ describe('selection controls', () => {
   });
   it('counter: buttons, limits and keyboard', async () => {
     const { inst } = mountDoc('@state q = 1\n@counter("Qtd", bind=q, min=0, max=3)');
-    const plus = screen.getByRole('button', { name: 'Aumentar' }) as HTMLButtonElement, minus = screen.getByRole('button', { name: 'Diminuir' }) as HTMLButtonElement;
+    const plus = screen.getByRole('button', { name: 'Increase' }) as HTMLButtonElement, minus = screen.getByRole('button', { name: 'Decrease' }) as HTMLButtonElement;
     await userEvent.click(plus); await userEvent.click(plus); await userEvent.click(plus);
     expect(st(inst).q).toBe(3); expect(plus.disabled).toBe(true);
     screen.getByRole('spinbutton').focus(); await userEvent.keyboard('{ArrowDown}{ArrowDown}'); expect(st(inst).q).toBe(1);

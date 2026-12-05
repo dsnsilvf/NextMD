@@ -286,7 +286,7 @@ const rating = ({ node }: RendererProps) => {
     <Shell f={f} group label={P(node).label}>
       <div role="radiogroup" aria-label={s(P(node).label) || t.rating} aria-describedby={f.descId} className="flex gap-0.5">
         {Array.from({ length: n }, (_, i) => i + 1).map((i) => (
-          <button key={i} ref={(el) => { refs.current[i - 1] = el; }} type="button" role="radio" aria-checked={i === v} aria-label={`${i} de ${n}`} disabled={f.ro} tabIndex={i === (v || 1) ? 0 : -1}
+          <button key={i} ref={(el) => { refs.current[i - 1] = el; }} type="button" role="radio" aria-checked={i === v} aria-label={`${i} ${t.ratingOf} ${n}`} disabled={f.ro} tabIndex={i === (v || 1) ? 0 : -1}
             className="rounded p-0.5 text-lg leading-none transition disabled:cursor-not-allowed" style={{ color: i <= v ? 'var(--nmd-warn)' : 'color-mix(in srgb, var(--nmd-muted) 70%, var(--nmd-bg, transparent))' }} onClick={() => set(i)} onKeyDown={(e) => key(e, i)}>★</button>
         ))}
       </div>
@@ -295,7 +295,7 @@ const rating = ({ node }: RendererProps) => {
 };
 
 const counter = ({ node }: RendererProps) => {
-  const f = useField(node), step = Number(P(node).step) || 1, v = Number(bind(node)?.value) || 0;
+  const t = useT(), f = useField(node), step = Number(P(node).step) || 1, v = Number(bind(node)?.value) || 0;
   const lo = typeof P(node).min === 'number' ? (P(node).min as number) : -Infinity, hi = typeof P(node).max === 'number' ? (P(node).max as number) : Infinity;
   const set = (x: number) => write(node, Math.min(hi, Math.max(lo, x)));
   const key = (e: KeyboardEvent) => {
@@ -305,10 +305,10 @@ const counter = ({ node }: RendererProps) => {
   return (
     <Shell f={f} label={P(node).label}>
       <div className="inline-flex items-center gap-2">
-        <Btn icon="minus" label="Diminuir" variant="secondary" size="sm" disabled={f.ro || v <= lo} onClick={() => set(v - step)} />
+        <Btn icon="minus" label={t.decrease} variant="secondary" size="sm" disabled={f.ro || v <= lo} onClick={() => set(v - step)} />
         <span {...f.attrs} role="spinbutton" tabIndex={f.off ? -1 : 0} aria-valuenow={v} aria-valuemin={Number.isFinite(lo) ? lo : undefined} aria-valuemax={Number.isFinite(hi) ? hi : undefined} aria-label={s(P(node).label) || 'Quantidade'}
           onKeyDown={f.ro ? undefined : key} className="min-w-[3ch] rounded px-1 text-center tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-accent/40">{v}</span>
-        <Btn icon="plus" label="Aumentar" variant="secondary" size="sm" disabled={f.ro || v >= hi} onClick={() => set(v + step)} />
+        <Btn icon="plus" label={t.increase} variant="secondary" size="sm" disabled={f.ro || v >= hi} onClick={() => set(v + step)} />
       </div>
     </Shell>
   );
