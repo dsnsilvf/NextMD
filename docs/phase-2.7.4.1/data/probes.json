@@ -1,0 +1,1157 @@
+[
+ {
+  "id": "justify-space-between",
+  "concept": "distribute",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@row(justify=space-between) {\n@badge(\"a\")\n@badge(\"b\")\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"space\"",
+    "h": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+   },
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"between\"",
+    "h": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+   },
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"space\""
+   }
+  ],
+  "htmlLen": 612,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">b</span></div></div>"
+ },
+ {
+  "id": "justify-between",
+  "concept": "distribute",
+  "prior": "Tailwind",
+  "origin": "hypothetical",
+  "src": "@row(justify=between) {\n@badge(\"a\")\n@badge(\"b\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 682,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">b</span></div></div></div>"
+ },
+ {
+  "id": "justify-content",
+  "concept": "distribute",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@row(justify-content=center) {\n@badge(\"a\")\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "invalid-assign",
+    "m": "Invalid assignment target"
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "items-center",
+  "concept": "align-cross",
+  "prior": "Tailwind",
+  "origin": "observed",
+  "src": "@row(items=center) {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 495,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "align-center-row",
+  "concept": "align-cross",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@row(align=center) {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 444,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "align-items-center",
+  "concept": "align-cross",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@row(alignItems=center) {\n@badge(\"a\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@row has no property \"alignItems\"",
+    "h": "Properties: gap, align, wrap, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, overflow, flex, items, justify, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration"
+   }
+  ],
+  "htmlLen": 444,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "flex-row-on-row",
+  "concept": "direction",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@row(flex=row) {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 514,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "flex-1",
+  "concept": "grow",
+  "prior": "Tailwind",
+  "origin": "hypothetical",
+  "src": "@row {\n@box(flex=1) {\n@badge(\"a\")\n}\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "bad-style-value",
+    "m": "flex: must be row, column or true"
+   },
+   {
+    "s": "warning",
+    "c": "bad-style-value",
+    "m": "flex: must be row, column or true"
+   }
+  ],
+  "htmlLen": 652,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "grow-1",
+  "concept": "grow",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@row {\n@box(grow=1) {\n@badge(\"a\")\n}\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 750,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><div style=\"flex-grow:1;min-height:0px;min-width:0px\" data-nmd-deco=\"\" data-nmd-fill=\"true\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(-"
+ },
+ {
+  "id": "gap-px-string",
+  "concept": "spacing",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@row(gap=\"16px\") {\n@badge(\"a\")\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "type-mismatch",
+    "m": "\"gap\" expects a number"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@row: \"gap\" expects a number"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@row: \"gap\" expects a number"
+   }
+  ],
+  "htmlLen": 444,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "padding-long",
+  "concept": "spacing",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@box(padding=16) {\n@badge(\"a\")\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unknown-prop",
+    "m": "@box has no property \"padding\" — looks like a safety flag typo; the component is disabled to be safe",
+    "h": "Properties: gap, align, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration"
+   }
+  ],
+  "htmlLen": 439,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "pad-scale",
+  "concept": "spacing",
+  "prior": "NextMD",
+  "origin": "observed",
+  "src": "@box(pad=4) {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 509,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "bg-on-box",
+  "concept": "colour",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@box(bg=\"#f00\") {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 509,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "background-on-box",
+  "concept": "colour",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@box(background=\"#f00\") {\n@badge(\"a\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@box has no property \"background\"",
+    "h": "@box uses \"bg\" instead of \"background\". Properties: gap, align, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration"
+   }
+  ],
+  "htmlLen": 439,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex flex-col\" style=\"column-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(0 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:stretch\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "color-on-text",
+  "concept": "colour",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@text(\"hi\", color=\"#f00\")",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@text has no property \"color\"",
+    "h": "Properties: text, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, gap, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration"
+   }
+  ],
+  "htmlLen": 78,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span>hi</span></div>"
+ },
+ {
+  "id": "fg-on-text",
+  "concept": "colour",
+  "prior": "NextMD",
+  "origin": "observed",
+  "src": "@text(\"hi\", fg=\"#f00\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 148,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><span>hi</span></div></div>"
+ },
+ {
+  "id": "bold-on-text",
+  "concept": "weight",
+  "prior": "canvas @text has bold",
+  "origin": "observed",
+  "src": "@text(\"hi\", bold=true)",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@text has no property \"bold\"",
+    "h": "Did you mean \"bl\"?"
+   }
+  ],
+  "htmlLen": 78,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span>hi</span></div>"
+ },
+ {
+  "id": "weight-bold-text",
+  "concept": "weight",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@text(\"hi\", weight=bold)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 148,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><span>hi</span></div></div>"
+ },
+ {
+  "id": "bg-on-circle",
+  "concept": "colour-shape",
+  "prior": "NextMD box prop",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, bg=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@circle has no property \"bg\"",
+    "h": "@circle uses \"fill\" instead of \"bg\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, animate, click, transition, z, rightOf, leftOf, below, above, gap, align"
+   }
+  ],
+  "htmlLen": 433,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"50\" cy=\"50\" rx=\"20\" ry=\"20\" style=\"fill:var(--nmd-accent, #6366f1);stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "fill-on-circle",
+  "concept": "colour-shape",
+  "prior": "SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, fill=\"#f00\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 411,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"50\" cy=\"50\" rx=\"20\" ry=\"20\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "color-on-circle",
+  "concept": "colour-shape",
+  "prior": "text-like",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@polygon([[0,0],[10,0],[5,9]], color=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@polygon has no property \"color\"",
+    "h": "@polygon uses \"fill\" or \"stroke\" instead of \"color\". Properties: points, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, animate, click, transition, z, rightOf, leftOf, below, above, gap, align"
+   }
+  ],
+  "htmlLen": 423,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><polygon points=\"0,0 10,0 5,9\" style=\"fill:var(--nmd-accent, #6366f1);stroke-linecap:butt;stroke-linejoin:miter\"></polygon></svg></div></div></div>"
+ },
+ {
+  "id": "border-bw-on-shape",
+  "concept": "stroke",
+  "prior": "NextMD box prop",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@arc(50, 50, 12, start=200, sweep=140, stroke=\"#fff\", bw=2)\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@arc has no property \"bw\"",
+    "h": "@arc uses \"strokeWidth\" instead of \"bw\". Properties: cx, cy, r, start, sweep, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, animate, click, transition, z, rightOf, leftOf, below, above, gap, align"
+   }
+  ],
+  "htmlLen": 439,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><path d=\"M45.9 61.28A12 12 0 0 1 45.9 38.72\" style=\"fill:none;stroke:#fff;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter\"></path></svg></div></div></div>"
+ },
+ {
+  "id": "stroke-width-kebab",
+  "concept": "stroke",
+  "prior": "SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, stroke=\"#000\", stroke-width=2)\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "invalid-assign",
+    "m": "Invalid assignment target"
+   }
+  ],
+  "htmlLen": 300,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"></svg></div></div></div>"
+ },
+ {
+  "id": "strokeWidth",
+  "concept": "stroke",
+  "prior": "JSX/SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, stroke=\"#000\", strokeWidth=2)\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 428,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"50\" cy=\"50\" rx=\"20\" ry=\"20\" style=\"stroke:#000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "rect-w-h-named",
+  "concept": "size-shape",
+  "prior": "SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(100, 100) {\n@rect(x=0, y=0, w=10, h=10, fill=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@rect has no property \"w\"",
+    "h": "Did you mean \"x\"?"
+   },
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@rect has no property \"h\"",
+    "h": "Did you mean \"x\"?"
+   }
+  ],
+  "htmlLen": 416,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><rect x=\"0\" y=\"0\" width=\"100\" height=\"60\" rx=\"0\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></rect></svg></div></div></div>"
+ },
+ {
+  "id": "rect-width-height",
+  "concept": "size-shape",
+  "prior": "SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(100, 100) {\n@rect(0, 0, width=10, height=10, fill=\"#f00\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 415,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><rect x=\"0\" y=\"0\" width=\"10\" height=\"10\" rx=\"0\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></rect></svg></div></div></div>"
+ },
+ {
+  "id": "canvas-w-h",
+  "concept": "size-canvas",
+  "prior": "NextMD universal",
+  "origin": "observed",
+  "src": "@canvas(w=640, h=400) {\n@circle(5, 5, 2, fill=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@canvas has no property \"w\"",
+    "h": "@canvas uses \"width\" instead of \"w\". Properties: width, height, bg, padding, grid, id"
+   },
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@canvas has no property \"h\"",
+    "h": "@canvas uses \"height\" instead of \"h\". Properties: width, height, bg, padding, grid, id"
+   }
+  ],
+  "htmlLen": 408,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:36px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-13 -13 36 36\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"5\" cy=\"5\" rx=\"2\" ry=\"2\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "canvas-width-height-named",
+  "concept": "size-canvas",
+  "prior": "HTML",
+  "origin": "hypothetical",
+  "src": "@canvas(width=640, height=400) {\n@circle(5, 5, 2, fill=\"#f00\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 407,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:640px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 400\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"5\" cy=\"5\" rx=\"2\" ry=\"2\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "canvas-w-full",
+  "concept": "size-canvas",
+  "prior": "NextMD universal",
+  "origin": "observed",
+  "src": "@canvas(width=640, height=400, w=\"full\") {\n@circle(5, 5, 2, fill=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@canvas has no property \"w\"",
+    "h": "@canvas uses \"width\" instead of \"w\". Properties: width, height, bg, padding, grid, id"
+   }
+  ],
+  "htmlLen": 407,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:640px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 400\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"5\" cy=\"5\" rx=\"2\" ry=\"2\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "canvas-viewbox",
+  "concept": "size-canvas",
+  "prior": "SVG",
+  "origin": "hypothetical",
+  "src": "@canvas(viewBox=\"0 0 100 100\") {\n@circle(5, 5, 2, fill=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "unknown-prop",
+    "m": "@canvas has no property \"viewBox\"",
+    "h": "Properties: width, height, bg, padding, grid, id"
+   }
+  ],
+  "htmlLen": 408,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:36px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-13 -13 36 36\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"5\" cy=\"5\" rx=\"2\" ry=\"2\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "polygon-string-points",
+  "concept": "points",
+  "prior": "SVG",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@polygon(\"0,0 10,0 5,9\", fill=\"#f00\")\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@polygon: \"points\" expects a list (List of [x, y] pairs), not a string"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@polygon: \"points\" expects a list (List of [x, y] pairs), not a string"
+   }
+  ],
+  "htmlLen": 389,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><polygon points=\"\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></polygon></svg></div></div></div>"
+ },
+ {
+  "id": "polygon-list-points",
+  "concept": "points",
+  "prior": "NextMD",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@polygon([[0,0],[10,0],[5,9]], fill=\"#f00\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 401,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><polygon points=\"0,0 10,0 5,9\" style=\"fill:#f00;stroke-linecap:butt;stroke-linejoin:miter\"></polygon></svg></div></div></div>"
+ },
+ {
+  "id": "path-d",
+  "concept": "path",
+  "prior": "SVG",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@path(\"M0 0 L10 10 Z\", fill=\"#f00\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 428,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><path d=\"M 0 0 L 10 10 Z\" style=\"fill:#f00;stroke:currentColor;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter\"></path></svg></div></div></div>"
+ },
+ {
+  "id": "node-shape-ellipse",
+  "concept": "enum-shape",
+  "prior": "flowchart",
+  "origin": "observed",
+  "src": "@canvas(200, 100) {\n@node(10, 10, \"a\", shape=ellipse)\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "type-mismatch",
+    "m": "\"y\" expects a number"
+   },
+   {
+    "s": "error",
+    "c": "invalid-value",
+    "m": "\"shape\" must be one of: rect, pill, circle, diamond"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@node: \"y\" expects a number"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@node: \"shape\" must be one of rect, pill, circle, diamond"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@node: \"y\" expects a number"
+   },
+   {
+    "s": "warning",
+    "c": "bad-prop",
+    "m": "@node: \"shape\" must be one of rect, pill, circle, diamond"
+   }
+  ],
+  "htmlLen": 682,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:200px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><rect x=\"10\" y=\"0\" width=\"84\" height=\"44\" rx=\"8\" style=\"fill:var(--nmd-node-fill, rgba(99,102,241,.14));stroke:var(--nmd-node-stroke, #6366f1);stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter\"></rect><text x=\"52\" y=\"22\" font-size=\"14\" text-anchor=\"middle\" dominant-baseline=\"central\" font-weight=\"400\" font-family=\"inherit\" style=\"fill:var(--nmd-fg, currentColor)\">10</text></svg></div></div></div>"
+ },
+ {
+  "id": "opacity-zero",
+  "concept": "opacity",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, fill=\"#f00\", opacity=0.0)\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 421,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"50\" cy=\"50\" rx=\"20\" ry=\"20\" style=\"fill:#f00;opacity:0;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "stroke-none",
+  "concept": "none-keyword",
+  "prior": "SVG/CSS",
+  "origin": "observed",
+  "src": "@canvas(100, 100) {\n@circle(50, 50, 20, fill=\"#f00\", stroke=none)\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 438,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-canvas overflow-hidden rounded-lg\"><div style=\"max-width:100px;width:100%\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\" width=\"100%\" height=\"auto\" style=\"display:block;overflow:visible\"><ellipse cx=\"50\" cy=\"50\" rx=\"20\" ry=\"20\" style=\"fill:#f00;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter\"></ellipse></svg></div></div></div>"
+ },
+ {
+  "id": "inline-text-in-brace",
+  "concept": "content-block",
+  "prior": "JSX/HTML",
+  "origin": "observed",
+  "src": "@accordion(\"Q?\") { Yes, anytime. }",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-text",
+    "m": "Unexpected text after a component on the same line",
+    "h": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only."
+   },
+   {
+    "s": "error",
+    "c": "unclosed-block",
+    "m": "Missing \"}\" for the @accordion block opened here",
+    "h": "Every \"{\" that opens a block needs a matching \"}\"."
+   }
+  ],
+  "htmlLen": 433,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><details class=\"group rounded-lg border border-line bg-surface\"><summary aria-expanded=\"false\" class=\"cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-[&#x27;+&#x27;] group-open:after:content-[&#x27;−&#x27;]\">Q?</summary><div class=\"flex flex-col gap-3 border-t border-line px-4 py-3\"></div></details></div>"
+ },
+ {
+  "id": "multiline-text-in-brace",
+  "concept": "content-block",
+  "prior": "JSX/HTML",
+  "origin": "hypothetical",
+  "src": "@accordion(\"Q?\") {\nYes, anytime.\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 483,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><details class=\"group rounded-lg border border-line bg-surface\"><summary aria-expanded=\"false\" class=\"cursor-pointer select-none list-none px-4 py-2.5 text-sm font-medium after:float-right after:text-muted after:content-[&#x27;+&#x27;] group-open:after:content-[&#x27;−&#x27;]\">Q?</summary><div class=\"flex flex-col gap-3 border-t border-line px-4 py-3\"><div class=\"nmd-prose\"><p>Yes, anytime.</p>\n</div></div></details></div>"
+ },
+ {
+  "id": "badge-glyph-text-block-doc",
+  "concept": "content-block",
+  "prior": "llms.txt example",
+  "origin": "hypothetical",
+  "src": "@badge { @glyph(\"check\") Ok }",
+  "note": "This exact form is shown in 2.7.3 llms.txt",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-text",
+    "m": "Unexpected text after a component on the same line",
+    "h": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only."
+   },
+   {
+    "s": "error",
+    "c": "unclosed-block",
+    "m": "Missing \"}\" for the @badge block opened here",
+    "h": "Every \"{\" that opens a block needs a matching \"}\"."
+   }
+  ],
+  "htmlLen": 433,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12l5 5L20 6\"></path></svg></span></div>"
+ },
+ {
+  "id": "button-glyph-text-same-line",
+  "concept": "content-block",
+  "prior": "JSX",
+  "origin": "observed",
+  "src": "@state n = 0\n@button(click=n++) { @glyph(\"star\") Cart ({{ n }}) }",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-text",
+    "m": "Unexpected text after a component on the same line",
+    "h": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only."
+   },
+   {
+    "s": "error",
+    "c": "unclosed-block",
+    "m": "Missing \"}\" for the @button block opened here",
+    "h": "Every \"{\" that opens a block needs a matching \"}\"."
+   }
+  ],
+  "htmlLen": 433,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><button type=\"button\" class=\"nmd-btn nmd-btn-primary nmd-btn-md\"><span class=\"nmd-btn-content\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z\"></path></svg></span></button></div>"
+ },
+ {
+  "id": "glyph-then-text-line",
+  "concept": "content-block",
+  "prior": "Markdown",
+  "origin": "observed",
+  "src": "@state n = 0\n@glyph(\"home\") Cart ({{ n }})",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-text",
+    "m": "Unexpected text after a component on the same line",
+    "h": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only."
+   }
+  ],
+  "htmlLen": 297,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8\"></path><path d=\"M5 10v10h14V10\"></path></svg></div>"
+ },
+ {
+  "id": "button-block-label-lines",
+  "concept": "content-block",
+  "prior": "NextMD",
+  "origin": "hypothetical",
+  "src": "@state n = 0\n@button(click=n++) {\n@glyph(\"star\")\nCart ({{ n }})\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 478,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><button type=\"button\" class=\"nmd-btn nmd-btn-primary nmd-btn-md\"><span class=\"nmd-btn-content\"><svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z\"></path></svg><div class=\"nmd-prose\"><p>Cart (0)</p>\n</div></span></button></div>"
+ },
+ {
+  "id": "button-icon-prop",
+  "concept": "content-block",
+  "prior": "NextMD",
+  "origin": "hypothetical",
+  "src": "@state n = 0\n@button(\"Cart\", icon=\"star\", click=n++)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 413,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><button type=\"button\" class=\"nmd-btn nmd-btn-primary nmd-btn-md\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z\"></path></svg><span>Cart</span></button></div>"
+ },
+ {
+  "id": "interp-in-string-arg",
+  "concept": "interpolation",
+  "prior": "JS/JSX",
+  "origin": "observed",
+  "src": "@state n = 0\n@badge(\"Cart: {{ n }}\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 243,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">Cart: {{ n }}</span></div>"
+ },
+ {
+  "id": "interp-concat",
+  "concept": "interpolation",
+  "prior": "JS",
+  "origin": "hypothetical",
+  "src": "@state n = 0\n@badge(\"Cart: \" + n)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 237,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">Cart: 0</span></div>"
+ },
+ {
+  "id": "interp-template-literal",
+  "concept": "interpolation",
+  "prior": "JS",
+  "origin": "hypothetical",
+  "src": "@state n = 0\n@badge(`Cart: ${n}`)",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-char",
+    "m": "Unexpected character \"`\""
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "interp-dollar-brace-in-string",
+  "concept": "interpolation",
+  "prior": "JS",
+  "origin": "observed",
+  "src": "@state p = 5\n@heading(\"${{ p }}\", level=3)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 146,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><h3 class=\"m-0 font-semibold tracking-tight\" style=\"font-size:1.25em\">${{ p }}</h3></div>"
+ },
+ {
+  "id": "ternary",
+  "concept": "expression",
+  "prior": "JS",
+  "origin": "observed",
+  "src": "@state a = true\n@heading(\"x\", level=3, fg=a ? \"#f00\" : \"#00f\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 209,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"display:contents\" class=\"nmd-r0-1\" data-nmd-deco=\"\"><h3 class=\"m-0 font-semibold tracking-tight\" style=\"font-size:1.25em\">x</h3></div></div>"
+ },
+ {
+  "id": "string-method",
+  "concept": "expression",
+  "prior": "JS",
+  "origin": "hypothetical",
+  "src": "@state s = \"A\"\n@badge(s.toLowerCase())",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unknown-function",
+    "m": "Unknown function \"s.toLowerCase\"",
+    "h": "Only built-in functions can be called (see docs/functions)."
+   },
+   {
+    "s": "error",
+    "c": "not-callable",
+    "m": "Only built-in functions can be called"
+   },
+   {
+    "s": "error",
+    "c": "not-callable",
+    "m": "Only built-in functions can be called"
+   }
+  ],
+  "htmlLen": 230,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\"></span></div>"
+ },
+ {
+  "id": "array-method",
+  "concept": "expression",
+  "prior": "JS",
+  "origin": "hypothetical",
+  "src": "@state xs = [1,2]\n@badge(xs.length)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 231,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">2</span></div>"
+ },
+ {
+  "id": "len-fn",
+  "concept": "expression",
+  "prior": "NextMD",
+  "origin": "observed",
+  "src": "@state xs = [1,2]\n@badge(len(xs))",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 231,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">2</span></div>"
+ },
+ {
+  "id": "bare-word-enum-hyphen",
+  "concept": "enum",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@row(wrap=true, justify=space-around) {\n@badge(\"a\")\n}",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"space\"",
+    "h": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+   },
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"around\"",
+    "h": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+   },
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"space\""
+   }
+  ],
+  "htmlLen": 444,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div>"
+ },
+ {
+  "id": "bind-non-state",
+  "concept": "binding",
+  "prior": "Vue/React",
+  "origin": "observed",
+  "src": "@component P(email: binding) {\n@input(\"E\", bind=email)\n}\n@state e = \"\"\n@P(email=e)",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "bind-not-state",
+    "m": "bind must reference a @state variable (\"email\" is not one)"
+   }
+  ],
+  "htmlLen": 562,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"flex flex-col gap-1.5 text-sm \"><label for=\"_R_f_\" class=\"font-medium\">E</label><input id=\"_R_f_\" class=\"w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent transition focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-err disabled:cursor-not-allowed\" type=\"text\" placeholder=\"\" value=\"\"/></div></div>"
+ },
+ {
+  "id": "bind-component-param-untyped",
+  "concept": "binding",
+  "prior": "Vue/React",
+  "origin": "observed",
+  "src": "@component P(email) {\n@input(\"E\", bind=email)\n}\n@state e = \"\"\n@P(email=e)",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "bind-not-state",
+    "m": "bind must reference a @state variable (\"email\" is not one)"
+   },
+   {
+    "s": "error",
+    "c": "readonly",
+    "m": "bind target \"email\" is a loop variable or parameter (read-only)"
+   },
+   {
+    "s": "error",
+    "c": "readonly",
+    "m": "bind target \"email\" is a loop variable or parameter (read-only)"
+   }
+  ],
+  "htmlLen": 562,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"flex flex-col gap-1.5 text-sm \"><label for=\"_R_f_\" class=\"font-medium\">E</label><input id=\"_R_f_\" class=\"w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent transition focus:border-accent focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-err disabled:cursor-not-allowed\" type=\"text\" placeholder=\"\" value=\"\"/></div></div>"
+ },
+ {
+  "id": "use-for-local-component",
+  "concept": "component",
+  "prior": "JSX/Vue",
+  "origin": "observed",
+  "src": "@component C(t) {\n@card(t)\n}\n@use C(\"x\")",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "bad-use",
+    "m": "@use expects a module path (e.g. @use components.Metric). A component declared in this document is called directly: @Name(…)"
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "call-local-component",
+  "concept": "component",
+  "prior": "JSX",
+  "origin": "hypothetical",
+  "src": "@component C(t) {\n@card(t)\n}\n@C(\"x\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 405,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><section data-nmd-box=\"\" class=\"rounded-[var(--nmd-radius,12px)] border border-line bg-surface shadow-[var(--nmd-shadow,0_1px_2px_rgb(0_0_0/.06))]\" style=\"padding:calc(6 * var(--nmd-space, 4px) * var(--nmd-density, 1))\"><h3 class=\"m-0 text-base font-semibold\" style=\"line-height:1\">x</h3><div class=\"flex flex-col gap-4 mt-6\"></div></section></div>"
+ },
+ {
+  "id": "style-inline-decl",
+  "concept": "declaration",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@theme(t) {\n@style(a) { bg: \"#fff\" }\n}\n@useTheme(\"t\")",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "unexpected-text",
+    "m": "Unexpected text after a component on the same line",
+    "h": "Declarations go one per line inside @style: write \"bg: \"#fff\"\" on its own line, not inline after \"{\"."
+   },
+   {
+    "s": "error",
+    "c": "unclosed-block",
+    "m": "Missing \"}\" for the @theme block opened here",
+    "h": "Every \"{\" that opens a block needs a matching \"}\"."
+   },
+   {
+    "s": "warning",
+    "c": "invalid-child",
+    "m": "@useTheme is not allowed inside @theme (expected: @style, @variant)"
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "style-multiline-decl",
+  "concept": "declaration",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@theme(t) {\n@style(a) {\nbg: \"#fff\"\n}\n}\n@useTheme(\"t\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "theme-font-stack",
+  "concept": "font",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@theme(t) {\nfont: \"Georgia, serif\"\n}\n@useTheme(\"t\")",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "bad-token",
+    "m": "@theme: font must be a plain family name"
+   },
+   {
+    "s": "warning",
+    "c": "bad-token",
+    "m": "@theme: font must be a plain family name"
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "font-generic-serif",
+  "concept": "font",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@theme(t) {\nfont: \"serif\"\n}\n@useTheme(\"t\")",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 155,
+  "html": "<div class=\"nmd-root nmd-light \" style=\"--nmd-font:&quot;serif&quot;, ui-serif, Georgia, &quot;Times New Roman&quot;, serif\" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "theme-name-with-dash",
+  "concept": "name",
+  "prior": "CSS",
+  "origin": "hypothetical",
+  "src": "@theme(my-theme) {\nprimary: \"#f00\"\n}\n@useTheme(\"my-theme\")",
+  "verdict": "error",
+  "diags": [
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"my\""
+   },
+   {
+    "s": "warning",
+    "c": "unknown-theme",
+    "m": "@useTheme: there is no theme \"my-theme\""
+   },
+   {
+    "s": "error",
+    "c": "undefined-variable",
+    "m": "Undefined variable \"my\""
+   },
+   {
+    "s": "warning",
+    "c": "unknown-theme",
+    "m": "@useTheme: there is no theme \"my-theme\""
+   }
+  ],
+  "htmlLen": 208,
+  "html": "<div class=\"nmd-root nmd-light \" style=\"--nmd-accent:#f00;--nmd-accent-fg:#ffffff;--nmd-c1:#f00;--nmd-node-stroke:#f00;--nmd-node-fill:color-mix(in srgb, #f00 14%, transparent)\" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "row-in-shell",
+  "concept": "children",
+  "prior": "HTML (div in div)",
+  "origin": "observed",
+  "src": "@shell(height=300) {\n@row {\n@badge(\"a\")\n}\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "invalid-child",
+    "m": "@row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)"
+   }
+  ],
+  "htmlLen": 662,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"nmd-shell flex min-h-[15rem] flex-col overflow-hidden rounded-lg border border-line\" style=\"--nmd-shell-below:480px;height:300px\"><div class=\"nmd-shell-body flex min-h-0 flex-1\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div></div>"
+ },
+ {
+  "id": "shell-height",
+  "concept": "size",
+  "prior": "CSS",
+  "origin": "observed",
+  "src": "@shell(height=300) {\n@main {\n@badge(\"a\")\n}\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 532,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div data-nmd-box=\"\" class=\"nmd-shell flex min-h-[15rem] flex-col overflow-hidden rounded-lg border border-line\" style=\"--nmd-shell-below:480px;height:300px\"><div class=\"nmd-shell-body flex min-h-0 flex-1\"><main class=\"nmd-main flex min-w-0 flex-1 flex-col gap-3 overflow-auto p-4\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></main></div></div></div>"
+ },
+ {
+  "id": "style-in-style",
+  "concept": "children",
+  "prior": "CSS nesting",
+  "origin": "observed",
+  "src": "@theme(t) {\n@style(a) {\n@style(b)\n}\n}",
+  "verdict": "warning",
+  "diags": [
+   {
+    "s": "warning",
+    "c": "invalid-child",
+    "m": "@style is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)"
+   }
+  ],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ },
+ {
+  "id": "row-h-full",
+  "concept": "size",
+  "prior": "Tailwind",
+  "origin": "observed",
+  "src": "@row(h=\"full\") {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 537,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"height:100%\" data-nmd-deco=\"\" data-nmd-sized-h=\"true\" data-nmd-fill=\"true\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "row-h-full-bare",
+  "concept": "size",
+  "prior": "Tailwind",
+  "origin": "observed",
+  "src": "@row(h=full) {\n@badge(\"a\")\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 537,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div style=\"height:100%\" data-nmd-deco=\"\" data-nmd-sized-h=\"true\" data-nmd-fill=\"true\"><div data-nmd-box=\"\" class=\"flex\" style=\"column-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));row-gap:calc(3 * var(--nmd-space, 4px) * var(--nmd-density, 1));align-items:center;flex-wrap:wrap\"><span class=\"inline-flex w-fit items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium border-transparent bg-accent text-[var(--nmd-accent-fg)]\">a</span></div></div></div>"
+ },
+ {
+  "id": "heading-level-positional",
+  "concept": "positional",
+  "prior": "HTML h1-h6",
+  "origin": "observed",
+  "src": "@heading(\"T\", 2)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 138,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><h2 class=\"m-0 font-semibold tracking-tight\" style=\"font-size:1.5em\">T</h2></div>"
+ },
+ {
+  "id": "heading-level-named",
+  "concept": "positional",
+  "prior": "HTML",
+  "origin": "observed",
+  "src": "@heading(\"T\", level=2)",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 138,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><h2 class=\"m-0 font-semibold tracking-tight\" style=\"font-size:1.5em\">T</h2></div>"
+ },
+ {
+  "id": "table-pipes",
+  "concept": "data",
+  "prior": "Markdown",
+  "origin": "hypothetical",
+  "src": "| a | b |\n|---|---|\n| 1 | 2 |",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 209,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"nmd-prose\"><table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n</div></div>"
+ },
+ {
+  "id": "table-nextmd",
+  "concept": "data",
+  "prior": "NextMD",
+  "origin": "observed",
+  "src": "@table {\nName | Qty\nPen | 3\n}",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 481,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"><div class=\"overflow-x-auto\"><table class=\"nmd-table w-full border-collapse text-sm nmd-table-striped nmd-table-hover\"><thead><tr class=\"border-b border-line text-left\"><th scope=\"col\" class=\"h-10 px-2 font-medium\">Name</th><th scope=\"col\" class=\"h-10 px-2 font-medium\">Qty</th></tr></thead><tbody><tr class=\"border-b border-line last:border-0\"><td class=\"p-2\">Pen</td><td class=\"p-2\">3</td></tr></tbody></table></div></div>"
+ },
+ {
+  "id": "list-where-all",
+  "concept": "logic",
+  "prior": "JS filter",
+  "origin": "observed",
+  "src": "@state c = \"All\"\n@state xs = [{c: \"A\"}]\n@computed s = list.where(xs, \"c\", c)\n@for x in s key=x.c {\n@badge(x.c)\n}",
+  "note": "valid syntax; filters out everything when c=\"All\"",
+  "verdict": "accepted",
+  "diags": [],
+  "htmlLen": 63,
+  "html": "<div class=\"nmd-root nmd-light \" data-nmd-scheme=\"light\"></div>"
+ }
+]

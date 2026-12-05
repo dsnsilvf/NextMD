@@ -1,0 +1,72 @@
+{
+ "attr": {
+  "T01": [
+   "language+docs",
+   "A: registry (fill/stroke vs bg/border) + catalog.ts omits fill/stroke and claims \"any component takes bg= border= w= h=\""
+  ],
+  "T02": [
+   "language+docs",
+   "A: probe canvas-w-h; same catalog sentence"
+  ],
+  "T03": [
+   "language+docs",
+   "A: probe polygon-string-points (path accepts SVG string, polygon does not); B: llms.txt gives no type"
+  ],
+  "T04": [
+   "docs+language",
+   "A: probe badge-glyph-text-block-doc \u2014 the 2.7.3 reference shows this exact form and the parser rejects it"
+  ],
+  "T05": [
+   "language+docs",
+   "A: probe style-inline-decl; B: llms.txt has no one-per-line rule"
+  ],
+  "T06": [
+   "docs+language",
+   "B: llms.txt never lists justify values; core does"
+  ],
+  "T07": [
+   "docs",
+   "B: no reference states flex values"
+  ],
+  "T08": [
+   "language(rule)",
+   "B: documented in llms.txt yet violated: rule is non-intuitive (@row directly in @shell)"
+  ],
+  "T09": [
+   "model/rule",
+   "B: `v: binding` documented in llms.txt and core; violated"
+  ],
+  "T10": [
+   "docs",
+   "B: llms.txt lacks \"never @use\"; core has it"
+  ],
+  "T11": [
+   "docs+language",
+   "A: probe theme-font-stack; B: no reference states it"
+  ],
+  "T12": [
+   "language",
+   "A: probes canvas-text-* vs flow-text-*: same name, opposite vocabularies"
+  ],
+  "T13": [
+   "benchmark",
+   "A: B02 error message / B10 closed modal cannot appear in a static render"
+  ],
+  "T14": [
+   "language",
+   "A: stroke is colour, strokeWidth is width (SVG: stroke-width)"
+  ],
+  "T15": [
+   "language",
+   "C: enum vocabularies differ between @node shape and other shape words"
+  ],
+  "T16": [
+   "model",
+   "A: source valid, behaviour wrong (list.where with \"All\")"
+  ],
+  "T17": [
+   "language",
+   "A: probes star-rotation OK / ellipse-rotation WARN"
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+ERROR    hyphen-enum-bare                   @box(ease=ease-in-out, transition=200) { ⏎ @badge("a") ⏎ }   -> undefined-variable: Undefined variable "ease" | undefined-variable: Undefined variable "in"
+OK       hyphen-enum-quoted                 @box(ease="ease-in-out", transition=200) { ⏎ @badge("a") ⏎ }
+ERROR    two-word-enum-bare                 @box(origin=top left) { ⏎ @badge("a") ⏎ }   -> expected-token: Expected ")" but found "left"
+OK       two-word-enum-quoted               @box(origin="top left") { ⏎ @badge("a") ⏎ }
+OK       row-items+align                    @row(items=center, align=end) { ⏎ @badge("a") ⏎ }
+OK       box-align                          @box(align=center) { ⏎ @badge("a") ⏎ }
+OK       variant-button-danger              @button("x", variant=danger)
+WARNING  variant-button-destructive         @button("x", variant=destructive)   -> unknown-variant: @button has no variant "destructive" | unknown-variant: @button has no variant "destructive"
+WARNING  variant-badge-danger               @badge("x", variant=danger)   -> unknown-variant: @badge has no variant "danger" | unknown-variant: @badge has no variant "danger"
+OK       variant-badge-destructive          @badge("x", variant=destructive)
+OK       none-on-box-shadow                 @box(shadow=none) { ⏎ @badge("a") ⏎ }
+ERROR    none-on-shape-shadow               @canvas(100,100) { ⏎ @rect(0,0,10,10, shadow=none) ⏎ }   -> undefined-variable: Undefined variable "none" | undefined-variable: Undefined variable "none"
+OK       none-on-shape-fill                 @canvas(100,100) { ⏎ @rect(0,0,10,10, fill=none) ⏎ }
+OK       star-rotation                      @canvas(100,100) { ⏎ @star(50,50,20, rotation=10) ⏎ }
+OK       star-rotate                        @canvas(100,100) { ⏎ @star(50,50,20, rotate=10) ⏎ }
+WARNING  ellipse-rotation                   @canvas(100,100) { ⏎ @ellipse(50,50,20,10, rotation=10) ⏎ }   -> unknown-prop: @ellipse has no property "rotation"
+OK       ellipse-rotate                     @canvas(100,100) { ⏎ @ellipse(50,50,20,10, rotate=10) ⏎ }
+OK       canvas-text-color-bold             @canvas(100,100) { ⏎ @text(50,50,"hi", color="#f00", bold=true) ⏎ }
+WARNING  canvas-text-fg                     @canvas(100,100) { ⏎ @text(50,50,"hi", fg="#f00") ⏎ }   -> unknown-prop: @text has no property "fg"
+WARNING  canvas-text-weight                 @canvas(100,100) { ⏎ @text(50,50,"hi", weight=bold) ⏎ }   -> unknown-prop: @text has no property "weight"
+WARNING  flow-text-color-bold               @text("hi", color="#f00", bold=true)   -> unknown-prop: @text has no property "color" | unknown-prop: @text has no property "bold"
+OK       flow-text-fg-weight                @text("hi", fg="#f00", weight=bold)
+OK       box-w-h                            @box(w=100, h=50) { ⏎ @badge("a") ⏎ }
+WARNING  canvas-w-h                         @canvas(w=100, h=50) { ⏎ @circle(5,5,2) ⏎ }   -> unknown-prop: @canvas has no property "w" | unknown-prop: @canvas has no property "h"
+WARNING  rect-w-h                           @canvas(100,100) { ⏎ @rect(0,0,w=10,h=10) ⏎ }   -> unknown-prop: @rect has no property "w" | unknown-prop: @rect has no property "h"
+OK       chart-height                       @chart.bar(height=200) ⏎ A: 1
+OK       chart-h                            @chart.bar(h=200) ⏎ A: 1
+OK       shell-height                       @shell(height=300) { ⏎ @main { ⏎ @badge("a") ⏎ } ⏎ }
+OK       shell-h                            @shell(h=300) { ⏎ @main { ⏎ @badge("a") ⏎ } ⏎ }
+OK       stroke-color                       @canvas(100,100) { ⏎ @circle(50,50,20, stroke="#000", strokeWidth=3) ⏎ }
+ERROR    stroke-as-width                    @canvas(100,100) { ⏎ @circle(50,50,20, stroke=3) ⏎ }   -> invalid-color: "3" is not a valid color | bad-prop: @circle: "3" is not a valid color
+OK       box-border-bw                      @box(border="#000", bw=3) { ⏎ @badge("a") ⏎ }
+OK       interp-md-line                     @state n = 1 ⏎ Count: {{ n }}
+OK       interp-string-arg                  @state n = 1 ⏎ @badge("Count: {{ n }}")
+OK       interp-concat                      @state n = 1 ⏎ @badge("Count: " + n)

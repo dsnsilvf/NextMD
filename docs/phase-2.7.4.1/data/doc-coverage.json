@@ -1,0 +1,110 @@
+{
+ "T01 shapes use fill/stroke (not bg/border)": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T01b drawing signature lists fill= / stroke= for @circle": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": true,
+  "complete.txt": true
+ },
+ "T02 canvas takes width/height (not w/h)": {
+  "llms.txt (2.7.3)": true,
+  "core.txt": false,
+  "canvas module": true,
+  "complete.txt": true
+ },
+ "T03 polygon points shown as list of pairs": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": true,
+  "complete.txt": true
+ },
+ "T04 text inside single-line {} is an error": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T04b INVALID example shown as valid: @badge { @glyph(...) Ok }": {
+  "llms.txt (2.7.3)": true,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T05 declarations one per line": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T06 justify vocabulary lists between": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T06b states space-between is wrong": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T07 flex values documented (row|column|true)": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": false
+ },
+ "T08 @shell children restricted to sidebar/header/main/footer": {
+  "llms.txt (2.7.3)": true,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T09 bind to component param needs `: binding`": {
+  "llms.txt (2.7.3)": true,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T10 @use is for modules, call local components directly": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": false,
+  "complete.txt": true
+ },
+ "T11 font must be a single family name": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": false
+ },
+ "T12 @text styling: weight/fg, not bold/color": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": false
+ },
+ "T13 static-render caveat (state-dependent text)": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": false,
+  "canvas module": false,
+  "complete.txt": false
+ },
+ "T14 strokeWidth is a separate prop from stroke": {
+  "llms.txt (2.7.3)": false,
+  "core.txt": true,
+  "canvas module": true,
+  "complete.txt": true
+ },
+ "T17 rotation vs rotate": {
+  "llms.txt (2.7.3)": true,
+  "core.txt": false,
+  "canvas module": true,
+  "complete.txt": true
+ }
+}

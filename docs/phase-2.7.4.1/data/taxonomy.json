@@ -1,0 +1,327 @@
+{
+ "cells": [
+  {
+   "cell": "B02#0",
+   "scenario": "B02",
+   "tags": [
+    "T13 required text not in static render (state-dependent or filtered)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B02#1",
+   "scenario": "B02",
+   "tags": [
+    "T13 required text not in static render (state-dependent or filtered)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B03#1",
+   "scenario": "B03",
+   "tags": [
+    "T08 child not allowed by parent (@row in @shell / nesting in @style)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B04#1",
+   "scenario": "B04",
+   "tags": [
+    "T04 text inside a single-line { } block / after a component",
+    "(cascade) unclosed-block"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B04#3",
+   "scenario": "B04",
+   "tags": [
+    "T06 CSS keyword read as expression (space-between, none)"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B05#0",
+   "scenario": "B05",
+   "tags": [
+    "T12 interface @text given canvas-@text props (bold/color)",
+    "T07 flex used as grow/CSS shorthand"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B05#2",
+   "scenario": "B05",
+   "tags": [
+    "T08 child not allowed by parent (@row in @shell / nesting in @style)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B05#3",
+   "scenario": "B05",
+   "tags": [
+    "T05 inline declaration block (@style(x) { bg: \"#fff\" })",
+    "(cascade) unclosed-block",
+    "T08 child not allowed by parent (@row in @shell / nesting in @style)",
+    "T09 bind= on a component parameter"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B05#4",
+   "scenario": "B05",
+   "tags": [
+    "T08 child not allowed by parent (@row in @shell / nesting in @style)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B06#1",
+   "scenario": "B06",
+   "tags": [
+    "T16 functional logic error (valid syntax, list.where(...,\"All\") empties the list)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B06#2",
+   "scenario": "B06",
+   "tags": [
+    "T04 text inside a single-line { } block / after a component"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B06#3",
+   "scenario": "B06",
+   "tags": [
+    "T04 text inside a single-line { } block / after a component"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B06#4",
+   "scenario": "B06",
+   "tags": [
+    "T04 text inside a single-line { } block / after a component",
+    "(cascade) unclosed-block"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B08#0",
+   "scenario": "B08",
+   "tags": [
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T03 polygon points as SVG string"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B08#1",
+   "scenario": "B08",
+   "tags": [
+    "T02 canvas w/h (universal sizing on @canvas)",
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T17 rotation vs rotate (own prop on some shapes only)",
+    "T03 polygon points as SVG string"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B08#2",
+   "scenario": "B08",
+   "tags": [
+    "T02 canvas w/h (universal sizing on @canvas)",
+    "T15 invalid enum value (@node shape=rounded)",
+    "T03 polygon points as SVG string"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B08#3",
+   "scenario": "B08",
+   "tags": [
+    "T02 canvas w/h (universal sizing on @canvas)",
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T03 polygon points as SVG string"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B08#4",
+   "scenario": "B08",
+   "tags": [
+    "T02 canvas w/h (universal sizing on @canvas)",
+    "T06 CSS keyword read as expression (space-between, none)",
+    "T01 shape styled with box vocabulary (bg/border/bw/color)"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B09#0",
+   "scenario": "B09",
+   "tags": [
+    "T09 bind= on a component parameter"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B09#1",
+   "scenario": "B09",
+   "tags": [
+    "T12 interface @text given canvas-@text props (bold/color)",
+    "T11 CSS font stack as font value"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B09#2",
+   "scenario": "B09",
+   "tags": [
+    "T11 CSS font stack as font value"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B09#3",
+   "scenario": "B09",
+   "tags": [
+    "T09 bind= on a component parameter",
+    "T11 CSS font stack as font value"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B09#4",
+   "scenario": "B09",
+   "tags": [
+    "T05 inline declaration block (@style(x) { bg: \"#fff\" })",
+    "(cascade) unclosed-block",
+    "T08 child not allowed by parent (@row in @shell / nesting in @style)",
+    "T09 bind= on a component parameter"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B10#0",
+   "scenario": "B10",
+   "tags": [
+    "T10 @use for a local component",
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T14 stroke used as width (stroke=2)"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B10#1",
+   "scenario": "B10",
+   "tags": [
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T13 required text not in static render (state-dependent or filtered)"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B10#2",
+   "scenario": "B10",
+   "tags": [
+    "T10 @use for a local component",
+    "T01 shape styled with box vocabulary (bg/border/bw/color)"
+   ],
+   "repaired_to_clean": false
+  },
+  {
+   "cell": "B10#3",
+   "scenario": "B10",
+   "tags": [
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T03 polygon points as SVG string",
+    "T13 required text not in static render (state-dependent or filtered)"
+   ],
+   "repaired_to_clean": true
+  },
+  {
+   "cell": "B10#4",
+   "scenario": "B10",
+   "tags": [
+    "T01 shape styled with box vocabulary (bg/border/bw/color)",
+    "T03 polygon points as SVG string",
+    "T13 required text not in static render (state-dependent or filtered)"
+   ],
+   "repaired_to_clean": true
+  }
+ ],
+ "counts": [
+  [
+   "T01 shape styled with box vocabulary (bg/border/bw/color)",
+   9
+  ],
+  [
+   "T03 polygon points as SVG string",
+   6
+  ],
+  [
+   "T13 required text not in static render (state-dependent or filtered)",
+   5
+  ],
+  [
+   "T08 child not allowed by parent (@row in @shell / nesting in @style)",
+   5
+  ],
+  [
+   "T04 text inside a single-line { } block / after a component",
+   4
+  ],
+  [
+   "T09 bind= on a component parameter",
+   4
+  ],
+  [
+   "T02 canvas w/h (universal sizing on @canvas)",
+   4
+  ],
+  [
+   "T11 CSS font stack as font value",
+   3
+  ],
+  [
+   "T06 CSS keyword read as expression (space-between, none)",
+   2
+  ],
+  [
+   "T12 interface @text given canvas-@text props (bold/color)",
+   2
+  ],
+  [
+   "T05 inline declaration block (@style(x) { bg: \"#fff\" })",
+   2
+  ],
+  [
+   "T10 @use for a local component",
+   2
+  ],
+  [
+   "T07 flex used as grow/CSS shorthand",
+   1
+  ],
+  [
+   "T16 functional logic error (valid syntax, list.where(...,\"All\") empties the list)",
+   1
+  ],
+  [
+   "T17 rotation vs rotate (own prop on some shapes only)",
+   1
+  ],
+  [
+   "T15 invalid enum value (@node shape=rounded)",
+   1
+  ],
+  [
+   "T14 stroke used as width (stroke=2)",
+   1
+  ]
+ ]
+}
