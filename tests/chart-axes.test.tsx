@@ -35,3 +35,13 @@ describe('chart axes (2.7.3)', () => {
     expect(mount('@chart.bar("x")', { locale: 'pt-BR' }).c.textContent).toContain('Sem dados'); expect(mount('@chart.bar("x")').c.textContent).toContain('No data');
   });
 });
+
+describe('heatmap legibility (2.7.3)', () => {
+  it('high-intensity cells use the accent foreground token (readable in light AND dark), never a fixed white', () => {
+    const { c } = mount('@chart.heatmap {\n  x | A | B\n  r1 | 1 | 9\n}');
+    const style = (title: string) => c.querySelector(`[title="${title}"]`)!.getAttribute('style') ?? '';
+    expect(style('r1 / B: 9')).toContain('var(--nmd-accent-fg)');                // strongest cell: foreground that pairs with the accent in either scheme
+    expect(style('r1 / A: 1')).toContain('var(--nmd-fg)');                       // weakest cell: normal text colour
+    expect(c.innerHTML).not.toMatch(/color:\s*(#fff|white)/);
+  });
+});

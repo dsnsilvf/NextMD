@@ -224,7 +224,7 @@ export function Heatmap({ node }: { node: RElement }) {
       {node.props.title ? <figcaption className="mb-2 text-sm font-medium text-muted">{String(node.props.title)}</figcaption> : null}
       <div className="grid gap-1 text-xs" style={{ gridTemplateColumns: `auto repeat(${head.length}, minmax(2.5rem, 1fr))` }} role="table">
         <div />{head.map((h, i) => <div key={i} className="px-1 text-center text-muted">{h}</div>)}
-        {body.map((r, i) => (<div key={i} className="contents"><div className="pr-2 text-muted">{r.label}</div>{head.map((_, j) => { const v = r.vals[j]!, k = (v - lo) / (hi - lo || 1); return <div key={j} title={`${r.label} / ${head[j]}: ${v}`} className="rounded py-1.5 text-center tabular-nums" style={{ background: `color-mix(in srgb, var(--nmd-accent) ${Math.round(10 + k * 80)}%, transparent)`, color: k > 0.6 ? '#fff' : 'var(--nmd-fg)' }}>{Number.isFinite(v) ? v : ''}</div>; })}</div>))}
+        {body.map((r, i) => (<div key={i} className="contents"><div className="pr-2 text-muted">{r.label}</div>{head.map((_, j) => { const v = r.vals[j]!, k = (v - lo) / (hi - lo || 1); return <div key={j} title={`${r.label} / ${head[j]}: ${v}`} className="rounded py-1.5 text-center tabular-nums" style={{ background: `color-mix(in srgb, var(--nmd-accent) ${Math.round(10 + k * 80)}%, transparent)`, color: k > 0.6 ? 'var(--nmd-accent-fg)' : 'var(--nmd-fg)' }}>{Number.isFinite(v) ? v : ''}</div>; })}</div>))}
       </div>
     </figure>
   );

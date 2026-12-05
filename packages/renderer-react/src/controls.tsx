@@ -164,7 +164,7 @@ function Choices({ node, exclusive }: { node: RElement; exclusive: boolean }) {
   };
   const seg = exclusive;
   return (
-    <div role={seg ? 'radiogroup' : 'group'} aria-label={s(P(node).label) || undefined} className={`nmd-group${seg ? ' nmd-segmented' : ''}${P(node).vertical === true ? ' nmd-vertical' : ''}${P(node).block === true ? ' w-full' : ''}`}>
+    <div role={seg ? 'radiogroup' : 'group'} aria-label={s(P(node).label) || undefined} className={`nmd-group${seg ? ' nmd-segmented' : ''}${P(node).vertical === true ? ' nmd-vertical' : ''}${P(node).block === true ? ' w-full' : seg ? ' self-start' : ''}`}>
       {o.map((x, i) => {
         const on = i === sel;
         return (
