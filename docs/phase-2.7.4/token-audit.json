@@ -35,6 +35,123 @@
   },
   {
    "kind": "doc",
+   "name": "docs/ai/v2/core.txt",
+   "chars": 10598,
+   "bytes": 10734,
+   "o200k": 3163,
+   "cl100k": 3156,
+   "claudeLegacy": 3326
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/complete.txt",
+   "chars": 67168,
+   "bytes": 67801,
+   "o200k": 21177,
+   "cl100k": 21102,
+   "claudeLegacy": 22429
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/accessibility.txt",
+   "chars": 714,
+   "bytes": 718,
+   "o200k": 151,
+   "cl100k": 152,
+   "claudeLegacy": 171
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/canvas.txt",
+   "chars": 10645,
+   "bytes": 10701,
+   "o200k": 3683,
+   "cl100k": 3652,
+   "claudeLegacy": 3833
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/charts.txt",
+   "chars": 4395,
+   "bytes": 4471,
+   "o200k": 1325,
+   "cl100k": 1326,
+   "claudeLegacy": 1394
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/components.txt",
+   "chars": 3073,
+   "bytes": 3147,
+   "o200k": 929,
+   "cl100k": 931,
+   "claudeLegacy": 1010
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/composition.txt",
+   "chars": 1250,
+   "bytes": 1256,
+   "o200k": 380,
+   "cl100k": 377,
+   "claudeLegacy": 412
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/expressions.txt",
+   "chars": 891,
+   "bytes": 892,
+   "o200k": 260,
+   "cl100k": 257,
+   "claudeLegacy": 297
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/forms.txt",
+   "chars": 6343,
+   "bytes": 6397,
+   "o200k": 1838,
+   "cl100k": 1836,
+   "claudeLegacy": 1919
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/host.txt",
+   "chars": 908,
+   "bytes": 918,
+   "o200k": 214,
+   "cl100k": 213,
+   "claudeLegacy": 232
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/layout.txt",
+   "chars": 3068,
+   "bytes": 3128,
+   "o200k": 950,
+   "cl100k": 949,
+   "claudeLegacy": 1014
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/reactivity.txt",
+   "chars": 1166,
+   "bytes": 1182,
+   "o200k": 352,
+   "cl100k": 353,
+   "claudeLegacy": 371
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/v2/modules/themes.txt",
+   "chars": 2168,
+   "bytes": 2218,
+   "o200k": 641,
+   "cl100k": 639,
+   "claudeLegacy": 686
+  },
+  {
+   "kind": "doc",
    "name": "docs/components.md",
    "chars": 129379,
    "bytes": 129614,
@@ -53,21 +170,30 @@
   },
   {
    "kind": "doc",
-   "name": "docs/styling.md",
-   "chars": 4598,
-   "bytes": 4719,
-   "o200k": 1234,
-   "cl100k": 1357,
-   "claudeLegacy": 1462
+   "name": "examples/dashboard.mdx2",
+   "chars": 640,
+   "bytes": 642,
+   "o200k": 254,
+   "cl100k": 260,
+   "claudeLegacy": 242
   },
   {
    "kind": "doc",
-   "name": "docs/functions.md",
-   "chars": 1246,
-   "bytes": 1248,
-   "o200k": 380,
-   "cl100k": 378,
-   "claudeLegacy": 461
+   "name": "examples/calculator.mdx2",
+   "chars": 868,
+   "bytes": 876,
+   "o200k": 264,
+   "cl100k": 268,
+   "claudeLegacy": 284
+  },
+  {
+   "kind": "doc",
+   "name": "examples/service-orders.mdx2",
+   "chars": 5857,
+   "bytes": 5893,
+   "o200k": 1756,
+   "cl100k": 1792,
+   "claudeLegacy": 1958
   },
   {
    "kind": "example",

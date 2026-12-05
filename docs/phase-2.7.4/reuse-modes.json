@@ -1,0 +1,117 @@
+{
+ "note": "Synthetic but real, compiled documents; tokens = o200k (OpenAI, exact for that family; NOT Claude). Environment tokens are a one-time cost that an AI must also read.",
+ "out": [
+  {
+   "mode": "A-standalone-inline",
+   "cards": 3,
+   "docTokens": 209,
+   "envTokens": 0
+  },
+  {
+   "mode": "A-standalone-inline",
+   "cards": 6,
+   "docTokens": 401,
+   "envTokens": 0
+  },
+  {
+   "mode": "A-standalone-component",
+   "cards": 3,
+   "docTokens": 182,
+   "envTokens": 0
+  },
+  {
+   "mode": "A-standalone-component",
+   "cards": 6,
+   "docTokens": 233,
+   "envTokens": 0
+  },
+  {
+   "mode": "B-shared-theme",
+   "cards": 3,
+   "docTokens": 158,
+   "envTokens": 60
+  },
+  {
+   "mode": "B-shared-theme",
+   "cards": 6,
+   "docTokens": 299,
+   "envTokens": 60
+  },
+  {
+   "mode": "C-design-system",
+   "cards": 3,
+   "docTokens": 68,
+   "envTokens": 114
+  },
+  {
+   "mode": "C-design-system",
+   "cards": 6,
+   "docTokens": 119,
+   "envTokens": 114
+  }
+ ],
+ "amort": [
+  {
+   "mode": "A-standalone-inline",
+   "perDoc6": 401,
+   "env": 0,
+   "total": {
+    "1": 401,
+    "2": 802,
+    "5": 2005,
+    "10": 4010,
+    "25": 10025
+   }
+  },
+  {
+   "mode": "A-standalone-component",
+   "perDoc6": 233,
+   "env": 0,
+   "total": {
+    "1": 233,
+    "2": 466,
+    "5": 1165,
+    "10": 2330,
+    "25": 5825
+   }
+  },
+  {
+   "mode": "B-shared-theme",
+   "perDoc6": 299,
+   "env": 60,
+   "total": {
+    "1": 359,
+    "2": 658,
+    "5": 1555,
+    "10": 3050,
+    "25": 7535
+   }
+  },
+  {
+   "mode": "C-design-system",
+   "perDoc6": 119,
+   "env": 114,
+   "total": {
+    "1": 233,
+    "2": 352,
+    "5": 709,
+    "10": 1304,
+    "25": 3089
+   }
+  }
+ ],
+ "edit": [
+  {
+   "mode": "A-standalone-inline",
+   "patchTokens": 144,
+   "rewriteTokens": 401,
+   "lines": 6
+  },
+  {
+   "mode": "A-standalone-component / B / C (theme token)",
+   "patchTokens": 9,
+   "rewriteTokens": 60,
+   "lines": 1
+  }
+ ]
+}

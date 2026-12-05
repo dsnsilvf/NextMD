@@ -10,7 +10,7 @@ import { compile, createRuntime } from '@nextmd/runtime';
 const HELP = `nextmd ${SPEC_VERSION} — Write less. Render more.
 
 Usage:
-  nextmd check <file.mdx2> [--strict]  Validate; prints diagnostics (exit 1 on errors). --strict: every warning is an error
+  nextmd check <file.mdx2> [--strict] [--agent]  Validate; --agent prints one compact line per diagnostic (L:C code @component.prop expected → fix) for AI repair loops; prints diagnostics (exit 1 on errors). --strict: every warning is an error
   nextmd fmt <file.mdx2> [--write|--check]  Canonical formatting (stdout by default; --check exits 1 if the file would change)
   nextmd ast <file.mdx2>         Print the typed AST as JSON
   nextmd tree <file.mdx2>        Print the resolved render tree as JSON
@@ -24,6 +24,9 @@ function fmt(file: string, d: Diagnostic, map?: ReturnType<typeof bundleProject>
   const m = map ? mapLine(map, d.span.start.line) : null;
   return `${m ? `${file}/${m.file}` : file}:${m ? m.line : d.span.start.line}:${d.span.start.col} ${d.severity} [${d.code}] ${d.message}${d.hint ? `\n    hint: ${d.hint}` : ''}`;
 }
+
+/** Compact diagnostic for agents: location, code, message and the fix hint on ONE line; no file path, no decoration. */
+export function agentLine(d: Diagnostic): string { return `${d.span.start.line}:${d.span.start.col} ${d.severity[0]} ${d.code} ${d.message}${d.hint ? ` → ${d.hint}` : ''}`; }
 
 function readDir(dir: string, base = dir, acc: Record<string, string> = {}): Record<string, string> {
   for (const e of readdirSync(dir)) {
@@ -39,7 +42,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   const oi = argv.indexOf('-o');
   const output = oi >= 0 ? argv[oi + 1] : undefined;
   const strict = argv.includes('--strict');
-  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && a !== '--write' && a !== '--check' && (i !== oi && i !== oi + 1 || oi < 0));
+  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && a !== '--agent' && a !== '--write' && a !== '--check' && (i !== oi && i !== oi + 1 || oi < 0));
   if (cmd === 'bundle' && file) {
     const r = bundleProject(readDir(file));
     r.problems.forEach((p) => out(`warning: ${p}`));
@@ -71,7 +74,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   const all = dedupeDiagnostics([...compiled.diagnostics, ...rendered.diagnostics]);
   switch (cmd) {
     case 'check': {
-      all.forEach((d) => out(fmt(file, d, bundle?.map)));
+      all.forEach((d) => out(argv.includes('--agent') ? agentLine(d) : fmt(file, d, bundle?.map)));
       const errors = all.filter((d) => d.severity === 'error').length;
       out(errors ? `✖ ${errors} error(s)` : '✔ ok');
       return errors ? 1 : 0;
