@@ -68,7 +68,7 @@ function start(port: MessagePort, inst: string) {
     beat = setInterval(() => { if (Date.now() - lastPong > WORKER_TIMEOUT_MS) killWorker('worker unresponsive'); else toWorker({ t: 'ping', n: ++pingN }); }, WORKER_BEAT_MS);
     root = createRoot(mount);
     scheme = { colorScheme: cfg.colorScheme ?? 'inherit', lockTheme: !!cfg.lockTheme }; renderView(cfg);
-    toWorker({ t: 'init', source, config: cfg });
+    toWorker({ t: 'init', source, config: { ...cfg, fonts: undefined } });   // the worker never needs font bytes
   };
   const teardown = () => { dead = true; try { toWorker({ t: 'destroy' }); worker?.terminate(); root?.unmount(); } catch { /* ignore */ } if (beat) clearInterval(beat); port.close(); for (const p of pending.values()) p.reject(new Error('destroyed')); pending.clear(); mount.textContent = ''; };
 
@@ -77,7 +77,7 @@ function start(port: MessagePort, inst: string) {
     if (!v.ok) { send({ t: 'violation', kind: 'invalid-message', detail: v.reason.slice(0, 200) }); return; }
     const m = ev.data as { seq: number } & HostToGuest; inSeq = m.seq;
     switch (m.t) {
-      case 'init': config = m.config; document.documentElement.toggleAttribute('data-nmd-hc', !!m.config.highContrast); document.documentElement.toggleAttribute('data-nmd-surface-fill', m.config.surface.type === 'application'); startWorker(m.config, m.source); break;
+      case 'init': config = m.config; for (const f of m.config.fonts ?? []) { try { const ff = new FontFace(f.family, f.data, f.weight ? { weight: f.weight } : undefined); document.fonts.add(ff); void ff.load().catch(() => undefined); } catch { /* a bad font must never break rendering */ } } document.documentElement.toggleAttribute('data-nmd-hc', !!m.config.highContrast); document.documentElement.toggleAttribute('data-nmd-surface-fill', m.config.surface.type === 'application'); startWorker(m.config, m.source); break;
       case 'update': toWorker({ t: 'update', source: m.source }); break;
       case 'patch': toWorker({ t: 'patch', text: m.text }); break;
       case 'respond': toWorker({ t: 'respond', requestId: m.requestId, data: m.data, error: m.error }); break;

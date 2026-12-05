@@ -32,13 +32,15 @@ export type GuestToHost =
 /** Limits on what the shell will render. A tree over a limit is REJECTED (the last good tree stays) and reported as a violation `render-limit`. */
 export interface RenderLimits { maxNodes?: number; maxDepth?: number; maxStyleDecls?: number; maxDeclsPerNode?: number; maxCanvasItems?: number; maxAnimatedShapes?: number; maxTreesPerSecond?: number; maxInflight?: number }
 export const DEFAULT_RENDER_LIMITS: Required<RenderLimits> = { maxNodes: 20000, maxDepth: 120, maxStyleDecls: 150000, maxDeclsPerNode: 400, maxCanvasItems: 5000, maxAnimatedShapes: 100, maxTreesPerSecond: 30, maxInflight: 2 };
+export interface HostFont { family: string; data: ArrayBuffer; weight?: string }
+export const MAX_FONT_BYTES = 400_000, MAX_FONTS = 4;
 export interface GuestConfig {
   profile: 'untrusted' | 'preview';
   surface: { type: 'inline' | 'panel' | 'application' | 'canvas'; width: number; height: number };
   maxNodes?: number; maxSourceBytes?: number; allowedEvents?: string[];
   /** Renderer-side limits (enforced in the shell on every tree before it is committed; host-configurable, never document-configurable). */
   render?: RenderLimits;
-  /** Local-only permissions the guest's own gate may allow (cheap, sandbox-contained). Outward effects are never decided in the guest. */ /** Hosts the guest's own URL check lets through to the host's Resource Broker (which remains the authority). */ allowedHosts?: string[]; allow?: ('animation' | 'timer' | 'media.play')[]; highContrast?: boolean; reducedMotion?: boolean; /** Host colour scheme (2.7.2). Host-only: a document cannot set it; `lockTheme` makes it override the document's own `mode`. */ colorScheme?: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme?: boolean; /** Locale + string overrides for built-in UI text (host-only). */ locale?: string; messages?: Record<string, string>; designMode?: 'extend' | 'replace' | 'unstyled';
+  /** Local-only permissions the guest's own gate may allow (cheap, sandbox-contained). Outward effects are never decided in the guest. */ /** Hosts the guest's own URL check lets through to the host's Resource Broker (which remains the authority). */ allowedHosts?: string[]; allow?: ('animation' | 'timer' | 'media.play')[]; highContrast?: boolean; reducedMotion?: boolean; /** Host colour scheme (2.7.2). Host-only: a document cannot set it; `lockTheme` makes it override the document's own `mode`. */ colorScheme?: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme?: boolean; /** Locale + string overrides for built-in UI text (host-only). */ locale?: string; messages?: Record<string, string>; designMode?: 'extend' | 'replace' | 'unstyled'; /** Host-supplied font files (2.7.3). Bytes, never URLs: the guest CSP stays `font-src blob: data:` and no document can request a font. */ fonts?: HostFont[];
 }
 export type Envelope<M> = { v: typeof PROTOCOL_VERSION; inst: string; seq: number } & M;
 
@@ -90,6 +92,7 @@ export function validateConfig(c: unknown): Verdict {
   if (o.allowedEvents !== undefined && (!Array.isArray(o.allowedEvents) || o.allowedEvents.length > 200 || !o.allowedEvents.every((x) => str(x, 100)))) return bad('allowedEvents');
   if (o.allowedHosts !== undefined && (!Array.isArray(o.allowedHosts) || o.allowedHosts.length > 100 || !o.allowedHosts.every((x) => str(x, 253)))) return bad('allowedHosts');
   if (o.allow !== undefined && (!Array.isArray(o.allow) || !o.allow.every((x) => x === 'animation' || x === 'timer' || x === 'media.play'))) return bad('allow');
+  if (o.fonts !== undefined && (!Array.isArray(o.fonts) || o.fonts.length > MAX_FONTS || !o.fonts.every((f) => f && typeof f === 'object' && /^[A-Za-z][\w .-]{0,39}$/.test((f as HostFont).family) && (f as HostFont).data instanceof ArrayBuffer && (f as HostFont).data.byteLength > 0 && (f as HostFont).data.byteLength <= MAX_FONT_BYTES && ((f as HostFont).weight === undefined || /^\d{3}( \d{3})?$/.test((f as HostFont).weight!))))) return bad('fonts');
   if (o.designMode !== undefined && !['extend', 'replace', 'unstyled'].includes(o.designMode as string)) return bad('designMode');
   return OK;
 }

@@ -6,6 +6,7 @@ import { createDefaultRegistry } from '@nextmd/components';
 import { compile, createRuntime } from '@nextmd/runtime';
 import { CapabilityBroker, ResourceBroker, createIsolatedView, registerDefaultCapabilities, type IsolatedView } from '@nextmd/isolated';
 import type { RElement } from '@nextmd/core';
+import { geistBytes } from './fonts';
 
 /** Labs: every control calls the public SDK (createHost, inspectStyle, setStyling, Surface, buildScene/hitTest, createIsolatedView). No lab-only behaviour. */
 const box = 'rounded border border-line bg-surface p-2 text-xs';
@@ -63,7 +64,8 @@ export function IsolationLab() {
     const broker = new CapabilityBroker((a) => push(`audit ${a.capability}:${a.scope} → ${a.outcome}`)), resources = new ResourceBroker();
     registerDefaultCapabilities(broker, resources, (e) => { push(`host recebeu ${e.name}`); return { ok: true }; });
     if (grant) broker.grant('events.emit', 'feedback.send');
-    view.current = createIsolatedView({ container: host.current!, source: src, guestScript: js, guestCss: css, workerScript: wk, broker, resources, watchdog: { intervalMs: 500, timeoutMs: 4000 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 420, height: 260 }, allowedEvents: ['feedback.send'], highContrast: hc }, onTerminated: (r) => { push(`terminado: ${r}`); setState('destroyed'); }, onViolation: (k, d) => push(`violação ${k}: ${d}`), onReady: () => setState('locked') });
+    const gb = await geistBytes(), fonts = gb ? [{ family: 'Geist', data: gb.slice(0), weight: '100 900' }] : undefined;
+    view.current = createIsolatedView({ container: host.current!, source: src, guestScript: js, guestCss: css, workerScript: wk, broker, resources, watchdog: { intervalMs: 500, timeoutMs: 4000 }, config: { profile: 'untrusted', surface: { type: 'panel', width: 420, height: 260 }, allowedEvents: ['feedback.send'], highContrast: hc, fonts }, onTerminated: (r) => { push(`terminado: ${r}`); setState('destroyed'); }, onViolation: (k, d) => push(`violação ${k}: ${d}`), onReady: () => setState('locked') });
     setState('montando');
   };
   useEffect(() => () => view.current?.terminate('unmount'), []);
