@@ -1,0 +1,23 @@
+@state units = 3
+@column(pad=6, gap=3, maxw=680) {
+  # Pricing, explained
+
+  Plain Markdown reads well on its own: **bold**, *italic*, `code`, and [links](#top). Components sit inside the prose where they are useful.
+
+  ## Estimate your cost
+
+  Each seat costs **$12** per month. Move the slider:
+
+  @slider(label="Seats", bind=units, min=1, max=50, step=1)
+  @metric("Monthly total", "$" + units * 12)
+
+  ### Notes
+
+  1. Billing is monthly.
+  2. Cancel any time.
+
+  | Plan | Seats | Price |
+  |------|-------|-------|
+  | Free | 1 | $0 |
+  | Pro | 10 | $120 |
+}

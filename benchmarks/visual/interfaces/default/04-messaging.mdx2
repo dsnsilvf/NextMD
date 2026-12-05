@@ -1,0 +1,61 @@
+@state draft = ""
+@shell(h=full) {
+  @sidebar(w=surface.width < 640 ? 0 : 260) {
+    @column(pad=3, gap=2) {
+      @heading("Messages", level=4)
+      @navigation {
+        @navitem("Olivia Martin", active=true) {
+          @avatar("Olivia Martin", size=24)
+          @text("Olivia Martin")
+        }
+        @navitem("Design team") {
+          @avatar("Design team", size=24)
+          @text("Design team")
+        }
+        @navitem("Jackson Lee") {
+          @avatar("Jackson Lee", size=24)
+          @text("Jackson Lee")
+        }
+      }
+    }
+  }
+  @main(pad=0, gap=0) {
+    @header(pad=3) {
+      @row(items=center, gap=3) {
+        @avatar("Olivia Martin", size=32)
+        @column(gap=0) {
+          @text("Olivia Martin", weight=semibold)
+          @text("Online", fg=muted, fs=12)
+        }
+      }
+    }
+    @scrollarea(grow=1) {
+      @column(pad=4, gap=3) {
+        @column(gap=1, place=start, maxw=70%) {
+          @box(bg="var(--nmd-surface2)", pad=3, rounded=12) {
+            @text("Hey! Did you get a chance to review the new dashboard?")
+          }
+          @text("10:24", fg=muted, fs=12)
+        }
+        @column(gap=1, place=end, maxw=70%) {
+          @box(bg="var(--nmd-accent)", fg="var(--nmd-accent-fg)", pad=3, rounded=12) {
+            @text("Yes — it looks great. Two small notes on spacing.")
+          }
+          @text("10:26", fg=muted, fs=12, ta=right)
+        }
+        @column(gap=1, place=start, maxw=70%) {
+          @box(bg="var(--nmd-surface2)", pad=3, rounded=12) {
+            @text("Perfect, send them over and I will fix them today.")
+          }
+          @text("10:27", fg=muted, fs=12)
+        }
+      }
+    }
+    @footer(pad=3) {
+      @row(gap=2, items=center) {
+        @input(bind=draft, placeholder="Write a message…", grow=1)
+        @button("Send", variant=primary, icon="play")
+      }
+    }
+  }
+}

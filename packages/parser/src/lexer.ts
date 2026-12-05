@@ -68,7 +68,14 @@ export class Lexer {
     }
     const value = Number(t.slice(start, p));
     // `50%` as a keyframe offset: a percent sign directly followed (after spaces) by `,` `)` `]` or the end of the line belongs to the number
-    if (t[p] === '%') { let q = p + 1; while (q < this.limit && (t[q] === ' ' || t[q] === '\t')) q++; if (q >= this.limit || t[q] === ',' || t[q] === ')' || t[q] === ']' || t[q] === '\n') p++; }
+    if (t[p] === '%') {
+      let q = p + 1; while (q < this.limit && (t[q] === ' ' || t[q] === '\t')) q++;
+      if (q >= this.limit || t[q] === ',' || t[q] === ')' || t[q] === ']' || t[q] === '\n') {
+        // 2.7.2: outside `offset=` a trailing `%` is a percentage LENGTH, kept as the string "70%" (it used to be silently read as 70 → 70px).
+        if (!/(offset\s*=|@keyframe\()\s*$/.test(t.slice(Math.max(0, start - 24), start))) { this.pos = p + 1; return { kind: 'str', value: t.slice(start, p + 1), start, end: p + 1 }; }
+        p++;
+      }
+    }
     this.pos = p;
     return { kind: 'num', value, start, end: p };
   }

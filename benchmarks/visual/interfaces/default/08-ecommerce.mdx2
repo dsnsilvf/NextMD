@@ -1,0 +1,24 @@
+@state size = "M"
+@state qty = 1
+@column(pad=6, gap=5, maxw=960) {
+  @grid(cols=2, sm.cols=1, gap=6) {
+    @box(ratio="1/1", bg="var(--nmd-surface2)", rounded=12, items=center, justify=center) {
+      @glyph("cloud", 64)
+    }
+    @column(gap=4) {
+      @column(gap=1) {
+        @badge("New arrival", color=info)
+        @heading("Cloud Hoodie", level=2)
+        @text("$89.00", fs=24, weight=semibold)
+        @text("Heavyweight cotton, relaxed fit. Made to last.", fg=muted)
+      }
+      @buttongroup(label="Size", bind=size, options=["S", "M", "L", "XL"])
+      @slider(label="Quantity", bind=qty, min=1, max=10, step=1)
+      @row(gap=2) {
+        @button("Add to cart", variant=primary, size=lg, grow=1)
+        @iconbutton("heart", label="Save", variant=outline, size=lg)
+      }
+      @alert.info("Free shipping on orders over $100.")
+    }
+  }
+}

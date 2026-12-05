@@ -253,7 +253,7 @@ const toggle = ({ node }: RendererProps) => {
 };
 const iconbutton = ({ node }: RendererProps) => <Btn {...btnProps(node)} text="" variant={s(P(node).variant) || 'ghost'} onClick={act(node, 'click')} />;
 
-function MenuButton({ node, split }: { node: RElement; split: boolean }) {
+function MenuButton({ node, split, ctx }: { node: RElement; split: boolean; ctx: RendererProps['ctx'] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null), trig = useRef<HTMLButtonElement | null>(null), items = useRef<(HTMLButtonElement | null)[]>([]);
   const entries = node.children.filter((c): c is RElement => c.type === 'element' && (c.name === 'item' || c.name === 'divider'));
@@ -292,7 +292,7 @@ function MenuButton({ node, split }: { node: RElement; split: boolean }) {
             <button key={it.key} ref={(el) => { items.current[i] = el; }} type="button" role="menuitem" disabled={it.props.disabled === true} tabIndex={-1} onKeyDown={(e) => nav(e, i)}
               onClick={() => { act(it, 'click')?.(); close(); }}
               className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-surface2 focus:bg-surface2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50" style={it.props.color ? { color: paletteColor(s(it.props.color)) } : undefined}>
-              {it.props.icon ? <Gly name={s(it.props.icon)} size={14} /> : null}{s(it.props.text)}
+              {it.props.icon ? <Gly name={s(it.props.icon)} size={14} /> : null}{it.children.length ? ctx.renderNodes(it.children) : s(it.props.text)}
             </button>
           ))}
         </div>
@@ -300,8 +300,8 @@ function MenuButton({ node, split }: { node: RElement; split: boolean }) {
     </div>
   );
 }
-const dropdown = ({ node }: RendererProps) => <MenuButton node={node} split={false} />;
-const split = ({ node }: RendererProps) => <MenuButton node={node} split />;
+const dropdown = ({ node, ctx }: RendererProps) => <MenuButton node={node} split={false} ctx={ctx} />;
+const split = ({ node, ctx }: RendererProps) => <MenuButton node={node} split ctx={ctx} />;
 
 // ------------------------------------------------------------------ chip
 const tint = (c: unknown) => { const col = paletteColor(String(c ?? 'gray')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };

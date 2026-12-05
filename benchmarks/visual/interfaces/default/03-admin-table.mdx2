@@ -12,13 +12,97 @@
     @input(bind=q, placeholder="Search by name or email…", maxw=320)
     @select(bind=status, options=["all", "active", "paused", "churned"], w=160)
   }
-  @table(striped=false) {
-    Name | Email | Plan | Status | MRR
-    Olivia Martin | olivia@acme.io | Team | Active | $299
-    Jackson Lee | jackson@acme.io | Pro | Active | $39
-    Isabella Nguyen | isabella@acme.io | Team | Paused | $299
-    William Kim | will@acme.io | Free | Churned | $0
-    Sofia Davis | sofia@acme.io | Pro | Active | $39
+  @table {
+    @thead {
+      @tr {
+        @th("Customer")
+        @th("Plan")
+        @th("Status")
+        @th("MRR", align=right)
+      }
+    }
+    @tbody {
+      @tr {
+        @td {
+          @row(items=center, gap=3) {
+            @avatar("Olivia Martin", size=28)
+            @column(gap=0) {
+              @text("Olivia Martin")
+              @text("olivia@acme.io", fg=muted, fs=12)
+            }
+          }
+        }
+        @td("Team")
+        @td {
+          @badge("Active", color=success)
+        }
+        @td("$299", align=right)
+      }
+      @tr {
+        @td {
+          @row(items=center, gap=3) {
+            @avatar("Jackson Lee", size=28)
+            @column(gap=0) {
+              @text("Jackson Lee")
+              @text("jackson@acme.io", fg=muted, fs=12)
+            }
+          }
+        }
+        @td("Pro")
+        @td {
+          @badge("Active", color=success)
+        }
+        @td("$39", align=right)
+      }
+      @tr {
+        @td {
+          @row(items=center, gap=3) {
+            @avatar("Isabella Nguyen", size=28)
+            @column(gap=0) {
+              @text("Isabella Nguyen")
+              @text("isabella@acme.io", fg=muted, fs=12)
+            }
+          }
+        }
+        @td("Team")
+        @td {
+          @badge("Paused", color=warning)
+        }
+        @td("$299", align=right)
+      }
+      @tr {
+        @td {
+          @row(items=center, gap=3) {
+            @avatar("William Kim", size=28)
+            @column(gap=0) {
+              @text("William Kim")
+              @text("will@acme.io", fg=muted, fs=12)
+            }
+          }
+        }
+        @td("Free")
+        @td {
+          @badge("Churned", color=danger)
+        }
+        @td("$0", align=right)
+      }
+      @tr {
+        @td {
+          @row(items=center, gap=3) {
+            @avatar("Sofia Davis", size=28)
+            @column(gap=0) {
+              @text("Sofia Davis")
+              @text("sofia@acme.io", fg=muted, fs=12)
+            }
+          }
+        }
+        @td("Pro")
+        @td {
+          @badge("Active", color=success)
+        }
+        @td("$39", align=right)
+      }
+    }
   }
   @row(justify=between, items=center) {
     @text("Showing 5 of 128 customers", fg=muted, fs=13)

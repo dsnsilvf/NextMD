@@ -1,0 +1,48 @@
+@state n = 0
+@shell(h=full) {
+  @sidebar(w=surface.width < 720 ? 0 : 240) {
+    @column(pad=4, gap=4) {
+      @text("Getting started", weight=semibold, fs=13)
+      @navigation {
+        @navitem("Introduction", active=true)
+        @navitem("Installation")
+        @navitem("Components")
+      }
+    }
+  }
+  @main(pad=0, gap=0) {
+    @scrollarea(grow=1) {
+      @column(pad=6, gap=3, maxw=720) {
+        @text("Docs / Getting started", fg=muted, fs=13)
+        # Introduction
+
+        NextMD is a **Markdown-derived** language for interactive interfaces. Write plain text, add components only where you need them.
+
+        ## Installation
+
+        Add the package and mount a document:
+
+        ```bash
+        npm install @nextmd/host
+        ```
+
+        > Tip: documents render inside an isolated sandbox by default.
+
+        ## Your first component
+
+        A button with a bound counter:
+
+        @row(gap=3, items=center) {
+          @button("Increment", variant=primary, click=n += 1)
+          @text("Count: " + n)
+        }
+
+        ### What next?
+
+        - Read about **themes** and how to bring your own.
+        - Explore the component gallery.
+        - Learn how documents stay safe.
+      }
+    }
+  }
+}

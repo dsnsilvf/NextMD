@@ -1,0 +1,39 @@
+@column(gap=0, h=full) {
+  @header(pad=4) {
+    @row(w=full, justify=between, items=center) {
+      @row(items=center, gap=2) {
+        @glyph("database", 18)
+        @text("NextMD", weight=bold)
+      }
+      @row(gap=2, items=center) {
+        @link("Docs", href="#docs")
+        @link("Gallery", href="#gallery")
+        @button("Get started", variant=primary, size=sm)
+      }
+    }
+  }
+  @scrollarea(grow=1) {
+    @column(gap=8, pad=6, align=center) {
+      @column(gap=4, align=center, maxw=640, pad=6) {
+        @badge("Now in 2.7", color=info)
+        @heading("Human-first. AI-optimized.", level=1, ta=center, fs=44, weight=bold)
+        @text("The simplicity of Markdown. The power of a framework.", fg=muted, fs=18, ta=center)
+        @row(gap=3) {
+          @button("Start building", variant=primary, size=lg)
+          @button("View on GitHub", variant=outline, size=lg)
+        }
+      }
+      @grid(cols=3, md.cols=1, gap=4, w=full, maxw=960) {
+        @card("Beautiful by default") {
+          @text("A neutral, accessible design system in light and dark.", fg=muted)
+        }
+        @card("Customizable by design") {
+          @text("Swap the theme file and every document changes.", fg=muted)
+        }
+        @card("Safe to render") {
+          @text("Untrusted documents run in an isolated sandbox.", fg=muted)
+        }
+      }
+    }
+  }
+}
