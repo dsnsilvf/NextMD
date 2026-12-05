@@ -1,0 +1,51 @@
+@theme {
+  fontSize: 14
+}
+# Project overview
+
+A short paragraph with **bold**, *emphasis*, `inline code` and a [link](#top). Native Markdown should already look good without any card around it.
+
+> Blockquote: design first, compression second.
+
+- First item
+- Second item
+
+@row(gap=3, wrap=false) {
+  @button("Default", click=none)
+  @button("Secondary", variant=secondary)
+  @button("Outline", variant=outline)
+  @button("Ghost", variant=ghost)
+  @button("Destructive", variant=danger)
+  @button("Disabled", disabled=true)
+}
+
+@card {
+  @heading("Create account", level=3)
+  @input(label="Email", bind=email, placeholder="you@example.com")
+  @select(label="Plan", bind=plan, options=["Free","Pro","Team"])
+  @checkbox(label="Accept terms", bind=terms)
+  @switch(label="Notifications", bind=notif)
+  @row(gap=8) {
+    @badge("New")
+    @chip("Beta")
+    @progress(value=60)
+  }
+}
+
+@tabs {
+  @tab("Overview") {
+    Overview content.
+  }
+  @tab("Settings") {
+    Settings content.
+  }
+}
+
+@chart.bar("Revenue", height=200) {
+  Jan: 12
+  Feb: 18
+  Mar: 9
+  Apr: 22
+}
+
+Long-form paragraph: NextMD documents mix prose and interface. Good reading text needs a comfortable measure, a calm rhythm and enough contrast between headings and body, without becoming a poster. This paragraph repeats that idea a few times so that wrapping and line height are visible at the chosen size. Good reading text needs a comfortable measure.

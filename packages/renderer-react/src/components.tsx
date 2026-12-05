@@ -1,5 +1,5 @@
-import { createElement, isValidElement, useId, useState, type ComponentType, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import type { AnimationDef, Binding, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
+import { createElement, useId, useState, type ComponentType, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import type { AnimationDef, Gate, Origin, RElement, RNode, ResourcePolicy } from '@nextmd/core';
 import { paletteColor, rawUiEvent } from '@nextmd/core';
 import { buildScene, sceneToV, type ShapeInput, type VEl } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
@@ -7,6 +7,7 @@ import { Bar, Donut, Line, Radar, Scatter } from './charts';
 import { useGate } from './motion';
 import type { StyleRegistry } from './styles';
 import { useResource } from './extra';
+import { Gly } from './primitives';
 
 export interface RenderContext { /** Host-configured rendering limits (geometry items / simultaneously animated shapes per canvas). */ limits?: { maxCanvasItems?: number; maxAnimatedShapes?: number }; policy: ResourcePolicy; renderNodes(nodes: RNode[]): ReactNode; resources?: ResourceManager; dark: boolean;
   /** Where modals/drawers paint: inside the message (`contained`, default) or over the whole viewport (`viewport`, only for user-initiated opens). */
@@ -36,8 +37,6 @@ export type RendererMap = Record<string, Renderer>;
 
 const P = (n: RElement) => n.props;
 const s = (v: unknown) => (v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
-const bind = (n: RElement): Binding | undefined => n.props.bind as Binding | undefined;
-const act = (n: RElement, k: string) => (typeof n.props[k] === 'function' ? (n.props[k] as () => void) : undefined);
 const gap = (v: unknown) => `calc(${Number(v) || 0} * var(--nmd-space, 4px) * var(--nmd-density, 1))`;
 const BADGE: Record<string, string> = { default: 'border-transparent bg-accent text-[var(--nmd-accent-fg)]', secondary: 'border-transparent bg-surface2 text-fg', outline: 'border-line text-fg', destructive: 'border-transparent bg-err text-white' };
 const tint = (c: unknown): CSSProperties => { const col = paletteColor(String(c ?? 'blue')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };
@@ -67,16 +66,6 @@ function V({ v, handlers }: { v: VEl | string; handlers?: Record<string, (raw?: 
   return createElement(v.tag, attrs, ...v.children.map((c, i) => <V key={i} v={c} handlers={handlers} />));
 }
 
-const Field = ({ label, children, inline }: { label?: unknown; children: ReactNode; inline?: boolean }) => (
-  <label className={inline ? 'flex items-center gap-2 text-sm' : 'flex flex-col gap-1.5 text-sm'}>
-    {inline ? children : null}
-    {label ? <span className="font-medium text-fg">{isValidElement(label) ? label : s(label)}</span> : null}
-    {inline ? null : children}
-  </label>
-);
-const ctl = 'w-full rounded-[var(--nmd-radius,8px)] border border-line bg-surface px-3 py-1.5 text-fg outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25';
-const opts = (n: RElement): string[] => (Array.isArray(P(n).options) ? (P(n).options as unknown[]).map(s) : []);
-const setB = (n: RElement, v: unknown) => { bind(n)?.set(v); act(n, 'change')?.(); };
 
 function CanvasView({ node, ctx }: RendererProps) {
   const uid = useId().replace(/:/g, '');
@@ -192,20 +181,8 @@ export const baseRenderers: RendererMap = {
   style: () => null, variant: () => null, useTheme: () => null,
 
   tab: ({ children }) => <>{children}</>,
-  button: ({ node }) => <button type="button" className={`nmd-btn nmd-btn-${s(P(node).variant)}`} onClick={act(node, 'click')}>{s(P(node).text)}</button>,
 
 
-  input: ({ node }) => { const b = bind(node), t = s(P(node).type); return <Field label={P(node).label}><input className={ctl} type={t} placeholder={s(P(node).placeholder)} value={s(b?.value)} onChange={(e) => setB(node, t === 'number' ? (e.target.value === '' ? null : Number(e.target.value)) : e.target.value)} /></Field>; },
-  textarea: ({ node }) => <Field label={P(node).label}><textarea className={ctl} rows={Number(P(node).rows) || 3} placeholder={s(P(node).placeholder)} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value)} /></Field>,
-  slider: ({ node }) => (
-    <Field label={<span className="flex w-full justify-between"><span>{s(P(node).label)}</span><span className="tabular-nums text-muted">{s(bind(node)?.value)}</span></span>}>
-      <input type="range" className="w-full" min={Number(P(node).min)} max={Number(P(node).max)} step={Number(P(node).step)} value={Number(bind(node)?.value) || 0} onChange={(e) => setB(node, Number(e.target.value))} />
-    </Field>
-  ),
-  select: ({ node }) => { const o = opts(node); return <Field label={P(node).label}><select className={ctl} value={s(bind(node)?.value)} onChange={(e) => setB(node, (P(node).options as unknown[])[o.indexOf(e.target.value)])}>{o.map((x, i) => <option key={i}>{x}</option>)}</select></Field>; },
-  checkbox: ({ node }) => <Field inline label={P(node).label}><input type="checkbox" className="h-4 w-4" checked={bind(node)?.value === true} onChange={(e) => setB(node, e.target.checked)} /></Field>,
-  switch: ({ node }) => { const on = bind(node)?.value === true; return <div className="flex items-center gap-2 text-sm"><button type="button" role="switch" aria-checked={on} onClick={() => setB(node, !on)} className={`relative h-5 w-9 shrink-0 rounded-full transition ${on ? 'bg-accent' : 'bg-[var(--nmd-input)]'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} /></button><span>{s(P(node).label)}</span></div>; },
-  radio: ({ node }) => { const o = opts(node); return <fieldset className="m-0 border-0 p-0"><legend className="mb-1.5 text-sm font-medium">{s(P(node).label)}</legend><div className="flex flex-wrap gap-4">{o.map((x, i) => <label key={i} className="flex items-center gap-2 text-sm"><input type="radio"  checked={s(bind(node)?.value) === x} onChange={() => setB(node, (P(node).options as unknown[])[i])} />{x}</label>)}</div></fieldset>; },
 
   'chart.bar': Bar, 'chart.line': Line, 'chart.donut': Donut, 'chart.scatter': Scatter, 'chart.radar': Radar,
 
@@ -232,12 +209,20 @@ export const baseRenderers: RendererMap = {
     </ol>
   ),
   tree: TreeView,
-  list: ({ node }) => {
+  list: ({ node, children }) => {
+    if (node.children.length) return <ul className="m-0 flex list-none flex-col p-0 text-sm">{children}</ul>;      // rich list: @listitem children
     const items = Array.isArray(P(node).items) ? (P(node).items as unknown[]).map(s) : node.data?.kind === 'lines' ? node.data.lines.map((l) => l.trim().replace(/^[-*]\s+/, '')) : [];
     const Tag = P(node).ordered ? 'ol' : 'ul';
     return <Tag className={`m-0 space-y-1 pl-5 text-sm ${P(node).ordered ? 'list-decimal' : 'list-disc'}`}>{items.map((x, i) => <li key={i}>{x}</li>)}</Tag>;
   },
 
+  listitem: ({ node, children }) => (
+    <li className="flex items-center gap-3 border-b border-line py-2.5 last:border-0">
+      {P(node).icon ? <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-md bg-surface2 text-muted"><Gly name={s(P(node).icon)} size={16} /></span> : null}
+      <span className="flex min-w-0 flex-1 flex-col"><span className="truncate font-medium">{s(P(node).text)}</span>{P(node).description ? <span className="truncate text-xs text-muted">{s(P(node).description)}</span> : null}</span>
+      {node.children.length ? <span className="ml-auto flex shrink-0 items-center gap-2">{children}</span> : null}
+    </li>
+  ),
   canvas: CanvasView,
 
   'alert.info': alertC('info'), 'alert.success': alertC('success'), 'alert.warning': alertC('warning'), 'alert.error': alertC('error'),

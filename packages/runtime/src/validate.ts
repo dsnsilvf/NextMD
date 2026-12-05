@@ -358,7 +358,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     if (!isMotionTimeline(n) && (spec.body === 'pairs' || spec.body === 'rows' || spec.body === 'lines' || spec.body === 'config')) {
       // Data bodies are text lines; @for / @if may generate them, components may not.
       const scan = (ns: Node[]): void => ns.forEach((c) => {
-        if (c.type === 'Element' && n.name === 'table' && spec.allowChildren?.includes(c.name)) return;
+        if (c.type === 'Element' && (n.name === 'table' || n.name === 'list') && spec.allowChildren?.includes(c.name)) return;
         if (c.type === 'Element') add('error', 'invalid-child', `@${c.name} cannot be used inside the data body of @${n.name} (only text lines, @for and @if)`, c.nameSpan);
         else if (c.type === 'For') scan(c.children);
         else if (c.type === 'If') c.branches.forEach((b) => scan(b.children));

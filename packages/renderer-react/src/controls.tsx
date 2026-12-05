@@ -1,5 +1,5 @@
 import { useT } from './i18n';
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';

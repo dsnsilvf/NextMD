@@ -33,7 +33,6 @@ export function chartOpts(node: RElement, defH = 220): ChartOpts {
     color: (i) => (pal.length ? pal[i % pal.length]! : one && i === 0 ? one : `var(--nmd-c${(i % 6) + 1})`),
   };
 }
-const C = (i: number) => `var(--nmd-c${(i % 6) + 1})`;
 const smooth = (pts: readonly (readonly [number, number])[]) => pts.reduce((d, p, i, a) => { if (i === 0) return `M${p[0]},${p[1]}`; const q = a[i - 1]!, mx = (q[0] + p[0]) / 2; return `${d} C${mx},${q[1]} ${mx},${p[1]} ${p[0]},${p[1]}`; }, '');
 let gid = 0;
 /** Text alternative: the same data as a visually hidden table (first 50 rows), so a chart is never only a picture. */

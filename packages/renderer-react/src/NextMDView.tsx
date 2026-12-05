@@ -1,6 +1,6 @@
 import { I18nContext, resolveMessages } from './i18n';
 import { Fragment, memo, useCallback, useId, type KeyboardEvent, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { paletteColor, resolveScheme, themeVars, type Deco, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
+import { resolveScheme, themeVars, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
 import type { Runtime } from '@nextmd/runtime';
 import { baseRenderers, type RenderContext, type Renderer, type RendererMap } from './components';
 import { extraRenderers } from './extra';

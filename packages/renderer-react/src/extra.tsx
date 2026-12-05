@@ -2,7 +2,6 @@ import { useT } from './i18n';
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
-import { ICONS } from '@nextmd/canvas';
 import type { ResourceManager } from '@nextmd/runtime';
 import { Donut, Gauge, Heatmap, Line } from './charts';
 import type { Renderer, RendererMap, RendererProps } from './components';
