@@ -14,14 +14,15 @@ const read = (p: string) => PNG.sync.read(readFileSync(p));
 const diff = (a: any, b: any) => { const w = Math.min(a.width, b.width), h = Math.min(a.height, b.height); const c = (i: any) => { const o = new PNG({ width: w, height: h }); PNG.bitblt(i, o, 0, 0, w, h, 0, 0); return o; }; return +(100 * pixelmatch(c(a).data, c(b).data, null, w, h, { threshold: 0.15 }) / (w * h)).toFixed(2); };
 
 const file = process.argv[2]; if (!file) throw new Error('pass a run file');
-const run = JSON.parse(readFileSync(file, 'utf8')) as { provider: string; cells: { scenario: string; sample: number; pass: boolean; outputs: string[] }[] };
+const run = JSON.parse(readFileSync(file, 'utf8')) as { provider: string; cells: { tech?: string; scenario: string; sample: number; pass: boolean; outputs: string[] }[] };
 const rows: Record<string, unknown>[] = [];
-for (const c of run.cells) {
+import { existsSync } from 'node:fs';
+for (const c of run.cells.filter((x) => (x.tech ?? 'nextmd') === 'nextmd')) {
   const doc = c.outputs.at(-1)!; const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source: doc } as never); inst.runtime.setSurface({ width: 1440 });
   const ds = [...inst.diagnostics, ...inst.runtime.render().diagnostics].filter((d) => d.severity !== 'info');
   const tag = `ai-${c.scenario}-${c.sample}`; await shootNextMD(c.scenario, OUT, doc, tag);
-  const mine = read(join(OUT, `${tag}-desktop.png`)), ref = read(join(SH, c.scenario, 'html-css-desktop.png')), nm = read(join(SH, c.scenario, 'nextmd-desktop.png'));
-  rows.push({ scenario: c.scenario, sample: c.sample, mechanicalPass: c.pass, warnings: ds.length, warningCodes: [...new Set(ds.map((d) => d.code))], cleanPass: c.pass && ds.length === 0, diffVsHtmlRef: diff(mine, ref), referenceNextmdDiffVsHtmlRef: diff(nm, ref) });
+  const refP = join(SH, c.scenario, 'html-css-desktop.png'), mine = read(join(OUT, `${tag}-desktop.png`)), ref = existsSync(refP) ? read(refP) : null, nm = read(join(SH, c.scenario, 'nextmd-desktop.png'));
+  rows.push({ scenario: c.scenario, sample: c.sample, mechanicalPass: c.pass, warnings: ds.length, warningCodes: [...new Set(ds.map((d) => d.code))], cleanPass: c.pass && ds.length === 0, diffVsHtmlRef: ref ? diff(mine, ref) : null, referenceNextmdDiffVsHtmlRef: ref ? diff(nm, ref) : null, diffVsNextmdReference: diff(mine, nm) });
   console.log(rows.at(-1));
 }
 writeFileSync(join(OUT, 'regrade.json'), JSON.stringify({ source: file, provider: run.provider, rows }, null, 1));

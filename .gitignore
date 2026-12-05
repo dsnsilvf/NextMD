@@ -13,3 +13,4 @@ benchmarks/results/*.tmp
 dist-lab
 apps/playground/src/guest.generated.*
 *.zip
+benchmarks/ai-harness/results/regrade/*.png

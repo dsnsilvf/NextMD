@@ -1,22 +1,37 @@
-# Geração por IA em NextMD — resultado PRELIMINAR (Fase 2.7.1)
+# Geração por IA — resultado PRELIMINAR, rodada 2 (Fase 2.7.1)
 
-Run: `benchmarks/ai-harness/results/run-1796471125898.json` (saídas brutas incluídas); regrade estrito: `benchmarks/ai-harness/results/regrade/regrade.json` (`regrade.ts`, sem novas chamadas).
+Run: `benchmarks/ai-harness/results/run-*.json` (saídas brutas) + `results/regrade/regrade.json` (regrade estrito, sem novas chamadas). A rodada 1 (B01–B04, 12 gerações) está no commit anterior deste arquivo e foi **substituída** por esta.
 
-**Configuração.** Modelo `sonnet` via `claude -p` (login do dono, ferramentas desligadas, temperatura padrão do CLI — **não fixada**), só NextMD, prompt = `docs/ai/llms.txt` + briefing do cenário, B01–B04, 3 amostras por cenário, 1 rodada de reparo. 12 gerações, 13 chamadas.
+**Configuração.** Modelo `sonnet` via `claude -p` (login do dono, ferramentas desligadas, temperatura do CLI **não fixada**), B01–B10, até 5 amostras por célula, 1 rodada de reparo, teto de 140 chamadas (o teto cortou o HTML do B10 em 1 amostra). NextMD recebe `docs/ai/llms.txt`; HTML não recebe referência. 50 gerações NextMD, 46 HTML.
 
-| critério | resultado |
-|---|---|
-| aprovado mecanicamente (0 erros + textos exigidos) | 12/12 |
-| de primeira (sem reparo) | 11/12 (B04#0 precisou de 1 reparo) |
-| **aprovado limpo** (além disso, 0 avisos) | 10/12 — B03#2: 4× `unknown-prop`; B04#0: 3× `bad-style-value` |
-| tokens de saída (mediana por cenário) | B01 ≈ 121, B02 ≈ 520, B03 ≈ 1.220–1.490, B04 ≈ 1.550–3.330 |
+**Critério estrito (NextMD):** passa = 0 erros e todos os textos exigidos no render; *limpo* = além disso 0 avisos; um aviso força rodada de reparo. **HTML:** textos exigidos presentes no texto visível; não existe diagnóstico em HTML, então a checagem é **mais frouxa** que a do NextMD.
 
-**Distância visual** (pixelmatch, % de pixels diferentes sobre a área comum, 1440×900, contra a referência HTML+CSS): B01 0,22 · B02 1,9–2,1 · B03 2,5–2,6 · B04 2,3–2,8 (as referências NextMD escritas à mão: 0,16 · 1,52 · 2,08 · 3,57). **Esta métrica é fraca**: páginas com fundo/tema iguais já pontuam baixo e ela não mede hierarquia, espaçamento nem tipografia; não foi revisada por humanos. Não a cite como "fidelidade".
+| | NextMD | HTML |
+|---|---|---|
+| gerações | 50 | 46 |
+| passaram | 49 | 41 |
+| limpas | 42 | 41 |
+| de primeira | 22 | 31 |
+
+| cenário | NextMD n | passou | limpo | de 1ª | rodadas médias | saída med. | warnings (códigos) | dist. visual vs ref. NextMD (%) | HTML n | passou | de 1ª | rodadas médias | saída med. |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B01 | 5 | 5 | 5 | 5 | 1.0 | 121 | - | 0.2–0.2 | 5 | 5 | 5 | 1.0 | 769 |
+| B02 | 5 | 5 | 5 | 3 | 1.4 | 566 | - | 1.2–2.9 | 5 | 5 | 5 | 1.0 | 1255 |
+| B03 | 5 | 5 | 5 | 4 | 1.2 | 1210 | - | 2.0–2.4 | 5 | 5 | 5 | 1.0 | 2890 |
+| B04 | 5 | 5 | 4 | 3 | 1.4 | 1767 | bad-style-value | 3.2–3.8 | 5 | 5 | 5 | 1.0 | 3705 |
+| B05 | 5 | 5 | 4 | 1 | 1.8 | 2956 | invalid-child | 1.5–4.2 | 5 | 5 | 0 | 2.0 | 5872 |
+| B06 | 5 | 5 | 5 | 1 | 1.8 | 2711 | - | 18.1–20.2 | 5 | 5 | 0 | 2.0 | 6695 |
+| B07 | 5 | 5 | 5 | 5 | 1.0 | 883 | - | 1.4–1.4 | 5 | 5 | 5 | 1.0 | 2080 |
+| B08 | 5 | 5 | 2 | 0 | 2.0 | 3109 | bad-prop,unknown-prop | 90.3–94.0 | 5 | 0 | 0 | 2.0 | 9621 |
+| B09 | 5 | 5 | 5 | 0 | 2.0 | 3220 | - | 16.3–48.2 | 5 | 5 | 5 | 1.0 | 2962 |
+| B10 | 5 | 4 | 2 | 0 | 2.0 | 4547 | bad-prop,invalid-color,unknown-prop | 1.6–3.3 | 1 | 1 | 1 | 1.0 | 4457 |
+
+Distância visual = pixelmatch (limiar 0,15) contra a referência NextMD escrita à mão, 1440×900. **Métrica fraca** (fundos iguais pontuam baixo; não mede hierarquia/espaçamento/tipografia; sem revisão humana). Só NextMD foi renderizado e comparado; as saídas HTML não foram renderizadas.
 
 ## O que NÃO se pode concluir
-* Que a IA gera boas interfaces em NextMD (12 amostras, um modelo, um dia, cenários relativamente simples).
-* Que NextMD é mais eficiente que outra tecnologia: **nenhuma outra tecnologia foi gerada** (o runner só valida NextMD).
-* Custo real: os tokens de entrada (~19,5 mil/chamada) incluem o prompt-base do Claude Code e não são o custo de gerar com `llms.txt` sozinho; só a saída é comparável.
-* Independência: o agente que construiu o repositório não avaliou nada; mas o modelo gerador é da mesma família do assistente de desenvolvimento, e o conjunto de cenários e a referência foram escritos pelo mesmo agente.
+* Superioridade de qualquer tecnologia. Os dois lados usam checagens de rigor diferente, o HTML sem referência e o NextMD com ~19 mil tokens de referência por chamada.
+* Qualidade visual das páginas. Um modelo, um dia, N=5, cenários e referências escritos pelo mesmo agente que construiu o repositório.
+* Custo: tokens de entrada incluem o prompt-base do Claude Code; só a saída é comparável, e a saída maior do HTML inclui CSS inline que o NextMD obtém do tema.
+* B08 (geometria): o HTML falhou em todas as amostras e o NextMD passou mas raramente limpo; pode refletir o briefing/textos exigidos tanto quanto a tecnologia.
 
-Próximo passo, se se quiser algo conclusivo: ≥ 5 amostras por célula, várias tecnologias com verificação equivalente, temperatura fixa (API), revisão visual cega por humanos.
+Achados úteis para o projeto: ver os códigos de aviso na tabela (o que a IA erra no NextMD) e B06/B10 (textos de UI em português; conteúdo em modal fechado).

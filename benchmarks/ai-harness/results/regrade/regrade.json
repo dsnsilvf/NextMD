@@ -1,5 +1,5 @@
 {
- "source": "benchmarks/ai-harness/results/run-1796471125898.json",
+ "source": "benchmarks/ai-harness/results/run-1796474812829.json",
  "provider": "claude-cli:sonnet",
  "rows": [
   {
@@ -9,8 +9,9 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 0.22,
-   "referenceNextmdDiffVsHtmlRef": 0.16
+   "diffVsHtmlRef": 0.25,
+   "referenceNextmdDiffVsHtmlRef": 0.16,
+   "diffVsNextmdReference": 0.24
   },
   {
    "scenario": "B01",
@@ -20,7 +21,8 @@
    "warningCodes": [],
    "cleanPass": true,
    "diffVsHtmlRef": 0.22,
-   "referenceNextmdDiffVsHtmlRef": 0.16
+   "referenceNextmdDiffVsHtmlRef": 0.16,
+   "diffVsNextmdReference": 0.21
   },
   {
    "scenario": "B01",
@@ -30,7 +32,30 @@
    "warningCodes": [],
    "cleanPass": true,
    "diffVsHtmlRef": 0.22,
-   "referenceNextmdDiffVsHtmlRef": 0.16
+   "referenceNextmdDiffVsHtmlRef": 0.16,
+   "diffVsNextmdReference": 0.21
+  },
+  {
+   "scenario": "B01",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 0.22,
+   "referenceNextmdDiffVsHtmlRef": 0.16,
+   "diffVsNextmdReference": 0.21
+  },
+  {
+   "scenario": "B01",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 0.22,
+   "referenceNextmdDiffVsHtmlRef": 0.16,
+   "diffVsNextmdReference": 0.21
   },
   {
    "scenario": "B02",
@@ -39,8 +64,9 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 1.92,
-   "referenceNextmdDiffVsHtmlRef": 1.52
+   "diffVsHtmlRef": 2.76,
+   "referenceNextmdDiffVsHtmlRef": 1.52,
+   "diffVsNextmdReference": 2.85
   },
   {
    "scenario": "B02",
@@ -49,8 +75,9 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 1.94,
-   "referenceNextmdDiffVsHtmlRef": 1.52
+   "diffVsHtmlRef": 2.37,
+   "referenceNextmdDiffVsHtmlRef": 1.52,
+   "diffVsNextmdReference": 2.27
   },
   {
    "scenario": "B02",
@@ -59,8 +86,31 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 2.05,
-   "referenceNextmdDiffVsHtmlRef": 1.52
+   "diffVsHtmlRef": 1.02,
+   "referenceNextmdDiffVsHtmlRef": 1.52,
+   "diffVsNextmdReference": 1.42
+  },
+  {
+   "scenario": "B02",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 1.74,
+   "referenceNextmdDiffVsHtmlRef": 1.52,
+   "diffVsNextmdReference": 1.17
+  },
+  {
+   "scenario": "B02",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 1.82,
+   "referenceNextmdDiffVsHtmlRef": 1.52,
+   "diffVsNextmdReference": 1.29
   },
   {
    "scenario": "B03",
@@ -69,8 +119,9 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 2.45,
-   "referenceNextmdDiffVsHtmlRef": 2.08
+   "diffVsHtmlRef": 1.77,
+   "referenceNextmdDiffVsHtmlRef": 2.08,
+   "diffVsNextmdReference": 2.3
   },
   {
    "scenario": "B03",
@@ -79,52 +130,445 @@
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 2.45,
-   "referenceNextmdDiffVsHtmlRef": 2.08
+   "diffVsHtmlRef": 1.71,
+   "referenceNextmdDiffVsHtmlRef": 2.08,
+   "diffVsNextmdReference": 2.24
   },
   {
    "scenario": "B03",
    "sample": 2,
    "mechanicalPass": true,
-   "warnings": 4,
-   "warningCodes": [
-    "unknown-prop"
-   ],
-   "cleanPass": false,
-   "diffVsHtmlRef": 2.6,
-   "referenceNextmdDiffVsHtmlRef": 2.08
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 3.05,
+   "referenceNextmdDiffVsHtmlRef": 2.08,
+   "diffVsNextmdReference": 2.44
+  },
+  {
+   "scenario": "B03",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.55,
+   "referenceNextmdDiffVsHtmlRef": 2.08,
+   "diffVsNextmdReference": 2.2
+  },
+  {
+   "scenario": "B03",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.41,
+   "referenceNextmdDiffVsHtmlRef": 2.08,
+   "diffVsNextmdReference": 2.05
   },
   {
    "scenario": "B04",
    "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.13,
+   "referenceNextmdDiffVsHtmlRef": 3.57,
+   "diffVsNextmdReference": 3.28
+  },
+  {
+   "scenario": "B04",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.19,
+   "referenceNextmdDiffVsHtmlRef": 3.57,
+   "diffVsNextmdReference": 3.32
+  },
+  {
+   "scenario": "B04",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.23,
+   "referenceNextmdDiffVsHtmlRef": 3.57,
+   "diffVsNextmdReference": 3.8
+  },
+  {
+   "scenario": "B04",
+   "sample": 3,
    "mechanicalPass": true,
    "warnings": 3,
    "warningCodes": [
     "bad-style-value"
    ],
    "cleanPass": false,
-   "diffVsHtmlRef": 2.75,
-   "referenceNextmdDiffVsHtmlRef": 3.57
+   "diffVsHtmlRef": 2.73,
+   "referenceNextmdDiffVsHtmlRef": 3.57,
+   "diffVsNextmdReference": 3.52
   },
   {
    "scenario": "B04",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": 2.22,
+   "referenceNextmdDiffVsHtmlRef": 3.57,
+   "diffVsNextmdReference": 3.17
+  },
+  {
+   "scenario": "B05",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.85
+  },
+  {
+   "scenario": "B05",
    "sample": 1,
    "mechanicalPass": true,
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 2.58,
-   "referenceNextmdDiffVsHtmlRef": 3.57
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.95
   },
   {
-   "scenario": "B04",
+   "scenario": "B05",
    "sample": 2,
    "mechanicalPass": true,
    "warnings": 0,
    "warningCodes": [],
    "cleanPass": true,
-   "diffVsHtmlRef": 2.28,
-   "referenceNextmdDiffVsHtmlRef": 3.57
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.53
+  },
+  {
+   "scenario": "B05",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 1,
+   "warningCodes": [
+    "invalid-child"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 3.77
+  },
+  {
+   "scenario": "B05",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 4.15
+  },
+  {
+   "scenario": "B06",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 20.21
+  },
+  {
+   "scenario": "B06",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 19.75
+  },
+  {
+   "scenario": "B06",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 18.06
+  },
+  {
+   "scenario": "B06",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 20.02
+  },
+  {
+   "scenario": "B06",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 20.03
+  },
+  {
+   "scenario": "B07",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.36
+  },
+  {
+   "scenario": "B07",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.41
+  },
+  {
+   "scenario": "B07",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.38
+  },
+  {
+   "scenario": "B07",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.37
+  },
+  {
+   "scenario": "B07",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.38
+  },
+  {
+   "scenario": "B08",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 91.47
+  },
+  {
+   "scenario": "B08",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 4,
+   "warningCodes": [
+    "bad-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 91.23
+  },
+  {
+   "scenario": "B08",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 93.99
+  },
+  {
+   "scenario": "B08",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 2,
+   "warningCodes": [
+    "bad-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 90.4
+  },
+  {
+   "scenario": "B08",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 8,
+   "warningCodes": [
+    "unknown-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 90.27
+  },
+  {
+   "scenario": "B09",
+   "sample": 0,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 16.28
+  },
+  {
+   "scenario": "B09",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 48.22
+  },
+  {
+   "scenario": "B09",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 16.33
+  },
+  {
+   "scenario": "B09",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 21.64
+  },
+  {
+   "scenario": "B09",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 21.98
+  },
+  {
+   "scenario": "B10",
+   "sample": 0,
+   "mechanicalPass": false,
+   "warnings": 6,
+   "warningCodes": [
+    "unknown-prop",
+    "invalid-color",
+    "bad-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.79
+  },
+  {
+   "scenario": "B10",
+   "sample": 1,
+   "mechanicalPass": true,
+   "warnings": 1,
+   "warningCodes": [
+    "unknown-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.59
+  },
+  {
+   "scenario": "B10",
+   "sample": 2,
+   "mechanicalPass": true,
+   "warnings": 8,
+   "warningCodes": [
+    "unknown-prop"
+   ],
+   "cleanPass": false,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 1.9
+  },
+  {
+   "scenario": "B10",
+   "sample": 3,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 2.86
+  },
+  {
+   "scenario": "B10",
+   "sample": 4,
+   "mechanicalPass": true,
+   "warnings": 0,
+   "warningCodes": [],
+   "cleanPass": true,
+   "diffVsHtmlRef": null,
+   "referenceNextmdDiffVsHtmlRef": null,
+   "diffVsNextmdReference": 3.32
   }
  ]
 }
