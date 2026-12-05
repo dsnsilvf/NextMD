@@ -177,6 +177,29 @@ Execução: `claude -p` pela assinatura (claude.ai), modelo `claude-sonnet-5-5`,
 
 **Aplicação dos critérios:** Human não atingiu +15 pp, mas também não regrediu e a regra de aspas foi seguida sem erros → **não há evidência para implantar Human agora, nem contra**; Compact segue NO-GO. Decisão revisada: **NO-GO para implantação por ora; Human permanece CONDITIONAL**, só reabrir com desafios mais difíceis (os holdouts H1–H3, ou o modelo menor Haiku, onde o efeito teto é menor) ou se houver outro motivo (custo de tokens, diagnósticos).
 
+## 14b. Estágios 2 e 3 (30 chamadas reais; total 66 = o teto do plano)
+Mesmo modelo/esforço/provedor. Run-ids `dual-s2`, `dual-s3` em `benchmarks/ai-harness/results/dual/`. Desvio: o estágio 3 começou só com S1 (a lista de tarefas padrão da CLI); reexecutei com `--tasks=S1..S6` e retomei (2 chamadas puladas, 10 novas, total 12). C **não** foi rodado em S1–S6 (passaria do teto de 66); C só aparece nos holdouts.
+
+**Estágio 2 — holdouts H1–H3 × {A, B, C} × 2 amostras (18):**
+| config | tarefa satisfeita | sintaxe | semântica | conforme ao perfil | falha silenciosa |
+|---|---:|---:|---:|---:|---:|
+| A atual | 4/6 | 6/6 | 4/6 | 6/6 | 0/6 |
+| B Human | 4/6 | 6/6 | 4/6 | 6/6 | 0/6 |
+| C Compact | 4/6 | 6/6 | 4/6 | 6/6 | 0/6 |
+
+H1 (alternância/clique) e H2 (gráfico de dados): 2/2 em todas. **H3 (formulário validado): 0/2 nas três sintaxes**, com o **mesmo** erro em 6/6: `unknown-function` — o modelo escreveu `email.split("@")` (método de string que a linguagem não tem); a referência não ensina a função de string correta (`str.includes(...)`). É uma **lacuna de cobertura da referência/biblioteca**, comum a todos os perfis, não efeito de sintaxe. Candidato claro para 2.7.5 (independe de perfil). Atenção: o diagnóstico existe (`unknown-function`), mas o gerador de 1 tentativa não o vê; um ciclo de reparo (não medido aqui) provavelmente o corrigiria.
+
+**Estágio 3 — ablação Q (canonical + aspas/valores, nomes atuais) × S1–S6 × 2 (12):** 11/12 limpo (92%, IC95 65–99). A única falha é S6 (breakpoints, a mesma da rodada 1). Aspas sozinhas **não** introduzem erros com este modelo.
+
+**Consolidado (66 chamadas, sintaxe → tarefa satisfeita):** triagem S1–S6: A 17/18, B 17/18, Q 11/12; holdouts H1–H3: A 4/6, B 4/6, C 4/6. Diferença B−A: **0 pp** nos dois conjuntos (todas as comparações pareadas empatam; nenhuma célula discordante entre perfis). Tokens de entrada por chamada (inclui ~12 mil de overhead do CLI): A ≈ 14,9 mil, B ≈ 15,0 mil (+1%), C ≈ 15,0 mil.
+
+### Decisão final (critérios pré-registrados)
+* **Human**: critério (+15 pp) **não atingido** (0 pp em 36 + 12 pares); sem regressão; aspas seguidas sem erro. **Não implantar** com base em acurácia — a premissa "nomes descritivos/aspas melhoram a 1ª tentativa" **não foi confirmada** para Sonnet 5.5 médio; o teto de acerto (~94–100%) deixa pouco espaço. Reabrir apenas para modelos menores ou outro motivo.
+* **Compact**: critério (≥10% menos tokens) **refutado** (−1,6%/−0,1%); sem ganho de acerto. **NO-GO**.
+* **Dual**: **NO-GO**. Não há benefício medido que justifique dois perfis.
+* **O que os dados realmente apontam** (independe de perfil, para 2.7.5): (1) cobrir funções de string na referência (`str.includes`), causa da única falha dos holdouts; (2) clarificar breakpoints responsivos (`md.`/`sm.`; `lg.` não é o padrão), causa da única falha da triagem; (3) opção de formatação "tight" (~−9% de tokens, sem efeito semântico) se tokens importarem; (4) corrigir as inconsistências de produção expostas (aliases mortos, números entre aspas aceitos em uns props e não em outros). Cada item é melhoria barata e isolada, com efeito verificável pelos mesmos harness e desafios.
+* **Limites**: um modelo e um esforço; n pequeno (poder para detectar só diferenças grandes); H1–H3 saturaram em 2 de 3; C ausente na triagem; sem teste visual; Haiku/modelos menores não testados.
+
 ## 13. Estado do Git e inventário
 Branch `phase-2.7.4.2-dual-authoring-syntax`. Produção: **0 linhas alteradas**. Modificados: `benchmarks/ai-harness/lab/runner.ts` (intercalação, nota customizável, parada por falhas; compatível com os testes 2.7.4.1), `tests/ai-lab.test.ts`. Novos: `experiments/authoring-profiles/**` (vocabulário, adaptador, API, CLI, geradores, medidas, 13 fixtures), `benchmarks/ai-harness/lab/{scenarios,profile-grade,stats,dual-cli}.ts`, `tests/authoring-profiles.test.ts`, `docs/phase-2.7.4.2/**`, este relatório. ZIP de evidências: `nextmd-fase-2.7.4.2.zip` (ignorado pelo git). Sem push/merge/deploy.
 

@@ -1,0 +1,21 @@
+{
+ "runId": "dual-s3",
+ "provider": "claude-cli:claude-sonnet-5-5",
+ "configs": [
+  {
+   "name": "Q-quoted",
+   "reference": "docs/phase-2.7.4.2/references/Q-quoted.txt",
+   "syntax": "quoted",
+   "temperature": null,
+   "note": "ablation: canonical names + quoted scalars + shared values",
+   "referenceSha": "b7fa0d9420b57dc9",
+   "referenceChars": 6079
+  }
+ ],
+ "samples": 2,
+ "repairs": 0,
+ "maxCalls": 12,
+ "promptTemplateSha": "25d8eadd3407d7e2",
+ "createdAt": "2026-12-05T22:55:44.217Z",
+ "caveat": "temperature is recorded as configured; providers that cannot set it (claude CLI) run at their default and the field is informational only"
+}
