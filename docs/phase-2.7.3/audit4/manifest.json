@@ -1,0 +1,46 @@
+[
+ {
+  "category": "Forms",
+  "name": "input"
+ },
+ {
+  "category": "Forms",
+  "name": "slider"
+ },
+ {
+  "category": "Forms",
+  "name": "select"
+ },
+ {
+  "category": "Data",
+  "name": "timeline"
+ },
+ {
+  "category": "Buttons",
+  "name": "segmented"
+ },
+ {
+  "category": "Controls",
+  "name": "combobox"
+ },
+ {
+  "category": "Controls",
+  "name": "multiselect"
+ },
+ {
+  "category": "Controls",
+  "name": "rangeslider"
+ },
+ {
+  "category": "Controls",
+  "name": "datepicker"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.pie"
+ },
+ {
+  "category": "Visualization",
+  "name": "chart.heatmap"
+ }
+]
