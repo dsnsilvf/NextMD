@@ -50,7 +50,12 @@ function useOverlay(open: boolean, ctx: RendererProps['ctx'], close: () => void)
   const focus = useRef(false);
   if (open && !was.current) { const user = !!ctx.userGesture?.(); focus.current = user; mode.current = user && ctx.overlay === 'viewport' && (!ctx.gate || ctx.gate.check('overlay.viewport', undefined, 'gesture').effect === 'allow') ? 'viewport' : 'contained'; }
   was.current = open;
-  useEffect(() => { if (open && focus.current) ref.current?.focus(); }, [open]);
+  const from = useRef<HTMLElement | null>(null);
+  // Focus goes into a user-opened overlay and comes back to what had it when the overlay closes (so an outer overlay keeps receiving Escape).
+  useEffect(() => {
+    if (open && focus.current) { from.current = document.activeElement as HTMLElement | null; ref.current?.focus(); }
+    return () => { const b = from.current; from.current = null; if (b && b.isConnected) b.focus({ preventScroll: true }); };
+  }, [open]);
   const closeRef = useRef(close); closeRef.current = close;
   /** Escape closes the overlay when focus is inside it: no listener on the host's document. */
   const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); } };

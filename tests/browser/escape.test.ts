@@ -39,4 +39,28 @@ d(`Escape reliability (real ${ENGINE})`, { timeout: 40000 }, () => {
   it('control: without Escape the modal stays open', async () => {
     const f = await open(); await f.getByRole('textbox').fill('abc'); expect(await f.locator('[role=dialog]').count()).toBe(1);
   });
+  it('Escape while the host streams document updates (typing + continuous update())', async () => {
+    const f = await open();
+    await env.page.evaluate((src) => { let n = 0; (window as any).__stream = setInterval(() => (window as any).__view.update(src + `\nlinha ${++n}\n`), 20); }, SRC);
+    try { await f.getByRole('textbox').pressSequentially('streaming', { delay: 0 }); await env.page.keyboard.press('Escape'); await closes(f); }
+    finally { await env.page.evaluate(() => clearInterval((window as any).__stream)); }
+  });
+  it('Escape near the worker rate limit: 60 keystrokes in a burst, then Escape', async () => {
+    const f = await open(); await f.getByRole('textbox').pressSequentially('x'.repeat(60), { delay: 0 });
+    await env.page.keyboard.press('Escape'); await closes(f);
+    await f.getByRole('button', { name: 'Abrir formulário' }).click(); await f.locator('[role=dialog]').waitFor();
+    expect((await f.getByRole('textbox').inputValue()).length).toBe(60);       // no keystroke lost
+  });
+});
+
+const NESTED = '@state a = false\n@state b = false\n@button("A", click=a = true)\n@modal("Um", bind=a) {\n  @button("B", click=b = true)\n  @modal("Dois", bind=b) {\n    interno\n  }\n}';
+d(`nested overlays (real ${ENGINE})`, { timeout: 40000 }, () => {
+  it('Escape closes only the innermost modal, then the outer one', async () => {
+    await mount(NESTED); const f = frame();
+    await f.getByRole('button', { name: 'A', exact: true }).click(); await f.locator('[role=dialog][aria-label=Um]').waitFor();
+    await f.getByRole('button', { name: 'B', exact: true }).click(); await f.locator('[role=dialog][aria-label=Dois]').waitFor();
+    await env.page.keyboard.press('Escape'); await f.locator('[role=dialog][aria-label=Dois]').waitFor({ state: 'detached' });
+    expect(await f.locator('[role=dialog][aria-label=Um]').count()).toBe(1);
+    await env.page.keyboard.press('Escape'); await f.locator('[role=dialog][aria-label=Um]').waitFor({ state: 'detached' });
+  });
 });
