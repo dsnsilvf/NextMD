@@ -6,6 +6,7 @@ import { NextMDView } from '@nextmd/renderer-react';
 import { lazy, Suspense } from 'react';
 import { Chat } from './Chat';
 const Labs = lazy(() => import('./Labs'));
+const Gallery = lazy(() => import('./Gallery'));
 import { DEFAULT_SEC, SecurityLab, type PendingRequest, type SecConfig } from './Security';
 import { Editor } from './Editor';
 import { examples } from './examples';
@@ -15,8 +16,8 @@ import { listModules } from './util';
 import { MeasurePanel, decodeShare } from './Measure';
 import type { Symbols } from './language';
 
-type Tab = 'preview' | 'measure' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security' | 'labs';
-const TABS: [Tab, string][] = [['preview', 'Preview'], ['measure', 'Medidas'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['labs', 'Labs'], ['patch', 'Patch'], ['caps', 'Capacidades']];
+type Tab = 'preview' | 'measure' | 'gallery' | 'ast' | 'state' | 'theme' | 'explorer' | 'events' | 'patch' | 'caps' | 'security' | 'labs';
+const TABS: [Tab, string][] = [['preview', 'Preview'], ['measure', 'Medidas'], ['gallery', 'Galeria'], ['ast', 'AST'], ['state', 'Estado'], ['theme', 'Tema'], ['explorer', 'Componentes'], ['events', 'Eventos'], ['security', 'Segurança'], ['labs', 'Labs'], ['patch', 'Patch'], ['caps', 'Capacidades']];
 const save = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
 const load = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 
@@ -178,6 +179,7 @@ export function App() {
               {tab === 'explorer' ? <Explorer registry={nm.registry} onInsert={insert} /> : null}
               {tab === 'events' ? <EventMonitor events={events} inst={shown} clear={() => setEvents([])} autoReply={autoReply} setAutoReply={setAutoReply} /> : null}
               {tab === 'security' ? <SecurityLab nm={nm} inst={shown} sec={sec} setSec={setSec} requests={requests.filter((r) => r.req.open)} resolve={(r) => setRequests((x) => x.filter((y) => y !== r))} preview={<NextMDView runtime={shown.runtime} />} /> : null}
+              {tab === 'gallery' ? <Suspense fallback={null}><Gallery /></Suspense> : null}
               {tab === 'labs' ? <Suspense fallback={null}><Labs /></Suspense> : null}
               {tab === 'patch' ? <PatchPanel inst={inst} source={fullText} /> : null}
               {tab === 'caps' ? <CapsPanel nm={nm} caps={resolved} setCaps={setCapsX} /> : null}

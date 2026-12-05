@@ -6,6 +6,6 @@
 | worker | 90.7 | 92 | ok | brotli 77.7 |
 | aggregate untrusted (isolated+guest+worker) | 281.6 | 285 | ok |  |
 | aggregate trusted/static (host+renderer CSS) | 246.9 | 248 | ok |  |
-| playground JS | 669.3 | 690 | ok | brotli 566.4 |
+| playground JS | 671.5 | 690 | ok | brotli 568.2 |
 | playground CSS | 9.0 | 9 | ok |  |
 | (info) mixed page: host + isolated + guest + worker | 518.7 | — | not budgeted | a page using both modes loads all four |
