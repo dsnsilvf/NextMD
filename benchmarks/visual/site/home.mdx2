@@ -1,0 +1,92 @@
+@state n = 3
+@state tab = "markdown"
+@column(gap=0, h=full) {
+  @header(pad=3) {
+    @row(w=full, justify=between, items=center, maxw=1080, place=center) {
+      @row(items=center, gap=2) {
+        @glyph("database", 18)
+        @text("NextMD", weight=bold, fs=16)
+        @badge("2.7", color=info)
+      }
+      @row(gap=1, items=center, wrap=false) {
+        @button("Docs", variant=ghost, size=sm)
+        @button("Gallery", variant=ghost, size=sm)
+        @button("Playground", variant=ghost, size=sm)
+        @button("GitHub", variant=outline, size=sm, icon="star")
+      }
+    }
+  }
+  @scrollarea(grow=1) {
+    @column(gap=10, pad=6, align=center) {
+      @column(gap=4, align=center, maxw=720, pad=6) {
+        @badge("Beautiful by default. Customizable by design.", color=info)
+        @heading("Human-first. AI-optimized.", level=1, ta=center, fs=48, weight=bold)
+        @text("The simplicity of Markdown. The power of a framework.", fg=muted, fs=18, ta=center)
+        @row(gap=3) {
+          @button("Open the playground", variant=primary, size=lg)
+          @button("Read the docs", variant=outline, size=lg)
+        }
+      }
+      @column(gap=4, w=full, maxw=1000) {
+        @heading("Write Markdown. Add components where you need them.", level=3, ta=center)
+        @grid(cols=2, md.cols=1, gap=4) {
+          @card("Source", subtitle=".mdx2") {
+            ```
+            # Seats
+            @state n = 3
+            @slider(label="Seats", bind=n, min=1, max=20)
+            @metric("Monthly", "$" + n * 12)
+            ```
+          }
+          @card("Result", subtitle="Rendered by the real runtime") {
+            @slider(label="Seats", bind=n, min=1, max=20, step=1)
+            @metric("Monthly", "$" + n * 12)
+          }
+        }
+      }
+      @grid(cols=3, md.cols=1, gap=4, w=full, maxw=1000) {
+        @card("Beautiful by default") {
+          @text("A neutral, accessible design system in light and dark.", fg=muted)
+        }
+        @card("Customizable by design") {
+          @text("Swap one theme file and the same document looks completely different.", fg=muted)
+        }
+        @card("Safe to render") {
+          @text("Untrusted documents run in an isolated sandbox with explicit budgets.", fg=muted)
+        }
+      }
+      @column(gap=3, w=full, maxw=1000) {
+        @heading("Components", level=3, ta=center)
+        @segmented(bind=tab, options=["markdown", "forms", "data"], place=center)
+        @card {
+          @if tab == "markdown" {
+            @text("Headings, lists, quotes, tables and code blocks look good with no extra configuration.")
+          }
+          @if tab == "forms" {
+            @row(gap=3, items=end) {
+              @input(label="Email", placeholder="you@company.com", grow=1)
+              @button("Subscribe", variant=primary)
+            }
+          }
+          @if tab == "data" {
+            @chart.area(height=160, markers=false) {
+              Jan: 12
+              Feb: 18
+              Mar: 15
+              Apr: 24
+              May: 22
+              Jun: 31
+            }
+          }
+        }
+      }
+      @row(w=full, maxw=1000, justify=between, items=center, pad=4) {
+        @text("© NextMD. Human-first. AI-optimized.", fg=muted, fs=13)
+        @row(gap=3) {
+          @link("Docs", href="#docs")
+          @link("Gallery", href="#gallery")
+        }
+      }
+    }
+  }
+}

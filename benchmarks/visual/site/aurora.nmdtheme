@@ -1,0 +1,28 @@
+@theme(aurora) {
+  mode: dark
+  primary: "#a78bfa"
+  secondary: "#22d3ee"
+  background: "#07060f"
+  surface: "#100e1f"
+  text: "#ede9fe"
+  muted: "#a09bc4"
+  border: "#2a2547"
+  radius: 14
+  font: Inter
+  @style(card) {
+    bg: linear("#14112b", "#0d0b1d", 160)
+    border: "#2a2547"
+    rounded: 18
+    shadow: [0, 8, 32, "rgba(124,92,255,.15)"]
+  }
+  @style(button) {
+    rounded: 999
+    @hover {
+      shadow: [0, 0, 18, "rgba(167,139,250,.45)"]
+    }
+  }
+  @variant(button.primary) {
+    bg: linear("#8b5cf6", "#22d3ee", 90)
+    fg: "#07060f"
+  }
+}
