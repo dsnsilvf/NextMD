@@ -12,7 +12,7 @@ const FIND: Record<string, [string, string]> = {
   slider: ['native range with misaligned thumb → custom ARIA slider (keyboard, pointer, min/max/step, readonly); vertical not supported', 'fixed (vertical pending)'], rangeslider: ['two stacked native ranges → one custom two-handle slider; handles cannot cross', 'fixed (vertical pending)'],
   select: ['native menu/arrow → custom button+listbox (keyboard, typeahead, Esc/Tab/outside, disabled options, text-only); placeholder prop added', 'fixed'],
   combobox: ['popup overran the surface edge; nested input box/double ring', 'fixed'], multiselect: ['same two defects', 'fixed'],
-  colorpicker: ['native swatch with inner rectangle → full swatch (native picker kept for the OS colour dialog)', 'fixed'], datepicker: ['native date input kept on purpose (OS calendar, a11y, zero cost); custom calendar would exceed the budget', 'pending (decision)'],
+  colorpicker: ['native swatch with inner rectangle → full swatch (native picker kept for the OS colour dialog)', 'fixed'], datepicker: ['native date input kept on the main branch; custom calendar is DONE on branch phase-2.7.3-calendar but costs host +1.2 KiB (over budget) — owner decision', 'pending (decision)'],
   rating: ['label localised; stars use --nmd-warn (brown in light, 4.5:1 text token)', 'partial'], counter: ['labels localised', 'fixed'], number: ['border fix only', 'fixed'], checkboxgroup: ['border fix', 'fixed'],
   segmented: ['stretched to the container width → fits content', 'fixed'], heatmap: ['fixed white value text became invisible on light cells in dark mode', 'fixed'],
   list: ['text-only → also accepts @listitem children (icon, title, description, trailing content); list semantics kept', 'fixed'], listitem: ['new', 'new'],

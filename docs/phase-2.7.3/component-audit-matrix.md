@@ -122,7 +122,7 @@ Gerada por `benchmarks/visual/matrix273.ts` a partir do registro real (154 compo
 | Forms | @form | sim | sim (claro+escuro) | sem defeito observado | ok |
 | Controls | @number | sim | sim (claro+escuro) | border fix only | fixed |
 | Controls | @colorpicker | sim | sim (claro+escuro) | native swatch with inner rectangle → full swatch (native picker kept for the OS colour dialog) | fixed |
-| Controls | @datepicker | sim | sim (claro+escuro) | native date input kept on purpose (OS calendar, a11y, zero cost); custom calendar would exceed the budget | pending (decision) |
+| Controls | @datepicker | sim | sim (claro+escuro) | native date input kept on the main branch; custom calendar is DONE on branch phase-2.7.3-calendar but costs host +1.2 KiB (over budget) — owner decision | pending (decision) |
 | Feedback | @spinner | sim | sim (claro+escuro) | sem defeito observado | ok |
 | Feedback | @empty | sim | sim (claro+escuro) | dashed border faint (decorative) | accepted |
 | Multimedia | @image | sim | não | — | não revisado |

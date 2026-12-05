@@ -35,9 +35,9 @@
 | separar Playground do runtime embutível | Já são artefatos distintos; o limite do CSS do playground (9 KiB) é do app de desenvolvimento. Dividir o CSS do playground do CSS do renderizador seria o caminho para ganhar folga real. |
 | carregamento preguiçoso de controles | Sem ganho medido: documentos usam muitos controles ao mesmo tempo, e adicionaria superfície de loader ao sandbox. |
 
-## Funcionalidades bloqueadas por orçamento (decisão pendente, nada foi escondido)
-| funcionalidade | custo / alternativa |
-|---|---|
-| Geist empacotado como WOFF2 | custo **não medido** (sem download autorizado); ver `typography.md` |
-| calendário próprio no `@datepicker` | seria o maior controle restante (>1 KiB gz só de JS, grade + teclado + i18n de meses); o campo `type=date` nativo foi mantido — **decisão sua** |
-| slider vertical | pequeno (<0,3 KiB), mas o host só tem 0,5 KiB de folga; não implementado |
+## Funcionalidades bloqueadas por orçamento — **decisão sua**
+| funcionalidade | custo medido | estado |
+|---|---|---|
+| **calendário próprio** no `@datepicker` (grade mensal, teclado, min/max, nomes por `Intl`, ARIA; 4 testes) | host **+1,2 KiB** (239,6 → **240,8**/240) · agregado confiável **+1,2** (247,8 → **249,0**/248) · guest +1,1 · playground JS +2,2 (CSS do playground no limite, 9,0) | **Pronto e testado no branch `phase-2.7.3-calendar` (commit `e3f555f`), fora do branch principal.** O principal mantém o `type=date` nativo. Para integrar sem mexer em nada mais seria preciso **host ≥ 241 e agregado confiável ≥ 249 (+1 KiB cada)**; alternativa: liberar ~1,2 KiB cortando outra coisa (ex.: tabela de entidades do markdown-it, que muda o Markdown) antes. |
+| slider vertical | ≈ 0,3 KiB estimado, não medido | não implementado; é um slider "em pé" (barra e alça movem-se de cima para baixo); só se você quiser. |
+| fonte Geist | arquivo 24,7 KiB fora da conta; plumbing +0,1–0,3 | **entregue** (ver `typography.md`) |
