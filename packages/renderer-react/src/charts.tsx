@@ -1,6 +1,8 @@
 import type { RElement } from '@nextmd/core';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { fmt, niceMax } from './format';
+import { fmt, niceMax, setLoc } from './format';
+import { useT } from './i18n';
+const useLoc = () => setLoc(useT().numberLocale);
 
 export interface Row { label: string; values: number[] }
 export function rowsOf(node: RElement): Row[] {
@@ -36,6 +38,7 @@ const smooth = (pts: readonly (readonly [number, number])[]) => pts.reduce((d, p
 let gid = 0;
 /** Text alternative: the same data as a visually hidden table (first 50 rows), so a chart is never only a picture. */
 const DataTable = ({ node }: { node: RElement }) => {
+  useLoc();
   const rows = rowsOf(node).slice(0, 50), f = String(node.props.format);
   return rows.length ? <table className="sr-only"><caption>{String(node.props.title || node.name)}</caption><tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th>{r.values.map((v, j) => <td key={j}>{fmt(v, f)}</td>)}</tr>)}</tbody></table> : null;
 };
@@ -54,27 +57,47 @@ const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNod
     </figure>
   );
 };
-const Empty = ({ name }: { name: string }) => <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{name}: no data</div>;
+/** Value axis: linear (nice max) or logarithmic (decades; non-positive values clamp to the lower bound). Returns the position (0..1) of a value and the tick list. */
+const domain = (o: ChartOpts, log: boolean, all: number[], loDefault: number) => {
+  if (log) {
+    const pos = all.filter((v) => v > 0), lo = o.ymin && o.ymin > 0 ? o.ymin : 10 ** Math.floor(Math.log10(Math.min(...pos, 1))), top = o.ymax && o.ymax > lo ? o.ymax : 10 ** Math.ceil(Math.log10(Math.max(...pos, lo * 10))), n = Math.max(1, Math.round(Math.log10(top / lo)));
+    const span = Math.log10(top / lo) || 1;
+    return { at: (v: number) => Math.min(1, Math.max(0, Math.log10(Math.max(v, lo) / lo) / span)), ticks: Array.from({ length: n + 1 }, (_, k) => ({ t: k / n, v: lo * 10 ** k })) };
+  }
+  const hi = o.ymax ?? niceMax(Math.max(...all, 0)), lo = o.ymin ?? loDefault, span = hi - lo || 1;
+  return { at: (v: number) => (v - lo) / span, ticks: Array.from({ length: o.ticks + 1 }, (_, k) => ({ t: k / o.ticks, v: lo + (span * k) / o.ticks })) };
+};
+/** Optional axis titles (`xlabel`, `ylabel`): drawn inside the viewBox in the reserved margin. */
+const Titles = ({ node, H, L, T, ph, pw }: { node: RElement; H: number; L: number; T: number; ph: number; pw: number }) => (
+  <>
+    {node.props.xlabel ? <text x={L + pw / 2} y={H - 2} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--nmd-muted)">{String(node.props.xlabel).slice(0, 60)}</text> : null}
+    {node.props.ylabel ? <text transform={`translate(10 ${T + ph / 2}) rotate(-90)`} textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--nmd-muted)">{String(node.props.ylabel).slice(0, 60)}</text> : null}
+  </>
+);
+
+const Empty = ({ name }: { name: string }) => <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{name}: {useT().noData}</div>;
 
 export function Bar({ node }: { node: RElement }) {
+  useLoc();
   const o = chartOpts(node), rows = rowsOf(node), H = o.H, f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
-  const L = o.axes ? 44 : 8, B = o.axes ? 26 : 8, T = 16, ph = H - B - T, pw = W - L - 8, id = `nmd-g${++gid}`;
-  const vmax = o.ymax ?? niceMax(Math.max(...rows.map((r) => r.values[0] ?? 0), 0)), vmin = o.ymin ?? 0, span = vmax - vmin || 1;
+  const L = (o.axes ? 44 : 8) + (node.props.ylabel ? 14 : 0), B = (o.axes ? 26 : 8) + (node.props.xlabel ? 14 : 0), T = 16, ph = H - B - T, pw = W - L - 8, id = `nmd-g${++gid}`;
+  const dom = domain(o, node.props.yscale === 'log', rows.map((r) => r.values[0] ?? 0), 0);
   const bw = pw / rows.length, showLabels = o.labels ?? rows.length <= 24;
   return (
     <Frame node={node} h={H}>
       {o.gradient ? <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={o.color(0)} /><stop offset="1" stopColor={o.color(0)} stopOpacity=".25" /></linearGradient></defs> : null}
-      {o.grid || o.axes ? Array.from({ length: o.ticks + 1 }, (_, k) => k / o.ticks).map((t) => (
-        <g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(vmin + span * t, f)}</text> : null}</g>
+      {o.grid || o.axes ? dom.ticks.map(({ t, v }) => (
+        <g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(v, f)}</text> : null}</g>
       )) : null}
+      <Titles node={node} H={H} L={L} T={T} ph={ph} pw={pw} />
       {rows.map((r, i) => {
-        const v = r.values[0] ?? 0, h = Math.max(0, Math.min(ph, ((v - vmin) / span) * ph));
+        const v = r.values[0] ?? 0, h = Math.max(0, Math.min(ph, dom.at(v) * ph));
         return (
           <g key={i}>
             <rect x={L + i * bw + bw * 0.18} y={T + ph - h} width={bw * 0.64} height={h} rx={o.radius} fill={o.gradient ? `url(#${id})` : o.color(node.props.colors ? i : 0)}>{o.tooltip ? <title>{`${r.label}: ${fmt(v, f)}`}</title> : null}</rect>
             {showLabels ? <text x={L + i * bw + bw / 2} y={T + ph - h - 4} textAnchor="middle" fontSize="10" fill="var(--nmd-fg)">{fmt(v, f)}</text> : null}
-            {o.axes ? <text x={L + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text> : null}
+            {o.axes ? <text x={L + i * bw + bw / 2} y={H - B + 14} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text> : null}
           </g>
         );
       })}
@@ -83,18 +106,20 @@ export function Bar({ node }: { node: RElement }) {
 }
 
 export function Line({ node, area }: { node: RElement; area?: boolean }) {
+  useLoc();
   const o = chartOpts(node), rows = rowsOf(node), H = o.H, f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
-  const L = o.axes ? 44 : 8, B = o.axes ? 26 : 8, T = 16, ph = H - B - T, pw = W - L - 16, id = `nmd-g${++gid}`;
+  const L = (o.axes ? 44 : 8) + (node.props.ylabel ? 14 : 0), B = (o.axes ? 26 : 8) + (node.props.xlabel ? 14 : 0), T = 16, ph = H - B - T, pw = W - L - 16, id = `nmd-g${++gid}`;
   const series = Math.max(...rows.map((r) => r.values.length), 1);
   const all = rows.flatMap((r) => r.values);
-  const max = o.ymax ?? niceMax(Math.max(...all, 0)), min = o.ymin ?? Math.min(0, ...all);
+  const dom = domain(o, node.props.yscale === 'log', all, Math.min(0, ...all));
   const x = (i: number) => L + (rows.length === 1 ? pw / 2 : (i / (rows.length - 1)) * pw);
-  const y = (v: number) => T + ph * (1 - (v - min) / (max - min || 1));
+  const y = (v: number) => T + ph * (1 - dom.at(v));
   return (
     <Frame node={node} h={H}>
       {o.gradient ? <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={o.color(0)} stopOpacity=".5" /><stop offset="1" stopColor={o.color(0)} stopOpacity="0" /></linearGradient></defs> : null}
-      {o.grid || o.axes ? Array.from({ length: o.ticks + 1 }, (_, k) => k / o.ticks).map((t) => (<g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(min + (max - min) * t, f)}</text> : null}</g>)) : null}
+      <Titles node={node} H={H} L={L} T={T} ph={ph} pw={pw} />
+      {o.grid || o.axes ? dom.ticks.map(({ t, v }) => (<g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(v, f)}</text> : null}</g>)) : null}
       {Array.from({ length: series }, (_, s) => {
         const pts = rows.map((r, i) => (r.values[s] === undefined ? null : [x(i), y(r.values[s]!)] as const)).filter((p): p is readonly [number, number] => p !== null);
         return (
@@ -105,12 +130,13 @@ export function Line({ node, area }: { node: RElement; area?: boolean }) {
           </g>
         );
       })}
-      {o.axes ? rows.map((r, i) => <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>) : null}
+      {o.axes ? rows.map((r, i) => <text key={i} x={x(i)} y={H - B + 14} textAnchor="middle" fontSize="11" fill="var(--nmd-muted)">{r.label}</text>) : null}
     </Frame>
   );
 }
 
 export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
+  useLoc();
   const o = chartOpts(node), rows = rowsOf(node).filter((r) => (r.values[0] ?? 0) > 0), f = String(node.props.format);
   if (!rows.length) return <Empty name={node.name} />;
   const total = rows.reduce((a, r) => a + r.values[0]!, 0), R = 70, circ = 2 * Math.PI * R;
@@ -137,6 +163,7 @@ export function Donut({ node, pie }: { node: RElement; pie?: boolean }) {
 }
 
 export function Scatter({ node }: { node: RElement }) {
+  useLoc();
   const o = chartOpts(node), raw = rowsOf(node), H = o.H;
   const pts = raw.map((r) => ({ x: Number(r.label), y: r.values[0] ?? NaN })).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
   if (!pts.length) return <Empty name={node.name} />;
@@ -152,6 +179,7 @@ export function Scatter({ node }: { node: RElement }) {
 }
 
 export function Radar({ node }: { node: RElement }) {
+  useLoc();
   const rows = rowsOf(node).filter((r) => r.values.length), n = rows.length;
   if (n < 3) return <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@chart.radar needs at least 3 axes</div>;
   const o = chartOpts(node, 260), H = o.H, cx = W / 2, cy = H / 2, R = H / 2 - 36;
@@ -168,6 +196,7 @@ export function Radar({ node }: { node: RElement }) {
 }
 
 export function Gauge({ node }: { node: RElement }) {
+  useLoc();
   const min = Number(node.props.min) || 0, max = Number(node.props.max) || 100, f = String(node.props.format);
   const v = Math.min(max, Math.max(min, Number(node.props.value) || 0)), t = (v - min) / (max - min || 1);
   const R = 80, cx = 100, cy = 100, pt = (k: number) => [cx - Math.cos(Math.PI * k) * R, cy - Math.sin(Math.PI * k) * R] as const;
@@ -186,6 +215,7 @@ export function Gauge({ node }: { node: RElement }) {
 }
 
 export function Heatmap({ node }: { node: RElement }) {
+  useLoc();
   const rows = node.data?.kind === 'rows' ? node.data.rows : [];
   if (rows.length < 2) return <Empty name={node.name} />;
   const head = rows[0]!.slice(1), body = rows.slice(1).map((r) => ({ label: r[0] ?? '', vals: r.slice(1).map(Number) }));

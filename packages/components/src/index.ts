@@ -1,7 +1,7 @@
 import { extraSpecs, INTERACTIVE_COMPONENTS, CHILD_RULES } from './extra';
 import { styleSpecs } from './style';
 import { layoutSpecs } from './layout';
-import { chartOpts, e, field, named, p } from './shared';
+import { axisProps, chartOpts, e, field, named, p } from './shared';
 export { controlProps, field } from './shared';
 import { Registry, type BodyKind, type ComponentSpec, type PropSpec } from '@nextmd/core';
 
@@ -51,14 +51,14 @@ export const nativeSpecs: ComponentSpec[] = [
   // Forms
   mk('Forms', 'input', 'Single-line text/number input.', field([p('placeholder', 'string', 'Placeholder', { ...named, default: '' }), e('type', ['text', 'number', 'email', 'password'], 'Input type', 'text', named)]), '', 'none'),
   mk('Forms', 'slider', 'Numeric slider.', field([p('min', 'number', 'Minimum', { ...named, default: 0 }), p('max', 'number', 'Maximum', { ...named, default: 100 }), p('step', 'number', 'Step', { ...named, default: 1 })]), '', 'none'),
-  mk('Forms', 'select', 'Dropdown select.', field([p('options', 'array', 'List of options', { ...named, default: [] }), p('placeholder', 'string', 'Shown when nothing is selected', { ...named, default: '' }), p('emptyText', 'string', 'Shown when there are no options', { ...named, default: '' })]), '', 'none'),
+  mk('Forms', 'select', 'Dropdown select.', field([p('options', 'array', 'List of options', { ...named, default: [] }), p('placeholder', 'string', 'Placeholder', { ...named, default: '' })]), '', 'none'),
   mk('Forms', 'checkbox', 'Boolean checkbox.', field([], 'boolean'), '', 'none'),
   mk('Forms', 'radio', 'Radio group.', field([p('options', 'array', 'List of options', { ...named, default: [] })]), '', 'none'),
   mk('Forms', 'textarea', 'Multi-line text input.', field([p('rows', 'number', 'Rows', { ...named, default: 3 }), p('placeholder', 'string', 'Placeholder', { ...named, default: '' })]), '', 'none'),
   mk('Forms', 'switch', 'On/off toggle.', field([], 'boolean'), '', 'none'),
   // Visualization
-  mk('Visualization', 'chart.bar', 'Bar chart. Body lines: `label: value`.', seriesProps, '', 'pairs'),
-  mk('Visualization', 'chart.line', 'Line chart. Body lines: `label: value`.', seriesProps, '', 'pairs'),
+  mk('Visualization', 'chart.bar', 'Bar chart. Body lines: `label: value`.', [...seriesProps, ...axisProps], '', 'pairs'),
+  mk('Visualization', 'chart.line', 'Line chart. Body lines: `label: value`.', [...seriesProps, ...axisProps], '', 'pairs'),
   mk('Visualization', 'chart.donut', 'Donut chart. Body lines: `label: value`.', seriesProps, '', 'pairs'),
   mk('Visualization', 'chart.scatter', 'Scatter plot. Body lines: `x: y`.', seriesProps, '', 'pairs'),
   mk('Visualization', 'chart.radar', 'Radar chart. Body lines: `axis: value`.', seriesProps, '', 'pairs'),

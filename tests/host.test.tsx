@@ -75,7 +75,7 @@ describe('host API', () => {
     const full = nm.catalog('full'), basic = nm.catalog('basic');
     expect(basic.length).toBeLessThan(full.length);
     expect(basic).not.toContain('@button'); expect(full).toContain('@carousel'); expect(full).toContain('emit');
-    expect(full.length).toBeLessThan(9000);
+    expect(full.length).toBeLessThan(9100);   // 2.7.3: 9000 → 9100 (axis titles + log scale props on bar/line/area, select placeholder); token efficiency is out of scope this phase
     const i = nm.create({ source: '@nextmd 0.1\n@requires full\n@button("x")', capabilities: 'basic' });
     expect(i.capabilities.profile).toBe('basic');
   });

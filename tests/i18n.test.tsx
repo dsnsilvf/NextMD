@@ -23,5 +23,5 @@ describe('built-in UI strings (2.7.2)', () => {
     expect(mount(src, { locale: 'pt-BR' }).textContent).toContain('Abrir');
     expect(mount(src, { messages: { open: 'Launch' } }).textContent).toContain('Launch');
   });
-  it('no built-in default is Portuguese any more', () => { for (const v of Object.values(DEFAULT_MESSAGES)) expect(v).toMatch(/^[A-Za-z ]+$/); });
+  it('no built-in default is Portuguese any more', () => { for (const [k, v] of Object.entries(DEFAULT_MESSAGES)) if (k !== 'numberLocale') expect(v).toMatch(/^[A-Za-z ]+$/); });
 });

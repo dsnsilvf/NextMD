@@ -27,3 +27,6 @@ export const chartOpts = [
   p('tooltip', 'boolean', 'Hover tooltips', { ...named, default: true }), p('ymin', 'number', 'Fixed domain minimum', named), p('ymax', 'number', 'Fixed domain maximum', named),
   p('ticks', 'number', 'Number of grid intervals (2–10)', named), p('curve', 'boolean', 'Smooth line', named), p('gradient', 'boolean', 'Gradient fill under line/bars', named), p('radius', 'number', 'Bar corner radius', named),
 ];
+
+/** Axis titles and value scale: only the Cartesian charts (bar, line, area) have axes. */
+export const axisProps = [p('xlabel', 'string', 'X axis title', named), p('ylabel', 'string', 'Y axis title', named), e('yscale', ['linear', 'log'], 'Y scale', 'linear', named)];

@@ -1,5 +1,5 @@
 import { TOKEN_DEFS, type ComponentSpec, type PropSpec } from '@nextmd/core';
-import { chartOpts, e, field, named, p } from './shared';
+import { axisProps, chartOpts, e, field, named, p } from './shared';
 
 type X = Omit<ComponentSpec, 'name' | 'category' | 'doc' | 'props' | 'example'>;
 const mk = (category: string, name: string, doc: string, props: PropSpec[], example: string, extra: X = {}): ComponentSpec => ({ category, name, doc, props, example, ...extra });
@@ -43,7 +43,7 @@ export const extraSpecs: ComponentSpec[] = [
   mk('Multimedia', 'image', 'Image from https://, attachment://, asset:// or data: (resolved by the host under its policy).', [p('src', 'url', 'Source reference', { required: true }), p('alt', 'string', 'Alternative text', { default: '' }), p('width', 'number', 'Max width in px', named), p('height', 'number', 'Height in px', named), p('ratio', 'string', 'Aspect ratio, e.g. 16/9', named), e('fit', ['cover', 'contain', 'fill'], 'Framing', 'cover', named), p('caption', 'string', 'Caption', { ...named, default: '' }), p('lazy', 'boolean', 'Load on demand', { ...named, default: true })], '', { body: 'none', a11y: 'alt is exposed to assistive tech; empty alt marks it decorative.' }),
   mk('Multimedia', 'gallery', 'Grid of images (children @image, or images=[urls]).', [p('images', 'array', 'List of references', named), p('cols', 'number', 'Columns', { default: 3 }), p('gap', 'number', 'Gap (1 = 4px)', { default: 2 })], ''),
   mk('Multimedia', 'image.group', 'Alias of @gallery.', [p('images', 'array', 'List of references', named), p('cols', 'number', 'Columns', { default: 3 }), p('gap', 'number', 'Gap (1 = 4px)', { default: 2 })], ''),
-  mk('Visualization', 'chart.area', 'Area chart. Body lines: `label: value[, value…]`.', series, '', { body: 'pairs' }),
+  mk('Visualization', 'chart.area', 'Area chart. Body lines: `label: value[, value…]`.', [...series, ...axisProps], '', { body: 'pairs' }),
   mk('Visualization', 'chart.pie', 'Pie chart. Body lines: `label: value`.', series, '', { body: 'pairs' }),
   mk('Visualization', 'chart.gauge', 'Gauge (semicircle meter).', [p('value', 'number', 'Current value', { required: true }), p('min', 'number', 'Minimum', { default: 0 }), p('max', 'number', 'Maximum', { default: 100 }), p('label', 'string', 'Label', { default: '' }), p('format', 'string', 'number | currency | percent', { ...named, default: 'number' })], '', { body: 'none' }),
   mk('Visualization', 'chart.heatmap', 'Heatmap. Body rows: header `| A | B |`, then `row | v1 | v2`.', [p('title', 'string', 'Title', { default: '' })], '', { body: 'rows' }),
