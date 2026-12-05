@@ -1,0 +1,10 @@
+# Module: accessibility
+Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply.
+Read first: core.
+
+- Provided by the renderer: roles and names for every control (label text becomes the accessible name), keyboard for sliders/selects/menus/date picker, focus rings, ≥3:1 control borders, localized built-in strings.
+- Authors must supply: a `label` for every input and icon-only button (`@iconbutton(icon, label="Close")`), `alt` on images, heading levels in order, meaningful link text, colours with enough contrast when overriding theme tokens.
+- Respect motion: keep animations short and non-essential.
+
+## Signatures (generated)
+(no components: language-level module)

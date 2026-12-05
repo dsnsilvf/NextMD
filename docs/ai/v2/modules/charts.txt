@@ -1,0 +1,32 @@
+# Module: charts
+Charts and data visualisation.
+Read first: core.
+
+- Data: pair lines `Jan: 18` in the body, or `data=[["Jan", 18]]`. Options: `title height aspect color colors=[..] stroke grid axes legend labels markers tooltip ymin ymax ticks curve gradient radius xlabel ylabel yscale="log"`.
+- Text table = `a | b` rows (first row = header). Rich tables use `@thead/@tbody/@tr/@th/@td`; no visual props on those — style the content inside cells.
+```mdx2
+@chart.bar(title="Signups", height=200, xlabel="Month", ylabel="Users") {
+  Jan: 18
+  Feb: 24
+  Mar: 31
+}
+```
+
+## Signatures (generated)
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @chart.area(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Area chart. Body lines:
+- @chart.donut(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Donut chart. Body lines:
+- @chart.pie(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Pie chart. Body lines:
+- @chart.scatter(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Scatter plot. Body lines:
+- @chart.radar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Radar chart. Body lines:
+- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=(="number"), id=) — Gauge (semicircle meter)
+- @chart.heatmap(title?, id=) ⏎a | b… — Heatmap. Body rows: header `| A | B |`, then `row | v1 | v2`
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
+- @thead(id=) — Semantic table header group:
+- @tbody(id=) — Semantic table body group:
+- @tfoot(id=) — Semantic table footer group:
+- @tr(id=) — Table row: holds @th / @td cells
+- @th(text?, align=left|center|right(="left"), colspan=number(=1), id=) — Header cell. Text, or any content in a block (avatar, badge, icon…)
+- @td(text?, align=left|center|right(="left"), colspan=number(=1), id=) — Data cell. Text, or any content in a block (avatar, badge, button, row…)
+- @metric(label*, value=any*, trend=, id=) — KPI value with optional trend

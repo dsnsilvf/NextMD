@@ -1,0 +1,89 @@
+# NextMD core reference (.mdx2) — Markdown + components
+Output ONE document. Everything not listed here: see the module index at the end (ask for a module by name).
+
+## Syntax
+- Markdown lines are content. `@row(args)` is a component call. Children go in an explicit `{ … }` block that opens on the SAME line; leaf components take no block: `@badge("New")`. Indentation is cosmetic. `//` comment. A Markdown line starting with `@` or `}` is escaped: `\@`, `\}`.
+- Args: positional in the order of the signature below, or `name=value`. Strings in "quotes" (hex colors too: "#4f46e5"); bare words are only names/enums (`color=green`, `justify=between`). Numbers, `true/false`, lists `[1,2]`, objects `{a: 1}`. A hyphen is subtraction: write `justify=between`, never `space-between`.
+- A block holds children only. Text next to `{` on the same line is an error: `@box { hi }` ✗ — put prose on its own line.
+- `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
+
+## State, events, logic
+- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`.
+- `@if cond { … } @else { … }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { … }` (two names = index, item; one name = item).
+- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/lower/upper/len`, `list.*`, `len sum avg min max round range`. No methods on values (`x.repeat` fails), no lambdas, no JavaScript.
+- Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { … }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { … }`. Parameter types: `v: binding` (writable ref), `act: action`.
+
+## Layout and style (universal props: every visual component except Drawing shapes)
+- Containers: `@row(gap=2, items=center, justify=between, wrap=true)` `@column(gap=3)` `@grid(cols=3, gap=4)` `@box` `@card("Title")`. Responsive: prefix any arg with `sm.` (≤640) `md.` (≤1024) `lg.` (≤1280): `@grid(cols=3, md.cols=2, sm.cols=1)`.
+- Spacing (`pad gap m mt mr mb ml mx my pt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `w="full"`, `"50%"` ok. Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`.
+- Full-height app: `@column(h=full) { header, @scrollarea(grow=1) { … }, footer }`; sidebar + main: `@row(wrap=false)`.
+- Unknown properties are diagnosed (e.g. `bgcolor`, `color` on a box → use `bg`/`fg`). Drawing shapes use `fill`/`stroke`/`strokeWidth`, not `bg`/`border`.
+
+## Forms, tables, data
+- `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)`. Controls need `bind` to be editable. Never nest buttons/links/inputs.
+- Text table: `@table { ⏎ Name | Qty ⏎ Pen | 3 }` (first row = header). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
+- Theme: `@theme(brand) { primary: "#0ea5e9" ⏎ @style(panel) { … } }` — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
+- No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
+
+## Example
+```mdx2
+@state qty = 1
+@card("Order", w=360, pad=6) {
+  @row(justify=between, items=center) {
+    @heading("Pen", level=3)
+    @badge("In stock", color=green)
+  }
+  @input("Quantity", bind=qty, type="number")
+  @metric("Total", format.currency(qty * 2.5, "USD"))
+  @button("Buy", block=true, disabled=qty < 1, click=qty = 1)
+}
+```
+
+## Core component signatures (generated from the registry)
+Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/enum · `(=default)`. Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex …(more: styling module).
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)
+- @spacer(size=number(=4)?, id=) — Flexible or fixed blank space
+- @divider(label?, id=) — Horizontal rule with optional label
+- @card(title?, subtitle?, id=) — Surface container with optional title
+- @heading(text*, level=number(=2)?, id=) — Heading (level 1–6) that follows the theme
+- @text(text*, id=) — Styled inline text. Inside @canvas it is the drawing text
+- @caption(text*, id=) — Small muted text
+- @badge(text?, variant=default|secondary|outline|destructive(="default"), color=color, id=) — Small status label: text, or a block body (icon + text…)
+- @button(text?, click=action, variant=primary|secondary|ghost|danger|outline(="primary"), icon=, iconPosition=left|right(="left"), color=color, size=sm|md|lg(="md"), disabled=boolean(=false), loading=boolean(=false), pressed=boolean, block=boolean(=false), id=) — Button. Every property accepts a reactive expression:
+- @link(text?, href=url*, id=) — Link: text (or any content in a block) that points to a destination
+- @glyph(name*, size=number(=20)?, color=color, id=) — Built-in UI icon (user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, loc
+- @avatar(name?, src=url, size=number(=40)?, id=) — Circular avatar with initials or image
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Single-line text/number input
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Dropdown select
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Boolean checkbox
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — On/off toggle
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric slider
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Multi-line text input
+- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
+- @metric(label*, value=any*, trend=, id=) — KPI value with optional trend
+- @list(items=array, ordered=boolean(=false), id=) ⏎lines… — Bulleted list. Body lines, or items=[...]
+- @alert.info(text*, title?, id=) — info message box
+- @progress(value=number*, max=number(=100)?, label?, id=) — Progress bar
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=) — Image from https://, attachment://, asset:// or data:
+- @scrollarea(height=number?, direction=(="y"), id=) — Scrolls its content (keyboard focusable)
+
+## Modules (ask for one when the task needs it)
+- layout: Page structure, shells, responsive layout, scrolling regions.
+- components: Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media. (needs: core)
+- forms: Every input control, validation and submit. (needs: core, reactivity)
+- reactivity: State, computed values, events, actions, patches and host events. (needs: core, expressions)
+- expressions: Operators, built-in functions, string/list/format helpers, limits. (needs: core)
+- charts: Charts and data visualisation. (needs: core)
+- canvas: Vector drawing, diagrams, flows and animation. (needs: core)
+- themes: Design tokens, @style, @variant, states, dark mode, custom aesthetics. (needs: core)
+- composition: Reusable components, slots, fills, modules, patches. (needs: core, reactivity)
+- accessibility: Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply. (needs: core)
+- host: Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host. (needs: core)

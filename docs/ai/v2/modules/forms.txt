@@ -1,0 +1,42 @@
+# Module: forms
+Every input control, validation and submit.
+Read first: core, reactivity.
+
+- Every control: `label` first (positional), `bind=stateVar` (required to be editable), `change=` action, `disabled readonly required error helperText`. Errors are expressions: `error=len(name) < 2 ? "Too short" : ""`.
+- `@form(submit=…, valid=expr, submitText="Save")` blocks submit while `valid` is false.
+- Choices: `options=["a","b"]` (list of strings or `{label, value}`); multi-value controls (`@multiselect`, `@checkboxgroup`) bind to a list state.
+- A placeholder-only input: `@input("", placeholder="Search…", bind=q)`.
+```mdx2
+@state name = ""
+@state plan = "Free"
+@form(submit=name = "", valid=len(name) > 1, submitText="Save") {
+  @input("Name", bind=name, required=true, error=len(name) == 1 ? "Too short" : "")
+  @select("Plan", bind=plan, options=["Free", "Pro"])
+}
+```
+
+## Signatures (generated)
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Single-line text/number input
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Multi-line text input
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Dropdown select
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Boolean checkbox
+- @radio(label?, bind=bind, change=action, options=array(=[]), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Radio group
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — On/off toggle
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric slider
+- @rangeslider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Two-handle slider bound to [min, max]
+- @combobox(label?, bind=bind, change=action, options=array(=[]), placeholder=, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Searchable single choice:
+- @multiselect(label?, bind=bind, change=action, options=array(=[]), placeholder=, max=number, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Searchable multiple choice bound to a list;
+- @checkboxgroup(label?, bind=bind, change=action, options=array(=[]), inline=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Group of checkboxes bound to a list of the checked option values
+- @rating(label?, bind=bind, change=action, max=number(=5), clearable=boolean(=true), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, id=) — Interactive star rating bound to a number (0 = none)
+- @counter(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Number with − / + buttons
+- @number(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric input with stepper
+- @colorpicker(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Color picker bound to a hex string
+- @datepicker(label?, bind=bind, change=action, min=, max=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Date picker bound to an ISO date (YYYY-MM-DD)
+- @buttongroup(label?, bind=bind, options=array(=[]), change=action, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), vertical=boolean(=false), disabled=boolean(=false), id=) — Groups buttons. With `options`, it is a single-choice group bound to `bind`;
+- @segmented(label?, bind=bind, change=action, options=array(=[]), color=color, size=sm|md|lg(="md"), block=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), error=any, id=) — Segmented control: exclusive choice bound to state
+- @toggle(text?, bind=bind, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), change=action, disabled=boolean(=false), loading=boolean(=false), id=) — Toggle button: pressed/unpressed, bound to a boolean
+- @iconbutton(icon*, click=action, label=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), pressed=boolean, disabled=boolean(=false), loading=boolean(=false), id=) — Compact button with only an icon
+- @dropdown(text?, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="left"), disabled=boolean(=false), loading=boolean(=false), id=) — Button that opens a menu of actions
+- @split(text?, click=action, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="right"), disabled=boolean(=false), loading=boolean(=false), id=) — Split button: the main action plus a caret that opens secondary actions
+- @item(text?, click=action, icon=, color=color, disabled=boolean(=false), id=) — Entry of @dropdown / @split
+- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading

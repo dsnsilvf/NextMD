@@ -1,0 +1,43 @@
+# Module: layout
+Page structure, shells, responsive layout, scrolling regions.
+
+- Page shell: `@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }` — header/footer span the shell; sidebar and main sit side by side.
+- Fixed header/footer with ONE scrolling list: `@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }`.
+- Centre vertically: parent `grow=1` + `justify=center`. Centre a child with `maxw=`: `mx=auto`. Panes as tall as the surface: `@row(grow=1, items=stretch, gap=0, wrap=false)`.
+- Hide on narrow surfaces: `md.visible=false`. Theme breakpoints: `breakpoint.tablet: 800` in `@theme`, then `tablet.cols=2`.
+- Per-side borders: `border="#ccc", bw=0, bb=1`. Position: `pos=sticky, top=0`.
+```mdx2
+@grid(cols=3, md.cols=2, sm.cols=1, gap=4) {
+  @card("A") {
+    One
+  }
+  @card("B") {
+    Two
+  }
+  @card("C") {
+    Three
+  }
+}
+```
+
+## Signatures (generated)
+- @container(maxWidth=number(=960)?, padding=number(=0)?, id=) — Centered max-width wrapper
+- @overlay(height=number?, id=) — Layers its children on top of each other (first = bottom)
+- @shell(collapseBelow=number(=480), height=number, id=) — Application frame: an optional @sidebar next to the rest (@header, @main, @footer)
+- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=) — Side region of a @shell
+- @main(id=) — Main region of a @shell (fills the remaining space, scrolls when taller than the shell)
+- @header(id=) — Header region (top of a @shell, @main or @card)
+- @footer(id=) — Footer region
+- @navigation(label?, direction=(="column"), id=) — Navigation list (landmark `nav`)
+- @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=) — Navigation entry. `active` marks the current one (aria-current)
+- @toolbar(label(="Ferramentas")?, id=) — Horizontal group of controls (role toolbar)
+- @breadcrumb(id=) ⏎lines… — Path of the current page;
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
+- @scrollarea(height=number?, direction=(="y"), id=) — Scrolls its content (keyboard focusable)
+- @layer(w=number, height=number(=160)?, id=) — Stacks its children on top of each other inside its own box (like @overlay, with a fixed size)
+- @anchor(left=any, top=any, right=any, bottom=any, id=) — Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %)
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)

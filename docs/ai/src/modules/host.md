@@ -1,0 +1,3 @@
+- The host decides: permissions (`@permissions` lines), which events leave the document, link opening (`link.open` is denied unless allowed), fonts, locale and message overrides, theme files, unlocking. A document cannot widen these.
+- Documents start LOCKED until the host unlocks them (controls look dimmed): not a styling bug.
+- Built-in UI strings are English by default; the host may set pt-BR or override messages. A document cannot change them.

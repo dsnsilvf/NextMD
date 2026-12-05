@@ -1,0 +1,352 @@
+{
+ "tokenizers": {
+  "o200k": "gpt-tokenizer o200k_base — OpenAI GPT-4o/4.1 family encoding (exact for those models)",
+  "cl100k": "gpt-tokenizer cl100k_base — OpenAI GPT-4 / 3.5 encoding (exact for those models)",
+  "claudeLegacy": "@anthropic-ai/tokenizer — LEGACY Claude 2-era BPE; NOT valid for current Claude models, shown only for continuity"
+ },
+ "officialClaudeTokenizer": "not available offline: benchmarks/tokens-official.ts needs ANTHROPIC_API_KEY (not run)",
+ "rows": [
+  {
+   "kind": "doc",
+   "name": "docs/ai/llms.txt",
+   "chars": 16260,
+   "bytes": 16390,
+   "o200k": 5207,
+   "cl100k": 5209,
+   "claudeLegacy": 5513
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/guide.txt",
+   "chars": 7238,
+   "bytes": 7297,
+   "o200k": 2215,
+   "cl100k": 2218,
+   "claudeLegacy": 2336
+  },
+  {
+   "kind": "doc",
+   "name": "docs/ai/catalog.generated.txt",
+   "chars": 8940,
+   "bytes": 9009,
+   "o200k": 2972,
+   "cl100k": 2971,
+   "claudeLegacy": 3152
+  },
+  {
+   "kind": "doc",
+   "name": "docs/components.md",
+   "chars": 129379,
+   "bytes": 129614,
+   "o200k": 38583,
+   "cl100k": 38207,
+   "claudeLegacy": 40775
+  },
+  {
+   "kind": "doc",
+   "name": "docs/spec.md",
+   "chars": 27888,
+   "bytes": 27999,
+   "o200k": 6963,
+   "cl100k": 6936,
+   "claudeLegacy": 7289
+  },
+  {
+   "kind": "doc",
+   "name": "docs/styling.md",
+   "chars": 4598,
+   "bytes": 4719,
+   "o200k": 1234,
+   "cl100k": 1357,
+   "claudeLegacy": 1462
+  },
+  {
+   "kind": "doc",
+   "name": "docs/functions.md",
+   "chars": 1246,
+   "bytes": 1248,
+   "o200k": 380,
+   "cl100k": 378,
+   "claudeLegacy": 461
+  },
+  {
+   "kind": "example",
+   "name": "examples/button-states.mdx2",
+   "chars": 1066,
+   "bytes": 1071,
+   "o200k": 320,
+   "cl100k": 335,
+   "claudeLegacy": 351
+  },
+  {
+   "kind": "example",
+   "name": "examples/calculator.mdx2",
+   "chars": 868,
+   "bytes": 876,
+   "o200k": 264,
+   "cl100k": 268,
+   "claudeLegacy": 284
+  },
+  {
+   "kind": "example",
+   "name": "examples/carousel.mdx2",
+   "chars": 714,
+   "bytes": 720,
+   "o200k": 250,
+   "cl100k": 256,
+   "claudeLegacy": 264
+  },
+  {
+   "kind": "example",
+   "name": "examples/collections.mdx2",
+   "chars": 1114,
+   "bytes": 1123,
+   "o200k": 374,
+   "cl100k": 380,
+   "claudeLegacy": 416
+  },
+  {
+   "kind": "example",
+   "name": "examples/components.mdx2",
+   "chars": 554,
+   "bytes": 557,
+   "o200k": 191,
+   "cl100k": 194,
+   "claudeLegacy": 204
+  },
+  {
+   "kind": "example",
+   "name": "examples/controlled-modals.mdx2",
+   "chars": 771,
+   "bytes": 780,
+   "o200k": 251,
+   "cl100k": 257,
+   "claudeLegacy": 291
+  },
+  {
+   "kind": "example",
+   "name": "examples/custom-params.mdx2",
+   "chars": 862,
+   "bytes": 864,
+   "o200k": 261,
+   "cl100k": 261,
+   "claudeLegacy": 286
+  },
+  {
+   "kind": "example",
+   "name": "examples/dashboard.mdx2",
+   "chars": 640,
+   "bytes": 642,
+   "o200k": 254,
+   "cl100k": 260,
+   "claudeLegacy": 242
+  },
+  {
+   "kind": "example",
+   "name": "examples/diagram.mdx2",
+   "chars": 1062,
+   "bytes": 1064,
+   "o200k": 410,
+   "cl100k": 414,
+   "claudeLegacy": 413
+  },
+  {
+   "kind": "example",
+   "name": "examples/errors.mdx2",
+   "chars": 420,
+   "bytes": 426,
+   "o200k": 132,
+   "cl100k": 140,
+   "claudeLegacy": 162
+  },
+  {
+   "kind": "example",
+   "name": "examples/external-states.mdx2",
+   "chars": 1170,
+   "bytes": 1197,
+   "o200k": 350,
+   "cl100k": 367,
+   "claudeLegacy": 417
+  },
+  {
+   "kind": "example",
+   "name": "examples/form-events.mdx2",
+   "chars": 603,
+   "bytes": 608,
+   "o200k": 170,
+   "cl100k": 178,
+   "claudeLegacy": 192
+  },
+  {
+   "kind": "example",
+   "name": "examples/forms-advanced.mdx2",
+   "chars": 1121,
+   "bytes": 1126,
+   "o200k": 328,
+   "cl100k": 333,
+   "claudeLegacy": 385
+  },
+  {
+   "kind": "example",
+   "name": "examples/markdown-mix.mdx2",
+   "chars": 727,
+   "bytes": 739,
+   "o200k": 220,
+   "cl100k": 235,
+   "claudeLegacy": 262
+  },
+  {
+   "kind": "example",
+   "name": "examples/modules.mdx2",
+   "chars": 401,
+   "bytes": 402,
+   "o200k": 130,
+   "cl100k": 134,
+   "claudeLegacy": 142
+  },
+  {
+   "kind": "example",
+   "name": "examples/multiselect.mdx2",
+   "chars": 1108,
+   "bytes": 1119,
+   "o200k": 344,
+   "cl100k": 354,
+   "claudeLegacy": 375
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-01-calculadora-bloqueada.mdx2",
+   "chars": 1241,
+   "bytes": 1257,
+   "o200k": 411,
+   "cl100k": 418,
+   "claudeLegacy": 438
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-02-formulario-eventos-externos.mdx2",
+   "chars": 704,
+   "bytes": 709,
+   "o200k": 178,
+   "cl100k": 189,
+   "claudeLegacy": 231
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-03-dashboard-transicoes.mdx2",
+   "chars": 660,
+   "bytes": 663,
+   "o200k": 230,
+   "cl100k": 234,
+   "claudeLegacy": 242
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-04-desenho-animado.mdx2",
+   "chars": 709,
+   "bytes": 709,
+   "o200k": 257,
+   "cl100k": 262,
+   "claudeLegacy": 266
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-05-simulador-movimento.mdx2",
+   "chars": 660,
+   "bytes": 662,
+   "o200k": 234,
+   "cl100k": 239,
+   "claudeLegacy": 243
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-06-jogo-da-velha.mdx2",
+   "chars": 1208,
+   "bytes": 1209,
+   "o200k": 473,
+   "cl100k": 474,
+   "claudeLegacy": 488
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-07-carrossel-eventos.mdx2",
+   "chars": 1004,
+   "bytes": 1016,
+   "o200k": 374,
+   "cl100k": 380,
+   "claudeLegacy": 377
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-08-permissoes-revogadas.mdx2",
+   "chars": 707,
+   "bytes": 720,
+   "o200k": 213,
+   "cl100k": 224,
+   "claudeLegacy": 246
+  },
+  {
+   "kind": "example",
+   "name": "examples/seg-09-patch-capacidade-extra.mdx2",
+   "chars": 456,
+   "bytes": 462,
+   "o200k": 122,
+   "cl100k": 131,
+   "claudeLegacy": 149
+  },
+  {
+   "kind": "example",
+   "name": "examples/service-orders.mdx2",
+   "chars": 5857,
+   "bytes": 5893,
+   "o200k": 1756,
+   "cl100k": 1792,
+   "claudeLegacy": 1958
+  },
+  {
+   "kind": "example",
+   "name": "examples/simulator.mdx2",
+   "chars": 774,
+   "bytes": 776,
+   "o200k": 299,
+   "cl100k": 302,
+   "claudeLegacy": 303
+  },
+  {
+   "kind": "example",
+   "name": "examples/streaming.mdx2",
+   "chars": 212,
+   "bytes": 216,
+   "o200k": 65,
+   "cl100k": 71,
+   "claudeLegacy": 79
+  },
+  {
+   "kind": "example",
+   "name": "examples/strict-tolerant.mdx2",
+   "chars": 315,
+   "bytes": 319,
+   "o200k": 93,
+   "cl100k": 97,
+   "claudeLegacy": 113
+  },
+  {
+   "kind": "example",
+   "name": "examples/themed.mdx2",
+   "chars": 851,
+   "bytes": 856,
+   "o200k": 284,
+   "cl100k": 290,
+   "claudeLegacy": 288
+  },
+  {
+   "kind": "example",
+   "name": "examples/todo.mdx2",
+   "chars": 513,
+   "bytes": 514,
+   "o200k": 147,
+   "cl100k": 155,
+   "claudeLegacy": 182
+  }
+ ]
+}

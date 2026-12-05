@@ -1,0 +1,5 @@
+{
+  "note": "Which modules a task needs, decided from the scenario requirements BEFORE any run (never tuned on results). Used by --modules=auto.",
+  "B01": ["themes"], "B02": ["forms", "reactivity"], "B03": ["charts", "layout"], "B04": ["layout", "themes"], "B05": ["layout", "reactivity", "forms"],
+  "B06": ["components", "reactivity", "forms"], "B07": ["forms", "reactivity", "themes"], "B08": ["canvas"], "B09": ["themes", "composition"], "B10": ["layout", "components", "reactivity"]
+}

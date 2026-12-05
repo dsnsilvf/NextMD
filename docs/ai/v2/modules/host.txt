@@ -1,0 +1,11 @@
+# Module: host
+Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host.
+Read first: core.
+
+- The host decides: permissions (`@permissions` lines), which events leave the document, link opening (`link.open` is denied unless allowed), fonts, locale and message overrides, theme files, unlocking. A document cannot widen these.
+- Documents start LOCKED until the host unlocks them (controls look dimmed): not a styling bug.
+- Built-in UI strings are English by default; the host may set pt-BR or override messages. A document cannot change them.
+
+## Signatures (generated)
+- @permissions(id=) ⏎lines… — Declares what this document would like to use (request only, never a grant):
+- @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=) — Document-level events (not a visual component):

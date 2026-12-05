@@ -1,5 +1,6 @@
-import { createHost } from '@nextmd/host';
-const run = (s: string) => { const h = createHost({ security: { profile: 'trusted' } } as never); const i = h.create({ source: s } as never); i.runtime.setSurface({ width: 800 }); return [...i.diagnostics, ...i.runtime.render().diagnostics].map((d: any) => `${d.severity}:${d.code}: ${d.message}`); };
-console.log(JSON.stringify(run('@theme(b) {\n  primary: "#0ea5e9"\n  @style(panel) {\n    bg: "#f1f5f9"\n  }\n}\n@useTheme("b")\n@box(style=panel) {\n  @text("x")\n}')));
-console.log(JSON.stringify(run('@theme(b) {\n  primary: "#0ea5e9"\n  @style(panel) { bg: "#f1f5f9" }\n}\n@useTheme("b")')));
-console.log(JSON.stringify(run('@theme(b) {\n  primary: "#0ea5e9"\n  @style(panel) {\n    bg: "#f1f5f9", rounded: 8\n  }\n}\n@useTheme("b")')));
+import { createDefaultRegistry } from '@nextmd/components';
+import { UNIVERSAL_PROPS } from '@nextmd/core';
+const r: any = createDefaultRegistry();
+for (const c of r.categories()) console.log(c+':', r.all().filter((x: any) => x.category === c).map((x: any) => x.name).join(' '));
+console.log(UNIVERSAL_PROPS.map((u: any) => u.name).join(' '));
+const s = r.all().find((x: any) => x.name === 'button'); console.log(JSON.stringify(s.props.slice(0,4)), Object.keys(s));
