@@ -38,15 +38,16 @@ for (const f of readdirSync(dist)) { const b = readFileSync(join(dist, f)); if (
 
 const m = { host: gz(hostJs), isolated: gz(isoJs), guest: gz(guestJs) + gz(guestCss), worker: gz(workerJs) };
 const agg = { untrusted: m.isolated + m.guest + m.worker, trusted: m.host + gz(guestCss), mixedInformational: m.host + m.isolated + m.guest + m.worker };
+const ref = budget.referenceLimits ?? {}; const refOf: Record<string, number | undefined> = { host: ref.host, isolated: ref.isolated, 'guest (JS+CSS)': ref.guest, worker: ref.worker, 'aggregate untrusted (isolated+guest+worker)': ref.untrusted, 'aggregate trusted/static (host+renderer CSS)': ref.trusted, 'playground JS': ref.pjs, 'playground CSS': ref.pcss };
 const rows: [string, number, number | undefined, string][] = [
   ['host', m.host, budget.modules.host, `brotli ${br(hostJs).toFixed(1)}`], ['isolated entrypoint', m.isolated, budget.modules.isolated, `brotli ${br(isoJs).toFixed(1)}`],
   ['guest (JS+CSS)', m.guest, budget.modules.guest, `brotli ${(br(guestJs) + br(guestCss)).toFixed(1)}`], ['worker', m.worker, budget.modules.worker, `brotli ${br(workerJs).toFixed(1)}`],
   ['aggregate untrusted (isolated+guest+worker)', agg.untrusted, budget.aggregates.untrusted, ''], ['aggregate trusted/static (host+renderer CSS)', agg.trusted, budget.aggregates.trusted, ''],
   ['playground JS', pjs, budget.playground.js, `brotli ${pjsBr.toFixed(1)}`], ['playground CSS', pcss, budget.playground.css, ''],
 ];
-let bad = false; const lines = ['| unit | measured KiB gz | limit KiB | result | note |', '|---|---:|---:|---|---|'];
-for (const [n, v, lim, note] of rows) { const ok = lim === undefined || v <= lim; if (!ok) bad = true; lines.push(`| ${n} | ${v.toFixed(1)} | ${lim} | ${ok ? 'ok' : 'OVER BUDGET'} | ${note} |`); }
-lines.push(`| (info) mixed page: host + isolated + guest + worker | ${agg.mixedInformational.toFixed(1)} | — | not budgeted | a page using both modes loads all four |`);
+let bad = false; const lines = ['| unit | measured KiB gz | limit KiB | 2.7.3 ref limit | result | note |', '|---|---:|---:|---:|---|---|'];
+for (const [n, v, lim, note] of rows) { const ok = lim === undefined || v <= lim; if (!ok) bad = true; const rl = refOf[n]; lines.push(`| ${n} | ${v.toFixed(1)} | ${lim} | ${rl ?? ''}${rl !== undefined && v > rl ? ' (over)' : ''} | ${ok ? 'ok' : 'OVER BUDGET'} | ${note} |`); }
+lines.push(`| (info) mixed page: host + isolated + guest + worker | ${agg.mixedInformational.toFixed(1)} | — | | not budgeted | a page using both modes loads all four |`);
 console.log(lines.join('\n'));
 if (process.argv.includes('--write')) writeFileSync(join(root, 'benchmarks/results/bundle-budget-check.md'), lines.join('\n') + '\n');
 process.exit(bad ? 1 : 0);

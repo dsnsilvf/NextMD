@@ -2,25 +2,55 @@
   "schema": 2,
   "note": "Hard gzip limits in KiB (1024 B). Approved for Phase 2.6 by the maintainer; do not raise without authorization. Method: scripts/check-bundle.ts header; decision: ADR-2.6-14.",
   "modules": {
-    "host": 241,
-    "isolated": 15,
-    "guest": 180,
-    "worker": 92
+    "host": 260,
+    "isolated": 17,
+    "guest": 195,
+    "worker": 100
   },
   "aggregates": {
-    "untrusted": 285,
-    "trusted": 249
+    "untrusted": 312,
+    "trusted": 270
   },
   "playground": {
-    "js": 690,
-    "css": 9
+    "js": 750,
+    "css": 12
   },
   "history": [
     {
+      "phase": "2.7.4",
+      "decision": "Owner authorized engineering margin (not growth targets) in the 2.7.4 spec; do not spend on dependencies.",
+      "previousLimits": {
+        "host": 241,
+        "worker": 92,
+        "guest": 180,
+        "isolated": 15,
+        "untrusted": 285,
+        "trusted": 249,
+        "pjs": 690,
+        "pcss": 9
+      },
+      "newLimits": {
+        "host": 260,
+        "worker": 100,
+        "guest": 195,
+        "isolated": 17,
+        "untrusted": 312,
+        "trusted": 270,
+        "playgroundJs": 750,
+        "playgroundCss": 12
+      }
+    },
+    {
       "phase": "2.7.3",
       "decision": "Owner authorized +1 KiB for the custom date picker (measured cost: host +1.2, trusted aggregate +1.2).",
-      "host": { "from": 240, "to": 241 },
-      "trustedAggregate": { "from": 248, "to": 249 }
+      "host": {
+        "from": 240,
+        "to": 241
+      },
+      "trustedAggregate": {
+        "from": 248,
+        "to": 249
+      }
     },
     {
       "phase": "2.4/2.5 (restored in 2.6)",
@@ -29,5 +59,16 @@
       "css": 7770,
       "allowedGrowthPercent": 5
     }
-  ]
+  ],
+  "referenceLimits": {
+    "note": "2.7.3 limits kept as secondary references; 2.7.4 reports usage against both.",
+    "host": 241,
+    "worker": 92,
+    "guest": 180,
+    "isolated": 15,
+    "untrusted": 285,
+    "trusted": 249,
+    "pjs": 690,
+    "pcss": 9
+  }
 }
