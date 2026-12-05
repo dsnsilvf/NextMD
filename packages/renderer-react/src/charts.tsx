@@ -33,10 +33,16 @@ export function chartOpts(node: RElement, defH = 220): ChartOpts {
 const C = (i: number) => `var(--nmd-c${(i % 6) + 1})`;
 const smooth = (pts: readonly (readonly [number, number])[]) => pts.reduce((d, p, i, a) => { if (i === 0) return `M${p[0]},${p[1]}`; const q = a[i - 1]!, mx = (q[0] + p[0]) / 2; return `${d} C${mx},${q[1]} ${mx},${p[1]} ${p[0]},${p[1]}`; }, '');
 let gid = 0;
+/** Text alternative: the same data as a visually hidden table (first 50 rows), so a chart is never only a picture. */
+const DataTable = ({ node }: { node: RElement }) => {
+  const rows = rowsOf(node).slice(0, 50), f = String(node.props.format);
+  return rows.length ? <table className="sr-only"><caption>{String(node.props.title || node.name)}</caption><tbody>{rows.map((r, i) => <tr key={i}><th scope="row">{r.label}</th>{r.values.map((v, j) => <td key={j}>{fmt(v, f)}</td>)}</tr>)}</tbody></table> : null;
+};
 const Frame = ({ node, children, h }: { node: RElement; children: React.ReactNode; h: number }) => (
   <figure className="m-0">
     {node.props.title ? <figcaption className="mb-2 text-sm font-medium text-muted">{String(node.props.title)}</figcaption> : null}
     <svg viewBox={`0 0 ${W} ${h}`} className="block h-auto w-full" role="img" aria-label={String(node.props.title || node.name)}>{children}</svg>
+    <DataTable node={node} />
   </figure>
 );
 const Empty = ({ name }: { name: string }) => <div className="rounded-md border border-dashed border-line p-4 text-sm text-muted">@{name}: no data</div>;
