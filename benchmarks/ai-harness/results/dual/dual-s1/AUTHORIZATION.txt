@@ -1,0 +1,1 @@
+2026-12-05T22:47:30.307Z 86885b1a8c63 Dono autorizou no chat: rodada 1 (A x B, 3 amostras, 36 chamadas), claude-sonnet-5-5, esforco medio, assinatura via claude CLI

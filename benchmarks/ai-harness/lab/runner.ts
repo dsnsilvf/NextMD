@@ -35,7 +35,7 @@ export async function run(o: RunOpts): Promise<{ calls: number; skipped: number;
     let prompt = buildPrompt(ref, t);
     for (let r = 0; r <= o.repairs; r++) {
       const f = join(dir, `round-${r}.json`);
-      if (existsSync(f)) { const prev = JSON.parse(readFileSync(f, 'utf8')) as Round; skipped++; if (prev.grade.legacyClean) break; prompt = repairPrompt(prompt, prev.doc, prev.grade as Grade); continue; }
+      if (existsSync(f)) { const prev = JSON.parse(readFileSync(f, 'utf8')) as Round; skipped++; if (prev.grade.legacyClean || r >= o.repairs) break; prompt = repairPrompt(prompt, prev.doc, prev.grade as Grade); continue; }
       if (calls >= o.maxCalls) return { calls, skipped, stopped: true, reason: 'maxCalls' };
       const t0 = Date.now(), startedAt = new Date().toISOString();
       let c; try { c = await o.provider.complete(prompt); consecutive = 0; } catch (e) { if (o.onError !== 'stop') throw e; if (++consecutive >= (o.maxConsecutiveErrors ?? 3)) return { calls, skipped, stopped: true, reason: `provider failed ${consecutive}x: ${(e as Error).message.slice(0, 120)}` }; r--; continue; }
@@ -43,7 +43,7 @@ export async function run(o: RunOpts): Promise<{ calls: number; skipped: number;
       const ex = extract(c.text); const g = o.gradeDoc ? o.gradeDoc(ex.doc, t, cfg, ex) : grade(ex.doc, t.requiredText, env, ex);
       const round: Round = { round: r, prompt, raw: c.text, doc: ex.doc, grade: g, inputTokens: c.inputTokens, outputTokens: c.outputTokens, ms: Date.now() - t0, startedAt, provider: o.provider.id, config: cfg.name, task: t.id, sample: s };
       atomic(f, JSON.stringify(round, null, 1)); o.onCall?.(round);
-      if (g.legacyClean) break; prompt = repairPrompt(prompt, ex.doc, g as Grade);
+      if (g.legacyClean || r >= o.repairs) break; prompt = repairPrompt(prompt, ex.doc, g as Grade);
     }
   }
   return { calls, skipped, stopped: false };

@@ -1,6 +1,6 @@
 # NextMD — Fase 2.7.4.2: Dual Authoring Syntax — validação experimental
 
-Branch `phase-2.7.4.2-dual-authoring-syntax` (a partir de `phase-2.7.4.1-root-cause-investigation`). Prova de conceito **isolada** em `experiments/authoring-profiles/`. **Nenhum arquivo de produção foi alterado** (`git diff` de `packages/`, `docs/ai/`, `dist-authoring/`: 0 linhas). **Nenhuma chamada a modelo foi feita**: a autorização para a campanha paga não existe; o plano e os comandos exatos estão em §10. Tudo abaixo é offline e determinístico; onde a evidência exigiria um modelo, a hipótese consta como **não testada**.
+Branch `phase-2.7.4.2-dual-authoring-syntax` (a partir de `phase-2.7.4.1-root-cause-investigation`). Prova de conceito **isolada** em `experiments/authoring-profiles/`. **Nenhum arquivo de produção foi alterado** (`git diff` de `packages/`, `docs/ai/`, `dist-authoring/`: 0 linhas). **Nenhuma chamada a modelo foi feita nas §0–§13 (offline); a rodada 1 foi autorizada depois e seu resultado está em §14. Tudo abaixo é offline e determinístico; onde a evidência exigiria um modelo, a hipótese consta como **não testada**.
 
 ## 0. Resumo executivo
 
@@ -161,7 +161,23 @@ Esta recomendação não depende de o código já existir: o experimental pode s
 ## 12. Limitações
 Sem modelo (nenhuma H de comportamento testada); tokens: OpenAI são proxies de Claude; escala de tempo medida em uma máquina; subconjunto (21 componentes); folhas de tema, posicionais, `@use`/módulos fora; "tight" descarta comentários (variante de medição); um provedor/modelo previsto; qualidade visual não medida; os fixtures foram escritos por mim (sem validação cega); os cenários de validação H1–H3 foram escritos depois do congelamento mas não foram executados.
 
+## 14. Resultado da rodada 1 (36 chamadas reais, autorizadas)
+Execução: `claude -p` pela assinatura (claude.ai), modelo `claude-sonnet-5-5`, esforço **médio** (`NEXTMD_EFFORT=medium`), A × B × 6 desafios × 3 amostras, sessões independentes, ordem intercalada, run-id `dual-s1` (dados brutos por chamada em `benchmarks/ai-harness/results/dual/dual-s1/`). Desvio do plano: a execução caiu na 31ª chamada por um bug do runner (montava um prompt de reparo desnecessário com `repairs=0`); corrigi com uma guarda e retomei — nenhuma chamada repetida, todas persistidas.
+
+| config | sintaxe | semântica | sem avisos | conforme ao perfil | tarefa | falha silenciosa | limpo |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A atual | 18/18 | 18/18 | 18/18 | 18/18 | 17/18 (94%, IC95 74–99) | 1/18 | 17/18 |
+| B Human | 18/18 | 18/18 | 18/18 | 18/18 | 17/18 (94%, IC95 74–99) | 1/18 | 17/18 |
+
+* **B − A = 0 pp** (critério pré-registrado: ≈ +15 pp). Os desafios S1–S5 foram 3/3 nas duas configurações; a única falha de cada lado é **a mesma**, em S6 (`lg.cols=4` em vez de `cols=4` + `sm`/padrão: colunas 4/2/2 em vez de 4/2/1) — erro de semântica de breakpoints, **independente da sintaxe**.
+* **Efeito teto:** com este modelo e esta referência, A já acerta ~94–100% na primeira tentativa; o conjunto de triagem **não discrimina** (diferença detectável com n=18 por braço é de dezenas de pontos). O resultado é "sem diferença observável", **não** "Human não ajuda".
+* **Tokens (medidos pelo CLI, inclui overhead fixo):** entrada média 14.886 (A) vs 15.033 (B), **+1,0%**; saída total 1.669 (A) vs 1.129 (B) sobre 18 chamadas (diferença de variação do modelo; amostras pequenas).
+* Violações de perfil/aspas: **0/18** em B — o modelo seguiu a regra de aspas sem erro `MISSING_QUOTES`.
+* Não rodados: C (premissa já refutada offline), estágios 2 e 3. Limites: um modelo, um esforço, n=3 por célula, sem teste visual.
+
+**Aplicação dos critérios:** Human não atingiu +15 pp, mas também não regrediu e a regra de aspas foi seguida sem erros → **não há evidência para implantar Human agora, nem contra**; Compact segue NO-GO. Decisão revisada: **NO-GO para implantação por ora; Human permanece CONDITIONAL**, só reabrir com desafios mais difíceis (os holdouts H1–H3, ou o modelo menor Haiku, onde o efeito teto é menor) ou se houver outro motivo (custo de tokens, diagnósticos).
+
 ## 13. Estado do Git e inventário
 Branch `phase-2.7.4.2-dual-authoring-syntax`. Produção: **0 linhas alteradas**. Modificados: `benchmarks/ai-harness/lab/runner.ts` (intercalação, nota customizável, parada por falhas; compatível com os testes 2.7.4.1), `tests/ai-lab.test.ts`. Novos: `experiments/authoring-profiles/**` (vocabulário, adaptador, API, CLI, geradores, medidas, 13 fixtures), `benchmarks/ai-harness/lab/{scenarios,profile-grade,stats,dual-cli}.ts`, `tests/authoring-profiles.test.ts`, `docs/phase-2.7.4.2/**`, este relatório. ZIP de evidências: `nextmd-fase-2.7.4.2.zip` (ignorado pelo git). Sem push/merge/deploy.
 
-**Aguardando autorização** para: (a) a rodada 1 (36 chamadas); (b) qualquer implementação de produção.
+**Aguardando decisão** sobre: (a) estágio 2 (18 chamadas, H1–H3) e/ou um modelo menor para reduzir o efeito teto; (b) qualquer implementação de produção.

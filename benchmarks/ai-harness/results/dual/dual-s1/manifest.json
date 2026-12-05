@@ -1,0 +1,28 @@
+{
+ "runId": "dual-s1",
+ "provider": "claude-cli:claude-sonnet-5-5",
+ "configs": [
+  {
+   "name": "A-current",
+   "reference": "docs/phase-2.7.4.2/references/A-current.txt",
+   "syntax": "canonical",
+   "temperature": null,
+   "referenceSha": "b728610ac8463d2e",
+   "referenceChars": 5779
+  },
+  {
+   "name": "B-human",
+   "reference": "docs/phase-2.7.4.2/references/B-human.txt",
+   "syntax": "human",
+   "temperature": null,
+   "referenceSha": "fa95c499543f7093",
+   "referenceChars": 6384
+  }
+ ],
+ "samples": 3,
+ "repairs": 0,
+ "maxCalls": 36,
+ "promptTemplateSha": "25d8eadd3407d7e2",
+ "createdAt": "2026-12-05T22:44:42.051Z",
+ "caveat": "temperature is recorded as configured; providers that cannot set it (claude CLI) run at their default and the field is informational only"
+}

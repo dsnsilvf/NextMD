@@ -28,7 +28,7 @@ export function openaiApi(model: string, maxTokens = 6000): Provider {
 export function claudeCli(model: string): Provider {
   return { id: `claude-cli:${model}`, async complete(prompt) {
     const { spawn } = await import('node:child_process');
-    const out = await new Promise<string>((res, rej) => { const p = spawn('claude', ['-p', '--output-format', 'json', '--model', model, '--tools', ''], { stdio: ['pipe', 'pipe', 'pipe'] }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('error', rej); p.on('close', () => res(o)); p.stdin.end(prompt); });
+    const out = await new Promise<string>((res, rej) => { const p = spawn('claude', ['-p', '--output-format', 'json', '--model', model, ...(process.env.NEXTMD_EFFORT ? ['--effort', process.env.NEXTMD_EFFORT] : []), '--tools', ''], { stdio: ['pipe', 'pipe', 'pipe'] }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('error', rej); p.on('close', () => res(o)); p.stdin.end(prompt); });
     const j = JSON.parse(out) as { result: string; is_error: boolean; usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
     if (j.is_error) throw new Error(`claude cli: ${String(j.result).slice(0, 200)}`);
     return { text: j.result, inputTokens: j.usage.input_tokens + (j.usage.cache_read_input_tokens ?? 0) + (j.usage.cache_creation_input_tokens ?? 0), outputTokens: j.usage.output_tokens };
