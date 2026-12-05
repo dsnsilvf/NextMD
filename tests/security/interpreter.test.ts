@@ -37,7 +37,7 @@ describe('interpreter: no path to the JavaScript environment', () => {
     });
   }
   it('calling anything that is not a built-in is an error', () => {
-    for (const e of ['xs.push(3)', 'o.toString()', 's.toUpperCase()', '(1)()', 'constructor("x")()', 'round.constructor("return 1")()']) {
+    for (const e of ['xs.push(3)', 'o.toString()', 's.charAt(0)', '(1)()', 'constructor("x")()', 'round.constructor("return 1")()']) {
       const r = evalOnly(e, STATE); expect(r.diags.length).toBeGreaterThan(0);
     }
   });

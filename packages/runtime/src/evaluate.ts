@@ -1,5 +1,6 @@
 import type { Expr, Span } from '@nextmd/core';
-import { BLOCKED_KEYS, isColorWord } from '@nextmd/core';
+import { BLOCKED_KEYS, isColorWord, nearest } from '@nextmd/core';
+import { callMethod, findMethod, methodsFor, receiverOf } from './methods';
 import { FnError, GLOBAL_FUNCTIONS, NAMESPACES, NativeFn } from './functions';
 
 export interface Limits {
@@ -86,6 +87,14 @@ function callCost(args: unknown[]): number {
   return c;
 }
 
+function memberOf(e: Extract<Expr, { type: 'Member' }>, o: unknown): unknown {
+  if (o && typeof o === 'object' && !Array.isArray(o) && Object.getPrototypeOf(o) === null) {
+    if (BLOCKED_KEYS.has(e.property) || !Object.hasOwn(o, e.property)) throw new EvalError(`Unknown member "${e.property}"`, e.span, 'unknown-member');
+    return (o as Record<string, unknown>)[e.property];
+  }
+  return getMember(o, e.property, e.span);
+}
+
 export function evaluate(e: Expr, env: Env, depth = 0): unknown {
   env.budget.charge(1, e.span);
   if (depth > env.limits.maxDepth) throw new EvalError('Expression too deep', e.span, 'limit-depth');
@@ -103,11 +112,7 @@ export function evaluate(e: Expr, env: Env, depth = 0): unknown {
     case 'Member': {
       const o = ev(e.object);
       if (e.optional && (o === null || o === undefined)) return null;
-      if (o && typeof o === 'object' && !Array.isArray(o) && Object.getPrototypeOf(o) === null) {
-        if (BLOCKED_KEYS.has(e.property) || !Object.hasOwn(o, e.property)) throw new EvalError(`Unknown member "${e.property}"`, e.span, 'unknown-member');
-        return (o as Record<string, unknown>)[e.property];
-      }
-      return getMember(o, e.property, e.span);
+      return memberOf(e, o);
     }
     case 'Index': {
       const o = ev(e.object), k = ev(e.index);
@@ -115,7 +120,23 @@ export function evaluate(e: Expr, env: Env, depth = 0): unknown {
       return getMember(o, k, e.span);
     }
     case 'Call': {
-      const f = ev(e.callee);
+      let f: unknown;
+      if (e.callee.type === 'Member') {
+        const recv = ev(e.callee.object);
+        const rk = receiverOf(recv);
+        if (rk) {   // familiar method syntax: explicit allowlist keyed by the receiver's runtime type, lowered onto the registered operations
+          if (e.args.length > 16) throw new EvalError('Too many arguments', e.span, 'limit-args');
+          const meth = findMethod(rk, e.callee.property);
+          if (!meth) { const s = nearest(e.callee.property, methodsFor(rk).map((x) => x.name)); throw new EvalError(`Unknown ${rk} method "${e.callee.property}"${s ? `. Did you mean "${s}"?` : ` (available: ${methodsFor(rk).map((x) => x.name).join(', ')})`}`, e.span, 'unknown-method'); }
+          const argv = e.args.map(ev);
+          env.budget.charge(callCost([recv, ...argv]), e.span);
+          try { return checkValue(callMethod(meth, recv, argv, env.limits), env, e.span); } catch (err) {
+            if (err instanceof FnError) throw new EvalError(err.message, e.span, 'function-error');
+            throw err;
+          }
+        }
+        f = e.callee.optional && (recv === null || recv === undefined) ? null : memberOf(e.callee, recv);
+      } else f = ev(e.callee);
       if (!(f instanceof NativeFn)) throw new EvalError('Only built-in functions can be called', e.span, 'not-callable');
       if (e.args.length > 16) throw new EvalError('Too many arguments', e.span, 'limit-args');
       const argv = e.args.map(ev);

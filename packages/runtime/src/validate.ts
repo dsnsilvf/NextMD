@@ -3,6 +3,7 @@ import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } f
 import { bindMismatch } from './resolve';
 import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
+import { METHODS, METHOD_NAMES, findMethod, methodsFor } from './methods';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
 
 /** Static semantic validation: components, props, names in scope, cycles, assignment targets. */
@@ -112,7 +113,19 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const c = x.callee;
         const okFn = (action && c.type === 'Identifier' && c.name === 'emit') || (c.type === 'Identifier' && Object.hasOwn(GLOBAL_FUNCTIONS, c.name)) ||
           (c.type === 'Member' && c.object.type === 'Identifier' && Object.hasOwn(NAMESPACES, c.object.name) && Object.hasOwn(NAMESPACES[c.object.name]!, c.property));
-        if (!okFn) {
+        const isNs = c.type === 'Member' && c.object.type === 'Identifier' && Object.hasOwn(NAMESPACES, c.object.name) && !globals.has(c.object.name) && !shadow.has(c.object.name);
+        if (!okFn && c.type === 'Member' && !isNs) {   // familiar method call: `email.includes("@")` — checked against the explicit allowlist
+          const rt = inferType(c.object, env); const rk = rt === 'string' ? 'string' : rt === 'list' ? 'list' : undefined;
+          if (!METHOD_NAMES.includes(c.property)) {
+            const pool = rk ? methodsFor(rk).map((q) => q.name) : METHOD_NAMES; const sg = nearest(c.property, pool);
+            add('error', 'unknown-method', `Unknown method ".${c.property}()"${rk ? ` on a ${rk}` : ''}`, x.span, sg ? `Did you mean "${sg}"?` : `Available${rk ? ` for ${rk}` : ''}: ${pool.join(', ')}. Namespaced forms such as str.includes(text, "@") also work.`);
+          } else if (rk && !findMethod(rk, c.property)) {
+            add('error', 'invalid-receiver', `".${c.property}()" is not available on a ${rk}`, x.span, `Available on a ${rk}: ${methodsFor(rk).map((q) => q.name).join(', ')}`);
+          } else {
+            const cands = METHODS.filter((q) => q.name === c.property && (!rk || q.receiver === rk));
+            if (cands.length && !cands.some((q) => x.args.length >= q.min && x.args.length <= q.args.length)) add('error', 'argument-count', `".${c.property}()" takes ${cands.map((q) => q.min === q.args.length ? q.min : `${q.min}-${q.args.length}`).join(' or ')} argument(s), got ${x.args.length}`, x.span);
+          }
+        } else if (!okFn) {
           const name = c.type === 'Identifier' ? c.name : c.type === 'Member' && c.object.type === 'Identifier' ? `${c.object.name}.${c.property}` : 'expression';
           const all = [...Object.keys(GLOBAL_FUNCTIONS), ...Object.entries(NAMESPACES).flatMap(([n, o]) => Object.keys(o).map((k) => `${n}.${k}`))];
           const s = nearest(name, all);

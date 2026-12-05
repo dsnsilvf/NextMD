@@ -15,7 +15,7 @@ describe('expression sandbox', () => {
       expect(evalIn(e).diags.some((d) => d.severity === 'error'), e).toBe(true);
   });
   it('rejects eval-like and arbitrary calls', () => {
-    for (const e of ['eval("1")', 'Function("return 1")()', '"a".toUpperCase()', '[1].map(x)', 'format.currency.constructor("x")'])
+    for (const e of ['eval("1")', 'Function("return 1")()', '"a".charAt(0)', '[1].map(x)', 'format.currency.constructor("x")'])
       expect(evalIn(e).diags.some((d) => d.severity === 'error'), e).toBe(true);
   });
   it('limits execution steps, string and list sizes', () => {

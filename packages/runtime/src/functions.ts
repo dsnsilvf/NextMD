@@ -98,6 +98,9 @@ const strNs = ns({
   includes: fn('str.includes', ([v, s]) => str(v).includes(str(s))),
   replace: fn('str.replace', ([v, a, b]) => str(v).split(str(a)).join(str(b))),
   split: fn('str.split', ([v, s], l) => { const r = str(v).split(str(s ?? ',')); if (r.length > l.maxArrayLength) throw new FnError('str.split: too many parts'); return r; }),
+  startsWith: fn('str.startsWith', ([v, s]) => str(v).startsWith(str(s))),
+  endsWith: fn('str.endsWith', ([v, s]) => str(v).endsWith(str(s))),
+  replaceFirst: fn('str.replaceFirst', ([v, a, b]) => str(v).replace(str(a), () => str(b))),
   slice: fn('str.slice', ([v, a, b]) => str(v).slice(Number(a ?? 0), b === undefined ? undefined : Number(b))),
 });
 
@@ -149,6 +152,7 @@ const numbersBy = (l: unknown, field: unknown, name: string) => arr(l, name).map
 const list = ns({
   len: base.len, sum: base.sum, avg: base.avg, min: base.min, max: base.max, range: base.range, sort: base.sort, reverse: base.reverse, join: base.join,
   includes: fn('list.includes', ([l, v]) => arr(l, 'list.includes').includes(v)),
+  at: fn('list.at', ([l, i]) => { const a = arr(l, 'list.at'); const k = Math.trunc(num(i, 'list.at')); return a.at(k) ?? null; }),
   first: fn('list.first', ([l]) => arr(l, 'list.first')[0] ?? null),
   last: fn('list.last', ([l]) => arr(l, 'list.last').at(-1) ?? null),
   slice: fn('list.slice', ([l, a, b]) => arr(l, 'list.slice').slice(Number(a ?? 0), b === undefined ? undefined : Number(b))),
