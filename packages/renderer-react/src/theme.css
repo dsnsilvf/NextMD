@@ -2,7 +2,7 @@
 /* NextMD default theme (2.7.2). Neutral zinc scale + one accent; every value is a public --nmd-* token that a .nmdtheme or host can override.
    Scales: space 4px steps; radius sm/md/lg/xl; shadow xs/sm/md; type 12/13/14/16/20/24/30. */
 :root, .nmd-root.nmd-light {
-  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #c4c4ca;
+  --nmd-bg: #ffffff; --nmd-surface: #ffffff; --nmd-surface2: #f4f4f5; --nmd-border: #e4e4e7; --nmd-input: #8a8a92;
   --nmd-fg: #18181b; --nmd-muted: #62626a; --nmd-accent: #18181b; --nmd-accent-fg: #fafafa; --nmd-ring: #71717a66;
   --nmd-info: #2563eb; --nmd-ok: #15803d; --nmd-warn: #b45309; --nmd-err: #dc2626;
   --nmd-c1: #2563eb; --nmd-c2: #0d9488; --nmd-c3: #d97706; --nmd-c4: #db2777; --nmd-c5: #0284c7; --nmd-c6: #65a30d;
@@ -11,7 +11,7 @@
 }
 .dark, .nmd-root.nmd-dark {
   color-scheme: dark;
-  --nmd-bg: #09090b; --nmd-surface: #18181b; --nmd-surface2: #27272a; --nmd-border: #27272a; --nmd-input: #3f3f46;
+  --nmd-bg: #09090b; --nmd-surface: #18181b; --nmd-surface2: #27272a; --nmd-border: #27272a; --nmd-input: #75757e;
   --nmd-fg: #fafafa; --nmd-muted: #a1a1aa; --nmd-accent: #fafafa; --nmd-accent-fg: #18181b; --nmd-ring: #d4d4d859;
   --nmd-info: #60a5fa; --nmd-ok: #4ade80; --nmd-warn: #fbbf24; --nmd-err: #f87171;
   --nmd-c1: #60a5fa; --nmd-c2: #2dd4bf; --nmd-c3: #fbbf24; --nmd-c4: #f472b6; --nmd-c5: #38bdf8; --nmd-c6: #a3e635;
@@ -121,12 +121,11 @@ html[data-nmd-surface-fill] .nmd-root { height: 100%; overflow: auto; }
 
 .nmd-btn .nmd-btn-content { display: inline-flex; align-items: center; gap: .5rem; }
 .nmd-btn .nmd-btn-content p, .nmd-btn .nmd-btn-content .nmd-prose { margin: 0; display: inline; }
-
 /* 2.7.2 form-control refinements. Extend mode only: replace/unstyled keep their own contract. */
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-color: var(--nmd-input); box-shadow: var(--nmd-shadow-xs); padding: 0 .75rem; transition: border-color .15s; }
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select) { height: 2.25rem; }
 .nmd-root:not([data-nmd-ds]) textarea { padding: .5rem .75rem; line-height: 1.5; }
-.nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); opacity: .8; }
+.nmd-root:not([data-nmd-ds]) :is(input, select, textarea)::placeholder { color: var(--nmd-muted); }
 .nmd-root:not([data-nmd-ds]) :is(input:not([type=range]), select, textarea):focus-visible { border-color: var(--nmd-accent); box-shadow: 0 0 0 3px var(--nmd-ring); outline: none; }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--nmd-err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nmd-err) 25%, transparent); }
 .nmd-root:not([data-nmd-ds]) :is(input, select, textarea):disabled { opacity: .5; }

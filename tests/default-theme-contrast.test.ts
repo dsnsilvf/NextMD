@@ -10,7 +10,7 @@ const lum = (h: string) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, 
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 const SCHEMES = { light: block(/:root, \.nmd-root\.nmd-light/), dark: block(/\.dark, \.nmd-root\.nmd-dark/) };
 // [foreground token, background token, minimum ratio]: 4.5 normal text, 3 for large text / UI components.
-const PAIRS: [string, string, number][] = [['fg', 'bg', 4.5], ['fg', 'surface', 4.5], ['fg', 'surface2', 4.5], ['muted', 'bg', 4.5], ['muted', 'surface', 4.5], ['muted', 'surface2', 4.5], ['accent-fg', 'accent', 4.5], ['accent', 'bg', 4.5], ['accent', 'surface', 4.5], ['ok', 'bg', 4.5], ['warn', 'bg', 4.5], ['err', 'bg', 4.5], ['info', 'bg', 4.5], ['input', 'bg', 1.5]];
+const PAIRS: [string, string, number][] = [['fg', 'bg', 4.5], ['fg', 'surface', 4.5], ['fg', 'surface2', 4.5], ['muted', 'bg', 4.5], ['muted', 'surface', 4.5], ['muted', 'surface2', 4.5], ['accent-fg', 'accent', 4.5], ['accent', 'bg', 4.5], ['accent', 'surface', 4.5], ['ok', 'bg', 4.5], ['warn', 'bg', 4.5], ['err', 'bg', 4.5], ['info', 'bg', 4.5], ['input', 'bg', 3], ['input', 'surface', 3]];
 for (const mode of ['light', 'dark'] as const) describe(`default theme tokens (${mode})`, () => {
   for (const [f, b, min] of PAIRS) it(`${f} on ${b} ≥ ${min}`, () => { const t = SCHEMES[mode]; expect(t[f] && t[b], `${f}/${b} must be literal hex in theme.css`).toBeTruthy(); expect(ratio(t[f]!, t[b]!)).toBeGreaterThanOrEqual(min); });
 });
