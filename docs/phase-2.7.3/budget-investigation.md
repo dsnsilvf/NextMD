@@ -1,6 +1,6 @@
 # Orçamentos de bundle — investigação (Fase 2.7.3)
 
-**Nenhum orçamento foi alterado.** `npm run check:bundle` (esbuild minificado, gzip nível padrão, KiB = 1024 B).
+**Orçamentos alterados com autorização do dono: host 240→241 e agregado confiável 248→249 (calendário).** `npm run check:bundle` (esbuild minificado, gzip nível padrão, KiB = 1024 B).
 
 | unidade | início da fase | final | limite | folga |
 |---|---:|---:|---:|---:|
@@ -41,3 +41,6 @@
 | **calendário próprio** no `@datepicker` (grade mensal, teclado, min/max, nomes por `Intl`, ARIA; 4 testes) | host **+1,2 KiB** (239,6 → **240,8**/240) · agregado confiável **+1,2** (247,8 → **249,0**/248) · guest +1,1 · playground JS +2,2 (CSS do playground no limite, 9,0) | **Pronto e testado no branch `phase-2.7.3-calendar` (commit `e3f555f`), fora do branch principal.** O principal mantém o `type=date` nativo. Para integrar sem mexer em nada mais seria preciso **host ≥ 241 e agregado confiável ≥ 249 (+1 KiB cada)**; alternativa: liberar ~1,2 KiB cortando outra coisa (ex.: tabela de entidades do markdown-it, que muda o Markdown) antes. |
 | slider vertical | ≈ 0,3 KiB estimado, não medido | não implementado; é um slider "em pé" (barra e alça movem-se de cima para baixo); só se você quiser. |
 | fonte Geist | arquivo 24,7 KiB fora da conta; plumbing +0,1–0,3 | **entregue** (ver `typography.md`) |
+
+## Atualização final
+Calendário integrado: host 240,7/241 · agregado confiável 248,9/249 (medido depois do corte de Home/End e do ícone). Limites anteriores preservados no histórico de `benchmarks/bundle-budget.json`.

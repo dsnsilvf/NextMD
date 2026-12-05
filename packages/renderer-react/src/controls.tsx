@@ -43,10 +43,10 @@ function Track({ min, max, step, vals, label, labels, disabled, ro, onChange, at
   };
   const move = (e: React.PointerEvent) => { if (ro || !e.currentTarget.hasPointerCapture(e.pointerId)) return; onChange((ref.current as unknown as { _i: number })._i, at(e.clientX)); };
   return (
-    <div ref={ref} onPointerDown={down} onPointerMove={move} className="relative flex w-full items-center" style={{ height: 20, touchAction: 'none', userSelect: 'none', cursor: ro ? 'default' : 'pointer' }} aria-disabled={disabled || undefined}>
+    <div ref={ref} onPointerDown={down} onPointerMove={move} className="relative flex w-full items-center" style={{ height: 20, touchAction: 'none', userSelect: 'none', cursor: ro ? 'default' : 'pointer' }}>
       <div className="relative w-full rounded-full" style={{ height: 6, background: 'var(--nmd-input)' }}><div className="absolute h-full rounded-full bg-accent" style={{ left: `${from}%`, width: `${to - from}%` }} /></div>
       {vals.map((v, i) => (
-        <div key={i} {...(i === 0 ? attrs : {})} role="slider" tabIndex={disabled ? -1 : 0} aria-label={labels?.[i] ?? label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-orientation="horizontal" aria-disabled={disabled || undefined} onKeyDown={key(i)}
+        <div key={i} {...(i === 0 ? attrs : {})} role="slider" tabIndex={disabled ? -1 : 0} aria-label={labels?.[i] ?? label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-disabled={disabled || undefined} onKeyDown={key(i)}
           className="absolute rounded-full border-2 border-accent bg-bg outline-none nmd-thumb" style={{ left: `${pct(v)}%`, top: '50%', width: 16, height: 16, transform: 'translate(-50%,-50%)' }} />
       ))}
     </div>
@@ -148,7 +148,7 @@ const colorpicker = ({ node }: RendererProps) => {
   const f = useField(node), v = s(bind(node)?.value) || '#000000';
   return <Shell f={f} label={P(node).label}><div className="flex items-center gap-2"><span className="relative block overflow-hidden rounded-md border border-line focus-within:outline-solid focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent" style={{ width: 36, height: 36, background: v }}><input {...f.attrs} disabled={f.ro} type="color" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'} onChange={(e) => write(node, e.target.value)} /></span><code className="text-xs text-muted">{v}</code></div></Shell>;
 };
-/** Custom date picker (ISO `YYYY-MM-DD` value, same contract as the native input). Month grid with roving focus; arrows move a day/week, PageUp/PageDown a month, Home/End the week edges, Enter/Space pick, Escape closes. Names come from Intl (no new strings). */
+/** Custom date picker (ISO `YYYY-MM-DD` value, same contract as the native input). Month grid with roving focus; arrows move a day/week, PageUp/PageDown a month, Enter/Space pick, Escape closes. Names come from Intl (no new strings). */
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parseIso = (v: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return undefined; const d = new Date(+m[1]!, +m[2]! - 1, +m[3]!); return d.getMonth() === +m[2]! - 1 ? d : undefined; };
 const datepicker = ({ node }: RendererProps) => {
@@ -164,7 +164,7 @@ const datepicker = ({ node }: RendererProps) => {
   useEffect(() => { if (open) (document.getElementById(`${uid}-${iso(foc)}`) as HTMLElement | null)?.focus(); }, [open, foc, uid]);
   const key = (e: KeyboardEvent) => {
     const m: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [-7, 0], ArrowDown: [7, 0], PageUp: [0, -1], PageDown: [0, 1] };
-    if (m[e.key]) setFoc((d) => shift(d, m[e.key]![0], m[e.key]![1])); else if (e.key === 'Home') setFoc((d) => shift(d, -d.getDay())); else if (e.key === 'End') setFoc((d) => shift(d, 6 - d.getDay()));
+    if (m[e.key]) setFoc((d) => shift(d, m[e.key]![0], m[e.key]![1]));
     else if (e.key === 'Escape') close(); else if (e.key === 'Tab') setOpen(false); else if (e.key === 'Enter' || e.key === ' ') pick(foc); else return;
     e.preventDefault();
   };
@@ -175,14 +175,14 @@ const datepicker = ({ node }: RendererProps) => {
       <div ref={box} className="relative">
         <button ref={btn} {...f.attrs} type="button" aria-haspopup="dialog" aria-expanded={open} className={`${ctl} flex items-center justify-between gap-2 text-left ${f.ro ? 'cursor-default' : 'cursor-pointer'}`} onClick={() => (open ? close(false) : show())}>
           <span className={cur ? '' : 'text-muted'}>{cur ? fmt({ dateStyle: 'medium' }, cur) : s(P(node).placeholder) || '—'}</span>
-          <Gly name="calendar" size={14} />
+          <Gly name="chevron-down" size={14} />
         </button>
         {open ? (
-          <div role="dialog" aria-label={fmt({ month: 'long', year: 'numeric' }, foc)} onKeyDown={key} className="absolute z-40 mt-1 w-64 rounded-lg border border-line bg-surface p-2 shadow-lg">
+          <div role="dialog" aria-label={fmt({ month: 'long', year: 'numeric' }, foc)} onKeyDown={key} className="absolute z-40 mt-1 rounded-lg border border-line bg-surface p-2 shadow-lg" style={{ width: 256 }}>
             <div className="mb-1 flex items-center justify-between"><Btn icon="chevron-left" label={t.previous} variant="ghost" size="sm" onClick={() => setFoc(shift(foc, 0, -1))} /><span aria-live="polite" className="text-sm font-medium">{fmt({ month: 'long', year: 'numeric' }, foc)}</span><Btn icon="chevron-right" label={t.next} variant="ghost" size="sm" onClick={() => setFoc(shift(foc, 0, 1))} /></div>
-            <div role="grid" className="grid grid-cols-7 text-center text-xs">
+            <div role="grid" className="grid text-center text-xs" style={{ gridTemplateColumns: 'repeat(7, 1fr)' }}>
               {days.slice(0, 7).map((d) => <span key={iso(d)} role="columnheader" className="py-1 text-muted">{fmt({ weekday: 'narrow' }, d)}</span>)}
-              {days.map((d) => { const k = iso(d), sel = k === v, inM = d.getMonth() === foc.getMonth(); return <button key={k} id={`${uid}-${k}`} type="button" role="gridcell" aria-selected={sel} disabled={off(d)} tabIndex={k === iso(foc) ? 0 : -1} aria-label={fmt({ dateStyle: 'full' }, d)} onClick={() => pick(d)} className={`h-8 rounded-md text-sm ${sel ? 'bg-accent text-[var(--nmd-accent-fg)]' : inM ? 'hover:bg-surface2' : 'text-muted hover:bg-surface2'} disabled:opacity-40`}>{d.getDate()}</button>; })}
+              {days.map((d) => { const k = iso(d), sel = k === v, inM = d.getMonth() === foc.getMonth(); return <button key={k} id={`${uid}-${k}`} type="button" role="gridcell" aria-selected={sel} disabled={off(d)} tabIndex={k === iso(foc) ? 0 : -1} aria-label={fmt({ dateStyle: 'full' }, d)} onClick={() => pick(d)} style={{ height: 32 }} className={`rounded-md ${sel ? 'bg-accent text-[var(--nmd-accent-fg)]' : `hover:bg-surface2${inM ? '' : ' text-muted'}`} disabled:opacity-50`}>{d.getDate()}</button>; })}
             </div>
           </div>
         ) : null}

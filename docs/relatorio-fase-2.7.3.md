@@ -1,6 +1,6 @@
 # NextMD — Fase 2.7.3: Component Polish & Visual Completion (relatório final)
 
-Branch `phase-2.7.3-component-polish` (a partir da 2.7.2). Branch auxiliar `phase-2.7.3-calendar` (calendário, **fora** do principal — ver §6). Nada foi publicado, mesclado ou implantado. A Fase 3.0 continua suspensa. Nenhum orçamento foi alterado.
+Branch `phase-2.7.3-component-polish` (a partir da 2.7.2). Branch auxiliar `phase-2.7.3-calendar` (calendário, **já mesclado** ao principal após sua autorização de +1 KiB — ver §6). Nada foi publicado nem implantado. A Fase 3.0 continua suspensa. Únicos orçamentos alterados: host 240→241 e agregado confiável 248→249, com sua autorização.
 
 ## 1. Linha de base reproduzida
 1.016 testes Vitest (verde); navegadores: Chromium 154/154, Firefox 153+1 skip, WebKit 153+1 skip; 153 componentes no registro (hoje 154 com `@listitem`). **Achado de linha de base:** 2 testes de Firefox falhavam sob carga (esperas fixas); passam isolados. O Firefox também revelou, mais tarde, dois defeitos reais do select (§3), que antes não existia para testar.
@@ -8,13 +8,13 @@ Branch `phase-2.7.3-component-polish` (a partir da 2.7.2). Branch auxiliar `phas
 ## 2. Resultado final (verificado depois da última mudança)
 | verificação | resultado |
 |---|---|
-| `npm run ci` (typecheck + Vitest + build + orçamentos) | **verde**, 95 arquivos, **1.046 testes** |
-| navegadores reais (`tests/browser`, 15 arquivos) | **Chromium 204/204 · Firefox 203 + 1 skip · WebKit 203 + 1 skip** (o skip é o teste I5 do watchdog, restrito por desenho; pré-existente) |
+| `npm run ci` (typecheck + Vitest + build + orçamentos) | **verde**, 95 arquivos, **1.050 testes** |
+| navegadores reais (`tests/browser`, 15 arquivos) | **Chromium 205/205 · Firefox 204 + 1 skip · WebKit 204 + 1 skip (inclui teste real do calendário)** (o skip é o teste I5 do watchdog, restrito por desenho; pré-existente) |
 | fuzz (`FUZZ_RUNS=2000`) | 6 arquivos, 28 testes verdes |
 | regressão visual (3 motores) | 46 testes/motor: 16 baselines antigos **mantidos** + 30 novos por motor |
 | auditoria de acessibilidade automática | 49 documentos por motor (inclui interfaces Custom e controles novos), verde |
 
-Orçamentos (KiB gz, limites inalterados): host 239,6/240 · isolated 14,8/15 · guest 176,8/180 · worker 91,0/92 · agregado isolado 282,5/285 · agregado confiável 247,8/248 · playground JS 678,1/690 · playground CSS 8,9/9. **Folga mínima: 0,2–0,4 KiB** (host e agregado confiável).
+Orçamentos (KiB gz; host e agregado confiável com os limites autorizados): host 240,7/**241** · isolated 14,8/15 · guest 177,8/180 · worker 91,0/92 · agregado isolado 283,6/285 · agregado confiável 248,9/**249** · playground JS 680,2/690 · playground CSS 8,9/9. **Folga mínima: ~0,1–0,3 KiB.**
 
 ## 3. Feito e verificado
 | área | resultado | evidência |
@@ -48,7 +48,7 @@ Ver `docs/phase-2.7.3/references.md`. shadcn/ui: código real (2.7.2) usado como
 ## 6. Pendências e decisões suas
 | item | estado | o que decidir |
 |---|---|---|
-| **Calendário próprio** | **Pronto e testado** no branch `phase-2.7.3-calendar` (commit `e3f555f`): grade mensal, teclado, min/max, nomes por `Intl`, ARIA. Custo medido: host **+1,2 KiB** (240,8/240), agregado confiável **+1,2** (249,0/248), guest +1,1. **Estoura 2 orçamentos**, por isso não entrou no principal (que mantém o `type=date` nativo). | Autorizar **host 241 e agregado confiável 249** (+1 KiB), ou liberar ~1,2 KiB em outro lugar antes (ex.: tabela de entidades do markdown-it — muda o Markdown). Depois é só mesclar o branch. |
+| **Calendário próprio** | **Integrado** (autorização “+1 KiB”): grade mensal, teclado (setas, PageUp/Down, Enter/Espaço, Esc/Tab), min/max, nomes por `Intl`, ARIA de diálogo/grid; testado em Chromium, Firefox e WebKit reais. Para caber, foram cortados Home/End e o ícone de calendário (o gatilho usa `chevron-down`). | — |
 | Slider vertical | não implementado | É um slider em pé (alça sobe/desce). Só se quiser. |
 | Geist por padrão | fonte e plumbing entregues, mas o integrador precisa passar os bytes (`config.fonts`) ou usar `@font-face` | Decidir se o host de referência/Playground público deve ativá-lo por padrão (o Playground já ativa). |
 | Cobertura visual | 45 componentes só capturados | Continuar a auditoria numa fase futura. |

@@ -66,4 +66,21 @@ d(`custom controls (real ${ENGINE})`, { timeout: 40000 }, () => {
     const lum = (s: string) => { const v = s.match(/\d+(\.\d+)?/g)!.slice(0, 3).map(Number).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0]! + 0.7152 * v[1]! + 0.0722 * v[2]!; };
     const [a, b] = [lum(c!), lum(bgc!)].sort((x, y) => y - x); expect((a! + 0.05) / (b! + 0.05)).toBeGreaterThanOrEqual(3);
   });
+  it('datepicker: opens a month grid, real keyboard moves/picks, mouse picks, min/max disable, Escape closes; popup stays inside the surface', async () => {
+    await mount('@state d = "2025-01-31"\n@datepicker("Data", bind=d, min="2025-01-10", max="2025-03-20")\n@box {\n  d={{ d }}\n}');
+    const trig = frame().getByRole('button', { name: /Data/ }); await trig.click();
+    await frame().getByRole('dialog').waitFor({ state: 'visible' });
+    const r = await frame().getByRole('dialog').evaluate((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, vw: document.documentElement.clientWidth }; });
+    expect(r.l).toBeGreaterThanOrEqual(0); expect(r.r).toBeLessThanOrEqual(r.vw);
+    await env.page.keyboard.press('ArrowLeft'); await env.page.keyboard.press('ArrowUp'); await env.page.keyboard.press('Enter');       // 31 → 30 → 23
+    await frame().waitForFunction(() => document.body.innerText.includes('d=2025-01-23'), undefined, { polling: 50 });
+    expect(await frame().getByRole('dialog').count()).toBe(0);
+    await trig.click(); const before = frame().getByRole('gridcell', { name: /5 de janeiro|January 5/ }).first(); expect(await before.isDisabled()).toBe(true);
+    await env.page.keyboard.press('PageDown'); await env.page.keyboard.press('Enter');
+    await frame().waitForFunction(() => document.body.innerText.includes('d=2025-02-23'), undefined, { polling: 50 });
+    await trig.click(); await env.page.keyboard.press('Escape');
+    expect(await frame().getByRole('dialog').count()).toBe(0); expect(await frame().locator('body').innerText()).toContain('d=2025-02-23');
+    await trig.click(); await frame().getByRole('gridcell', { name: /February 14|14 de fevereiro/ }).first().click();
+    await frame().waitForFunction(() => document.body.innerText.includes('d=2025-02-14'), undefined, { polling: 50 });
+  });
 });

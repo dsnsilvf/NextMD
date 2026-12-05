@@ -1,6 +1,6 @@
 /** Built-in 24x24 stroke icons. */
 export const ICONS: Readonly<Record<string, string[]>> = {
-  'chevron-left': ['M15 6l-6 6 6 6'], 'chevron-right': ['M9 6l6 6-6 6'], calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
+  'chevron-left': ['M15 6l-6 6 6 6'], 'chevron-right': ['M9 6l6 6-6 6'],
   power: ['M12 3v9', 'M6.3 6.3a8 8 0 1 0 11.4 0'],
   'power-off': ['M12 3v9', 'M6.3 6.3a8 8 0 1 0 11.4 0', 'M3 3l18 18'],
   plus: ['M12 5v14', 'M5 12h14'],
