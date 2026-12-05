@@ -19,7 +19,7 @@ describe('controllable overlays and tabs', () => {
     await userEvent.keyboard('{Escape}');
     expect(inst.runtime.snapshot().state.open).toBe(false);
     await userEvent.click(screen.getByRole('button', { name: 'Abrir formulário' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(inst.runtime.snapshot().state.open).toBe(false);
   });
   it('modal: state is restorable (getState / restore) and the typed field survives close/reopen', async () => {

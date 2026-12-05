@@ -1,3 +1,4 @@
+import { useT } from './i18n';
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
@@ -60,7 +61,12 @@ export function MediaEl({ node, ctx, kind }: RendererProps & { kind: 'video' | '
   return kind === 'video' ? <video src={url} controls={P(node).controls !== false} onPlay={guard} className="w-full rounded-lg" /> : <audio src={url} controls onPlay={guard} className="w-full" />;
 }
 
+function Spinner({ node }: RendererProps) {
+  const t = useT();
+  return <span role="status" aria-label={s(P(node).label) || t.loading} className="inline-block animate-spin rounded-full border-2 border-line border-t-accent" style={{ width: Number(P(node).size) || 20, height: Number(P(node).size) || 20 }} />;
+}
 function Carousel({ node, ctx }: RendererProps) {
+  const t = useT();
   const [local, setLocal] = useState(0);
   const b = bind(node), n = node.children.length;
   const idx = Math.min(Math.max(0, Number(b ? b.value : local) || 0), Math.max(0, n - 1));
@@ -75,15 +81,16 @@ function Carousel({ node, ctx }: RendererProps) {
       </div>
       {n > 1 ? (
         <div className="flex items-center justify-center gap-3">
-          <button className="nmd-btn nmd-btn-secondary" aria-label="Anterior" onClick={() => go(idx - 1)}>‹</button>
+          <button className="nmd-btn nmd-btn-secondary" aria-label={t.previous} onClick={() => go(idx - 1)}>‹</button>
           {P(node).dots !== false ? <div className="flex gap-1.5">{node.children.map((c, i) => <button key={c.key} aria-label={`Slide ${i + 1}`} aria-current={i === idx} onClick={() => go(i)} className={`h-2 w-2 rounded-full ${i === idx ? 'bg-accent' : 'bg-line'}`} />)}</div> : null}
-          <button className="nmd-btn nmd-btn-secondary" aria-label="Próximo" onClick={() => go(idx + 1)}>›</button>
+          <button className="nmd-btn nmd-btn-secondary" aria-label={t.next} onClick={() => go(idx + 1)}>›</button>
         </div>
       ) : null}
     </div>
   );
 }
 function Stepper({ node, ctx }: RendererProps) {
+  const t = useT();
   const [local, setLocal] = useState(0);
   const steps = node.children.filter((c): c is RElement => c.type === 'element' && c.name === 'step');
   const b = bind(node);
@@ -95,11 +102,12 @@ function Stepper({ node, ctx }: RendererProps) {
         {steps.map((st, i) => <li key={st.key} aria-current={i === idx ? 'step' : undefined} className="flex items-center gap-2 text-sm"><button onClick={() => go(i)} className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${i < idx ? 'bg-ok text-white' : i === idx ? 'bg-accent text-white' : 'bg-line text-muted'}`}>{i < idx ? '✓' : i + 1}</button><span className={i === idx ? 'font-medium' : 'text-muted'}>{s(st.props.title)}</span></li>)}
       </ol>
       <div className="flex flex-col gap-3">{steps[idx] ? ctx.renderNodes(steps[idx]!.children) : null}</div>
-      <div className="flex gap-2"><button className="nmd-btn nmd-btn-secondary" disabled={idx === 0} onClick={() => go(idx - 1)}>Voltar</button><button className="nmd-btn nmd-btn-primary" disabled={idx >= steps.length - 1} onClick={() => go(idx + 1)}>Avançar</button></div>
+      <div className="flex gap-2"><button className="nmd-btn nmd-btn-secondary" disabled={idx === 0} onClick={() => go(idx - 1)}>{t.back}</button><button className="nmd-btn nmd-btn-primary" disabled={idx >= steps.length - 1} onClick={() => go(idx + 1)}>{t.continue}</button></div>
     </div>
   );
 }
 function Pagination({ node }: RendererProps) {
+  const t = useT();
   const [local, setLocal] = useState(1);
   const pages = Math.max(1, Math.ceil((Number(P(node).total) || 0) / (Number(P(node).pageSize) || 10)));
   const b = bind(node), cur = Math.min(pages, Math.max(1, Number(b ? b.value : local) || 1));
@@ -107,9 +115,9 @@ function Pagination({ node }: RendererProps) {
   const list = Array.from({ length: pages }, (_, i) => i + 1).filter((i) => i === 1 || i === pages || Math.abs(i - cur) <= 1);
   return (
     <nav aria-label="Paginação" className="flex flex-wrap items-center gap-1 text-sm">
-      <button className="nmd-btn nmd-btn-ghost" disabled={cur === 1} onClick={() => go(cur - 1)} aria-label="Anterior">‹</button>
+      <button className="nmd-btn nmd-btn-ghost" disabled={cur === 1} onClick={() => go(cur - 1)} aria-label={t.previous}>‹</button>
       {list.map((i, k) => <span key={i} className="flex items-center gap-1">{k > 0 && i - list[k - 1]! > 1 ? <span className="text-muted">…</span> : null}<button aria-current={i === cur ? 'page' : undefined} onClick={() => go(i)} className={`h-8 min-w-8 rounded-[var(--nmd-radius,8px)] px-2 ${i === cur ? 'bg-accent text-white' : 'hover:bg-surface2'}`}>{i}</button></span>)}
-      <button className="nmd-btn nmd-btn-ghost" disabled={cur === pages} onClick={() => go(cur + 1)} aria-label="Próxima">›</button>
+      <button className="nmd-btn nmd-btn-ghost" disabled={cur === pages} onClick={() => go(cur + 1)} aria-label={t.next}>›</button>
     </nav>
   );
 }
@@ -141,7 +149,7 @@ const baseExtra: RendererMap = {
   number: ({ node }) => <Field label={P(node).label}><input type="number" className={ctl} min={P(node).min as number | undefined} max={P(node).max as number | undefined} step={Number(P(node).step) || 1} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value === '' ? null : Number(e.target.value))} /></Field>,
   colorpicker: ({ node }) => { const v = s(bind(node)?.value) || '#000000'; return <Field label={P(node).label}><div className="flex items-center gap-2"><input type="color" aria-label={s(P(node).label) || 'cor'} className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-0.5" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'} onChange={(e) => setB(node, e.target.value)} /><input className={ctl} value={v} onChange={(e) => setB(node, e.target.value)} spellCheck={false} /></div></Field>; },
   datepicker: ({ node }) => <Field label={P(node).label}><input type="date" className={ctl} min={P(node).min ? s(P(node).min) : undefined} max={P(node).max ? s(P(node).max) : undefined} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value)} /></Field>,
-  spinner: ({ node }) => <span role="status" aria-label={s(P(node).label)} className="inline-block animate-spin rounded-full border-2 border-line border-t-accent" style={{ width: Number(P(node).size) || 20, height: Number(P(node).size) || 20 }} />,
+  spinner: Spinner,
   empty: ({ node, children }) => <div className="flex flex-col items-center gap-1 rounded-[var(--nmd-radius,12px)] border border-dashed border-line p-6 text-center"><div className="text-2xl text-muted">∅</div><div className="font-medium">{s(P(node).title)}</div>{P(node).text ? <div className="text-sm text-muted">{s(P(node).text)}</div> : null}{children}</div>,
   image: Img,
   video: (p) => <MediaEl {...p} kind="video" />, audio: (p) => <MediaEl {...p} kind="audio" />,

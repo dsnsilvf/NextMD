@@ -38,7 +38,7 @@ export interface GuestConfig {
   maxNodes?: number; maxSourceBytes?: number; allowedEvents?: string[];
   /** Renderer-side limits (enforced in the shell on every tree before it is committed; host-configurable, never document-configurable). */
   render?: RenderLimits;
-  /** Local-only permissions the guest's own gate may allow (cheap, sandbox-contained). Outward effects are never decided in the guest. */ /** Hosts the guest's own URL check lets through to the host's Resource Broker (which remains the authority). */ allowedHosts?: string[]; allow?: ('animation' | 'timer' | 'media.play')[]; highContrast?: boolean; reducedMotion?: boolean; /** Host colour scheme (2.7.2). Host-only: a document cannot set it; `lockTheme` makes it override the document's own `mode`. */ colorScheme?: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme?: boolean; designMode?: 'extend' | 'replace' | 'unstyled';
+  /** Local-only permissions the guest's own gate may allow (cheap, sandbox-contained). Outward effects are never decided in the guest. */ /** Hosts the guest's own URL check lets through to the host's Resource Broker (which remains the authority). */ allowedHosts?: string[]; allow?: ('animation' | 'timer' | 'media.play')[]; highContrast?: boolean; reducedMotion?: boolean; /** Host colour scheme (2.7.2). Host-only: a document cannot set it; `lockTheme` makes it override the document's own `mode`. */ colorScheme?: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme?: boolean; /** Locale + string overrides for built-in UI text (host-only). */ locale?: string; messages?: Record<string, string>; designMode?: 'extend' | 'replace' | 'unstyled';
 }
 export type Envelope<M> = { v: typeof PROTOCOL_VERSION; inst: string; seq: number } & M;
 

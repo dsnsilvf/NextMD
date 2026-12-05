@@ -1,3 +1,4 @@
+import { useT } from './i18n';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
@@ -124,6 +125,7 @@ const checkboxgroup = ({ node }: RendererProps) => {
 
 /** Searchable listbox shared by @combobox (single) and @multiselect (several, shown as removable chips). */
 function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
+  const t = useT();
   const f = useField(node), uid = useId();
   const o = normOpts(P(node).options), cur = bind(node)?.value;
   const chosen = multiple ? list(node) : [];
@@ -165,7 +167,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
         <div className={`${ctl} flex flex-wrap items-center gap-1 !py-1 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25`}>
           {multiple ? chosen.map((c, i) => {
             const x = o.find((y) => same(y.value, c));
-            return <span key={i} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-xs">{x?.label ?? s(c)}<button type="button" aria-label={`Remover ${x?.label ?? s(c)}`} disabled={f.ro} className="rounded text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => write(node, chosen.filter((y) => !same(y, c)))}>✕</button></span>;
+            return <span key={i} className="inline-flex items-center gap-1 rounded-md border border-line bg-surface2 px-1.5 py-0.5 text-xs">{x?.label ?? s(c)}<button type="button" aria-label={`${t.remove} ${x?.label ?? s(c)}`} disabled={f.ro} className="rounded text-muted hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => write(node, chosen.filter((y) => !same(y, c)))}>✕</button></span>;
           }) : null}
           <input {...f.attrs} role="combobox" aria-expanded={open} aria-controls={`${uid}-l`} aria-autocomplete="list" aria-activedescendant={open && shown[hi] ? `${uid}-o${hi}` : undefined} readOnly={f.ro}
             className="min-w-[6ch] flex-1 bg-transparent py-0.5 outline-none" placeholder={ph} value={text} autoComplete="off"
@@ -179,7 +181,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
                 {multiple ? <input type="checkbox" tabIndex={-1} readOnly checked={isOn(x)} className="accent-[var(--nmd-accent)]" /> : null}
                 {x.icon ? <Gly name={x.icon} size={14} /> : null}{x.label}{!multiple && isOn(x) ? <span className="ml-auto text-accent">✓</span> : null}
               </li>
-            )) : <li className="px-2 py-1.5 text-sm text-muted">{s(P(node).emptyText)}</li>}
+            )) : <li className="px-2 py-1.5 text-sm text-muted">{s(P(node).emptyText) || t.noResults}</li>}
           </ul>
         ) : null}
       </div>
@@ -304,6 +306,7 @@ const split = ({ node }: RendererProps) => <MenuButton node={node} split />;
 // ------------------------------------------------------------------ chip
 const tint = (c: unknown) => { const col = paletteColor(String(c ?? 'gray')); return { color: col, background: `color-mix(in srgb, ${col} 15%, transparent)`, borderColor: `color-mix(in srgb, ${col} 35%, transparent)` }; };
 const chip = ({ node, children }: RendererProps) => {
+  const t = useT();
   const p = P(node), b = bind(node), click = act(node, 'click'), remove = act(node, 'remove'), off = p.disabled === true;
   const selected = b ? b.value === true : p.selected === true;
   const interactive = !!b || !!click || p.selected !== undefined;
@@ -313,7 +316,7 @@ const chip = ({ node, children }: RendererProps) => {
   return (
     <span className={`${cls} ${off ? 'opacity-50' : ''}`} style={style}>
       {interactive ? <button type="button" disabled={off} aria-pressed={selected} className="inline-flex items-center gap-1 outline-none focus-visible:underline" onClick={() => { if (b) write(node, !selected); click?.(); }}>{body}</button> : body}
-      {p.removable === true || remove ? <button type="button" disabled={off} aria-label={`Remover ${s(p.text)}`} className="ml-0.5 opacity-70 hover:opacity-100" onClick={() => remove?.()}>✕</button> : null}
+      {p.removable === true || remove ? <button type="button" disabled={off} aria-label={`${t.remove} ${s(p.text)}`} className="ml-0.5 opacity-70 hover:opacity-100" onClick={() => remove?.()}>✕</button> : null}
     </span>
   );
 };

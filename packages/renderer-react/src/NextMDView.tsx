@@ -1,3 +1,4 @@
+import { I18nContext, resolveMessages } from './i18n';
 import { Fragment, memo, useCallback, useId, type KeyboardEvent, useEffect, useMemo, useRef, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { paletteColor, resolveScheme, themeVars, type Deco, type RNode, type ThemeMode, type ThemeSet } from '@nextmd/core';
 import type { Runtime } from '@nextmd/runtime';
@@ -24,6 +25,10 @@ export interface NextMDViewProps {
   highContrast?: boolean;
   /** Tell the view whether the host app is dark. Default: detected from `<html class="dark">`. */
   hostDark?: boolean;
+  /** Locale of the built-in UI strings (default `en`; `pt-BR` included). Author content is never translated. */
+  locale?: string;
+  /** Host overrides for individual built-in strings (see `EN` keys). */
+  messages?: Record<string, unknown>;
   /**
    * `contained` (default): modals and drawers are drawn inside this view's box and can never cover the host app.
    * `viewport`: they cover the whole viewport, but only when opened by a user gesture inside the view (a document that opens one by itself stays contained).
@@ -64,7 +69,7 @@ export function NextMDView(props: NextMDViewProps & { allowUnisolated?: boolean 
   if (t === 'untrusted-in-realm' && !(props.allowUnisolated ?? UNSAFE_UNISOLATED_DEFAULT)) return <div role="alert" data-nmd-refused="" style={{ padding: 8, font: '12px system-ui', border: '1px dashed currentColor' }}>Untrusted content must be rendered with the isolated backend.</div>;
   return <NextMDViewImpl {...props} />;
 }
-function NextMDViewImpl({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, highContrast = false, hostDark, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
+function NextMDViewImpl({ runtime, renderers, className, colorScheme = 'inherit', lockTheme = false, highContrast = false, hostDark, locale, messages, overlays = 'contained', autoSuspend, offscreen = 'render' }: NextMDViewProps) {
   const gesture = useRef(0);
   const uid = useId().replace(/[^\w]/g, '');
   const rootEl = useRef<HTMLDivElement>(null);
@@ -108,7 +113,8 @@ function NextMDViewImpl({ runtime, renderers, className, colorScheme = 'inherit'
   const vars = themeVars(theme, dark) as CSSProperties;
   // an explicit `background` token paints the document's own surface (Phase 2.7: it used to be defined and never painted)
   if ((vars as Record<string, unknown>)['--nmd-bg'] !== undefined) (vars as Record<string, unknown>).background = 'var(--nmd-bg)';
-  return <div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} data-nmd-hc={highContrast || undefined} data-nmd-ds={stylingMode !== 'extend' ? stylingMode : undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} /><StyleSheet ctx={ctx} />{renderNodes(nodes, map, ctx)}</div>;
+  const msgs = useMemo(() => resolveMessages(locale, messages), [locale, messages]);
+  return <I18nContext.Provider value={msgs}><div ref={rootEl} data-nmd-suspended={suspended || undefined} data-nmd-locked={locked || undefined} data-nmd-hc={highContrast || undefined} data-nmd-ds={stylingMode !== 'extend' ? stylingMode : undefined} className={`nmd-root ${dark ? 'nmd-dark' : 'nmd-light'} ${className ?? ''}`} style={offscreen === 'skip' ? { ...vars, contentVisibility: 'auto', containIntrinsicSize: 'auto 240px' } as CSSProperties : vars} data-nmd-scheme={dark ? 'dark' : 'light'} onPointerDownCapture={mark} onKeyDownCapture={locked ? block : mark} onKeyDown={wantsKeys ? onKey('keyDown') : undefined} onKeyUp={wantsKeys ? onKey('keyUp') : undefined} tabIndex={wantsKeys ? 0 : undefined} onTouchStartCapture={mark} onClickCapture={locked ? block : mark} onChangeCapture={block} onInputCapture={block} onSubmitCapture={block}><AnimationStyles ctx={ctx} /><StyleSheet ctx={ctx} />{renderNodes(nodes, map, ctx)}</div></I18nContext.Provider>;
 }
 
 function renderNodes(nodes: RNode[], map: RendererMap, ctx: RenderContext): ReactNode {

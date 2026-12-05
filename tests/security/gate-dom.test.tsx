@@ -72,7 +72,7 @@ describe('media and overlays', () => {
     const m = mountDoc(SRC, { security: { profile: 'trusted' } }, { overlays: 'viewport' });
     await click(m.getByText('Abrir'));
     expect(m.container.querySelector('[data-nmd-backdrop]')!.getAttribute('data-nmd-backdrop')).toBe('contained');
-    await click(m.container.querySelector('[aria-label="Fechar"]')!);
+    await click(m.container.querySelector('[aria-label="Close"]')!);
     act(() => { m.inst.grant('overlay.viewport'); });
     await click(m.getByText('Abrir'));
     expect(m.container.querySelector('[data-nmd-backdrop]')!.getAttribute('data-nmd-backdrop')).toBe('viewport');

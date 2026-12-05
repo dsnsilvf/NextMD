@@ -43,7 +43,7 @@ function start(port: MessagePort, inst: string) {
     root?.render(createElement('div', { role: 'alert', style: { padding: 12, font: '13px system-ui', color: 'CanvasText', background: 'Canvas', border: '1px dashed currentColor' } }, 'This document was stopped (resource limit).'));
   };
   let scheme: { colorScheme: 'light' | 'dark' | 'auto' | 'inherit'; lockTheme: boolean } = { colorScheme: 'inherit', lockTheme: false };
-  const renderView = (cfg: GuestConfig) => { if (root && remote) root.render(createElement(NextMDView, { runtime: remote as never, overlays: 'contained', highContrast: !!cfg.highContrast, colorScheme: scheme.colorScheme, lockTheme: scheme.lockTheme })); };
+  const renderView = (cfg: GuestConfig) => { if (root && remote) root.render(createElement(NextMDView, { runtime: remote as never, overlays: 'contained', highContrast: !!cfg.highContrast, colorScheme: scheme.colorScheme, lockTheme: scheme.lockTheme, locale: cfg.locale, messages: cfg.messages })); };
   const startWorker = (cfg: GuestConfig, source: string) => {
     const text = document.getElementById('nmd-worker')?.textContent ?? '';
     if (!text) { send({ t: 'violation', kind: 'no-worker', detail: 'worker source missing' }); return; }

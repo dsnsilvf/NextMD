@@ -1,3 +1,4 @@
+import { useT } from './i18n';
 import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';
@@ -64,16 +65,17 @@ function useOverlay(open: boolean, ctx: RendererProps['ctx'], close: () => void)
 const BACKDROP: Record<'contained' | 'viewport', string> = { contained: 'absolute inset-0 z-10', viewport: 'fixed inset-0 z-50' };
 
 function Modal({ node, ctx }: RendererProps) {
+  const t = useT();
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v);
   const o = useOverlay(open, ctx, () => set(false));
   return (
     <>
-      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
+      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback={t.open} />
       {open ? (
         <div className={`${BACKDROP[o.mode]} flex items-center justify-center bg-black/50 p-4`} data-nmd-backdrop={o.mode} onClick={() => set(false)} onKeyDown={o.onKeyDown}>
           <div ref={(e) => { o.ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} className="max-h-full w-full max-w-md overflow-auto rounded-xl border border-line bg-surface p-5 text-fg shadow-xl outline-none" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
+            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label={t.close} className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
             <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
           </div>
         </div>
@@ -83,16 +85,17 @@ function Modal({ node, ctx }: RendererProps) {
 }
 
 function Drawer({ node, ctx }: RendererProps) {
+  const t = useT();
   const [v, set] = useControlled<unknown>(node, false);
   const open = isOpen(v), right = P(node).side !== 'left';
   const o = useOverlay(open, ctx, () => set(false));
   return (
     <>
-      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback="Abrir" />
+      <Trigger node={node} ctx={ctx} open={open} toggle={() => set(!open)} fallback={t.open} />
       {open ? (
         <div className={`${BACKDROP[o.mode]} bg-black/40`} data-nmd-backdrop={o.mode} onClick={() => set(false)} onKeyDown={o.onKeyDown}>
           <aside ref={(e) => { o.ref.current = e; }} tabIndex={-1} role="dialog" aria-modal="true" aria-label={s(P(node).title)} onClick={(e) => e.stopPropagation()} className={`absolute top-0 h-full w-full max-w-sm overflow-auto border-line bg-surface p-5 text-fg shadow-xl outline-none ${right ? 'right-0 border-l' : 'left-0 border-r'}`}>
-            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label="Fechar" className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
+            <div className="mb-3 flex items-center justify-between"><h3 className="m-0 text-base font-semibold">{s(P(node).title)}</h3><button type="button" aria-label={t.close} className="text-muted hover:text-fg" onClick={() => set(false)}>✕</button></div>
             <div className="flex flex-col gap-3">{bodyOf(node, ctx)}</div>
           </aside>
         </div>

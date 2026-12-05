@@ -22,3 +22,9 @@ tokens do tema (neutros, OKLCH com fallback, light/dark) → canal de esquema ho
 
 ## Atualização: canal de esquema host→guest (feito)
 `GuestConfig.colorScheme/lockTheme` + `view.setColorScheme()` (mensagem `scheme`, só do host; o documento não consegue definir). Teste `tests/browser/scheme.test.ts` (troca ao vivo; `mode` do documento só vale sem `lockTheme`). Capturas "2.7.1 Dark" do tema padrão agora existem em `before/`. Nota: o root do runtime é transparente por desenho; o **host** pinta o fundo da página (o harness usa #0f1420, o `--nmd-bg` escuro da 2.7.1). Observado também: o documento usa `@theme { mode: … }` (anônimo); `@theme(nome)` só define um tema nomeado.
+
+## Atualização: i18n dos textos internos (feito)
+`packages/renderer-react/src/i18n.ts`: inglês padrão, `pt-BR` incluído; o host escolhe `locale` e pode sobrescrever chaves (`messages`), via `NextMDView` ou `config.locale/messages` no modo isolado. Chaves: open, close, previous, next, back, continue, remove, loading, noResults, navigation. Só chaves conhecidas, só strings ≤120 caracteres; o documento não escolhe. Os padrões em português dos specs (`Nenhum resultado`, `Carregando`, `Navegação`) viraram vazios + fallback localizado. **Breaking change:** o padrão passa a inglês (5 testes ajustados). Conteúdo do autor não é traduzido. Faltam: mensagens de validação e rótulos de paginação "de N", controles de gráfico.
+
+## Restrição de orçamento encontrada
+O CSS do playground chegou a 9,1 KiB (limite 9) logo no primeiro passe de redesign; cortei regras redundantes até 9,0. Os agregados também estão a ≤1,5 KiB do limite (trusted 246,8/248; untrusted 281,5/285). Orçamentos NÃO foram alterados. Todo o restante do redesign de CSS precisa caber em ~0 KiB líquidos: será preciso remover CSS/JS legado de forma equivalente, ou apresentar evidência e pedir decisão sobre os limites.

@@ -1,6 +1,7 @@
+import { useT } from './i18n';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
-import type { RendererMap } from './components';
+import type { RendererMap, RendererProps } from './components';
 import { act, Gly } from './primitives';
 const bind = (n: RElement) => n.props.bind as Binding | undefined;
 
@@ -10,6 +11,10 @@ const num = (v: unknown, lo: number, hi: number, d: number) => { const n = Numbe
 const SEP = 'border-line';
 
 /** Splitpane divider: pointer drag and arrow keys, always clamped; the bound value is the first pane's percent. */
+function Navigation({ node, children }: RendererProps) {
+  const t = useT();
+  return <nav aria-label={s(P(node).label) || t.navigation} className={`flex gap-1 ${P(node).direction === 'row' ? 'flex-row flex-wrap' : 'flex-col'}`}>{children}</nav>;
+}
 function Split({ node, children }: { node: RElement; children: React.ReactNode[] }) {
   const p = P(node), b = bind(node);
   const lo = num(p.min, 5, 45, 15), hi = num(p.max, 55, 95, 85);
@@ -55,7 +60,7 @@ export const layoutRenderers: RendererMap = {
   main: ({ children }) => <main className="nmd-main flex min-w-0 flex-1 flex-col gap-3 overflow-auto p-4">{children}</main>,
   header: ({ children }) => <header className={`flex flex-wrap items-center gap-3 border-b ${SEP} pb-2`}>{children}</header>,
   footer: ({ children }) => <footer className={`flex flex-wrap items-center gap-3 border-t ${SEP} pt-2 text-sm text-muted`}>{children}</footer>,
-  navigation: ({ node, children }) => <nav aria-label={s(P(node).label)} className={`flex gap-1 ${P(node).direction === 'row' ? 'flex-row flex-wrap' : 'flex-col'}`}>{children}</nav>,
+  navigation: Navigation,
   navitem: ({ node, children }) => {
     const p = P(node), on = p.active === true;
     return <button type="button" disabled={p.disabled === true} aria-current={on ? 'page' : undefined} onClick={act(node, 'click')} className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-left text-sm hover:bg-surface2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50 ${on ? 'bg-accent/15 font-semibold text-accent' : 'text-fg'}`}>{p.icon ? <Gly name={s(p.icon)} size={16} /> : null}{node.children.length ? children : s(p.text)}</button>;

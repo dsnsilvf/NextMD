@@ -11,7 +11,7 @@ export const layoutSpecs: ComponentSpec[] = [
   L('main', 'Main region of a @shell (fills the remaining space, scrolls when taller than the shell).', [], ''),
   L('header', 'Header region (top of a @shell, @main or @card).', [], ''),
   L('footer', 'Footer region.', [], ''),
-  L('navigation', 'Navigation list (landmark `nav`). Holds @navitem children.', [p('label', 'string', 'Accessible name', { default: 'Navegação' }), p('direction', 'string', 'column | row', { default: 'column', ...named })], ''),
+  L('navigation', 'Navigation list (landmark `nav`). Holds @navitem children.', [p('label', 'string', 'Accessible name', { default: '' }), p('direction', 'string', 'column | row', { default: 'column', ...named })], ''),
   L('navitem', 'Navigation entry. `active` marks the current one (aria-current). Runs `click` unless disabled or the document is locked.', [p('text', 'string', 'Label (or use a block body)', { default: '' }), p('active', 'boolean', 'Current item', { default: false, ...named }), p('icon', 'string', 'Icon name', named), p('disabled', 'boolean', 'Not interactive', { default: false, ...named }), act('click', 'Runs on click')], '', { states: ['hover', 'pressed', 'focus', 'focusVisible', 'active', 'disabled', 'locked'] }),
   L('toolbar', 'Horizontal group of controls (role toolbar).', [p('label', 'string', 'Accessible name', { default: 'Ferramentas' })], ''),
   L('breadcrumb', 'Path of the current page; one item per line (`Home`, `Docs`, `Atual`). The last one is the current page.', [], '', { body: 'lines' }),

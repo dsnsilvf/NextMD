@@ -83,7 +83,7 @@ describe('selection controls', () => {
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Chile']);
     await userEvent.keyboard('{Enter}');
     expect(st(inst).c).toBe('Chile'); expect(screen.queryByRole('listbox')).toBeNull(); expect((box as HTMLInputElement).value).toBe('Chile');
-    await userEvent.clear(box); await userEvent.type(box, 'zzz'); expect(screen.getByRole('listbox').textContent).toContain('Nenhum resultado');
+    await userEvent.clear(box); await userEvent.type(box, 'zzz'); expect(screen.getByRole('listbox').textContent).toContain('No results');
     await userEvent.keyboard('{Escape}'); expect(screen.queryByRole('listbox')).toBeNull();
     cleanup();
     const o = mountDoc('@state c = 2\n@combobox("x", bind=c, options=[{label: "Um", value: 1}, {label: "Dois", value: 2}])');
@@ -91,7 +91,7 @@ describe('selection controls', () => {
   });
   it('multiselect: toggles values into a list, shows removable chips, respects max, Backspace removes', async () => {
     const { inst } = mountDoc(`@state tags = ["Brasil"]\n@multiselect("Países", bind=tags, options=${OPTS}, max=2)`);
-    expect(screen.getByRole('button', { name: 'Remover Brasil' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove Brasil' })).toBeTruthy();
     await userEvent.click(screen.getByRole('combobox'));
     await userEvent.click(screen.getByRole('option', { name: /Chile/ }));
     expect(st(inst).tags).toEqual(['Brasil', 'Chile']);
@@ -99,7 +99,7 @@ describe('selection controls', () => {
     expect(st(inst).tags).toEqual(['Brasil', 'Chile']);                          // max reached
     await userEvent.click(screen.getByRole('option', { name: /Brasil/ }));
     expect(st(inst).tags).toEqual(['Chile']);
-    await userEvent.click(screen.getByRole('button', { name: 'Remover Chile' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Chile' }));
     expect(st(inst).tags).toEqual([]);
     await userEvent.click(screen.getByRole('option', { name: /Peru/ })); expect(st(inst).tags).toEqual(['Peru']);
     screen.getByRole('combobox').focus(); await userEvent.keyboard('{Backspace}');
@@ -139,7 +139,7 @@ describe('selection controls', () => {
     const { inst } = mountDoc('@state on = false\n@state tags = ["a", "b"]\n@chip("Sel", bind=on)\n@for t in tags key=t {\n  @chip(t, removable=true, remove=tags = list.remove(tags, 0))\n}');
     const sel = screen.getByRole('button', { name: 'Sel' });
     expect(sel.getAttribute('aria-pressed')).toBe('false'); await userEvent.click(sel); expect(st(inst).on).toBe(true); expect(sel.getAttribute('aria-pressed')).toBe('true');
-    await userEvent.click(screen.getByRole('button', { name: 'Remover a' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove a' }));
     expect(st(inst).tags).toEqual(['b']);
   });
 });

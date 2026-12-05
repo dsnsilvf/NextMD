@@ -4,3 +4,5 @@ export type { Renderer, RendererMap, RendererProps, RenderContext } from './comp
 export { renderMarkdown } from './markdown';
 export { mount } from './mount';
 export { planTimeline, keyframesCss } from './motion';
+export { EN as DEFAULT_MESSAGES, LOCALES, resolveMessages } from './i18n';
+export type { Messages } from './i18n';

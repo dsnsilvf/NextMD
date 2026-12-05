@@ -1,0 +1,17 @@
+import { createContext, useContext } from 'react';
+/** Built-in UI strings (2.7.2). English is the default; the HOST picks a locale and may override any key. Author content is never translated. */
+export const EN = { open: 'Open', close: 'Close', previous: 'Previous', next: 'Next', back: 'Back', continue: 'Continue', remove: 'Remove', loading: 'Loading', noResults: 'No results', navigation: 'Navigation' } as const;
+export type Messages = { -readonly [K in keyof typeof EN]: string };
+export const LOCALES: Record<string, Messages> = {
+  en: EN,
+  'pt-BR': { open: 'Abrir', close: 'Fechar', previous: 'Anterior', next: 'Próximo', back: 'Voltar', continue: 'Avançar', remove: 'Remover', loading: 'Carregando', noResults: 'Nenhum resultado', navigation: 'Navegação' },
+};
+/** Resolve locale (exact, then language prefix, then English) and merge host overrides (only known keys, strings, ≤120 chars). */
+export function resolveMessages(locale?: string, overrides?: Record<string, unknown>): Messages {
+  const base = (locale && (LOCALES[locale] ?? LOCALES[locale.split('-')[0]!] ?? Object.entries(LOCALES).find(([k]) => k.split('-')[0] === locale.split('-')[0])?.[1])) || EN;
+  const out: Messages = { ...base };
+  if (overrides) for (const k of Object.keys(EN) as (keyof Messages)[]) { const v = overrides[k]; if (typeof v === 'string' && v.length <= 120) out[k] = v; }
+  return out;
+}
+export const I18nContext = createContext<Messages>(EN);
+export const useT = () => useContext(I18nContext);
