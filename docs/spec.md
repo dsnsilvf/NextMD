@@ -61,7 +61,7 @@ Strings use `'` or `"` with `\n \t \\ \uXXXX` escapes. There are no template lit
 * **Arguments**: positional arguments fill the component's properties in declaration order; named arguments (`name=value`) set a property directly.
 * **Bare words**: an unquoted identifier is never silently a string, except in text-like properties. In a `string`, `color` or `url` property an identifier that is not a known variable is the string of the same
   name (`fill=blue` ≡ `fill="blue"`, `@badge(Hello)` shows "Hello"), and a state of that name wins: quote the value for an unconditional literal. In an `enum` property a declared value is always that literal
-  (`type=email` even when `@state email` exists; `color=green` is a palette name); any other identifier is a reference to state (an undeclared one is an error). Several words, `a-b` or `[a, b]` are expressions, not
+  (`type=email` even when `@state email` exists; `color=green` is a palette name); any other identifier is a reference to state (an undeclared one is an error). When a declared value collides with a state, computed or other variable of the same name, the literal wins and the info diagnostic `enum-collision` says so (quote it, or write `name + ""` to read the variable). Several words, `a-b` or `[a, b]` are expressions, not
   strings. Inside calls (e.g. `gradient(...)`) strings must be quoted (ADR-2.7-02).
 * **State**: `@state` (top level only) declares reactive values, evaluated in order. `@computed` values are derived lazily and cached per dependency versions (only the variables they read);
   cycles are diagnosed statically (`circular`) and at runtime.
