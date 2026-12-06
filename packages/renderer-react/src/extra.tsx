@@ -140,12 +140,6 @@ const baseExtra: RendererMap = {
   heading: ({ node }) => { const L = Math.min(6, Math.max(1, Number(P(node).level) || 2)); const Tag = `h${L}` as 'h2'; return <Tag className="m-0 font-semibold tracking-tight" style={node.sx?.self?.fontSize !== undefined ? undefined : { fontSize: `${[1.9, 1.5, 1.25, 1.1, 1, 0.95][L - 1]}em` }}>{s(P(node).text)}</Tag>; },
   caption: ({ node }) => <span className="text-xs text-muted">{s(P(node).text)}</span>,
   carousel: Carousel, stepper: Stepper, step: ({ children }) => <>{children}</>, pagination: Pagination,
-  form: ({ node, children }) => (
-    <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); act(node, 'submit')?.(); }}>
-      {children}
-      {act(node, 'submit') ? <button type="submit" className="nmd-btn nmd-btn-primary">{s(P(node).submitText)}</button> : null}
-    </form>
-  ),
   number: ({ node }) => <Field label={P(node).label}><input type="number" className={ctl} min={P(node).min as number | undefined} max={P(node).max as number | undefined} step={Number(P(node).step) || 1} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value === '' ? null : Number(e.target.value))} /></Field>,
   colorpicker: ({ node }) => { const v = s(bind(node)?.value) || '#000000'; return <Field label={P(node).label}><div className="flex items-center gap-2"><input type="color" aria-label={s(P(node).label) || 'cor'} className="h-9 w-12 cursor-pointer rounded border border-line bg-surface p-0.5" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#000000'} onChange={(e) => setB(node, e.target.value)} /><input className={ctl} value={v} onChange={(e) => setB(node, e.target.value)} spellCheck={false} /></div></Field>; },
   datepicker: ({ node }) => <Field label={P(node).label}><input type="date" className={ctl} min={P(node).min ? s(P(node).min) : undefined} max={P(node).max ? s(P(node).max) : undefined} value={s(bind(node)?.value)} onChange={(e) => setB(node, e.target.value)} /></Field>,

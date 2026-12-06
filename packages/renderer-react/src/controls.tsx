@@ -1,5 +1,5 @@
 import { useT } from './i18n';
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Binding, RElement } from '@nextmd/core';
 import { paletteColor } from '@nextmd/core';
 import type { RendererMap, RendererProps } from './components';
@@ -433,20 +433,38 @@ const chip = ({ node, children }: RendererProps) => {
 };
 
 // ------------------------------------------------------------------ form
+/** Submission is explicit, never the browser's: the isolated guest's sandbox has no `allow-forms`, and Chromium/Firefox then never fire a `submit` event (WebKit does), so a native submit button / implicit
+ *  submission was dead there. Buttons keep type submit/reset (outermost form; `button` in a nested group, whose owner form would be the outer one) but their native action is cancelled and a click handler runs the action; Enter in a single-line field (keydown) runs the submit and cancels the native implicit submission. One path in every engine and
+ *  mode = exactly one execution per interaction.
+ *  Nesting (2.7.6.2.5.1): HTML forbids <form> in <form>, so the OUTERMOST @form is the <form> and a nested one renders as <div role="group"> with its own submit/reset/valid/disabled/loading; its Enter and
+ *  buttons run ITS submit only (the keydown stops at the innermost form). */
+const InForm = createContext(false);
+const NOT_TEXTLIKE = new Set(['button', 'submit', 'reset', 'image', 'file', 'color']);
 const form = ({ node, children }: RendererProps) => {
+  const nested = useContext(InForm);
   const p = P(node), submit = act(node, 'submit'), reset = act(node, 'reset');
   const off = p.disabled === true, loading = p.loading === true, invalid = p.valid === false;
-  return (
-    <form className="flex flex-col gap-3" noValidate aria-busy={loading || undefined} onSubmit={(e) => { e.preventDefault(); if (!off && !loading && !invalid) submit?.(); }} onReset={(e) => { e.preventDefault(); if (!off) reset?.(); }}>
-      <fieldset disabled={off || loading} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">{children}</fieldset>
+  const doSubmit = () => { if (!off && !loading && !invalid) submit?.(); };
+  const doReset = () => { if (!off) reset?.(); };
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    const t = e.target as HTMLInputElement;
+    if (e.key !== 'Enter' || e.defaultPrevented || e.nativeEvent.isComposing || t.tagName !== 'INPUT' || NOT_TEXTLIKE.has(t.type) || t.getAttribute('role') === 'combobox') return;
+    e.preventDefault(); e.stopPropagation(); if (submit) doSubmit();
+  };
+  const body = (
+    <>
+      <fieldset disabled={off || loading} className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0"><InForm.Provider value>{children}</InForm.Provider></fieldset>
       {submit || reset ? (
         <div className="flex gap-2">
-          {submit ? <button type="submit" disabled={off || loading || invalid} className="nmd-btn nmd-btn-primary">{loading ? <span className="nmd-spin"><Gly name="loader" size={16} /></span> : null}<span>{s(p.submitText)}</span></button> : null}
-          {reset ? <button type="reset" disabled={off || loading} className="nmd-btn nmd-btn-secondary">{s(p.resetText)}</button> : null}
+          {submit ? <button type={nested ? 'button' : 'submit'} onClick={(e) => { e.preventDefault(); doSubmit(); }} disabled={off || loading || invalid} className="nmd-btn nmd-btn-primary">{loading ? <span className="nmd-spin"><Gly name="loader" size={16} /></span> : null}<span>{s(p.submitText)}</span></button> : null}
+          {reset ? <button type={nested ? 'button' : 'reset'} onClick={(e) => { e.preventDefault(); doReset(); }} disabled={off || loading} className="nmd-btn nmd-btn-secondary">{s(p.resetText)}</button> : null}
         </div>
       ) : null}
-    </form>
+    </>
   );
+  return nested
+    ? <div role="group" className="flex flex-col gap-3" aria-busy={loading || undefined} onKeyDown={onKeyDown}>{body}</div>
+    : <form className="flex flex-col gap-3" noValidate aria-busy={loading || undefined} onKeyDown={onKeyDown} onSubmit={(e) => e.preventDefault()}>{body}</form>;
 };
 
 export const controlRenderers: RendererMap = {

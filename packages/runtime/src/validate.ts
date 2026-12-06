@@ -406,7 +406,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       let hasRequired = false;
       const scanForm = (ns: Node[]): void => ns.forEach((c) => {
         if (c.type === 'Element') {
-          if (c.name === 'form') add('warning', 'nested-form', '@form cannot be nested inside another @form (invalid HTML; Enter would submit both)', c.nameSpan, 'Use one @form around all fields, or a plain @column for the inner group');
+          if (c.name === 'form') add('warning', 'nested-form', '@form inside another @form is rendered as a group with its own submit/reset (Enter and its buttons run only the innermost form); HTML does not allow nested forms', c.nameSpan, 'Prefer one @form around all fields, or a plain @column for a purely visual group');
           else { if (c.args.some((a) => a.name === 'required')) hasRequired = true; scanForm(c.children); }
         } else if (c.type === 'For' || c.type === 'Component') scanForm(c.children);
         else if (c.type === 'If') c.branches.forEach((br) => scanForm(br.children));
