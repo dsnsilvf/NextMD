@@ -23,7 +23,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 ## Forms, tables, data
 - `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=n++, variant=primary, disabled=cond)` (`variant`: primary|secondary|ghost|danger|outline). Controls need `bind` to be editable. Never nest buttons/links/inputs.
 - Text table: `@table` block whose lines are `Name | Qty`, `Pen | 3` (first row = header; rows on their own lines). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
-- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`. A chart option is drawn only by some kinds (others ignore it with an info `inapplicable-prop`): <<chart-kinds>>.
 - Theme: `@theme(brand)` block with `primary: "#0ea5e9"` and a nested `@style(panel)` block — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
 - No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
 

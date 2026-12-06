@@ -1003,23 +1003,21 @@ Body: **pairs**
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
-| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
 | `grid` *(named)* | boolean | `true` | Show grid lines |
 | `axes` *(named)* | boolean | `true` | Show axis labels |
-| `legend` *(named)* | boolean |  | Show legend |
 | `labels` *(named)* | boolean |  | Show value labels |
-| `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
 | `ymin` *(named)* | number |  | Fixed domain minimum |
 | `ymax` *(named)* | number |  | Fixed domain maximum |
 | `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
-| `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
 | `radius` *(named)* | number |  | Bar corner radius |
 | `xlabel` *(named)* | string |  | X axis title |
 | `ylabel` *(named)* | string |  | Y axis title |
 | `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `curve`, `markers`, `stroke`, `legend`.
 
 ```
 @chart.bar {
@@ -1046,7 +1044,6 @@ Body: **pairs**
 | `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
 | `grid` *(named)* | boolean | `true` | Show grid lines |
 | `axes` *(named)* | boolean | `true` | Show axis labels |
-| `legend` *(named)* | boolean |  | Show legend |
 | `labels` *(named)* | boolean |  | Show value labels |
 | `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
@@ -1055,11 +1052,12 @@ Body: **pairs**
 | `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
 | `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `xlabel` *(named)* | string |  | X axis title |
 | `ylabel` *(named)* | string |  | Y axis title |
 | `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `radius`, `legend`.
 
 ```
 @chart.line {
@@ -1078,26 +1076,16 @@ Body: **pairs**
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `title` | string | `""` | Chart title |
-| `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
-| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
 | `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
-| `grid` *(named)* | boolean | `true` | Show grid lines |
-| `axes` *(named)* | boolean | `true` | Show axis labels |
 | `legend` *(named)* | boolean |  | Show legend |
-| `labels` *(named)* | boolean |  | Show value labels |
-| `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
-| `ymin` *(named)* | number |  | Fixed domain minimum |
-| `ymax` *(named)* | number |  | Fixed domain maximum |
-| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
-| `curve` *(named)* | boolean |  | Smooth line |
-| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `grid`, `axes`, `ymin`, `ymax`, `ticks`, `curve`, `gradient`, `radius`, `markers`, `labels`, `height`, `aspect`.
 
 ```
 @chart.donut {
@@ -1121,20 +1109,12 @@ Body: **pairs**
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
-| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
 | `grid` *(named)* | boolean | `true` | Show grid lines |
 | `axes` *(named)* | boolean | `true` | Show axis labels |
-| `legend` *(named)* | boolean |  | Show legend |
-| `labels` *(named)* | boolean |  | Show value labels |
-| `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
-| `ymin` *(named)* | number |  | Fixed domain minimum |
-| `ymax` *(named)* | number |  | Fixed domain maximum |
-| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
-| `curve` *(named)* | boolean |  | Smooth line |
-| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `ymin`, `ymax`, `ticks`, `curve`, `gradient`, `radius`, `markers`, `labels`, `stroke`, `legend`.
 
 ```
 @chart.scatter {
@@ -1162,17 +1142,10 @@ Body: **pairs**
 | `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
 | `grid` *(named)* | boolean | `true` | Show grid lines |
 | `axes` *(named)* | boolean | `true` | Show axis labels |
-| `legend` *(named)* | boolean |  | Show legend |
-| `labels` *(named)* | boolean |  | Show value labels |
-| `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
-| `ymin` *(named)* | number |  | Fixed domain minimum |
-| `ymax` *(named)* | number |  | Fixed domain maximum |
-| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
-| `curve` *(named)* | boolean |  | Smooth line |
-| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `ymin`, `ymax`, `ticks`, `curve`, `gradient`, `radius`, `markers`, `labels`, `legend`.
 
 ```
 @chart.radar {
@@ -1200,7 +1173,6 @@ Body: **pairs**
 | `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
 | `grid` *(named)* | boolean | `true` | Show grid lines |
 | `axes` *(named)* | boolean | `true` | Show axis labels |
-| `legend` *(named)* | boolean |  | Show legend |
 | `labels` *(named)* | boolean |  | Show value labels |
 | `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
@@ -1209,11 +1181,12 @@ Body: **pairs**
 | `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
 | `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `xlabel` *(named)* | string |  | X axis title |
 | `ylabel` *(named)* | string |  | Y axis title |
 | `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `radius`, `legend`.
 
 ```
 @chart.area {
@@ -1232,26 +1205,15 @@ Body: **pairs**
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `title` | string | `""` | Chart title |
-| `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
 | `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
-| `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
-| `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
-| `grid` *(named)* | boolean | `true` | Show grid lines |
-| `axes` *(named)* | boolean | `true` | Show axis labels |
 | `legend` *(named)* | boolean |  | Show legend |
-| `labels` *(named)* | boolean |  | Show value labels |
-| `markers` *(named)* | boolean | `true` | Show point markers |
 | `tooltip` *(named)* | boolean | `true` | Hover tooltips |
-| `ymin` *(named)* | number |  | Fixed domain minimum |
-| `ymax` *(named)* | number |  | Fixed domain maximum |
-| `ticks` *(named)* | number |  | Number of grid intervals (2–10) |
-| `curve` *(named)* | boolean |  | Smooth line |
-| `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
-| `radius` *(named)* | number |  | Bar corner radius |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+Accepted but **not drawn** by this chart (ignored, reported as the `inapplicable-prop` info diagnostic): `grid`, `axes`, `ymin`, `ymax`, `ticks`, `curve`, `gradient`, `radius`, `markers`, `labels`, `stroke`, `height`, `aspect`.
 
 ```
 @chart.pie {

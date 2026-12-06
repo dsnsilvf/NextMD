@@ -23,7 +23,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 ## Forms, tables, data
 - `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=n++, variant=primary, disabled=cond)` (`variant`: primary|secondary|ghost|danger|outline). Controls need `bind` to be editable. Never nest buttons/links/inputs.
 - Text table: `@table` block whose lines are `Name | Qty`, `Pen | 3` (first row = header; rows on their own lines). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
-- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`. A chart option is drawn only by some kinds (others ignore it with an info `inapplicable-prop`): curve markers: line area · stroke: line area donut radar · legend: donut pie · radius: bar · grid axes height aspect: bar line area scatter radar · ymin ymax ticks gradient labels: bar line area (of bar line area donut pie scatter radar).
 - Theme: `@theme(brand)` block with `primary: "#0ea5e9"` and a nested `@style(panel)` block — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
 - No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
 
@@ -71,8 +71,8 @@ Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/
 - @list(items=array, ordered=boolean(=false), id=) ⏎lines… — Bulleted list. Body lines, or items=[...]
 - @alert.info(text*, title?, id=) — info message box
 - @progress(value=number*, max=number(=100)?, label?, id=) — Progress bar
-- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
-- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
 - @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=) — Image from https://, attachment://, asset:// or data:
 - @scrollarea(height=number?, direction=(="y"), id=) — Scrolls its content (keyboard focusable)
 

@@ -4,7 +4,7 @@ import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
 import type { Dispatcher, RunStatus } from './dispatcher';
-import { CHART_INAPPLICABLE } from './chart-options';
+import { CHART_INAPPLICABLE, inapplicableChartOption } from './chart-options';
 import { GuardedHost, PermissionDenied } from './guard';
 import type { Deps, Store } from './store';
 
@@ -313,7 +313,10 @@ export class Resolver {
       if (hasW !== hasH) this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: '@canvas: give BOTH width and height for a fixed-size surface; a single side is ignored and the canvas auto-fits its content', span: n.span, phase: 'runtime' });
     }
     const inapplicable = CHART_INAPPLICABLE[n.name];   // an option of the shared chart schema this kind has nothing to draw with: said once, never dropped in silence
-    if (inapplicable) for (const a of n.args) if (a.name && inapplicable.includes(a.name)) this.diags.push({ severity: 'info', code: 'inapplicable-prop', message: `@${n.name} has no use for "${a.name}" (it belongs to the shared chart options): ignored`, span: a.span, phase: 'runtime' });
+    if (inapplicable) {
+      const posNames = propIndex(spec).positional.map((q) => q.name), schema = spec.props.filter((q) => !q.universal && q.name !== 'id').map((q) => q.name); let k = 0;
+      for (const a of n.args) { const opt = a.name ?? posNames[k++]; if (opt && inapplicable.includes(opt)) { const x = inapplicableChartOption(n.name, opt, schema); this.diags.push({ severity: 'info', code: 'inapplicable-prop', message: x.message, hint: x.hint, span: a.span, phase: 'runtime' }); } }
+    }
     if (n.name === 'outlet') return this.outlet(n, scope, key, depth);
     if (STYLE_DECLS.has(n.name)) { if (!/^r(\.\d+|#[\w.-]+)$/.test(key) && this.inTheme === 0) this.diags.push({ severity: 'info', code: 'style-misplaced', message: `@${n.name} only counts at the top level of the document (or inside @theme)`, span: n.nameSpan, phase: 'runtime' }); return []; }
     if (n.name === 'theme') { const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value); if (nm && nm !== 'light' && nm !== 'dark') return []; }

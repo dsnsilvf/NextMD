@@ -1,7 +1,7 @@
 import { exampleOf } from '@nextmd/components/examples';
 import { writeFileSync } from 'node:fs';
 import { createDefaultRegistry, logicDocs } from '@nextmd/components';
-import { GLOBAL_FUNCTIONS, NAMESPACES, METHODS } from '@nextmd/runtime';
+import { GLOBAL_FUNCTIONS, NAMESPACES, METHODS, CHART_INAPPLICABLE } from '@nextmd/runtime';
 import { SPEC_VERSION } from '@nextmd/core';
 
 const r = createDefaultRegistry();
@@ -16,14 +16,17 @@ for (const cat of r.categories()) {
   for (const s of r.all().filter((x) => x.category === cat)) {
     md += `\n### \`@${s.name}\`\n\n${s.doc}\n\n`;
     if (s.body && s.body !== 'nodes') md += `Body: **${s.body}**\n\n`;
+    const ignored: readonly string[] = CHART_INAPPLICABLE[s.name] ?? [];   // accepted by the shared chart schema but not drawn by this kind
     if (s.props.some((x) => !x.universal)) {
       md += `| Property | Type | Default | Description |\n|---|---|---|---|\n`;
-      for (const p of s.props.filter((x) => !x.universal)) {
+      for (const p of s.props.filter((x) => !x.universal && !ignored.includes(x.name))) {
         const t = p.type === 'enum' ? p.values!.join(' \\| ') : p.type;
         md += `| \`${p.name}\`${p.positional === false ? ' *(named)*' : ''}${p.required ? ' **\\***' : ''} | ${t} | ${p.default === undefined ? '' : `\`${JSON.stringify(p.default)}\``} | ${p.doc} |\n`;
       }
       md += '\n';
     }
+    const present = ignored.filter((o) => s.props.some((x) => x.name === o));
+    if (present.length) md += `Accepted but **not drawn** by this chart (ignored, reported as the \`inapplicable-prop\` info diagnostic): ${present.map((o) => `\`${o}\``).join(', ')}.\n\n`;
     if (exampleOf(s)) md += '```\n' + exampleOf(s) + '\n```\n';
   }
 }

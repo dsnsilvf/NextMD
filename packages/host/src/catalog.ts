@@ -1,5 +1,5 @@
 import { BREAKPOINTS, STYLE_PROP_LIST, componentAllowed, has, positionalProps, SPEC_VERSION, type Capabilities, type ComponentSpec, type Registry } from '@nextmd/core';
-import { GLOBAL_FUNCTIONS, METHODS } from '@nextmd/runtime';
+import { CHART_INAPPLICABLE, GLOBAL_FUNCTIONS, METHODS, describeChartApplicability } from '@nextmd/runtime';
 
 const CHART_OPTS = new Set(['aspect', 'color', 'colors', 'grid', 'axes', 'legend', 'labels', 'markers', 'tooltip', 'ymin', 'ymax', 'ticks', 'curve', 'gradient', 'radius']);   // documented in docs/components.md; kept out of the compact catalog
 /** Drawing shapes read their own visual props (fill/stroke/…), NOT the box vocabulary (bg/border/pad/rounded): the signature must show the ones this shape really has. */
@@ -7,8 +7,9 @@ const DRAW_KEY = ['fill', 'stroke', 'strokeWidth', 'opacity', 'rotate'];
 /** Shared by most shapes and summarized once in the "Drawing:" line instead of repeated in every signature. */
 const DRAW_COMMON = ['dash', 'cap', 'join', 'miterLimit', 'shadow', 'clip', 'mask', 'maskOpacity', 'animate', 'z', 'transition', 'rightOf', 'leftOf', 'below', 'above', 'gap', 'align'];
 const sig = (s: ComponentSpec): string => {
-  const pos = positionalProps(s).filter((p) => p.name !== 'id');
-  const own = s.props.filter((p) => p.positional === false && !p.universal && p.name !== 'id');
+  const ignored = CHART_INAPPLICABLE[s.name] ?? [];   // shared chart options this kind does not draw (@nextmd/runtime): never advertised
+  const pos = positionalProps(s).filter((p) => p.name !== 'id' && !ignored.includes(p.name));
+  const own = s.props.filter((p) => p.positional === false && !p.universal && p.name !== 'id' && !ignored.includes(p.name));
   const named = s.category === 'Drawing'
     ? [...DRAW_KEY.filter((n) => own.some((p) => p.name === n)), ...own.filter((p) => !DRAW_KEY.includes(p.name) && !DRAW_COMMON.includes(p.name)).map((p) => p.name)]
     : own.filter((p) => !(s.category === 'Visualization' && CHART_OPTS.has(p.name)) && !['fill', 'stroke', 'strokeWidth', 'opacity', 'rotate', 'dash', 'animate', 'rightOf', 'leftOf', 'below', 'above', 'z', 'transition'].includes(p.name)).slice(0, 8).map((p) => p.name);
@@ -23,6 +24,7 @@ export function authoringRules(): string[] {
   const byRecv = (r: string) => METHODS.filter((m) => m.receiver === r).map((m) => m.name).join(' ');
   return [
     `Responsive is max-width (desktop-first): the unprefixed value is the WIDEST layout; prefix an arg with ${bp} to override it on narrower surfaces: @grid(cols=4, md.cols=2, sm.cols=1). Never cols=1, md.cols=2, lg.cols=4.`,
+    `Chart options are not universal; each is drawn only by these kinds, and elsewhere it is ignored (info inapplicable-prop): ${describeChartApplicability()}.`,
     `Layout values: justify= ${enumOf('justify')} (write justify=between, never space-between); items= ${enumOf('items')}.`,
     `Methods (nothing else exists): string .${byRecv('string').split(' ').join(' .')}; list .${byRecv('list').split(' ').join(' .')}. Global functions: ${Object.keys(GLOBAL_FUNCTIONS).join(' ')}. Anything not listed does not exist (no contains(), no lambdas).`,
   ];

@@ -1,0 +1,313 @@
+{
+ "docs/ai/llms.txt": {
+  "chart.donut": [
+   "height"
+  ],
+  "chart.pie": [
+   "height"
+  ]
+ },
+ "docs/ai/catalog.generated.txt": {
+  "chart.donut": [
+   "height"
+  ],
+  "chart.pie": [
+   "height"
+  ]
+ },
+ "docs/ai/guide.txt": {},
+ "docs/ai/v2/core.txt": {
+  "chart.bar": [
+   "stroke",
+   "legend",
+   "markers",
+   "curve"
+  ],
+  "chart.line": [
+   "legend",
+   "radius"
+  ]
+ },
+ "docs/ai/v2/complete.txt": {
+  "chart.bar": [
+   "stroke",
+   "legend",
+   "markers",
+   "curve"
+  ],
+  "chart.line": [
+   "legend",
+   "radius"
+  ],
+  "chart.area": [
+   "legend",
+   "radius"
+  ],
+  "chart.donut": [
+   "height",
+   "aspect",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.pie": [
+   "height",
+   "aspect",
+   "stroke",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.scatter": [
+   "stroke",
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.radar": [
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ]
+ },
+ "docs/ai/v2/modules/accessibility.txt": {},
+ "docs/ai/v2/modules/canvas.txt": {},
+ "docs/ai/v2/modules/charts.txt": {
+  "chart.bar": [
+   "stroke",
+   "legend",
+   "markers",
+   "curve"
+  ],
+  "chart.line": [
+   "legend",
+   "radius"
+  ],
+  "chart.area": [
+   "legend",
+   "radius"
+  ],
+  "chart.donut": [
+   "height",
+   "aspect",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.pie": [
+   "height",
+   "aspect",
+   "stroke",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.scatter": [
+   "stroke",
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.radar": [
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ]
+ },
+ "docs/ai/v2/modules/components.txt": {},
+ "docs/ai/v2/modules/composition.txt": {},
+ "docs/ai/v2/modules/expressions.txt": {},
+ "docs/ai/v2/modules/forms.txt": {},
+ "docs/ai/v2/modules/host.txt": {},
+ "docs/ai/v2/modules/layout.txt": {},
+ "docs/ai/v2/modules/reactivity.txt": {},
+ "docs/ai/v2/modules/themes.txt": {},
+ "docs/phase-2.7.5/generated/ai-reference.txt": {
+  "chart.bar": [
+   "stroke",
+   "legend",
+   "markers",
+   "curve"
+  ],
+  "chart.line": [
+   "legend",
+   "radius"
+  ],
+  "chart.area": [
+   "legend",
+   "radius"
+  ],
+  "chart.donut": [
+   "height",
+   "aspect",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.pie": [
+   "height",
+   "aspect",
+   "stroke",
+   "grid",
+   "axes",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.scatter": [
+   "stroke",
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ],
+  "chart.radar": [
+   "legend",
+   "labels",
+   "markers",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius"
+  ]
+ },
+ "docs/components.md": {
+  "chart.bar": [
+   "curve",
+   "markers",
+   "stroke",
+   "legend"
+  ],
+  "chart.line": [
+   "radius",
+   "legend"
+  ],
+  "chart.area": [
+   "radius",
+   "legend"
+  ],
+  "chart.donut": [
+   "grid",
+   "axes",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius",
+   "markers",
+   "labels",
+   "height",
+   "aspect"
+  ],
+  "chart.pie": [
+   "grid",
+   "axes",
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius",
+   "markers",
+   "labels",
+   "stroke",
+   "height",
+   "aspect"
+  ],
+  "chart.scatter": [
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius",
+   "markers",
+   "labels",
+   "stroke",
+   "legend"
+  ],
+  "chart.radar": [
+   "ymin",
+   "ymax",
+   "ticks",
+   "curve",
+   "gradient",
+   "radius",
+   "markers",
+   "labels",
+   "legend"
+  ]
+ }
+}

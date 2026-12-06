@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 
 import { join } from 'node:path';
 import { createDefaultRegistry } from '@nextmd/components';
 import { UNIVERSAL_PROPS } from '@nextmd/core';
+import { CHART_INAPPLICABLE, describeChartApplicability } from '@nextmd/runtime';
 
 const root = new URL('..', import.meta.url).pathname;
 const reg: any = createDefaultRegistry();
@@ -19,7 +20,8 @@ const by = (n: string) => { const [c, nm] = n.includes('/') ? n.split('/') : [un
 /** One component → `@name(positional?, named=a|b (=default), …)  — doc`. Signatures are the registry, nothing else. */
 const firstSentence = (d: string) => { const x = d.replace(/\s+/g, ' ').trim(); const m = /^(.{20,110}?[.;:])(\s|$)/.exec(x); return (m ? m[1]! : x.slice(0, 110)).replace(/\.$/, ''); };
 export function signature(s: any, withDoc = true): string {
-  const parts = s.props.filter((p: any) => !p.universal).map((p: any) => {
+  const ignored: readonly string[] = CHART_INAPPLICABLE[s.name] ?? [];   // shared chart options this kind does not draw: never advertised as functional
+  const parts = s.props.filter((p: any) => !p.universal && !ignored.includes(p.name)).map((p: any) => {
     const t = p.type === 'enum' ? p.values.join('|') : p.type === 'string' ? '' : p.type;
     const def = p.default !== undefined && p.default !== '' ? `(=${JSON.stringify(p.default)})` : '';
     const named = p.positional === false;
@@ -49,7 +51,7 @@ const missing = [...CORE, ...Object.values(MODULES).flatMap((m) => m.components)
 if (missing.length) { console.error('Unknown components in generator lists (fix the lists, never document what does not exist):', [...new Set(missing)].join(', ')); process.exit(1); }
 
 const out = join(root, process.env.AI_V2_OUT ?? 'docs/ai/v2'); mkdirSync(join(out, 'modules'), { recursive: true });
-const head = readFileSync(join(root, 'docs/ai/src/core-head.txt'), 'utf8').trimEnd();
+const head = readFileSync(join(root, 'docs/ai/src/core-head.txt'), 'utf8').trimEnd().replace('<<chart-kinds>>', describeChartApplicability());
 const modIndex = Object.entries(MODULES).map(([k, m]) => `- ${k}: ${m.about}${m.needs.length ? ` (needs: ${m.needs.join(', ')})` : ''}`).join('\n');
 const core = `${head}\n\n## Core component signatures (generated from the registry)\nFormat: \`name\` positional (\`?\` optional, \`*\` required) · \`name=type|a|b\` named/enum · \`(=default)\`. ${universal.split(': ')[0]}: ${UNIVERSAL_PROPS.slice(0, 40).map((u: any) => u.name).join(' ')} …(more: styling module).\n${sigs(CORE)}\n\n## Modules (ask for one when the task needs it)\n${modIndex}\n`;
 writeFileSync(join(out, 'core.txt'), core);

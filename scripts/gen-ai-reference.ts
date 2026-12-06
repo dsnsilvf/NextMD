@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createDefaultRegistry } from '@nextmd/components';
 import { exampleOf } from '@nextmd/components/examples';
 import { BREAKPOINTS, STYLE_PROP_LIST, propIndex, type ComponentSpec, type PropSpec } from '@nextmd/core';
-import { METHODS } from '@nextmd/runtime';
+import { CHART_INAPPLICABLE, METHODS } from '@nextmd/runtime';
 import { countTokens } from '@nextmd/tokens';
 
 const reg = createDefaultRegistry();
@@ -16,10 +16,10 @@ const SKIP_NAMED = new Set(['id', 'class']);
 
 const pname = (p: PropSpec) => p.name;
 function signature(s: ComponentSpec): string {
-  const ix = propIndex(s);
-  const pos = ix.positional.filter((p) => !p.universal).map((p) => (p.required ? pname(p) : `${pname(p)}?`));
-  const named = ix.own.filter((p) => p.positional === false && !SKIP_NAMED.has(p.name) && p.type !== 'action' && p.type !== 'bind').map((p) => (p.type === 'enum' && p.values!.length <= 6 ? `${p.name}=${p.values!.join('|')}` : `${p.name}=`));
-  const act = ix.own.filter((p) => p.type === 'action' || p.type === 'bind').map((p) => `${p.name}=`);
+  const ix = propIndex(s), ignored: readonly string[] = CHART_INAPPLICABLE[s.name] ?? [];   // shared chart options this kind does not draw are never advertised
+  const pos = ix.positional.filter((p) => !p.universal && !ignored.includes(p.name)).map((p) => (p.required ? pname(p) : `${pname(p)}?`));
+  const named = ix.own.filter((p) => p.positional === false && !SKIP_NAMED.has(p.name) && !ignored.includes(p.name) && p.type !== 'action' && p.type !== 'bind').map((p) => (p.type === 'enum' && p.values!.length <= 6 ? `${p.name}=${p.values!.join('|')}` : `${p.name}=`));
+  const act = ix.own.filter((p) => (p.type === 'action' || p.type === 'bind') && !ignored.includes(p.name)).map((p) => `${p.name}=`);
   return `@${s.name}${s.scope ? '(canvas)' : ''}(${[...pos, ...named, ...act].join(', ')})${s.body && s.body !== 'none' && s.body !== 'nodes' ? ` {${s.body}}` : ''}`;
 }
 

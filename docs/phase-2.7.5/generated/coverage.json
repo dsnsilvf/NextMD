@@ -10,10 +10,10 @@
  "breakpoints": 3,
  "fixtureExamples": 5,
  "tokens": {
-  "chars": 18991,
-  "bytes": 19005,
-  "o200k": 6476,
-  "cl100k": 6456,
-  "claudeLegacy": 6839
+  "chars": 18543,
+  "bytes": 18557,
+  "o200k": 6322,
+  "cl100k": 6302,
+  "claudeLegacy": 6685
  }
 }

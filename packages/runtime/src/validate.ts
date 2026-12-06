@@ -1,6 +1,7 @@
 // (breakpoints come from @nextmd/core)
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
+import { CHART_INAPPLICABLE } from './chart-options';
 import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { METHODS, METHOD_NAMES, findMethod, methodsFor } from './methods';
@@ -351,7 +352,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const s = nearest(aname!, spec.props.map((p) => p.name));
         const guardTypo = !!nearest(aname!, ['disabled', 'readonly', 'loading']);
         const alt = s ? undefined : foreignAlt(aname!, spec.props.map((p) => p.name));
-        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : alt ? `@${n.name} uses ${alt} instead of "${aname}". Properties: ${spec.props.map((p) => p.name).join(', ')}` : `Properties: ${spec.props.map((p) => p.name).join(', ')}`);
+        const listed = spec.props.map((p) => p.name).filter((nm) => !CHART_INAPPLICABLE[n.name]?.includes(nm));   // never offer, as a fix, an option this chart kind ignores
+        add(guardTypo ? 'error' : 'warning', 'unknown-prop', `@${n.name} has no property "${aname}"${guardTypo ? ' — looks like a safety flag typo; the component is disabled to be safe' : ''}`, a.span, s ? `Did you mean "${s}"?` : alt ? `@${n.name} uses ${alt} instead of "${aname}". Properties: ${listed.join(', ')}` : `Properties: ${listed.join(', ')}`);
         checkExpr(a.value, scope, { bareOk: true });
         continue;
       }

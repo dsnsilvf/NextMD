@@ -1,0 +1,20 @@
+{
+ "docs/ai/llms.txt": {},
+ "docs/ai/catalog.generated.txt": {},
+ "docs/ai/guide.txt": {},
+ "docs/ai/v2/core.txt": {},
+ "docs/ai/v2/complete.txt": {},
+ "docs/ai/v2/modules/accessibility.txt": {},
+ "docs/ai/v2/modules/canvas.txt": {},
+ "docs/ai/v2/modules/charts.txt": {},
+ "docs/ai/v2/modules/components.txt": {},
+ "docs/ai/v2/modules/composition.txt": {},
+ "docs/ai/v2/modules/expressions.txt": {},
+ "docs/ai/v2/modules/forms.txt": {},
+ "docs/ai/v2/modules/host.txt": {},
+ "docs/ai/v2/modules/layout.txt": {},
+ "docs/ai/v2/modules/reactivity.txt": {},
+ "docs/ai/v2/modules/themes.txt": {},
+ "docs/phase-2.7.5/generated/ai-reference.txt": {},
+ "docs/components.md": {}
+}

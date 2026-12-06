@@ -127,13 +127,13 @@ Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` op
 - @switch(label?, disabled=, readonly=, required=, error=, helperText=, bind=, change=)
 - @form(submitText=, resetText=, valid=, disabled=, loading=, submit=, reset=)
 ### Visualization
-- @chart.bar(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.line(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.donut(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=) {pairs}
-- @chart.scatter(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=) {pairs}
-- @chart.radar(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=) {pairs}
-- @chart.area(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.pie(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, legend=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, radius=) {pairs}
+- @chart.bar(title?, height?, data=, format=, aspect=, color=, colors=, grid=, axes=, labels=, tooltip=, ymin=, ymax=, ticks=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.line(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.donut(title?, data=, format=, color=, colors=, stroke=, legend=, tooltip=) {pairs}
+- @chart.scatter(title?, height?, data=, format=, aspect=, color=, colors=, grid=, axes=, tooltip=) {pairs}
+- @chart.radar(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, tooltip=) {pairs}
+- @chart.area(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.pie(title?, data=, format=, color=, colors=, legend=, tooltip=) {pairs}
 - @chart.gauge(value, min?, max?, label?, format=)
 - @chart.heatmap(title?) {rows}
 ### Data
