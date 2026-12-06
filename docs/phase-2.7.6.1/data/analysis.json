@@ -1,0 +1,458 @@
+{
+ "fixSafe": {
+  "failing": 29,
+  "anyFixApplied": 2,
+  "becameClean": 0,
+  "cells": [
+   {
+    "cell": "B02#0",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [
+     "Incorrect email or password"
+    ],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B02#1",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [
+     "Incorrect email or password"
+    ],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B03#1",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B04#1",
+    "applied": 0,
+    "errorsBefore": 8,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 8
+   },
+   {
+    "cell": "B04#3",
+    "applied": 0,
+    "errorsBefore": 4,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 6
+   },
+   {
+    "cell": "B05#0",
+    "applied": 1,
+    "errorsBefore": 0,
+    "warningsBefore": 6,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B05#2",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B05#3",
+    "applied": 0,
+    "errorsBefore": 4,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [
+     "Relay",
+     "# general",
+     "Channels",
+     "Members",
+     "Message #general",
+     "Online",
+     "Offline"
+    ],
+    "errorsAfter": 7
+   },
+   {
+    "cell": "B05#4",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B06#0",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 3,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B06#1",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 3,
+    "ok": false,
+    "missing": [
+     "Add to cart",
+     "Sold out",
+     "Sale"
+    ],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B06#2",
+    "applied": 0,
+    "errorsBefore": 1,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B06#3",
+    "applied": 0,
+    "errorsBefore": 1,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B06#4",
+    "applied": 0,
+    "errorsBefore": 2,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 2
+   },
+   {
+    "cell": "B08#0",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 13,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B08#1",
+    "applied": 1,
+    "errorsBefore": 1,
+    "warningsBefore": 45,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B08#2",
+    "applied": 0,
+    "errorsBefore": 2,
+    "warningsBefore": 4,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 2
+   },
+   {
+    "cell": "B08#3",
+    "applied": 0,
+    "errorsBefore": 1,
+    "warningsBefore": 29,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B08#4",
+    "applied": 0,
+    "errorsBefore": 2,
+    "warningsBefore": 40,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 3
+   },
+   {
+    "cell": "B09#0",
+    "applied": 0,
+    "errorsBefore": 1,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B09#1",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 3,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B09#2",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B09#3",
+    "applied": 0,
+    "errorsBefore": 1,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 1
+   },
+   {
+    "cell": "B09#4",
+    "applied": 0,
+    "errorsBefore": 24,
+    "warningsBefore": 0,
+    "ok": false,
+    "missing": [],
+    "errorsAfter": 32
+   },
+   {
+    "cell": "B10#0",
+    "applied": 0,
+    "errorsBefore": 13,
+    "warningsBefore": 4,
+    "ok": false,
+    "missing": [
+     "Open orders",
+     "Save",
+     "Cancel"
+    ],
+    "errorsAfter": 16
+   },
+   {
+    "cell": "B10#1",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 1,
+    "ok": false,
+    "missing": [
+     "Save",
+     "Cancel"
+    ],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B10#2",
+    "applied": 0,
+    "errorsBefore": 12,
+    "warningsBefore": 8,
+    "ok": false,
+    "missing": [
+     "Open orders",
+     "Save",
+     "Cancel"
+    ],
+    "errorsAfter": 15
+   },
+   {
+    "cell": "B10#3",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 3,
+    "ok": false,
+    "missing": [
+     "Save",
+     "Cancel"
+    ],
+    "errorsAfter": 0
+   },
+   {
+    "cell": "B10#4",
+    "applied": 0,
+    "errorsBefore": 0,
+    "warningsBefore": 2,
+    "ok": false,
+    "missing": [
+     "Save",
+     "Cancel"
+    ],
+    "errorsAfter": 0
+   }
+  ]
+ },
+ "hintShareByCode": {
+  "invalid-child": {
+   "n": 22,
+   "withHint": 0
+  },
+  "unexpected-text": {
+   "n": 21,
+   "withHint": 21
+  },
+  "unclosed-block": {
+   "n": 19,
+   "withHint": 19
+  },
+  "undefined-variable": {
+   "n": 17,
+   "withHint": 10
+  },
+  "unknown-prop": {
+   "n": 125,
+   "withHint": 125
+  },
+  "bad-style-value": {
+   "n": 14,
+   "withHint": 0
+  },
+  "decl-not-top-level": {
+   "n": 4,
+   "withHint": 0
+  },
+  "bind-not-state": {
+   "n": 6,
+   "withHint": 0
+  },
+  "interpolation-in-string": {
+   "n": 12,
+   "withHint": 12
+  },
+  "bad-prop": {
+   "n": 40,
+   "withHint": 0
+  },
+  "duplicate-prop": {
+   "n": 4,
+   "withHint": 0
+  },
+  "type-mismatch": {
+   "n": 4,
+   "withHint": 0
+  },
+  "invalid-value": {
+   "n": 1,
+   "withHint": 0
+  },
+  "bad-token": {
+   "n": 6,
+   "withHint": 0
+  },
+  "unknown-component": {
+   "n": 6,
+   "withHint": 6
+  },
+  "unknown-function": {
+   "n": 6,
+   "withHint": 6
+  },
+  "invalid-color": {
+   "n": 1,
+   "withHint": 0
+  },
+  "render-error": {
+   "n": 12,
+   "withHint": 0
+  }
+ },
+ "size": {
+  "clean": {
+   "n": 21,
+   "medianLines": 62,
+   "medianComponents": 18,
+   "medianCalls": 41
+  },
+  "failing": {
+   "n": 29,
+   "medianLines": 90,
+   "medianComponents": 21,
+   "medianCalls": 49
+  }
+ },
+ "byScenario": {
+  "B01": {
+   "n": 5,
+   "clean": 5,
+   "medianCalls": 6
+  },
+  "B02": {
+   "n": 5,
+   "clean": 3,
+   "medianCalls": 28
+  },
+  "B03": {
+   "n": 5,
+   "clean": 4,
+   "medianCalls": 45
+  },
+  "B04": {
+   "n": 5,
+   "clean": 3,
+   "medianCalls": 68
+  },
+  "B05": {
+   "n": 5,
+   "clean": 1,
+   "medianCalls": 62
+  },
+  "B06": {
+   "n": 5,
+   "clean": 0,
+   "medianCalls": 49
+  },
+  "B07": {
+   "n": 5,
+   "clean": 5,
+   "medianCalls": 41
+  },
+  "B08": {
+   "n": 5,
+   "clean": 0,
+   "medianCalls": 39
+  },
+  "B09": {
+   "n": 5,
+   "clean": 0,
+   "medianCalls": 29
+  },
+  "B10": {
+   "n": 5,
+   "clean": 0,
+   "medianCalls": 110
+  }
+ },
+ "causesPerFailingCell": {
+  "0": 2,
+  "1": 12,
+  "2": 7,
+  "3": 6,
+  "4": 1
+ },
+ "wilson2_7_3": {
+  "k": 21,
+  "n": 50,
+  "ci95": [
+   29,
+   56
+  ]
+ }
+}

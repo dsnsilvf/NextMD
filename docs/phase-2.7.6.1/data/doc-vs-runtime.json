@@ -1,0 +1,788 @@
+{
+ "generatedBy": "docs/phase-2.7.6.1/doc-vs-runtime.mts",
+ "s1_codeBlocks": [
+  {
+   "file": "docs/ai/llms.txt",
+   "blocks": 3,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/catalog.generated.txt",
+   "blocks": 0,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "blocks": 3,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "blocks": 10,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/accessibility.txt",
+   "blocks": 0,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/canvas.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/charts.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/components.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/composition.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/expressions.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/forms.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/host.txt",
+   "blocks": 0,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/layout.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/reactivity.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/ai/v2/modules/themes.txt",
+   "blocks": 1,
+   "withDiagnostics": 0,
+   "first": []
+  },
+  {
+   "file": "docs/phase-2.7.4.2/references/A-current.txt",
+   "blocks": 4,
+   "withDiagnostics": 1,
+   "first": [
+    {
+     "block": 3,
+     "diags": [
+      {
+       "severity": "warning",
+       "code": "interpolation-in-string",
+       "message": "\"{{ label }}\" inside a string argument is not interpolated: it renders literally",
+       "hint": "Concatenate with +. {{ }} only works in Markdown text lines."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "docs/phase-2.7.4.2/references/B-human.txt",
+   "blocks": 4,
+   "withDiagnostics": 4,
+   "first": [
+    {
+     "block": 0,
+     "diags": [
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 4, but write 4 without quotes",
+       "hint": "gap=4"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 2, but write 2 without quotes",
+       "hint": "gap=2"
+      },
+      {
+       "severity": "warning",
+       "code": "unknown-prop",
+       "message": "@row has no property \"marginBottom\"",
+       "hint": "Properties: gap, align, wrap, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bsty"
+      }
+     ]
+    },
+    {
+     "block": 1,
+     "diags": [
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 3, but write 3 without quotes",
+       "hint": "gap=3"
+      },
+      {
+       "severity": "warning",
+       "code": "unknown-prop",
+       "message": "@column has no property \"width\"",
+       "hint": "Properties: gap, align, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"required\" is true/false: it is read as true, but write true without quotes",
+       "hint": "required=true"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "docs/phase-2.7.4.2/references/C-compact.txt",
+   "blocks": 4,
+   "withDiagnostics": 4,
+   "first": [
+    {
+     "block": 0,
+     "diags": [
+      {
+       "severity": "error",
+       "code": "unknown-component",
+       "message": "Unknown component \"@col\"",
+       "hint": "Declare it with @component or register it in the registry."
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 2, but write 2 without quotes",
+       "hint": "gap=2"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"cols\" is a number: it is read as 3, but write 3 without quotes",
+       "hint": "cols=3"
+      }
+     ]
+    },
+    {
+     "block": 1,
+     "diags": [
+      {
+       "severity": "error",
+       "code": "unknown-component",
+       "message": "Unknown component \"@col\"",
+       "hint": "Declare it with @component or register it in the registry."
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"required\" is true/false: it is read as true, but write true without quotes",
+       "hint": "required=true"
+      },
+      {
+       "severity": "error",
+       "code": "unknown-component",
+       "message": "Unknown component \"@btn\"",
+       "hint": "Declare it with @component or register it in the registry."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "file": "docs/phase-2.7.4.2/references/Q-quoted.txt",
+   "blocks": 4,
+   "withDiagnostics": 4,
+   "first": [
+    {
+     "block": 0,
+     "diags": [
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 4, but write 4 without quotes",
+       "hint": "gap=4"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 2, but write 2 without quotes",
+       "hint": "gap=2"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"cols\" is a number: it is read as 3, but write 3 without quotes",
+       "hint": "cols=3"
+      }
+     ]
+    },
+    {
+     "block": 1,
+     "diags": [
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"gap\" is a number: it is read as 3, but write 3 without quotes",
+       "hint": "gap=3"
+      },
+      {
+       "severity": "warning",
+       "code": "quoted-scalar",
+       "message": "\"required\" is true/false: it is read as true, but write true without quotes",
+       "hint": "required=true"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "s2_signatures": [
+  {
+   "label": "host.catalog(full) live",
+   "signaturesParsed": 154,
+   "unknownProps": {
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "align"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/llms.txt",
+   "signaturesParsed": 168,
+   "unknownProps": {
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "align"
+    ],
+    "theme": [
+     "brand"
+    ],
+    "style": [
+     "panel"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/catalog.generated.txt",
+   "signaturesParsed": 153,
+   "unknownProps": {
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "align"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/v2/core.txt",
+   "signaturesParsed": 39,
+   "unknownProps": {
+    "metric": [
+     "format.currency"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/v2/complete.txt",
+   "signaturesParsed": 349,
+   "unknownProps": {
+    "metric": [
+     "format.currency"
+    ],
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "rightOf",
+     "leftOf",
+     "below",
+     "above",
+     "align",
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "rightOf",
+     "leftOf",
+     "below",
+     "above",
+     "align"
+    ],
+    "theme": [
+     "brand"
+    ],
+    "style": [
+     "panel"
+    ],
+    "caption": [
+     "label",
+     "trend"
+    ],
+    "heading": [
+     "value"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/v2/modules/canvas.txt",
+   "signaturesParsed": 28,
+   "unknownProps": {
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "rightOf",
+     "leftOf",
+     "below",
+     "above",
+     "align"
+    ]
+   }
+  },
+  {
+   "label": "docs/ai/v2/modules/charts.txt",
+   "signaturesParsed": 18,
+   "unknownProps": {}
+  },
+  {
+   "label": "docs/phase-2.7.4.2/references/A-current.txt",
+   "signaturesParsed": 52,
+   "unknownProps": {
+    "text": [
+     "x",
+     "y",
+     "size",
+     "anchor",
+     "bold",
+     "align",
+     "size",
+     "bold"
+    ],
+    "card": [
+     "heading"
+    ]
+   }
+  }
+ ],
+ "s3_inapplicableAdvertised": {
+  "advertisedButInapplicable": {
+   "chart.bar": [
+    "curve",
+    "markers",
+    "stroke",
+    "legend"
+   ],
+   "chart.line": [
+    "radius",
+    "legend"
+   ],
+   "chart.area": [
+    "radius",
+    "legend"
+   ],
+   "chart.donut": [
+    "grid",
+    "axes",
+    "ymin",
+    "ymax",
+    "ticks",
+    "curve",
+    "gradient",
+    "radius",
+    "markers",
+    "labels",
+    "height",
+    "aspect"
+   ],
+   "chart.pie": [
+    "grid",
+    "axes",
+    "ymin",
+    "ymax",
+    "ticks",
+    "curve",
+    "gradient",
+    "radius",
+    "markers",
+    "labels",
+    "stroke",
+    "height",
+    "aspect"
+   ],
+   "chart.scatter": [
+    "ymin",
+    "ymax",
+    "ticks",
+    "curve",
+    "gradient",
+    "radius",
+    "markers",
+    "labels",
+    "stroke",
+    "legend"
+   ],
+   "chart.radar": [
+    "ymin",
+    "ymax",
+    "ticks",
+    "curve",
+    "gradient",
+    "radius",
+    "markers",
+    "labels",
+    "legend"
+   ]
+  },
+  "total": 52,
+  "inCoreSignatureOfBar": null
+ },
+ "s4_claims": [
+  {
+   "id": "C1",
+   "source": "host.catalog() / docs/ai/llms.txt line 8 (still present)",
+   "claim": "Any component also takes bg= border= w= h=",
+   "probe": "@canvas(100, 100) {\n  @circle(50, 50, 20, bg=\"#e11d48\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "unknown-prop",
+     "message": "@circle has no property \"bg\"",
+     "hint": "@circle uses \"fill\" instead of \"bg\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, "
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "source": "same sentence, border= on a shape",
+   "claim": "border= is taken by \"any component\"",
+   "probe": "@canvas(100, 100) {\n  @rect(10, 10, 40, 40, border=\"#111\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "unknown-prop",
+     "message": "@rect has no property \"border\"",
+     "hint": "@rect uses \"stroke\" instead of \"border\". Properties: x, y, width, height, radius, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, cli"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "source": "docs/phase-2.7.4.2/references/A-current.txt:43 (the prompt of the 2.7.4.2 canonical arm)",
+   "claim": "`w=`/`h=` are NOT accepted on @canvas/@rect",
+   "probe": "@canvas(w=100, h=100) {\n  @rect(w=20, h=10)\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C4",
+   "source": "core.txt: \"Never `cols=1, md.cols=…`\" / max-width rule",
+   "claim": "mobile-first ladder is diagnosed",
+   "probe": "@grid(cols=1, md.cols=2, lg.cols=4) {\n  @card(\"1\")\n  @card(\"2\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "breakpoint-mobile-first",
+     "message": "\"lg.cols\" applies at widths up to 1280px, not from 1280px up: breakpoints are max-width and the unprefixed value is the widest layout (this ladder gives the largest value",
+     "hint": "Write the widest value unprefixed and shrink with the prefixes, e.g. cols=4, md.cols=2, sm.cols=1"
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "source": "core.txt: \"A hyphen is subtraction: never space-between\"",
+   "claim": "space-between is rejected with a pointer to `between`",
+   "probe": "@row(justify=space-between) {\n  @badge(\"a\")\n}",
+   "diagnostics": [
+    {
+     "severity": "error",
+     "code": "undefined-variable",
+     "message": "Undefined variable \"space\"",
+     "hint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+    },
+    {
+     "severity": "error",
+     "code": "undefined-variable",
+     "message": "Undefined variable \"between\"",
+     "hint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it."
+    },
+    {
+     "severity": "error",
+     "code": "undefined-variable",
+     "message": "Undefined variable \"space\""
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "source": "core.txt: \"Text next to { on the same line is an error\"",
+   "claim": "text after { is an error",
+   "probe": "@box { hi }",
+   "diagnostics": [
+    {
+     "severity": "error",
+     "code": "unexpected-text",
+     "message": "Unexpected text after a component on the same line",
+     "hint": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only."
+    },
+    {
+     "severity": "error",
+     "code": "unclosed-block",
+     "message": "Missing \"}\" for the @box block opened here",
+     "hint": "Every \"{\" that opens a block needs a matching \"}\"."
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "source": "core.txt: String ARGS are not interpolated",
+   "claim": "`{{ }}` inside a string arg is diagnosed",
+   "probe": "@state n = 1\n@badge(\"Items: {{ n }}\")",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "interpolation-in-string",
+     "message": "\"{{ n }}\" inside a string argument is not interpolated: it renders literally",
+     "hint": "Concatenate instead: \"Items: \" + n. {{ }} only works in Markdown text lines."
+    }
+   ]
+  },
+  {
+   "id": "C8",
+   "source": "core.txt: never `@use` for a local component",
+   "claim": "@use of a local component gives a pointer to @Name",
+   "probe": "@component Tag(label) {\n  @badge(label)\n}\n@use Tag(\"a\")",
+   "diagnostics": [
+    {
+     "severity": "error",
+     "code": "bad-use",
+     "message": "@use expects a module path (e.g. @use components.Metric). A component declared in this document is called directly: @Name(…)"
+    }
+   ]
+  },
+  {
+   "id": "C9",
+   "source": "core.txt: polygon takes a LIST of pairs",
+   "claim": "string points rejected with the list form",
+   "probe": "@canvas(100, 100) {\n  @polygon(\"10,10 50,10 30,40\", fill=\"#e11\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "bad-prop",
+     "message": "@polygon: \"points\" expects a list (List of [x, y] pairs), not a string"
+    },
+    {
+     "severity": "warning",
+     "code": "bad-prop",
+     "message": "@polygon: \"points\" expects a list (List of [x, y] pairs), not a string"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "source": "core.txt: shapes use fill/stroke, not bg/border (same as C1, with a hint)",
+   "claim": "bg on a shape is diagnosed with fill",
+   "probe": "@canvas(100, 100) {\n  @rect(0, 0, 10, 10, bg=\"#e11\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "unknown-prop",
+     "message": "@rect has no property \"bg\"",
+     "hint": "@rect uses \"fill\" instead of \"bg\". Properties: x, y, width, height, radius, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mas"
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "source": "core.txt: `@text` in a flow vs canvas (two vocabularies)",
+   "claim": "@text(bold=true) outside a canvas",
+   "probe": "@text(\"hi\", bold=true)",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "unknown-prop",
+     "message": "@text has no property \"bold\"",
+     "hint": "Did you mean \"bl\"?"
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "source": "core.txt: font= is a family name",
+   "claim": "font=\"Georgia, serif\"",
+   "probe": "@text(\"hi\", font=\"Georgia, serif\")",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "bad-style-value",
+     "message": "font: \"Georgia, serif\" is not an allowed font"
+    },
+    {
+     "severity": "warning",
+     "code": "bad-style-value",
+     "message": "font: \"Georgia, serif\" is not an allowed font"
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "source": "core.txt: declarations ONE PER LINE",
+   "claim": "@style(x) { bg: \"#fff\" } on one line is diagnosed",
+   "probe": "@style(x) { bg: \"#fff\" }\n@box(style=x) {\n  @badge(\"a\")\n}",
+   "diagnostics": [
+    {
+     "severity": "error",
+     "code": "unexpected-text",
+     "message": "Unexpected text after a component on the same line",
+     "hint": "Declarations go one per line inside @style: write \"bg: \"#fff\"\" on its own line, not inline after \"{\"."
+    },
+    {
+     "severity": "error",
+     "code": "unclosed-block",
+     "message": "Missing \"}\" for the @style block opened here",
+     "hint": "Every \"{\" that opens a block needs a matching \"}\"."
+    },
+    {
+     "severity": "warning",
+     "code": "invalid-child",
+     "message": "@box is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @"
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "source": "core.txt: `str.*`/methods list; unlisted methods are errors",
+   "claim": "email.contains(\"@\") → unknown-method with suggestion",
+   "probe": "@state e = \"a@b\"\n@text(e.contains(\"@\") ? \"y\" : \"n\")",
+   "diagnostics": [
+    {
+     "severity": "error",
+     "code": "unknown-method",
+     "message": "Unknown method \".contains()\" on a string",
+     "hint": "Available for string: includes, startsWith, endsWith, trim, toLowerCase, toUpperCase, slice, split, replace, replaceAll. Namespaced forms such as str.includes(text, \"@\") "
+    },
+    {
+     "severity": "error",
+     "code": "unknown-method",
+     "message": "Unknown string method \"contains\" (available: includes, startsWith, endsWith, trim, toLowerCase, toUpperCase, slice, split, replace, replaceAll)"
+    },
+    {
+     "severity": "error",
+     "code": "unknown-method",
+     "message": "Unknown string method \"contains\" (available: includes, startsWith, endsWith, trim, toLowerCase, toUpperCase, slice, split, replace, replaceAll)"
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "source": "core.txt: bare words are only names/enums; llms/catalog: \"bare words are strings (color=blue)\"",
+   "claim": "a bare word as a TEXT argument",
+   "probe": "@card(title=Hello) {\n  x\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C16",
+   "source": "core.txt: `@else` on the closing brace line",
+   "claim": "@else on its own line",
+   "probe": "@state a = true\n@if a {\n  @badge(\"a\")\n}\n@else {\n  @badge(\"b\")\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C17",
+   "source": "core.txt: numbers/booleans are written bare",
+   "claim": "quoted numbers (cols=\"2\") are accepted",
+   "probe": "@grid(cols=\"2\", gap=\"3\") {\n  @badge(\"a\")\n}",
+   "diagnostics": [
+    {
+     "severity": "warning",
+     "code": "quoted-scalar",
+     "message": "\"cols\" is a number: it is read as 2, but write 2 without quotes",
+     "hint": "cols=2"
+    },
+    {
+     "severity": "warning",
+     "code": "quoted-scalar",
+     "message": "\"gap\" is a number: it is read as 3, but write 3 without quotes",
+     "hint": "gap=3"
+    }
+   ]
+  },
+  {
+   "id": "C18",
+   "source": "core.txt chart.bar signature lists markers/curve/legend/stroke",
+   "claim": "@chart.bar(markers=false, curve=true) changes the chart",
+   "probe": "@chart.bar(markers=false, curve=true) {\n  A: 3\n  B: 5\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C19",
+   "source": "core.txt: @form(submitText=(=\"Enviar\")) in an English reference",
+   "claim": "default submit label",
+   "probe": "@form(submit=1) {\n  @input(\"a\")\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C20",
+   "source": "v2/modules/canvas.txt: flow @text takes fg/weight; canvas @text takes color/size/bold",
+   "claim": "canvas @text(fg=, fs=) alias (2.7.5.1.1) vs doc",
+   "probe": "@canvas(100, 50) {\n  @text(10, 10, \"a\", fg=\"#e11\", fs=12)\n}",
+   "diagnostics": []
+  },
+  {
+   "id": "C21",
+   "source": "core.txt: `@grid(cols=4, md.cols=2, sm.cols=1)` (the rule works at 641..1024px)",
+   "claim": "responsive columns at 800 px",
+   "probe": "@grid(cols=4, md.cols=2, sm.cols=1) {\n  @badge(\"a\")\n}",
+   "width": 800,
+   "diagnostics": []
+  }
+ ]
+}

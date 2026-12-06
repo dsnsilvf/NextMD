@@ -1,0 +1,146 @@
+{
+ "T01 shapes use fill/stroke, NOT bg/border (explicit)": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T01b @circle signature lists fill=": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": true,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T01c catalog still says \"Any component also takes ... bg= border= w= h=\"": {
+  "host.catalog(full)": true,
+  "llms.txt": true,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "T02 states the canvas size rule (width/height; w/h)": {
+  "host.catalog(full)": true,
+  "llms.txt": true,
+  "v2/core.txt": false,
+  "v2/canvas.txt": true,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T03 polygon points shown as list of pairs": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": true,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T04 text next to { is an error": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T05 declarations one per line": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T06 states `between` (not space-between)": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T07 flex values documented (row|column|true)": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "T08 @shell children restricted": {
+  "host.catalog(full)": true,
+  "llms.txt": true,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": true,
+  "v2/complete.txt": true
+ },
+ "T09 `: binding` for writable params": {
+  "host.catalog(full)": true,
+  "llms.txt": true,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T10 @use is for modules / call local components directly": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ },
+ "T11 font = a single family name": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "T12 flow @text: weight/fg, not bold/color": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "T13 static-render caveat": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": false,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "R1 responsive rule is max-width / desktop-first": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": true,
+  "v2/complete.txt": true
+ },
+ "R2 allowed methods list": {
+  "host.catalog(full)": false,
+  "llms.txt": false,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": false
+ },
+ "R3 {{ }} only in Markdown lines (not string args)": {
+  "host.catalog(full)": false,
+  "llms.txt": true,
+  "v2/core.txt": true,
+  "v2/canvas.txt": false,
+  "v2/layout.txt": false,
+  "v2/complete.txt": true
+ }
+}

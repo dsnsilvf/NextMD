@@ -1,0 +1,451 @@
+{
+ "generatedBy": "docs/phase-2.7.6.1/traps.mts",
+ "rows": [
+  {
+   "set": "challenges",
+   "id": "M01",
+   "class": "T01 box vocabulary on a shape",
+   "stillFails": true,
+   "why": "circle not filled #e11d48",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@circle has no property \"bg\"",
+   "firstHint": "@circle uses \"fill\" instead of \"bg\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miter",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M02",
+   "class": "T02 canvas single side (w/h accepted since 2.7.5.1.1)",
+   "stillFails": true,
+   "why": "canvas is not 320x180",
+   "loud": true,
+   "diagnostics": [
+    "warning:unsupported-prop",
+    "warning:unsupported-prop"
+   ],
+   "firstMessage": "@canvas: give BOTH width and height for a fixed-size surface; a single side is ignored and the canvas auto-fits its content",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M03",
+   "class": "T06 CSS keyword",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "error:undefined-variable",
+    "error:undefined-variable",
+    "error:undefined-variable"
+   ],
+   "firstMessage": "Undefined variable \"space\"",
+   "firstHint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (just",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M04",
+   "class": "T10 @use for local component",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "error:bad-use",
+    "error:bad-use"
+   ],
+   "firstMessage": "@use expects a module path (e.g. @use components.Metric). A component declared in this document is called directly: @Name(…)",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M05",
+   "class": "T09 bind on component parameter",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "error:bind-not-state",
+    "error:readonly",
+    "error:readonly"
+   ],
+   "firstMessage": "bind must reference a @state variable (\"name\" is not one)",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M06",
+   "class": "silent literal interpolation (validator accepts)",
+   "stillFails": true,
+   "why": null,
+   "loud": true,
+   "diagnostics": [
+    "warning:interpolation-in-string"
+   ],
+   "firstMessage": "\"{{ items }}\" inside a string argument is not interpolated: it renders literally",
+   "firstHint": "Concatenate instead: \"Items: \" + items. {{ }} only works in Markdown text lines.",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M07",
+   "class": "wrong item access",
+   "stillFails": true,
+   "why": null,
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M08",
+   "class": "T05 inline declaration block",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "error:unexpected-text",
+    "error:unclosed-block",
+    "warning:invalid-child"
+   ],
+   "firstMessage": "Unexpected text after a component on the same line",
+   "firstHint": "Declarations go one per line inside @style: write \"bg: \"#fff\"\" on its own line, not inline after \"{\".",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M09",
+   "class": "composition (td outside thead/tbody structure)",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "warning:invalid-child",
+    "error:invalid-child"
+   ],
+   "firstMessage": "@tr cannot be used inside the data body of @table (only text lines, @for and @if)",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M10",
+   "class": "missing responsive prefix",
+   "stillFails": true,
+   "why": "responsive columns missing",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M11",
+   "class": "T03 SVG points string",
+   "stillFails": true,
+   "why": "polygon has no points",
+   "loud": true,
+   "diagnostics": [
+    "warning:bad-prop",
+    "warning:bad-prop"
+   ],
+   "firstMessage": "@polygon: \"points\" expects a list (List of [x, y] pairs), not a string",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M12",
+   "class": "T04 text in single-line braces",
+   "stillFails": true,
+   "why": "diagnostics",
+   "loud": true,
+   "diagnostics": [
+    "error:unexpected-text",
+    "error:unclosed-block"
+   ],
+   "firstMessage": "Unexpected text after a component on the same line",
+   "firstHint": "Put Markdown on its own line. Compact blocks (@row { @a() @b() }) hold components only.",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "challenges",
+   "id": "M13",
+   "class": "T12 canvas @text vocabulary in flow",
+   "stillFails": true,
+   "why": "text not bold/red",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@text has no property \"bold\"",
+   "firstHint": "Did you mean \"bl\"?",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S1",
+   "class": "T01 box vocabulary on a shape",
+   "stillFails": true,
+   "why": "circle is not filled #e11d48",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@circle has no property \"bg\"",
+   "firstHint": "@circle uses \"fill\" instead of \"bg\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miter",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S1",
+   "class": "T01 box vocabulary (Human)",
+   "stillFails": true,
+   "why": "circle is not filled #e11d48",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@circle has no property \"background\"",
+   "firstHint": "@circle uses \"fill\" instead of \"background\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, joi",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S2",
+   "class": "T02 canvas with a single side (w/h are now accepted, but both sides are needed)",
+   "stillFails": true,
+   "why": "surface is not 320x180 or the rectangle is not #0ea5e9",
+   "loud": true,
+   "diagnostics": [
+    "warning:unsupported-prop",
+    "warning:unsupported-prop"
+   ],
+   "firstMessage": "@canvas: give BOTH width and height for a fixed-size surface; a single side is ignored and the canvas auto-fits its content",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S3",
+   "class": "T06 CSS keyword (current)",
+   "stillFails": true,
+   "why": "items are not distributed with space-between",
+   "loud": true,
+   "diagnostics": [
+    "error:undefined-variable",
+    "error:undefined-variable",
+    "error:undefined-variable"
+   ],
+   "firstMessage": "Undefined variable \"space\"",
+   "firstHint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (just",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S4",
+   "class": "T12 canvas @text vocabulary in flow",
+   "stillFails": true,
+   "why": "text is not bold #dc2626",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@text has no property \"bold\"",
+   "firstHint": "Did you mean \"bl\"?",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S4",
+   "class": "accent used as text colour",
+   "stillFails": true,
+   "why": "button accent is not green",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S5",
+   "class": "static text (no binding)",
+   "stillFails": true,
+   "why": "exception: no bound control \"Qty\"",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S5",
+   "class": "binding to a non-state",
+   "stillFails": true,
+   "why": "exception: no bound control \"Qty\"",
+   "loud": true,
+   "diagnostics": [
+    "error:bind-not-state",
+    "error:not-state",
+    "error:not-state"
+   ],
+   "firstMessage": "bind must reference a @state variable (\"qty\" is not one)",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "S6",
+   "class": "missing responsive columns",
+   "stillFails": true,
+   "why": "columns 4/4/4 instead of 4/2/1",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "H1",
+   "class": "static price",
+   "stillFails": true,
+   "why": "exception: no bound control \"Annual billing\"",
+   "loud": true,
+   "diagnostics": [
+    "error:bind-not-state",
+    "error:not-state",
+    "error:not-state"
+   ],
+   "firstMessage": "bind must reference a @state variable (\"annual\" is not one)",
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "H2",
+   "class": "bg on shapes",
+   "stillFails": true,
+   "why": "bars not #0ea5e9 or surface not 300x120",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@rect has no property \"bg\"",
+   "firstHint": "@rect uses \"fill\" instead of \"bg\". Properties: x, y, width, height, radius, fill, stroke, strokeWidth, opacity, id, rotate, dash, ",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "dual-scenarios",
+   "id": "H3",
+   "class": "never enabled",
+   "stillFails": true,
+   "why": "short password: expected disabled + error",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R1",
+   "class": "mobile-first breakpoint ladder",
+   "stillFails": true,
+   "why": "columns 3/2/2 instead of 3/2/1",
+   "loud": true,
+   "diagnostics": [
+    "warning:breakpoint-mobile-first"
+   ],
+   "firstMessage": "\"lg.cols\" applies at widths up to 1280px, not from 1280px up: breakpoints are max-width and the unprefixed value is the widest lay",
+   "firstHint": "Write the widest value unprefixed and shrink with the prefixes, e.g. cols=3, md.cols=2, sm.cols=1",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R2",
+   "class": "case-sensitive match",
+   "stillFails": true,
+   "why": "searching \"AN\" should leave only Ana",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R2",
+   "class": "static list",
+   "stillFails": true,
+   "why": "exception: no bound control \"Search\"",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R3",
+   "class": "no styling",
+   "stillFails": true,
+   "why": "missing: padding 4 (spacing scale), rounded corners, background #f3f4f6, centred text",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R4",
+   "class": "never enabled",
+   "stillFails": true,
+   "why": "short password: expected disabled + error",
+   "loud": false,
+   "diagnostics": [],
+   "firstMessage": null,
+   "firstHint": null,
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R5",
+   "class": "bg on shapes",
+   "stillFails": true,
+   "why": "bars not #0ea5e9 or surface not 300x120",
+   "loud": true,
+   "diagnostics": [
+    "warning:unknown-prop"
+   ],
+   "firstMessage": "@rect has no property \"bg\"",
+   "firstHint": "@rect uses \"fill\" instead of \"bg\". Properties: x, y, width, height, radius, fill, stroke, strokeWidth, opacity, id, rotate, dash, ",
+   "fixSafeRepairs": false
+  },
+  {
+   "set": "suite275",
+   "id": "R6",
+   "class": "interpolation inside a string argument",
+   "stillFails": true,
+   "why": "missing text \"Count: 0\"",
+   "loud": true,
+   "diagnostics": [
+    "warning:interpolation-in-string"
+   ],
+   "firstMessage": "\"{{ n }}\" inside a string argument is not interpolated: it renders literally",
+   "firstHint": "Concatenate instead: \"Count: \" + n. {{ }} only works in Markdown text lines.",
+   "fixSafeRepairs": false
+  }
+ ]
+}

@@ -1,0 +1,658 @@
+{
+ "generatedBy": "docs/phase-2.7.6.1/inline-snippets.mts",
+ "balancedSnippetsChecked": 223,
+ "withSyntaxErrors": [
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@component",
+   "errors": [
+    "syntax-error"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@theme(t) { background: \"#f3f4f6\" }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@shell { @header {…} @sidebar(w=220) {…} @main {…} @footer {…} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@table { @thead { @tr { @th(\"Name\") } } @tbody { @for r in rows key=r.id { @tr { @td { @row { @avatar(r.n) {{ r.n }} } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@icon(x, y, \"name\", size, color=...)",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@link(href=\"#id\") { @glyph(\"arrow\") text }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@button(click=save) { @glyph(\"save\") Save }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@chart.line|area|bar|donut|pie|scatter|radar",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@for i, r in rows key=r[0] { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@navitem(\"Home\", icon=\"home\", active=cond, click=…)",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@badge { @glyph(\"check\") Ok }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@tab(id=x) { @label { … } panel }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@fill(row, as=d) { {{ d.item }} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/llms.txt",
+   "snippet": "@column(h=full) { @box(h=48) … @scrollarea(grow=1) { … } @box(h=56) … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@component",
+   "errors": [
+    "syntax-error"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@theme(t) { background: \"#f3f4f6\" }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@shell { @header {…} @sidebar(w=220) {…} @main {…} @footer {…} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@table { @thead { @tr { @th(\"Name\") } } @tbody { @for r in rows key=r.id { @tr { @td { @row { @avatar(r.n) {{ r.n }} } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@icon(x, y, \"name\", size, color=...)",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@link(href=\"#id\") { @glyph(\"arrow\") text }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@button(click=save) { @glyph(\"save\") Save }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@chart.line|area|bar|donut|pie|scatter|radar",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@for i, r in rows key=r[0] { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@navitem(\"Home\", icon=\"home\", active=cond, click=…)",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@badge { @glyph(\"check\") Ok }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@tab(id=x) { @label { … } panel }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@fill(row, as=d) { {{ d.item }} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/guide.txt",
+   "snippet": "@column(h=full) { @box(h=48) … @scrollarea(grow=1) { … } @box(h=56) … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@box { hi }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@if cond { … } @else { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@for i, x in list key=x.id { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@Card2(\"A\") { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@fill(footer) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@column(h=full) { header, @scrollarea(grow=1) { … }, footer }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@button(\"Save\", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@table { ⏎ Name | Qty ⏎ Pen | 3 }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/core.txt",
+   "snippet": "@theme(brand) { primary: \"#0ea5e9\" ⏎ @style(panel) { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@box { hi }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@if cond { … } @else { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@for i, x in list key=x.id { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@Card2(\"A\") { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@fill(footer) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@column(h=full) { header, @scrollarea(grow=1) { … }, footer }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@button(\"Save\", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@table { ⏎ Name | Qty ⏎ Pen | 3 }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@theme(brand) { primary: \"#0ea5e9\" ⏎ @style(panel) { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@tabs(bind=tab) { @tab(\"One\") { … } @tab(\"Two\") { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@accordion(\"Title\") { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@badge { @glyph(\"check\") Ok }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@button(click=save) { @glyph(\"save\") Save }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@form(submit=…, valid=expr, submitText=\"Save\")",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@emit(...)",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@if cond { … } @else { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@for i, x in list key=x.id { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@thead/@tbody/@tr/@th/@td",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@polygon([[x,y],…])",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@animation(name, duration=) { @keyframe(offset, scale=, dx=) }",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@theme(name) { token: value … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@style(panel) { bg: \"#fff\" ⏎ rounded: 12 }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@variant(button.danger) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@hover { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@fill(footer) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/complete.txt",
+   "snippet": "@fill(row, as=d) { {{ d.item }} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/canvas.txt",
+   "snippet": "@polygon([[x,y],…])",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/canvas.txt",
+   "snippet": "@animation(name, duration=) { @keyframe(offset, scale=, dx=) }",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/charts.txt",
+   "snippet": "@thead/@tbody/@tr/@th/@td",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/components.txt",
+   "snippet": "@tabs(bind=tab) { @tab(\"One\") { … } @tab(\"Two\") { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/components.txt",
+   "snippet": "@accordion(\"Title\") { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/components.txt",
+   "snippet": "@badge { @glyph(\"check\") Ok }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/components.txt",
+   "snippet": "@button(click=save) { @glyph(\"save\") Save }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/composition.txt",
+   "snippet": "@fill(footer) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/composition.txt",
+   "snippet": "@fill(row, as=d) { {{ d.item }} }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/forms.txt",
+   "snippet": "@form(submit=…, valid=expr, submitText=\"Save\")",
+   "errors": [
+    "unexpected-char"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/layout.txt",
+   "snippet": "@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/layout.txt",
+   "snippet": "@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/reactivity.txt",
+   "snippet": "@emit(...)",
+   "errors": [
+    "unexpected-token"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/reactivity.txt",
+   "snippet": "@if cond { … } @else { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/reactivity.txt",
+   "snippet": "@for i, x in list key=x.id { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/themes.txt",
+   "snippet": "@theme(name) { token: value … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/themes.txt",
+   "snippet": "@style(panel) { bg: \"#fff\" ⏎ rounded: 12 }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/themes.txt",
+   "snippet": "@variant(button.danger) { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  },
+  {
+   "file": "docs/ai/v2/modules/themes.txt",
+   "snippet": "@hover { … }",
+   "errors": [
+    "unexpected-text",
+    "unclosed-block"
+   ]
+  }
+ ]
+}
