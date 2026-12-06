@@ -404,7 +404,8 @@ export class Resolver {
     const body = isMotionTimeline(n) ? 'nodes' : spec.body ?? 'nodes';
     const kidNodes = n.children.filter((c) => !(c.type === 'Element' && c.name === 'emit' && emitKids.length));
     // a @list written with @listitem children is a node body too; a @table written with components (@thead/@tbody/@tr/@td…) is a node body; a text table (`a | b`) stays a data body
-    const richTable = (n.name === 'table' || n.name === 'list') && kidNodes.some((c) => c.type === 'Element');
+    const hasEl = (ns: Node[]): boolean => ns.some((c) => c.type === 'Element' || (c.type === 'For' && hasEl(c.children)) || (c.type === 'If' && c.branches.some((b) => hasEl(b.children))));   // also through @for / @if: `@list { @for … { @listitem(x) } }` is a node body (it used to render empty, silently)
+    const richTable = (n.name === 'table' || n.name === 'list') && hasEl(kidNodes);
     const isData = !richTable && (body === 'pairs' || body === 'rows' || body === 'lines' || body === 'config');
     const structural = body === 'nodes' ? kidNodes : isData ? [] : body === 'sheet' ? kidNodes.filter((c) => c.type === 'Element') : kidNodes.filter((c) => c.type !== 'Markdown');
     const locks = n.name === 'form' && props.disabled === true;

@@ -1,0 +1,36 @@
+{
+ "runId": "s275-1",
+ "provider": "claude-cli:claude-sonnet-5-5",
+ "configs": [
+  {
+   "name": "A-baseline",
+   "reference": "docs/phase-2.7.4.2/references/A-current.txt",
+   "syntax": "canonical",
+   "temperature": null,
+   "referenceSha": "b728610ac8463d2e",
+   "referenceChars": 5779
+  },
+  {
+   "name": "B-docs-only",
+   "reference": "docs/phase-2.7.5/generated/ai-reference.txt",
+   "syntax": "canonical",
+   "temperature": null,
+   "referenceSha": "9d64bbd08c75074a",
+   "referenceChars": 18746
+  },
+  {
+   "name": "C-2.7.5",
+   "reference": "docs/phase-2.7.5/generated/ai-reference.txt",
+   "syntax": "canonical",
+   "temperature": null,
+   "referenceSha": "9d64bbd08c75074a",
+   "referenceChars": 18746
+  }
+ ],
+ "samples": 2,
+ "repairs": 0,
+ "maxCalls": 36,
+ "promptTemplateSha": "25d8eadd3407d7e2",
+ "createdAt": "2026-12-06T13:53:53.682Z",
+ "caveat": "temperature is recorded as configured; providers that cannot set it (claude CLI) run at their default and the field is informational only"
+}

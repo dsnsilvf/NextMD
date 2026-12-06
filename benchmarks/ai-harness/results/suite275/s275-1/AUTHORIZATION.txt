@@ -1,0 +1,1 @@
+2026-12-06T13:53:53.682Z a0843de5c653 Dono autorizou no chat (Roda aí): Estágio 1 da 2.7.5, 36 chamadas (6 cenários x A,B,C x 2 amostras), claude-sonnet-5-5, esforço médio, assinatura via claude CLI

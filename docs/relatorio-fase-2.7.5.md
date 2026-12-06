@@ -1,6 +1,6 @@
 # NextMD — Fase 2.7.5: Consistência semântica e base de linguagem nativa para IA
 
-Branch `phase-2.7.5-semantic-consistency` · 12 commits (e3ff9f6 … a609198) · **suíte: 1.291 → 1.363 testes (99 → 106 arquivos), 100% passando, `tsc` limpo.** Nenhuma chamada paga a modelo foi feita nesta fase.
+Branch `phase-2.7.5-semantic-consistency` · 12 commits (e3ff9f6 … a609198) · **suíte: 1.291 → 1.365 testes (99 → 106 arquivos), 100% passando, `tsc` limpo.** Estágio 1 do benchmark (36 chamadas) executado com autorização; Estágios 2–3 não.
 
 ## 1. Resumo executivo
 A 2.7.4.2 mostrou que sintaxe não era o gargalo (Atual = Humana = Compacta). Esta fase atacou o que os dados apontaram: **inconsistências de produção que fazem o modelo falhar em silêncio**. Mantidos: um vocabulário, uma gramática, um runtime, um modelo de segurança; sem dialetos.
@@ -17,7 +17,7 @@ A 2.7.4.2 mostrou que sintaxe não era o gargalo (Atual = Humana = Compacta). Es
 | 8 | docs de IA escritas à mão podem divergir do registro | referência gerada + exemplos compilados + teste de deriva | **feito** |
 | 9 | só formatação legível | `fmt --compact` (−6,3% tokens, AST idêntica) | **feito** |
 
-**O que NÃO está provado:** que isso melhore a precisão de IA. Os estágios 1–3 com modelo (36+ chamadas) **não foram executados** (exigem sua autorização). O que existe é evidência offline determinística (§9).
+**Evidência de IA (Estágio 1, 36 chamadas):** A baseline 8/12, B só-docs 12/12, C 2.7.5 11/12 tarefas satisfeitas. O ganho vem da *referência* (métodos e regra max-width documentados), confundido com o tamanho dela (×3,3); o diagnóstico/reparo (C−B) **não mostrou efeito mensurável** e o Estágio 1 não o exercita (sem rodada de reparo). n=12 por configuração: indicativo, não conclusivo. Estágios 2–3 não executados. O benchmark também **expôs um defeito de produto** (`@list` + `@for` + `@listitem` renderizava vazio, sem diagnóstico), já corrigido (§9).
 
 ## 2. Milestone A — auditoria do registro
 Inventário vivo: 154 componentes (153 nomes), 18 categorias, 82 propriedades universais, 1.246 declarações próprias (197 nomes), 67 propriedades de estilo. 2.310 sondas por propriedade sobre validador, runtime e renderer; achados classificados em 391 (130 doc, 175 inconsistência semântica — em grande parte sombreamentos benignos —, 77 ambíguos a revisar, 9 compatibilidade). 0 divergências de enum/default. Limites: sondas mínimas por propriedade (não cobrem combinações, tema, eventos); "sem efeito observável" (77) é lista de revisão, não de defeitos. Dados: `docs/phase-2.7.5/data/`, matriz por componente em `consistency-matrix.md`.
@@ -43,15 +43,25 @@ Estilos `readable` (padrão, inalterado) e `compact` (sem indentação — cosm�
 ## 8. Segurança, compatibilidade, desempenho
 `security-review.md`: allowlist por tipo de execução (protótipo/`constructor` inalcançáveis), mesmos limites e orçamento das funções registradas, 21 tentativas adversariais, reparo com hash e não-piora. `compatibility.md`: nada válido deixa de ser válido; mudanças só ampliam o aceito ou adicionam avisos (fixtures com `{{ }}` em strings reescritos). `performance.md`: compilar+renderizar 0,34 ms/doc; relatório estruturado 0,61 ms/doc.
 
-## 9. Benchmark (suíte pronta; só o Estágio 0 foi executado)
-Suíte de 6 cenários realistas validada offline (referência limpa e aprovada; 7 armadilhas falham a verificação) e 3 configurações (A baseline, B só-docs, C 2.7.5) com C−B isolando o diagnóstico e B−A confundido pelo tamanho da referência. **Estágio 0 (0 chamadas):**
-* 24 respostas reais da 2.7.4.2 reavaliadas: aprovadas **21 → 23**; falhas silenciosas **1 → 0**; nenhuma regressão. A falha restante (S6) agora tem diagnóstico com a reescrita.
-* 17 armadilhas conhecidas: 10 geram diagnóstico, **7 continuam silenciosas** (omissão de requisito: invisível a análise estática); `fix --safe` reparou 0/17 — serve a erros de digitação, não de intenção.
-* Prompt de reparo estruturado é maior em caracteres que o bruto; o benefício (menos rodadas) é hipótese.
-Plano proposto para autorização: **Estágio 1 = 36 chamadas** (6 × 3 × 2), claude-sonnet-5-5 médio via CLI, ≈615 mil tokens de entrada e ≈14 mil de saída (ESTIMATIVA), para após 3 falhas consecutivas; Estágios 2 (holdout novo) e 3 (reparo, até +36) só depois de ver o 1. Com 12 documentos por célula só diferenças grandes são detectáveis.
+## 9. Benchmark
+Suíte de 6 cenários realistas validada offline e 3 configurações (A baseline, B só-docs, C 2.7.5; C−B isola o diagnóstico, B−A é confundido pelo tamanho da referência).
+
+**Estágio 0 (offline, 0 chamadas):** 24 respostas reais da 2.7.4.2 reavaliadas: aprovadas 21 → 23, falhas silenciosas 1 → 0, sem regressão. 17 armadilhas: 10 geram diagnóstico, 7 silenciosas (omissão de requisito), `fix --safe` 0/17.
+
+**Estágio 1 (modelo, 36 chamadas, claude-sonnet-5-5 médio, CLI, autorizado):**
+| | tarefa satisfeita | IC 95% | tokens de entrada |
+|---|---|---|---|
+| A baseline | 8/12 | 39–86% | 178.608 |
+| B só-docs | 12/12 | 76–100% | 255.843 |
+| C 2.7.5 | 11/12 | 65–99% | 255.850 |
+* As 4 falhas de A são exatamente as que a 2.7.5 trata: escada mobile-first (R1), `contains/lower` inventados (R2 ×2), `email.contains` (R4).
+* **Defeito de produto achado pelo benchmark:** a falha de C (R2 #1) foi `@list { @for … { @listitem } }` renderizando vazio sem diagnóstico (só filhos diretos contavam como corpo de nós). Corrigido em `resolve.ts` depois da rodada, com teste; o documento gravado passa com o runtime corrigido. O número da tabela **não foi alterado**.
+* **B − A = +33 pp** (indicativo; ICs se sobrepõem; confundido por ×3,3 de tamanho de referência e +43% de entrada). **C − B = −1 documento = ruído sobre o bug acima**; `fix --safe` aplicou 0 correções (nenhum erro de digitação) e não houve rodada de reparo, então o ganho do diagnóstico estruturado continua **não medido**.
+* A roda sobre o runtime novo (favorece A). Dados: `benchmarks/ai-harness/results/suite275/s275-1/`; análise: `docs/phase-2.7.5/benchmark-results.md`.
+* Estágio 2 (holdout) e Estágio 3 (reparo, +36 chamadas) **não executados**.
 
 ## 10. Riscos, limites e o que ficou aberto
-1. Ganho de precisão em IA **não medido**; a referência ×3,3 pode até piorar (custo/atenção).
+1. Ganho de precisão em IA medido só no Estágio 1 (n=12/configuração); o efeito do diagnóstico/reparo não foi exercitado. A referência ×3,3 aumenta a entrada em 43%.
 2. Falhas por omissão (7/17 armadilhas) continuam fora do alcance do toolchain.
 3. Auditoria: 77 itens "sem efeito" e 2 sondas (`x` em `canvas:text`/`icon`) por revisar; parser, tema, eventos e bindings fora do escopo das sondas. A `consistency-matrix.md` não foi regenerada após a correção dos apelidos (ainda mostra o estado do Milestone A; `component-audit.md §3.1` e `audit-findings.json` estão atualizados).
 4. Reexecuções da auditoria demoram >10 min (sondas serializadas) e a contagem de sondas mudou de 2.332 para 2.310 após o ajuste — não investigado.
@@ -59,7 +69,7 @@ Plano proposto para autorização: **Estágio 1 = 36 chamadas** (6 × 3 × 2), c
 6. Política de nomes adiada para uma fase com ferramenta de migração (`color`/`fg`, `w/h` em desenho).
 
 ## 11. Decisão proposta
-**Entregar 2.7.5 como está** (melhorias de produção verificadas offline, sem custo de compatibilidade) e **decidir o benchmark pago em seguida**: sugestão de autorizar o Estágio 1 (36 chamadas, mesmo modelo da 2.7.4.2). Se C−B ≈ 0 e B−A ≤ 0, a conclusão é que o ganho está na robustez do produto, não na precisão do modelo, e o próximo passo é um perfil de referência "core" menor.
+**Entregar 2.7.5 como está.** Dados favorecem a *referência nova* (+33 pp indicativo) e não distinguem o toolchain de reparo. Próximo passo sugerido: Estágio 3 (reparo, até +36 chamadas) para medir o que o diagnóstico estruturado realmente compra, e um perfil de referência "core" menor para separar conteúdo de tamanho. O Estágio 2 (holdout) só faz sentido depois disso.
 
 ## 12. Reprodução
 `npx vitest run` · `npx tsc --noEmit -p .` · `npx tsx scripts/audit-registry.ts` · `npx tsx scripts/gen-ai-reference.ts` · `npx tsx benchmarks/ai-harness/lab/offline275.ts` · `npx tsx scripts/perf-275.ts` · `npx tsx benchmarks/ai-harness/lab/suite275-cli.ts --plan` · `nextmd check <f> --json` · `nextmd fix <f> --safe` · `nextmd fmt <f> --compact`. Índice dos artefatos: `docs/phase-2.7.5/README.md`.
