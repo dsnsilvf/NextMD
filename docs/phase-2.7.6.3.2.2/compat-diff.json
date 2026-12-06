@@ -1,0 +1,377 @@
+{
+ "before_commit": "75e7df1",
+ "after_commit": "5e6c12a",
+ "cases": 198,
+ "differences": [
+  {
+   "case": "navigation.direction state \"column\"=\"row\" | bare column",
+   "before": "\"row\"",
+   "after": "\"column\""
+  },
+  {
+   "case": "navigation.direction state \"column\"=\"row\" | (column)",
+   "before": "\"row\"",
+   "after": "\"column\""
+  },
+  {
+   "case": "navigation.direction state \"row\"=\"column\" | bare row",
+   "before": "\"column\"",
+   "after": "\"row\""
+  },
+  {
+   "case": "navigation.direction state \"row\"=\"column\" | (row)",
+   "before": "\"column\"",
+   "after": "\"row\""
+  },
+  {
+   "case": "sidebar.side state \"left\"=\"right\" | bare left",
+   "before": "\"right\"",
+   "after": "\"left\""
+  },
+  {
+   "case": "sidebar.side state \"left\"=\"right\" | (left)",
+   "before": "\"right\"",
+   "after": "\"left\""
+  },
+  {
+   "case": "sidebar.side state \"right\"=\"left\" | bare right",
+   "before": "\"left\"",
+   "after": "\"right\""
+  },
+  {
+   "case": "sidebar.side state \"right\"=\"left\" | (right)",
+   "before": "\"left\"",
+   "after": "\"right\""
+  },
+  {
+   "case": "splitpane.direction state \"row\"=\"column\" | bare row",
+   "before": "\"column\"",
+   "after": "\"row\""
+  },
+  {
+   "case": "splitpane.direction state \"row\"=\"column\" | (row)",
+   "before": "\"column\"",
+   "after": "\"row\""
+  },
+  {
+   "case": "splitpane.direction state \"column\"=\"row\" | bare column",
+   "before": "\"row\"",
+   "after": "\"column\""
+  },
+  {
+   "case": "splitpane.direction state \"column\"=\"row\" | (column)",
+   "before": "\"row\"",
+   "after": "\"column\""
+  },
+  {
+   "case": "scrollarea.direction state \"y\"=\"x\" | bare y",
+   "before": "\"x\"",
+   "after": "\"y\""
+  },
+  {
+   "case": "scrollarea.direction state \"y\"=\"x\" | (y)",
+   "before": "\"x\"",
+   "after": "\"y\""
+  },
+  {
+   "case": "scrollarea.direction state \"x\"=\"y\" | bare x",
+   "before": "\"y\"",
+   "after": "\"x\""
+  },
+  {
+   "case": "scrollarea.direction state \"x\"=\"y\" | (x)",
+   "before": "\"y\"",
+   "after": "\"x\""
+  },
+  {
+   "case": "scrollarea.direction state \"both\"=\"y\" | bare both",
+   "before": "\"y\"",
+   "after": "\"both\""
+  },
+  {
+   "case": "scrollarea.direction state \"both\"=\"y\" | (both)",
+   "before": "\"y\"",
+   "after": "\"both\""
+  },
+  {
+   "case": "chart.bar.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.bar.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.bar.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.bar.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.bar.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.bar.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.bar.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.line.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.line.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.line.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.line.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.line.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.line.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.line.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.area.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.area.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.area.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.area.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.area.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.area.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.area.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.donut.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.donut.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.donut.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.donut.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.donut.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.donut.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.donut.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.pie.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.pie.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.pie.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.pie.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.pie.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.pie.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.pie.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.scatter.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.scatter.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.scatter.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.scatter.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.scatter.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.scatter.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.scatter.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.radar.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.radar.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.radar.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.radar.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.radar.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.radar.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.radar.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.gauge.format state \"number\"=\"currency\" | bare number",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.gauge.format state \"number\"=\"currency\" | (number)",
+   "before": "\"currency\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.gauge.format no state | bare number",
+   "before": "\"\"",
+   "after": "\"number\""
+  },
+  {
+   "case": "chart.gauge.format state \"currency\"=\"number\" | bare currency",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.gauge.format state \"currency\"=\"number\" | (currency)",
+   "before": "\"number\"",
+   "after": "\"currency\""
+  },
+  {
+   "case": "chart.gauge.format state \"percent\"=\"number\" | bare percent",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  },
+  {
+   "case": "chart.gauge.format state \"percent\"=\"number\" | (percent)",
+   "before": "\"number\"",
+   "after": "\"percent\""
+  }
+ ]
+}
