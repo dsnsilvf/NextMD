@@ -322,6 +322,20 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       return walk(n.children, scope, false, inComponent);
     }
     if (!componentAllowed(spec, caps)) add('warning', 'capability-denied', `@${n.name} is not supported by this client profile (${caps.profile}); only its content will be shown`, n.nameSpan);
+    // Breakpoints are MAX-width (desktop-first): `md.cols=2` applies up to 1024 px and the unprefixed value above it. A mobile-first ladder
+    // (`cols=1, md.cols=2, lg.cols=4`) therefore does the opposite of what it reads like; flag a numeric ladder that grows with the breakpoint.
+    { const by = new Map<string, Map<number, number>>();
+      for (const a of n.args) { const m = a.name ? /^(sm|md|lg)\.(.+)$/.exec(a.name) : null; const k = m ? m[2]! : a.name; const bound = m ? BREAKPOINTS[m[1]!]! : Infinity;
+        if (!k || a.value.type !== 'Literal' || typeof a.value.value !== 'number') continue; (by.get(k) ?? by.set(k, new Map()).get(k)!).set(bound, a.value.value); }
+      for (const [k, vals] of by) {
+        const bs = [...vals.keys()].filter((b) => b !== Infinity).sort((x, y) => x - y); if (bs.length < 2 || !vals.has(Infinity)) continue;
+        const lv = [vals.get(Infinity)!, ...bs.map((b) => vals.get(b)!)];        // as written: base, then prefixes from the smallest bound up
+        if (!lv.every((v, i) => i === 0 || v > lv[i - 1]!)) continue;              // strictly rising from the base: the shape of a mobile-first ladder
+        const top = bs[bs.length - 1]!, topName = Object.keys(BREAKPOINTS).find((nm) => BREAKPOINTS[nm] === top)!;
+        const names = lv.length === 3 ? ['md', 'sm'] : ['lg', 'md', 'sm'];
+        const fixed = [`${k}=${lv[lv.length - 1]}`, ...names.map((nm, i) => `${nm}.${k}=${lv[lv.length - 2 - i]}`)].join(', ');
+        add('warning', 'breakpoint-mobile-first', `"${topName}.${k}" applies at widths up to ${top}px, not from ${top}px up: breakpoints are max-width and the unprefixed value is the widest layout (this ladder gives the largest value to the narrowest screens)`, n.nameSpan, `Write the widest value unprefixed and shrink with the prefixes, e.g. ${fixed}`);
+      } }
     const pos = positionalProps(spec);
     let pi = 0;
     const given = new Set<string>();
