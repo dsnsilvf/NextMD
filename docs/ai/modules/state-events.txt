@@ -4,7 +4,7 @@
 @state n = 0
 @row {
   @button("-", click=n--)
-  @heading("{{ n }}", level=2)
+  @heading("Count: " + n, level=2)
   @button("+", click=n++)
 }
 ```

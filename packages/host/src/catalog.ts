@@ -36,7 +36,7 @@ export interface CatalogOptions {
 export function describeCapabilities(registry: Registry, caps: Capabilities, opts: CatalogOptions = {}): string {
   const lines: string[] = [];
   lines.push(`NextMD ${SPEC_VERSION} (profile: ${caps.profile}). Output a .mdx2 document: Markdown + @components. Children go inside { … } blocks (indentation is cosmetic); leaf components take no block.`);
-  lines.push('Args: positional in listed order or name=value; bare words are strings (color=blue). {{expr}} interpolates; // comment.');
+  lines.push('Args: positional in listed order or name=value; bare words are strings (color=blue). {{expr}} interpolates ONLY in Markdown lines, never inside a string argument (write "a" + n); // comment.');
   const lang: string[] = [];
   if (has(caps, 'state')) lang.push('@state x = v', '@computed y = expr', '@if cond / @else', '@for i, x in list');
   if (has(caps, 'userComponents')) lang.push('@component Name(a, v: binding, act: action, n: number = 1) + @slot (binding = writable ref to caller state, action = run later)');

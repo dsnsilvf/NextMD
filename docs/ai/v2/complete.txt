@@ -21,9 +21,9 @@ Output ONE document. Everything not listed here: see the module index at the end
 
 ## Forms, tables, data
 - `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)`. Controls need `bind` to be editable. Never nest buttons/links/inputs.
-- Text table: `@table { ⏎ Name | Qty ⏎ Pen | 3 }` (first row = header). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
+- Text table: `@table` block whose lines are `Name | Qty`, `Pen | 3` (first row = header; rows on their own lines). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
 - Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
-- Theme: `@theme(brand) { primary: "#0ea5e9" ⏎ @style(panel) { … } }` — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
+- Theme: `@theme(brand)` block with `primary: "#0ea5e9"` and a nested `@style(panel)` block — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
 - No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
 
 ## Example
@@ -137,7 +137,18 @@ Content and interface components beyond the core: tabs, accordion, modal, drawer
 Read first: core.
 
 - Tabs: `@tabs(bind=tab) { @tab("One") { … } @tab("Two") { … } }`. Accordion: `@accordion("Title") { … }`. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
-- Compose labels with a block: `@badge { @glyph("check") Ok }`, `@button(click=save) { @glyph("save") Save }`.
+- Compose labels with a block (children on their own lines, never `@badge { … Ok }` on one line):
+```mdx2
+@state n = 0
+@badge {
+  @glyph("check")
+  Ok
+}
+@button(click=n++) {
+  @glyph("save")
+  Save
+}
+```
 - Never nest buttons, links or inputs inside each other.
 ```mdx2
 @state open = false
@@ -334,7 +345,7 @@ Design tokens, @style, @variant, states, dark mode, custom aesthetics.
 Read first: core.
 
 - `@theme(name) { token: value … }` tokens: primary background surface text muted border radius font fontSize density mode. Declarations ONE PER LINE. Theme names are one word. Activate with `@useTheme("name")` (page background included).
-- Reusable looks: nested `@style(panel) { bg: "#fff" ⏎ rounded: 12 }` then `style=panel`; variants `@variant(button.danger) { … }`; states as nested `@hover { … }` or props `hover.bg="#0f0"`.
+- Reusable looks: a nested `@style(panel)` block holding `bg: "#fff"` and `rounded: 12` on separate lines (see the example below), then `style=panel`; variants `@variant(button.danger) { … }`; states as nested `@hover { … }` or props `hover.bg="#0f0"`.
 - Dark mode: `mode=dark` in `@theme`, or let the host choose. Break out of the default look entirely by overriding tokens and styles — nothing is locked.
 ```mdx2
 @theme(brand) {
@@ -368,7 +379,19 @@ Reusable components, slots, fills, modules, patches.
 Read first: core, reactivity.
 
 - Define once, call directly: `@component Stat(label, value, trend = "") { @card(pad=5) { @text(label) @heading(value, level=2) @slot(footer) { @text(trend) } } }` then `@Stat(label="Revenue", value="$24k", trend="+12%")`. Parameter kinds: plain, `n: number = 1`, `v: binding` (writable ref to the caller's state), `act: action`.
-- Named slots: `@slot(footer)` in the definition, `@fill(footer) { … }` in the call. Scoped: `@slot(row, item=x)` + `@fill(row, as=d) { {{ d.item }} }`.
+- Named slots: `@slot(footer)` in the definition, `@fill(footer) { … }` in the call. Scoped: `@slot(row, item=x)` + `@fill(row, as=d)`; the fill body goes on its own lines:
+```mdx2
+@component List2(items) {
+  @for x in items key=x {
+    @slot(row, item=x)
+  }
+}
+@List2(["a", "b"]) {
+  @fill(row, as=d) {
+    {{ d.item }}
+  }
+}
+```
 - Calling components repeatedly in data-driven UI: `@for r in rows key=r.id { @Stat(r.label, r.value) }`.
 - `@use` / `@module` import from other modules (host-provided); they are NOT how you call a component declared in the same document.
 ```mdx2

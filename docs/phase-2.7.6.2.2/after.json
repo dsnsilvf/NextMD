@@ -1,0 +1,1494 @@
+[
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@name(args)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:syntax-error"
+  ],
+  "src": "@component"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@shell { @header {…} @sidebar(w=220) {…} @main {…} @footer {…} }"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@icon(x, y, \"name\", size, color=...)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:undefined-variable",
+   "error:not-state",
+   "error:not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@input(\"Label\", bind=var, error=cond ? \"msg\" : \"\")"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@checkbox(\"Label\", bind=flag)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@select(\"Label\", bind=v, options=[\"a\",\"b\"])"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:assign-not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@button(\"Text\", block=true, disabled=cond, click=n++)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@chart.line|area|bar|donut|pie|scatter|radar"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@for i, r in rows key=r[0] { … }"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@navitem(\"Home\", icon=\"home\", active=cond, click=…)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@input(\"\", placeholder=\"Search…\", bind=q)"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "warning:too-many-args",
+   "error:undefined-variable",
+   "warning:too-many-args"
+  ],
+  "src": "@text(x, y, \"…\")"
+ },
+ {
+  "f": "docs/ai/llms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(row, item=x)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@name(args)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:syntax-error"
+  ],
+  "src": "@component"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@shell { @header {…} @sidebar(w=220) {…} @main {…} @footer {…} }"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@icon(x, y, \"name\", size, color=...)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:undefined-variable",
+   "error:not-state",
+   "error:not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@input(\"Label\", bind=var, error=cond ? \"msg\" : \"\")"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@checkbox(\"Label\", bind=flag)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@select(\"Label\", bind=v, options=[\"a\",\"b\"])"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:assign-not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@button(\"Text\", block=true, disabled=cond, click=n++)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@chart.line|area|bar|donut|pie|scatter|radar"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@for i, r in rows key=r[0] { … }"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@navitem(\"Home\", icon=\"home\", active=cond, click=…)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@input(\"\", placeholder=\"Search…\", bind=q)"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "warning:too-many-args",
+   "error:undefined-variable",
+   "warning:too-many-args"
+  ],
+  "src": "@text(x, y, \"…\")"
+ },
+ {
+  "f": "docs/ai/guide.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(row, item=x)"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@row(args)"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@box { hi }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@text(\"Hi \" + name)"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@computed total = a + b"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if cond { … } @else { … }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@Card2(\"A\") { … }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(footer)"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:fill-outside-call",
+   "warning:fill-outside-call"
+  ],
+  "src": "@fill(footer) { … }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@column(h=full) { header, @scrollarea(grow=1) { … }, footer }"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:undefined-variable",
+   "error:not-state",
+   "error:not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@input(\"Label\", bind=v, error=len(v) == 0 ? \"Required\" : \"\")"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@select(\"Plan\", bind=p, options=[\"Free\",\"Pro\"])"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@button(\"Save\", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)"
+ },
+ {
+  "f": "docs/ai/v2/core.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@table { @thead { @tr { @th(\"Name\") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@row(args)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@box { hi }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@text(\"Hi \" + name)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@computed total = a + b"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if cond { … } @else { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@Card2(\"A\") { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(footer)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:fill-outside-call",
+   "warning:fill-outside-call"
+  ],
+  "src": "@fill(footer) { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@column(h=full) { header, @scrollarea(grow=1) { … }, footer }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:undefined-variable",
+   "error:not-state",
+   "error:not-state",
+   "error:undefined-variable"
+  ],
+  "src": "@input(\"Label\", bind=v, error=len(v) == 0 ? \"Required\" : \"\")"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@select(\"Plan\", bind=p, options=[\"Free\",\"Pro\"])"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@button(\"Save\", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@table { @thead { @tr { @th(\"Name\") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block",
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@tabs(bind=tab) { @tab(\"One\") { … } @tab(\"Two\") { … } }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@accordion(\"Title\") { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@badge { … Ok }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@form(submit=…, valid=expr, submitText=\"Save\")"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@input(\"\", placeholder=\"Search…\", bind=q)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@state x = v"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable"
+  ],
+  "src": "@computed y = expr"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@emit(...)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@patch(\"x\", prop=v)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if cond { … } @else { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@thead/@tbody/@tr/@th/@td"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@canvas(width, height)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@polygon([[x,y],…])"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@icon(x, y, \"name\", size)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "warning:too-many-args",
+   "error:undefined-variable",
+   "warning:too-many-args"
+  ],
+  "src": "@text(x, y, \"…\")"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@animation(name, duration=) { @keyframe(offset, scale=, dx=) }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@theme(name) { token: value … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@variant(button.danger) { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@hover { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@Stat(label=\"Revenue\", value=\"$24k\", trend=\"+12%\")"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(footer)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:fill-outside-call",
+   "warning:fill-outside-call"
+  ],
+  "src": "@fill(footer) { … }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(row, item=x)"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:unknown-component",
+   "error:undefined-variable"
+  ],
+  "src": "@for r in rows key=r.id { @Stat(r.label, r.value) }"
+ },
+ {
+  "f": "docs/ai/v2/complete.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bad-module"
+  ],
+  "src": "@module"
+ },
+ {
+  "f": "docs/ai/v2/modules/canvas.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@canvas(width, height)"
+ },
+ {
+  "f": "docs/ai/v2/modules/canvas.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@polygon([[x,y],…])"
+ },
+ {
+  "f": "docs/ai/v2/modules/canvas.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@icon(x, y, \"name\", size)"
+ },
+ {
+  "f": "docs/ai/v2/modules/canvas.txt",
+  "kind": "inline",
+  "diags": [
+   "warning:too-many-args",
+   "error:undefined-variable",
+   "warning:too-many-args"
+  ],
+  "src": "@text(x, y, \"…\")"
+ },
+ {
+  "f": "docs/ai/v2/modules/canvas.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@animation(name, duration=) { @keyframe(offset, scale=, dx=) }"
+ },
+ {
+  "f": "docs/ai/v2/modules/charts.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@thead/@tbody/@tr/@th/@td"
+ },
+ {
+  "f": "docs/ai/v2/modules/components.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block",
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@tabs(bind=tab) { @tab(\"One\") { … } @tab(\"Two\") { … } }"
+ },
+ {
+  "f": "docs/ai/v2/modules/components.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@accordion(\"Title\") { … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/components.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@badge { … Ok }"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@Stat(label=\"Revenue\", value=\"$24k\", trend=\"+12%\")"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(footer)"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:fill-outside-call",
+   "warning:fill-outside-call"
+  ],
+  "src": "@fill(footer) { … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component"
+  ],
+  "src": "@slot(row, item=x)"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:unknown-component",
+   "error:undefined-variable"
+  ],
+  "src": "@for r in rows key=r.id { @Stat(r.label, r.value) }"
+ },
+ {
+  "f": "docs/ai/v2/modules/composition.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bad-module"
+  ],
+  "src": "@module"
+ },
+ {
+  "f": "docs/ai/v2/modules/forms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-char"
+  ],
+  "src": "@form(submit=…, valid=expr, submitText=\"Save\")"
+ },
+ {
+  "f": "docs/ai/v2/modules/forms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:bind-not-state",
+   "error:not-state",
+   "error:not-state"
+  ],
+  "src": "@input(\"\", placeholder=\"Search…\", bind=q)"
+ },
+ {
+  "f": "docs/ai/v2/modules/layout.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }"
+ },
+ {
+  "f": "docs/ai/v2/modules/layout.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unclosed-block"
+  ],
+  "src": "@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@state x = v"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable"
+  ],
+  "src": "@computed y = expr"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@emit(...)"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@patch(\"x\", prop=v)"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if cond { … } @else { … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/reactivity.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/themes.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@theme(name) { token: value … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/themes.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@variant(button.danger) { … }"
+ },
+ {
+  "f": "docs/ai/v2/modules/themes.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@hover { … }"
+ },
+ {
+  "f": "docs/ai/modules/canvas-geometry.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@canvas(width, height, padding=16, bg=, grid=)"
+ },
+ {
+  "f": "docs/ai/modules/components-slots.txt",
+  "kind": "inline",
+  "diags": [
+   "error:expected-block"
+  ],
+  "src": "@component Name(param, p2: number = 1, v: binding, act: action)"
+ },
+ {
+  "f": "docs/ai/modules/components-slots.txt",
+  "kind": "inline",
+  "diags": [
+   "error:slot-outside-component",
+   "error:missing-slot",
+   "error:missing-slot"
+  ],
+  "src": "@slot(name, required=true, max=1)"
+ },
+ {
+  "f": "docs/ai/modules/components-slots.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@Name(args)"
+ },
+ {
+  "f": "docs/ai/modules/components-slots.txt",
+  "kind": "inline",
+  "diags": [
+   "error:expected-block"
+  ],
+  "src": "@for item in list key=item.id"
+ },
+ {
+  "f": "docs/ai/modules/forms.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-token"
+  ],
+  "src": "@form(submit=, valid=, loading=, submitText=)"
+ },
+ {
+  "f": "docs/ai/modules/state-events.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@state x = v"
+ },
+ {
+  "f": "docs/ai/modules/state-events.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable"
+  ],
+  "src": "@computed y = expr"
+ },
+ {
+  "f": "docs/ai/modules/state-events.txt",
+  "kind": "inline",
+  "diags": [
+   "warning:too-many-args",
+   "error:undefined-variable",
+   "warning:bad-animation",
+   "warning:bad-animation"
+  ],
+  "src": "@animation(name, duration)"
+ },
+ {
+  "f": "docs/ai/modules/syntax.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@name(args) { children }"
+ },
+ {
+  "f": "docs/ai/modules/syntax.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if cond { … } @else { … }"
+ },
+ {
+  "f": "docs/ai/modules/syntax.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/ai/modules/syntax.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@component Name(a, b: number = 1, act: action, v: binding) { … @slot }"
+ },
+ {
+  "f": "docs/ai/modules/syntax.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable"
+  ],
+  "src": "@computed y = x * 2"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unknown-component",
+   "error:render-error",
+   "error:render-error"
+  ],
+  "src": "@components"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@badge(\"Items: \" + n)"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@computed t = a * b"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "error:undefined-variable",
+   "error:undefined-variable"
+  ],
+  "src": "@if c { … } @else { … }"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key",
+   "warning:bad-key"
+  ],
+  "src": "@for i, x in list key=x.id { … }"
+ },
+ {
+  "f": "docs/phase-2.7.5/generated/ai-reference.txt",
+  "kind": "inline",
+  "diags": [
+   "error:unexpected-text",
+   "error:unclosed-block"
+  ],
+  "src": "@component Name(a, n: number = 1, v: binding) { … @slot }"
+ }
+]

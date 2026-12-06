@@ -3,17 +3,17 @@ Document = Markdown + directives. `@name(args)` then an explicit block `{ … }`
 Text: put prose as Markdown lines inside containers, or use @heading("text", level=1) / @caption("text"). Spacing props `pad gap m*` use the 4px scale (pad=6 → 24px); sizes `w h maxw minw minh fs rounded` are px; `w="full"`, "50%" also valid.
 Universal style props (all visual components EXCEPT Drawing shapes, which take fill/stroke/strokeWidth/opacity/rotate instead): w h minw maxw minh maxh m mt mr mb ml pad pt pr pb pl gap bg fg border bw rounded shadow(sm|md|lg|[x,y,blur,color]) opacity font fs weight lh ls ta decor flex items justify wrap tracks grow place order colspan z visible tooltip style variant scale rotate dx dy transition animate. Also: `mx my` (`mx=auto` centres a child with `maxw=`), `gapx gapy`, `rounded=[tl,tr,br,bl]`, `tt` (uppercase|lowercase|capitalize), `clamp=3`, `pos=absolute|relative|sticky` + `top right bottom left`, `fblur`, `backdrop`; per-side borders: `border="#ccc", bw=0, bb=1` (bt br bb bl are widths). `place=center` or `items=center` on a parent also center.
 Box model: size props (w h minw maxw minh maxh) and appearance props (bg border rounded pad shadow overflow items justify) describe ONE visible box. A 40×40 coloured circle with a centred icon: `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }` (@box = generic container; no canvas needed).
-Vertical centring / full-height regions: give the container `grow=1` (it then fills the surface) plus `justify=center`; side-by-side panes that must be as tall as the surface use `@row(grow=1, items=stretch, gap=0)`. Page background: `@theme(t) { background: "#f3f4f6" }` + `@useTheme(t)` paints the document surface (all of an application surface).
+Vertical centring / full-height regions: give the container `grow=1` (it then fills the surface) plus `justify=center`; side-by-side panes that must be as tall as the surface use `@row(grow=1, items=stretch, gap=0)`. Page background: an `@theme(t)` block with `background: "#f3f4f6"` on its own line + `@useTheme(t)` paints the document surface (all of an application surface).
 Responsive: prefix any argument with a breakpoint — `@grid(cols=4, md.cols=2, sm.cols=1)`; `sm`≤640, `md`≤1024, `lg`≤1280 px of the SURFACE width (smaller wins; base = unprefixed; no duplicated tree). `surface.width` is also readable in expressions (null until measured).
 Layout shell: `@shell { @header {…} @sidebar(w=220) {…} @main {…} @footer {…} }` — header/footer span the shell, sidebar and main sit side by side under the header (a @header inside @main also works).
-Cards/metrics: `@card("Title")` or `@card(style=panel)`; `@metric("Label", "$1,200", trend="+4%")`; charts take pair lines: `@chart.area(height=200)` + lines `Jan: 18`. `@table` body rows `a | b | c` (first row = header) for text; for rich cells write `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td { @row { @avatar(r.n) {{ r.n }} } } @td(align=right, text=r.v) } } } }` (real <table>; no visual props on thead/tbody/tr/th/td — style content inside cells).
+Cards/metrics: `@card("Title")` or `@card(style=panel)`; `@metric("Label", "$1,200", trend="+4%")`; charts take pair lines: `@chart.area(height=200)` + lines `Jan: 18`. `@table` body rows `a | b | c` (first row = header) for text; for rich cells use `@thead`/`@tbody`/`@tr`/`@th`/`@td` blocks, each child on its own line (example "Rich table" below; real <table>; no visual props on thead/tbody/tr/th/td — style content inside cells).
 Icons: `@glyph("chart", 20, color="#4f46e5")` in flow; inside @canvas `@icon(x, y, "name", size, color=...)` with x,y = CENTER. Built-in names: power plus minus trash edit chevron-down chevron-up save filter play pause user database server cloud check x star heart home mail settings bolt globe lock search file chart arrow.
-Forms: `@input("Label", bind=var, error=cond ? "msg" : "")`, `@checkbox("Label", bind=flag)`, `@switch`, `@select("Label", bind=v, options=["a","b"])`, `@button("Text", block=true, disabled=cond, click=n++)`. Links: `@link("Docs", href="https://…")` or `@link(href="#id") { @glyph("arrow") text }`; `#id` scrolls inside the document, https/mailto/tel are requests to the host (event `link.open`, denied unless the host allows it), relative paths are rejected. Buttons can hold content: `@button(click=save) { @glyph("save") Save }`; never nest buttons/links/inputs in each other.
+Forms: `@input("Label", bind=var, error=cond ? "msg" : "")`, `@checkbox("Label", bind=flag)`, `@switch`, `@select("Label", bind=v, options=["a","b"])`, `@button("Text", block=true, disabled=cond, click=n++)`. Links: `@link("Docs", href="https://…")` or a `@link(href="#id")` block with content on its own lines (example "Content in components" below); `#id` scrolls inside the document, https/mailto/tel are requests to the host (event `link.open`, denied unless the host allows it), relative paths are rejected. Buttons can hold content (same example); never nest buttons/links/inputs in each other.
 Charts: `@chart.line|area|bar|donut|pie|scatter|radar` + pair lines; options `aspect color colors=[..] stroke grid axes legend labels markers tooltip ymin ymax ticks curve gradient radius` (e.g. thin area: `markers=false, stroke=1.5, grid=false, gradient=true, aspect=4`). Data-driven UI: `@state rows = [["a", 1]]` + `@for i, r in rows key=r[0] { … }` — NOTE the order `index, item` when two names are given; with ONE name it is the item. String methods do not exist (`"x".repeat(n)` fails): use `str.slice/includes/lower/upper/len`. There is no `@text` outside @canvas: write prose as a Markdown line or `{{ expr }}`, or @caption/@heading. `@navitem("Home", icon="home", active=cond, click=…)`; hide a region on narrow surfaces with `md.visible=false`; an input placeholder is `@input("", placeholder="Search…", bind=q)`.
 State: `@state n = 0` (top level) then `{{ n }}` or expressions; two-way `bind=`; actions `click=n++`.
 Theming: `@theme(name)` tokens (primary background surface text muted border radius font…) + nested `@style(name)` (bg fg border rounded shadow pad + states @hover @focus @disabled…) and `@variant(button.danger)`; activate with `@useTheme("name")`; use `style=name` on components.
 Theme names are one word (`@theme(forge)`): a hyphen is read as subtraction. Documents start LOCKED until the host unlocks them (controls look dimmed): that is the host's decision, not a styling bug.
-Phase 2.7.1: `@text("…")` is styled text in flow (inside @canvas it is `@text(x, y, "…")`). States as props: `hover.bg="#0f0"`, `focus.shadow=[0,0,6,"#00f"]`, `pressed.scale=0.95` (`active` = current item). Gradients `linear("#f00","#00f",45)` / `radial(c1,c2)` (2–8 colors); `shadow=[[0,1,2,"#000"],["inset",0,2,4,"#111"]]` (≤4 layers). Compose labels with a block: `@badge { @glyph("check") Ok }`, `@navitem`, `@chip`; rich headers `@tab(id=x) { @label { … } panel }`. Scoped slots: `@slot(row, item=x)` + `@fill(row, as=d) { {{ d.item }} }`. App layout (fixed header/footer, one scrolling list): `@column(h=full) { @box(h=48) … @scrollarea(grow=1) { … } @box(h=56) … }`; a sidebar+main `@row` needs `wrap=false`. Theme breakpoints: `breakpoint.tablet: 800` in @theme → `tablet.cols=2`. String args are not interpolated: use `"a" + n`.
+Phase 2.7.1: `@text("…")` is styled text in flow (inside @canvas it is `@text(x, y, "…")`). States as props: `hover.bg="#0f0"`, `focus.shadow=[0,0,6,"#00f"]`, `pressed.scale=0.95` (`active` = current item). Gradients `linear("#f00","#00f",45)` / `radial(c1,c2)` (2–8 colors); `shadow=[[0,1,2,"#000"],["inset",0,2,4,"#111"]]` (≤4 layers). Compose labels with a block (`@badge`, `@navitem`, `@chip`; example "Content in components" below); rich tab headers use a `@label` block inside `@tab(id=x)`. Scoped slots: `@slot(row, item=x)` + `@fill(row, as=d)` (example "Scoped slot" below). App layout (fixed header/footer, one scrolling list): example "App layout" below; a sidebar+main `@row` needs `wrap=false`. Theme breakpoints: `breakpoint.tablet: 800` in @theme → `tablet.cols=2`. String args are not interpolated: use `"a" + n`.
 Common mistakes: unknown prop → warning (e.g. mx, bgcolor); @icon args are x, y, name, size (not name first); @input/@checkbox need `bind` to be editable; `@else` goes on the closing brace: `} @else {`; no raw HTML/CSS/JS; every hex color quoted.
 
 ## Examples (each one is parsed, compiled and rendered by the real runtime in CI of this repo)
@@ -47,6 +47,84 @@ Common mistakes: unknown prop → warning (e.g. mx, bgcolor); @icon args are x, 
   }
   @card(style=panel) {
     @metric("Visits", "18.4k", trend="-2%")
+  }
+}
+```
+
+Content in components (children on their own lines):
+```mdx2
+@state n = 0
+@badge {
+  @glyph("check")
+  Ok
+}
+@button(click=n++) {
+  @glyph("save")
+  Save
+}
+@link(href="#end") {
+  @glyph("arrow")
+  Next
+}
+@heading("End", id="end")
+@tabs {
+  @tab(id=x) {
+    @label {
+      Title
+    }
+    panel
+  }
+}
+```
+Rich table:
+```mdx2
+@state rows = [{id: 1, n: "Ana", v: 3}]
+@table {
+  @thead {
+    @tr {
+      @th("Name")
+      @th("Qty")
+    }
+  }
+  @tbody {
+    @for r in rows key=r.id {
+      @tr {
+        @td {
+          @row {
+            @avatar(r.n)
+            {{ r.n }}
+          }
+        }
+        @td(align=right, text=r.v)
+      }
+    }
+  }
+}
+```
+Scoped slot:
+```mdx2
+@component List2(items) {
+  @for x in items key=x {
+    @slot(row, item=x)
+  }
+}
+@List2(["a", "b"]) {
+  @fill(row, as=d) {
+    {{ d.item }}
+  }
+}
+```
+App layout:
+```mdx2
+@column(h=full) {
+  @box(h=48) {
+    Header
+  }
+  @scrollarea(grow=1) {
+    Content
+  }
+  @box(h=56) {
+    Footer
   }
 }
 ```

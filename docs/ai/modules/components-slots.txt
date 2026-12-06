@@ -10,7 +10,7 @@
   Shipped today.
 }
 @for n in [1, 2] {
-  @Panel("Item {{ n }}") {
+  @Panel("Item " + n) {
     Body
   }
 }
