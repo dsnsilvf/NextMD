@@ -399,6 +399,21 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       }
     }
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
+    if (n.name === 'form') {
+      // @form authoring traps that used to fail silently (2.7.6.2.5): labels of buttons that are never rendered, a nested form, and `required` that marks but never gates
+      for (const [label, action] of [['submitText', 'submit'], ['resetText', 'reset']] as const) if (given.has(label) && !given.has(action)) add('warning', 'form-no-action', `@form "${label}" has no effect: the ${action} button exists only when "${action}" is set`, n.span, `Add ${action}=<action>${action === 'submit' ? ' (e.g. submit=n++)' : ' (e.g. reset=[name = ""])'}`);
+      for (const k of ['valid', 'loading'] as const) if (given.has(k) && !given.has('submit')) add('info', 'form-no-action', `@form "${k}" only gates "submit", which is not set`, n.span);
+      let hasRequired = false;
+      const scanForm = (ns: Node[]): void => ns.forEach((c) => {
+        if (c.type === 'Element') {
+          if (c.name === 'form') add('warning', 'nested-form', '@form cannot be nested inside another @form (invalid HTML; Enter would submit both)', c.nameSpan, 'Use one @form around all fields, or a plain @column for the inner group');
+          else { if (c.args.some((a) => a.name === 'required')) hasRequired = true; scanForm(c.children); }
+        } else if (c.type === 'For' || c.type === 'Component') scanForm(c.children);
+        else if (c.type === 'If') c.branches.forEach((br) => scanForm(br.children));
+      });
+      scanForm(n.children);
+      if (hasRequired && !given.has('valid') && given.has('submit')) add('info', 'required-not-enforced', '"required" only marks a field (asterisk, aria-required): it does not block submission', n.span, 'Gate the form with valid=len(field) > 0 (or valid=a && b)');
+    }
     if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan, `Wrap it in one of the allowed parents (${spec.allowChildren.slice(0, 4).map((x) => '@' + x).join(', ')}), or move it outside @${n.name}${STYLE_ONLY.has(c.name) ? `; @${c.name} is a top-level declaration, not a child of @${n.name}` : ''}`);
     if (n.name === 'button' || n.name === 'link' || n.name === 'navitem' || n.name === 'item' || (n.name === 'chip' && n.args.some((a) => a.name === 'click' || a.name === 'bind' || a.name === 'remove'))) {
       // an interactive control inside another one has undefined behaviour (which handler runs? which element takes focus?) and is invalid HTML

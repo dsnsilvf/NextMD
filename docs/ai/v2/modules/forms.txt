@@ -3,7 +3,8 @@ Every input control, validation and submit.
 Read first: core, reactivity.
 
 - Every control: `label` first (positional), `bind=stateVar` (required to be editable), `change=` action, `disabled readonly required error helperText`. Errors are expressions: `error=len(name) < 2 ? "Too short" : ""`.
-- `@form(submit=n++, valid=ok, submitText="Save")` blocks submit while `valid` is false.
+- `@form(submit=n++, valid=ok, submitText="Save")` blocks submit (button and Enter) while `valid` is false, and while `disabled` or `loading`. The submit/reset buttons exist only when `submit`/`reset` is set; `submitText`/`resetText` default to Portuguese ("Enviar"/"Limpar"), so always set them. `reset=[a = "", b = false]` runs on the reset button (it restores state; it is not a browser reset). A plain `@button` inside a form just runs its own `click` and never submits; never nest `@form`.
+- `required=true` is only a mark (asterisk, aria-required): it never blocks submission. Validate with `valid=len(name) > 1 && str.includes(email, "@")` and show the reason with `error=`. `disabled=true` on the form disables every field and button inside.
 - Choices: `options=["a","b"]` (list of strings or `{label, value}`); multi-value controls (`@multiselect`, `@checkboxgroup`) bind to a list state.
 - A placeholder-only input: `@input("", placeholder="Search…", bind=q)`.
 ```mdx2
@@ -39,4 +40,4 @@ Read first: core, reactivity.
 - @dropdown(text?, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="left"), disabled=boolean(=false), loading=boolean(=false), id=) — Button that opens a menu of actions
 - @split(text?, click=action, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="right"), disabled=boolean(=false), loading=boolean(=false), id=) — Split button: the main action plus a caret that opens secondary actions
 - @item(text?, click=action, icon=, color=color, disabled=boolean(=false), id=) — Entry of @dropdown / @split
-- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading
+- @form(submit=action, submitText=, reset=action, resetText=, valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading

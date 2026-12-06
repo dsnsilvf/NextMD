@@ -23,7 +23,8 @@ export function signature(s: any, withDoc = true): string {
   const ignored: readonly string[] = CHART_INAPPLICABLE[s.name] ?? [];   // shared chart options this kind does not draw: never advertised as functional
   const parts = s.props.filter((p: any) => !p.universal && !ignored.includes(p.name)).map((p: any) => {
     const t = p.type === 'enum' ? p.values.join('|') : p.type === 'string' ? '' : p.type;
-    const def = p.default !== undefined && p.default !== '' ? `(=${JSON.stringify(p.default)})` : '';
+    const def = p.default !== undefined && p.default !== '' && !(s.name === 'form' && /Text$/.test(p.name)) ?   // @form labels default to Portuguese: never teach that in an English reference (the rule is written in core/forms)
+       `(=${JSON.stringify(p.default)})` : '';
     const named = p.positional === false;
     return `${p.name}${named || p.type === 'enum' || t ? '=' : ''}${t}${def}${p.required ? '*' : named ? '' : '?'}`;
   });
