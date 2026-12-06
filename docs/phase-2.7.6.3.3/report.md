@@ -20,3 +20,23 @@ vitest 122 arquivos / 1971 testes verdes; tsc 0 erros; orçamentos inalterados (
 - **Composição é sintética:** eventos `KeyboardEvent` com `isComposing`/`keyCode` injetados. Nenhum IME real (japonês/chinês/coreano, Safari/macOS) foi exercitado, e `compositionstart/end` reais com a ordem de eventos do Safari não foram reproduzidos. A guarda `keyCode===229` segue o comportamento descrito do WebKit, não medido aqui.
 - Teclados virtuais que reportam `keyCode 229` para Enter sem composição seriam ignorados; não observado, não testado.
 - Enter no `@datepicker`/`@select` customizados segue o próprio controle (não envia); a matriz cobre os controles listados.
+
+## Re-verificação (nesta sessão, sobre o commit `ccc2f5e`)
+vitest 122 arquivos / 1971 verdes; tsc 0 erros; `check-bundle` (sem `--write`) dentro dos limites e iguais (host 249,0/260 · guest 178,9/195 · worker 86,7/100 · playground JS 684,6/750). Firefox 221 + 1 skip e WebKit 221 + 1 skip. **Chromium:** `form-runtime` 8/8 e, na primeira execução, a suíte completa 222/222 (relato anterior). Em reexecuções da suíte completa, 7–12 testes **não relacionados** (geometria 5000, visual, estilo, worker slim) falharam por tempo, de forma diferente a cada rodada, com a máquina sob carga ~15 causada por um processo externo (`larp.exe`, ~820 % de CPU). Não é regressão desta fase (nenhum desses arquivos foi tocado), mas **a suíte completa de Chromium não foi reconfirmada com a máquina ociosa**; reexecutar sem carga.
+
+## Classificação dos achados
+- **Defeito confirmado, corrigido:** Enter do IME no WebKit (`isComposing=false`, `keyCode=229`) enviava o formulário; Enter do IME escolhia opção no `@combobox` aberto.
+- **Paridade deliberada alterada:** tecla segurada deixou de reenviar (nativo enviaria N vezes). Decisão: uma intenção = uma execução.
+- **Não reproduzido:** O4 do `@slider` (o renderer usa `div[role=slider]`; nunca enviou). `range` bloqueado só por defesa.
+- **Limitação aceita:** composição só sintética; teclados virtuais que mandem 229 sem composição (não observado).
+- **Oportunidade (não feita):** teste com IME real automatizado; unificar a regra de Enter com os controles customizados via utilitário compartilhado.
+
+## Roteiro de verificação manual de IME (a executar por uma pessoa)
+Documento de teste: `@state n = 0` / `@state s = ""` / `@form(submit=n++, submitText="Go") { @input("S", bind=s) @combobox("C", options=["Ação","Aventura"], bind=c) }` / `Runs {{ n }}` (declare `@state c = ""`).
+1. **Safari/macOS, IME japonês (Hiragana):** foco em S, digite `nihon`, pressione Enter para confirmar a conversão. Esperado: `Runs 0`, texto convertido. Pressione Enter de novo: `Runs 1`.
+2. Repetir com chinês (Pinyin) e coreano (Hangul; no coreano o Enter finaliza a sílaba e pode também enviar em alguns navegadores: anotar).
+3. **Chrome e Firefox** (macOS/Windows), mesmo roteiro: esperado idêntico.
+4. **Combobox:** foco em C, digite com IME, Enter de confirmação não deve escolher opção; o Enter seguinte escolhe.
+5. **Teclado virtual (iOS/Android):** Enter em S deve enviar uma vez; se não enviar, registrar o navegador e teclado (indício de `keyCode 229` sem composição).
+6. **Tecla segurada:** segure Enter em S: `Runs` sobe só 1.
+Registrar: navegador/versão, SO, IME, resultado por passo.
