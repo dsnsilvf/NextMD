@@ -1,0 +1,259 @@
+{
+ "purpose": "frozen copy of every AI-facing reference and prompt template BEFORE Phase 2.7.6.2.1, for the future A/B benchmark (arm \"before\")",
+ "commit": "f4a3c21bd4d0af037f59e2c4401e6c4abe5e4fc1",
+ "commitSubject": "2.7.6.1: AI first-pass failure investigation (report, deterministic replay scripts and data; no production change, no model call)",
+ "lastProductionChange": "8e8d236 (2.7.5.1.1)",
+ "tag": "ai-reference-before-2.7.6.2.1",
+ "files": [
+  {
+   "path": "README.md",
+   "bytes": 12136,
+   "sha256": "61b7aa2bb1af6d14640da0ec43f08bb4c48349312a16b2284337dc60ed2a4801"
+  },
+  {
+   "path": "benchmarks/ai-harness/lab/runner.ts",
+   "bytes": 7736,
+   "sha256": "dd3333075d89a2775f6340c5cb617d6e2494673aaba6455b73a275da8dba977e"
+  },
+  {
+   "path": "benchmarks/ai-harness/run.ts",
+   "bytes": 9883,
+   "sha256": "dfca2a4c5b1134f94f73fed063a36315581cd790eb08a2a6ae75e43876f2177f"
+  },
+  {
+   "path": "docs/ai/README.md",
+   "bytes": 576,
+   "sha256": "5cbf301faf1d4c8416e399e66f0aec3d358053cfde81b63a8d804f90a6e05d66"
+  },
+  {
+   "path": "docs/ai/catalog.generated.txt",
+   "bytes": 9009,
+   "sha256": "6c7791926a1cb0ce404047730fe9c52c547b6dfc64fdb1fa5d6f594bd16b0cff"
+  },
+  {
+   "path": "docs/ai/guide.txt",
+   "bytes": 7297,
+   "sha256": "d6e58778bea6d2daa6967fec17f4d2f5836e9d287068e3f7432f56e7b4ba051e"
+  },
+  {
+   "path": "docs/ai/llms.txt",
+   "bytes": 16390,
+   "sha256": "0fdaacc0c0c56bf9744d9822bd2bb67f4c03cabda558df91e782c171933acba3"
+  },
+  {
+   "path": "docs/ai/modules/canvas-geometry.txt",
+   "bytes": 817,
+   "sha256": "c6dd97067ae83abee1e623ee8c3f4921b4746830372dce571b6cf0aa66747b91"
+  },
+  {
+   "path": "docs/ai/modules/components-slots.txt",
+   "bytes": 428,
+   "sha256": "8e84659690c1a31cb3e574238902ad3cf2a947354140de31f5eaaf43c6d8aff2"
+  },
+  {
+   "path": "docs/ai/modules/forms.txt",
+   "bytes": 581,
+   "sha256": "5eae96c3410f84ae121318fb8b45409020f6c07c50dafbe31a34c612376e9536"
+  },
+  {
+   "path": "docs/ai/modules/layouts-responsive.txt",
+   "bytes": 900,
+   "sha256": "f7e755bbfa77fa230fd946a63cc5a6e022dbee57d18473b3b3453a086694ff0e"
+  },
+  {
+   "path": "docs/ai/modules/state-events.txt",
+   "bytes": 547,
+   "sha256": "b4ba0f4e7c87f349a504e6efd1063df69a993ea8e5a8cad28bb4f6221f4d9f2c"
+  },
+  {
+   "path": "docs/ai/modules/styles-themes.txt",
+   "bytes": 971,
+   "sha256": "4b833e7b085b40eb653a2b084079be099935caac2f67ac0184ec95b9f12cefa9"
+  },
+  {
+   "path": "docs/ai/modules/syntax.txt",
+   "bytes": 886,
+   "sha256": "668237f73c35082c272845ed8341a1b4562c81bb2e97d3dc064eb7500a0e4713"
+  },
+  {
+   "path": "docs/ai/modules/tables-links-charts.txt",
+   "bytes": 995,
+   "sha256": "1718cb17eeabdca4a373fed06afefaaac3a9027e353b191d1ae66b8e4c021c69"
+  },
+  {
+   "path": "docs/ai/src/core-head.txt",
+   "bytes": 4229,
+   "sha256": "efb6793ac99f16c21004eb365fdc4e70e832e6b4fa832104e52b74d41407f15c"
+  },
+  {
+   "path": "docs/ai/src/modules/accessibility.md",
+   "bytes": 507,
+   "sha256": "43fb6379cf5212770b13907c3f993f570e9c9cd56fafd1215bac5dcc9e991885"
+  },
+  {
+   "path": "docs/ai/src/modules/canvas.md",
+   "bytes": 576,
+   "sha256": "fe38ec8a0b8a450469615a3570a77614865148f4642d65f30d1f746aecb7b64d"
+  },
+  {
+   "path": "docs/ai/src/modules/charts.md",
+   "bytes": 503,
+   "sha256": "ce9a642a11c7478398d3d980dfd0c495d8809c43431e03652a0abe7ceedb8d93"
+  },
+  {
+   "path": "docs/ai/src/modules/components.md",
+   "bytes": 535,
+   "sha256": "1281e37540ba901241a4ca596019cc139797481ee80f91c7ab879fb09085c3c9"
+  },
+  {
+   "path": "docs/ai/src/modules/composition.md",
+   "bytes": 959,
+   "sha256": "fe75047177539dd4ff860deadce37cab42037076d4d3e88c3e0325e55dd33d0f"
+  },
+  {
+   "path": "docs/ai/src/modules/expressions.md",
+   "bytes": 718,
+   "sha256": "eb89ba69f968e3d0967c52fecfbe7d94ce684a1489b785955dba31ecb7d956f9"
+  },
+  {
+   "path": "docs/ai/src/modules/forms.md",
+   "bytes": 789,
+   "sha256": "23a9482ac6598b262e771725f6395da88752e29f3a2d2a19a685ce233d7dd9e3"
+  },
+  {
+   "path": "docs/ai/src/modules/host.md",
+   "bytes": 452,
+   "sha256": "d84086391f55e6221437c6af2d22429ac69e1ae52f5477a8d645de8a97b90615"
+  },
+  {
+   "path": "docs/ai/src/modules/layout.md",
+   "bytes": 839,
+   "sha256": "c726ff37d62bc29fa30ed24ae3850627c1146420ba3e7f59fd07c8ec370de550"
+  },
+  {
+   "path": "docs/ai/src/modules/reactivity.md",
+   "bytes": 590,
+   "sha256": "1b66c9f748fb682e6fa2432b93a7e069cbcc9d0ec634da1dd6a010fe543d0e71"
+  },
+  {
+   "path": "docs/ai/src/modules/themes.md",
+   "bytes": 753,
+   "sha256": "d19df591261769fae37a5d5f1ec6fba0dd6352a99d138719bed106db13716adf"
+  },
+  {
+   "path": "docs/ai/v2/complete.txt",
+   "bytes": 67801,
+   "sha256": "d3bbaca66da41de468479a28ed2c7e3acd8eaef93e25da2b0a4621259db3b709"
+  },
+  {
+   "path": "docs/ai/v2/core.txt",
+   "bytes": 11134,
+   "sha256": "12e0f43336e7008216b4a1085b657b2d5f7b414dbf5d295d2094bc9237f45151"
+  },
+  {
+   "path": "docs/ai/v2/design-system-env.mdx2",
+   "bytes": 562,
+   "sha256": "7d3b8cfed1cc61d88efd6ecbab8c209a9b416ecdc111a283af28fcb4c66aaa23"
+  },
+  {
+   "path": "docs/ai/v2/design-system-example.txt",
+   "bytes": 559,
+   "sha256": "cf20c367852a14b2430c9c3b6e2ee5299639fc4ec64d5050bd170d21cef0a44a"
+  },
+  {
+   "path": "docs/ai/v2/modules/accessibility.txt",
+   "bytes": 718,
+   "sha256": "6873714ef9c064fc8287798fdab22d8b9b247364e32e5b5be0159e7bcd0c664b"
+  },
+  {
+   "path": "docs/ai/v2/modules/canvas.txt",
+   "bytes": 10701,
+   "sha256": "c38f36952e665783af578c5940f789c543749bde530e321499d3f534352722d3"
+  },
+  {
+   "path": "docs/ai/v2/modules/charts.txt",
+   "bytes": 4471,
+   "sha256": "03b17e3126d1768e789d3e94112552b798b32fc122dab29804a383fb17b408c6"
+  },
+  {
+   "path": "docs/ai/v2/modules/components.txt",
+   "bytes": 3147,
+   "sha256": "65e667a4e229eb53cb9b2f7ffbc5bbaeb8de2ff973225d3c39689b2231d3ab58"
+  },
+  {
+   "path": "docs/ai/v2/modules/composition.txt",
+   "bytes": 1256,
+   "sha256": "9c29e0bde5ee93b21539ec7b223b112c3878ff08644efe27b1a2494bfff937de"
+  },
+  {
+   "path": "docs/ai/v2/modules/expressions.txt",
+   "bytes": 892,
+   "sha256": "9e31b41224361d86cead90992b077bce18303000476478e28fbe73e1bf5c6164"
+  },
+  {
+   "path": "docs/ai/v2/modules/forms.txt",
+   "bytes": 6397,
+   "sha256": "95032a5c55d675d09b1858df51112ed2410f619555a0b49603f0680a6e5bd54d"
+  },
+  {
+   "path": "docs/ai/v2/modules/host.txt",
+   "bytes": 918,
+   "sha256": "432ef966b4823642eaec22eca0bdd8c66e4198683106bbc887b2fb5adcf0c95b"
+  },
+  {
+   "path": "docs/ai/v2/modules/layout.txt",
+   "bytes": 3128,
+   "sha256": "b3bd6abd7fe5b2acf8cf1c804cb840dc16cbf2b9837819e2c7413243d0b5dfee"
+  },
+  {
+   "path": "docs/ai/v2/modules/reactivity.txt",
+   "bytes": 1182,
+   "sha256": "c13ce33b6b1da9841c3f55846daff76cfde1cca880299d1c28e7bcdf448f31c0"
+  },
+  {
+   "path": "docs/ai/v2/modules/themes.txt",
+   "bytes": 2218,
+   "sha256": "be68b37cfad61e50f5dd96d0a7611e23205f90f7bb9dc1a76d392b76654be730"
+  },
+  {
+   "path": "docs/phase-2.7.4.2/references/A-current.txt",
+   "bytes": 5834,
+   "sha256": "b728610ac8463d2e11e414550e37727a0aeb6d2442213ea7d264fa075c912a38"
+  },
+  {
+   "path": "docs/phase-2.7.4.2/references/B-human.txt",
+   "bytes": 6439,
+   "sha256": "fa95c499543f7093bf54eaa1b76049c1590599ea5a2b0338496b05e699393676"
+  },
+  {
+   "path": "docs/phase-2.7.4.2/references/C-compact.txt",
+   "bytes": 6023,
+   "sha256": "2b4c15e19c8caf14e61e66399c498fcb432b16eff44568eac3f1b0f2ec3b64fa"
+  },
+  {
+   "path": "docs/phase-2.7.4.2/references/Q-quoted.txt",
+   "bytes": 6134,
+   "sha256": "b7fa0d9420b57dc9877c93a3e7b2d99de6ab1a651a6023f2ff656b81f190f30b"
+  },
+  {
+   "path": "docs/phase-2.7.5/generated/ai-reference.txt",
+   "bytes": 18766,
+   "sha256": "9d64bbd08c75074a97960de868218aa9d06d1409ede30ce1c17088472655f475"
+  },
+  {
+   "path": "docs/phase-2.7.6.1/data/catalog-full.txt",
+   "bytes": 9141,
+   "sha256": "87745bb26d827e29199bfcfe52db0600ac22f8453368befe952d3437ac308fc6"
+  },
+  {
+   "path": "packages/host/src/catalog.ts",
+   "bytes": 4282,
+   "sha256": "00ee416037be610482c716115d12bf77b7ff7f91272210bf2aba8d0fe51970c7"
+  }
+ ],
+ "notes": [
+  "docs/phase-2.7.6.1/data/catalog-full.txt is the output of host.catalog(\"full\") at this commit (generated by docs/phase-2.7.6.1/dump-catalog.mts).",
+  "Prompt templates: benchmarks/ai-harness/run.ts (2.7.3/2.7.4 harness) and lab/runner.ts buildPrompt (2.7.4.2+ lab).",
+  "The 2.7.4.2/2.7.5 arms used docs/phase-2.7.4.2/references/A-current.txt (A) and docs/phase-2.7.5/generated/ai-reference.txt (B, C)."
+ ]
+}

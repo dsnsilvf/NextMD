@@ -1,0 +1,22 @@
+# Module: styles & themes
+Inline: any visual component takes universal props (bg fg border rounded pad gap shadow fs weight …). Named: `@style(name) { bg: "#fff" rounded: 12 @hover { bg: "#eee" } @disabled { opacity: 0.5 } }` then `style=name`. Variant of a component: `@variant(button.ghost) { bg: none fg: "#4f46e5" border: "#c7d2fe" }` then `variant=ghost`. Tokens: `@theme(name) { primary background surface text muted border radius density font fontSize shadow mode: dark }`; activate with `@useTheme("name")`. Theme names are ONE word. Theme files (`.nmdtheme`) contain only @theme/@style/@variant; the host registers them and the document selects by name.
+```mdx2
+@theme(ink) {
+  primary: "#111111"
+  background: "#ffffff"
+  text: "#111111"
+  muted: "#595959"
+  border: "#d4d4d4"
+  radius: 0
+  @variant(button.ghost) {
+    bg: none
+    fg: "#111111"
+    border: "#111111"
+  }
+}
+@useTheme("ink")
+@card {
+  @button("Solid")
+  @button("Ghost", variant=ghost)
+}
+```

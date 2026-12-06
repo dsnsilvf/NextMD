@@ -1,0 +1,569 @@
+# NextMD core reference (.mdx2) — Markdown + components
+Output ONE document. Everything not listed here: see the module index at the end (ask for a module by name).
+
+## Syntax
+- Markdown lines are content. `@row(args)` is a component call. Children go in an explicit `{ … }` block that opens on the SAME line; leaf components take no block: `@badge("New")`. Indentation is cosmetic. `//` comment. A Markdown line starting with `@` or `}` is escaped: `\@`, `\}`.
+- Args: positional in the order of the signature below, or `name=value`. Strings in "quotes" (hex colors too: "#4f46e5"); bare words are only names/enums (`color=green`, `justify=between`). Numbers, `true/false`, lists `[1,2]`, objects `{a: 1}`. A hyphen is subtraction: write `justify=between`, never `space-between`.
+- A block holds children only. Text next to `{` on the same line is an error: `@box { hi }` ✗ — put prose on its own line.
+- `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
+
+## State, events, logic
+- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`.
+- `@if cond { … } @else { … }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { … }` (two names = index, item; one name = item).
+- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/lower/upper/len`, `list.*`, `len sum avg min max round range`. No methods on values (`x.repeat` fails), no lambdas, no JavaScript.
+- Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { … }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { … }`. Parameter types: `v: binding` (writable ref), `act: action`.
+
+## Layout and style (universal props: every visual component except Drawing shapes)
+- Containers: `@row(gap=2, items=center, justify=between, wrap=true)` `@column(gap=3)` `@grid(cols=3, gap=4)` `@box` `@card("Title")`. Responsive: prefix any arg with `sm.` (≤640) `md.` (≤1024) `lg.` (≤1280): `@grid(cols=3, md.cols=2, sm.cols=1)`.
+- Spacing (`pad gap m mt mr mb ml mx my pt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `w="full"`, `"50%"` ok. Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`.
+- Full-height app: `@column(h=full) { header, @scrollarea(grow=1) { … }, footer }`; sidebar + main: `@row(wrap=false)`.
+- Unknown properties are diagnosed (e.g. `bgcolor`, `color` on a box → use `bg`/`fg`). Drawing shapes use `fill`/`stroke`/`strokeWidth`, not `bg`/`border`.
+
+## Forms, tables, data
+- `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)`. Controls need `bind` to be editable. Never nest buttons/links/inputs.
+- Text table: `@table { ⏎ Name | Qty ⏎ Pen | 3 }` (first row = header). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
+- Theme: `@theme(brand) { primary: "#0ea5e9" ⏎ @style(panel) { … } }` — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
+- No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
+
+## Example
+```mdx2
+@state qty = 1
+@card("Order", w=360, pad=6) {
+  @row(justify=between, items=center) {
+    @heading("Pen", level=3)
+    @badge("In stock", color=green)
+  }
+  @input("Quantity", bind=qty, type="number")
+  @metric("Total", format.currency(qty * 2.5, "USD"))
+  @button("Buy", block=true, disabled=qty < 1, click=qty = 1)
+}
+```
+
+## Core component signatures (generated from the registry)
+Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/enum · `(=default)`. Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex …(more: styling module).
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)
+- @spacer(size=number(=4)?, id=) — Flexible or fixed blank space
+- @divider(label?, id=) — Horizontal rule with optional label
+- @card(title?, subtitle?, id=) — Surface container with optional title
+- @heading(text*, level=number(=2)?, id=) — Heading (level 1–6) that follows the theme
+- @text(text*, id=) — Styled inline text. Inside @canvas it is the drawing text
+- @caption(text*, id=) — Small muted text
+- @badge(text?, variant=default|secondary|outline|destructive(="default"), color=color, id=) — Small status label: text, or a block body (icon + text…)
+- @button(text?, click=action, variant=primary|secondary|ghost|danger|outline(="primary"), icon=, iconPosition=left|right(="left"), color=color, size=sm|md|lg(="md"), disabled=boolean(=false), loading=boolean(=false), pressed=boolean, block=boolean(=false), id=) — Button. Every property accepts a reactive expression:
+- @link(text?, href=url*, id=) — Link: text (or any content in a block) that points to a destination
+- @glyph(name*, size=number(=20)?, color=color, id=) — Built-in UI icon (user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, loc
+- @avatar(name?, src=url, size=number(=40)?, id=) — Circular avatar with initials or image
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Single-line text/number input
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Dropdown select
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Boolean checkbox
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — On/off toggle
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric slider
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Multi-line text input
+- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
+- @metric(label*, value=any*, trend=, id=) — KPI value with optional trend
+- @list(items=array, ordered=boolean(=false), id=) ⏎lines… — Bulleted list. Body lines, or items=[...]
+- @alert.info(text*, title?, id=) — info message box
+- @progress(value=number*, max=number(=100)?, label?, id=) — Progress bar
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=) — Image from https://, attachment://, asset:// or data:
+- @scrollarea(height=number?, direction=(="y"), id=) — Scrolls its content (keyboard focusable)
+
+## Modules (ask for one when the task needs it)
+- layout: Page structure, shells, responsive layout, scrolling regions.
+- components: Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media. (needs: core)
+- forms: Every input control, validation and submit. (needs: core, reactivity)
+- reactivity: State, computed values, events, actions, patches and host events. (needs: core, expressions)
+- expressions: Operators, built-in functions, string/list/format helpers, limits. (needs: core)
+- charts: Charts and data visualisation. (needs: core)
+- canvas: Vector drawing, diagrams, flows and animation. (needs: core)
+- themes: Design tokens, @style, @variant, states, dark mode, custom aesthetics. (needs: core)
+- composition: Reusable components, slots, fills, modules, patches. (needs: core, reactivity)
+- accessibility: Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply. (needs: core)
+- host: Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host. (needs: core)
+
+# Module: layout
+Page structure, shells, responsive layout, scrolling regions.
+
+- Page shell: `@shell(height=640) { @header { … } @sidebar(w=220) { … } @main { … } @footer { … } }` — header/footer span the shell; sidebar and main sit side by side.
+- Fixed header/footer with ONE scrolling list: `@column(h=full) { @box(h=48) { … } @scrollarea(grow=1) { … } @box(h=56) { … } }`.
+- Centre vertically: parent `grow=1` + `justify=center`. Centre a child with `maxw=`: `mx=auto`. Panes as tall as the surface: `@row(grow=1, items=stretch, gap=0, wrap=false)`.
+- Hide on narrow surfaces: `md.visible=false`. Theme breakpoints: `breakpoint.tablet: 800` in `@theme`, then `tablet.cols=2`.
+- Per-side borders: `border="#ccc", bw=0, bb=1`. Position: `pos=sticky, top=0`.
+```mdx2
+@grid(cols=3, md.cols=2, sm.cols=1, gap=4) {
+  @card("A") {
+    One
+  }
+  @card("B") {
+    Two
+  }
+  @card("C") {
+    Three
+  }
+}
+```
+
+## Signatures (generated)
+- @container(maxWidth=number(=960)?, padding=number(=0)?, id=) — Centered max-width wrapper
+- @overlay(height=number?, id=) — Layers its children on top of each other (first = bottom)
+- @shell(collapseBelow=number(=480), height=number, id=) — Application frame: an optional @sidebar next to the rest (@header, @main, @footer)
+- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=) — Side region of a @shell
+- @main(id=) — Main region of a @shell (fills the remaining space, scrolls when taller than the shell)
+- @header(id=) — Header region (top of a @shell, @main or @card)
+- @footer(id=) — Footer region
+- @navigation(label?, direction=(="column"), id=) — Navigation list (landmark `nav`)
+- @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=) — Navigation entry. `active` marks the current one (aria-current)
+- @toolbar(label(="Ferramentas")?, id=) — Horizontal group of controls (role toolbar)
+- @breadcrumb(id=) ⏎lines… — Path of the current page;
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
+- @scrollarea(height=number?, direction=(="y"), id=) — Scrolls its content (keyboard focusable)
+- @layer(w=number, height=number(=160)?, id=) — Stacks its children on top of each other inside its own box (like @overlay, with a fixed size)
+- @anchor(left=any, top=any, right=any, bottom=any, id=) — Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %)
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)
+
+# Module: components
+Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media.
+Read first: core.
+
+- Tabs: `@tabs(bind=tab) { @tab("One") { … } @tab("Two") { … } }`. Accordion: `@accordion("Title") { … }`. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
+- Compose labels with a block: `@badge { @glyph("check") Ok }`, `@button(click=save) { @glyph("save") Save }`.
+- Never nest buttons, links or inputs inside each other.
+```mdx2
+@state open = false
+@button("Details", click=open = true)
+@modal("Details", bind=open) {
+  Body text.
+  @button("Close", click=open = false)
+}
+```
+
+## Signatures (generated)
+- @tabs(bind=bind, change=action, id=) — Tab container; children must be @tab
+- @tab(title?, id=) — A panel inside @tabs
+- @label(id=) — Rich header of a @tab or @accordion (icon, badge, text…):
+- @accordion(title?, open=boolean(=false)?, bind=bind, change=action, id=) — Collapsible section. Header:
+- @accordions(multiple=boolean(=false), bind=bind, change=action, id=) — Group of @accordion items:
+- @modal(title*, trigger=, bind=bind, change=action, id=) — Dialog. Uncontrolled:
+- @chip(text?, color=color, icon=, selected=boolean, bind=bind, removable=boolean(=false), remove=action, click=action, change=action, disabled=boolean(=false), id=) — Compact tag. Becomes interactive with `click`, `bind` (selected) or `remove`:
+- @drawer(title*, trigger=, bind=bind, change=action, side=left|right(="right"), id=) — Side panel. Uncontrolled:
+- @trigger(id=) — Child of @modal, @drawer or @popover:
+- @popover(trigger=, bind=bind, change=action, id=) — Small floating panel next to its trigger
+- @tooltip(text*, id=) — Shows text when hovering the children
+- @stepper(bind=bind, id=) — Multi-step flow; children must be @step
+- @step(title*, id=) — A step inside @stepper
+- @pagination(total=number*, pageSize=number(=10)?, bind=bind, id=) — Page selector
+- @carousel(bind=bind, height=number, dots=boolean(=true), id=) — Slides through ANY children (cards, charts, forms, images…)
+- @skeleton(lines=number(=3)?, id=) — Loading placeholder
+- @spinner(size=number(=20)?, label?, id=) — Loading indicator
+- @empty(title(="Nada por aqui")?, text?, id=) — Empty state
+- @alert.success(text*, title?, id=) — success message box
+- @alert.warning(text*, title?, id=) — warning message box
+- @alert.error(text*, title?, id=) — error message box
+- @video(src=url*, controls=boolean(=true)?, id=) — Video player
+- @audio(src=url*, id=) — Audio player
+- @gallery(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Grid of images (children @image, or images=[urls])
+- @image.group(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Alias of @gallery
+- @timeline(name?, play=boolean(=true), repeat=number(=1), done=action, id=) ⏎label: value… — Vertical timeline (body lines `when:
+- @tree(id=) ⏎lines… — Tree view. Body: indented lines
+- @listitem(text?, description=, icon=, id=) — Rich @list entry: icon, title, description;
+
+# Module: forms
+Every input control, validation and submit.
+Read first: core, reactivity.
+
+- Every control: `label` first (positional), `bind=stateVar` (required to be editable), `change=` action, `disabled readonly required error helperText`. Errors are expressions: `error=len(name) < 2 ? "Too short" : ""`.
+- `@form(submit=…, valid=expr, submitText="Save")` blocks submit while `valid` is false.
+- Choices: `options=["a","b"]` (list of strings or `{label, value}`); multi-value controls (`@multiselect`, `@checkboxgroup`) bind to a list state.
+- A placeholder-only input: `@input("", placeholder="Search…", bind=q)`.
+```mdx2
+@state name = ""
+@state plan = "Free"
+@form(submit=name = "", valid=len(name) > 1, submitText="Save") {
+  @input("Name", bind=name, required=true, error=len(name) == 1 ? "Too short" : "")
+  @select("Plan", bind=plan, options=["Free", "Pro"])
+}
+```
+
+## Signatures (generated)
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Single-line text/number input
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Multi-line text input
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Dropdown select
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Boolean checkbox
+- @radio(label?, bind=bind, change=action, options=array(=[]), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Radio group
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — On/off toggle
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric slider
+- @rangeslider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Two-handle slider bound to [min, max]
+- @combobox(label?, bind=bind, change=action, options=array(=[]), placeholder=, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Searchable single choice:
+- @multiselect(label?, bind=bind, change=action, options=array(=[]), placeholder=, max=number, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Searchable multiple choice bound to a list;
+- @checkboxgroup(label?, bind=bind, change=action, options=array(=[]), inline=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Group of checkboxes bound to a list of the checked option values
+- @rating(label?, bind=bind, change=action, max=number(=5), clearable=boolean(=true), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, id=) — Interactive star rating bound to a number (0 = none)
+- @counter(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Number with − / + buttons
+- @number(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric input with stepper
+- @colorpicker(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Color picker bound to a hex string
+- @datepicker(label?, bind=bind, change=action, min=, max=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Date picker bound to an ISO date (YYYY-MM-DD)
+- @buttongroup(label?, bind=bind, options=array(=[]), change=action, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), vertical=boolean(=false), disabled=boolean(=false), id=) — Groups buttons. With `options`, it is a single-choice group bound to `bind`;
+- @segmented(label?, bind=bind, change=action, options=array(=[]), color=color, size=sm|md|lg(="md"), block=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), error=any, id=) — Segmented control: exclusive choice bound to state
+- @toggle(text?, bind=bind, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), change=action, disabled=boolean(=false), loading=boolean(=false), id=) — Toggle button: pressed/unpressed, bound to a boolean
+- @iconbutton(icon*, click=action, label=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), pressed=boolean, disabled=boolean(=false), loading=boolean(=false), id=) — Compact button with only an icon
+- @dropdown(text?, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="left"), disabled=boolean(=false), loading=boolean(=false), id=) — Button that opens a menu of actions
+- @split(text?, click=action, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="right"), disabled=boolean(=false), loading=boolean(=false), id=) — Split button: the main action plus a caret that opens secondary actions
+- @item(text?, click=action, icon=, color=color, disabled=boolean(=false), id=) — Entry of @dropdown / @split
+- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading
+
+# Module: reactivity
+State, computed values, events, actions, patches and host events.
+Read first: core, expressions.
+
+- `@state x = v` (top level) · `@computed y = expr` · read with `{{ x }}` in Markdown or as an expression in args. Actions: `click=n++`, `n = expr`, several with `;`.
+- Host events: `click=emit("name", {data}, "intoVar")` or a child `@emit(...)`; the target var holds `{status: idle|pending|success|error}`.
+- Incremental updates to a running document: give components `id="x"`, then `@patch("x", prop=v)`.
+- `@if cond { … } @else { … }`; `@for i, x in list key=x.id { … }`.
+```mdx2
+@state n = 0
+@computed double = n * 2
+@button("Add", click=n++)
+Count {{ n }} → {{ double }}
+```
+
+## Signatures (generated)
+- @emit(name*, payload=any?, into=, id=) — Child of a @button/@form:
+- @timer(fps=number(=30), after=number, tick=action, timeout=action, enabled=boolean(=true), id=) — Scheduled events from the host's shared scheduler (never the document's own clock)
+- @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=) — Document-level events (not a visual component):
+
+# Module: expressions
+Operators, built-in functions, string/list/format helpers, limits.
+Read first: core.
+
+- Operators: `+ - * / % ** == != < > && || ?? ?:`; access `a.b`, `a[i]`. No lambdas, no methods on values, no JavaScript; only the built-ins listed in `docs/functions.md`.
+- Namespaces: `format.currency(n, "USD")`, `format.number`, `format.percent`, `math.*`, `str.slice/includes/lower/upper/len`, `list.where/search/sortBy/find/some/every/count/groupBy/countBy/sumBy/pairs/update/removeBy/toggle` (fields are NAME strings: `list.where(rows, "done", true)`), `len sum avg min max round range gradient`.
+- String args are not interpolated: `"Total: " + n`, or use `{{ n }}` in Markdown lines.
+```mdx2
+@state items = [{n: "a", qty: 2}, {n: "b", qty: 5}]
+Total {{ list.sumBy(items, "qty") }} · {{ str.upper("ok") }}
+```
+
+## Signatures (generated)
+(no components: language-level module)
+
+# Module: charts
+Charts and data visualisation.
+Read first: core.
+
+- Data: pair lines `Jan: 18` in the body, or `data=[["Jan", 18]]`. Options: `title height aspect color colors=[..] stroke grid axes legend labels markers tooltip ymin ymax ticks curve gradient radius xlabel ylabel yscale="log"`.
+- Text table = `a | b` rows (first row = header). Rich tables use `@thead/@tbody/@tr/@th/@td`; no visual props on those — style the content inside cells.
+```mdx2
+@chart.bar(title="Signups", height=200, xlabel="Month", ylabel="Users") {
+  Jan: 18
+  Feb: 24
+  Mar: 31
+}
+```
+
+## Signatures (generated)
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @chart.area(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Area chart. Body lines:
+- @chart.donut(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Donut chart. Body lines:
+- @chart.pie(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Pie chart. Body lines:
+- @chart.scatter(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Scatter plot. Body lines:
+- @chart.radar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value… — Radar chart. Body lines:
+- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=(="number"), id=) — Gauge (semicircle meter)
+- @chart.heatmap(title?, id=) ⏎a | b… — Heatmap. Body rows: header `| A | B |`, then `row | v1 | v2`
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
+- @thead(id=) — Semantic table header group:
+- @tbody(id=) — Semantic table body group:
+- @tfoot(id=) — Semantic table footer group:
+- @tr(id=) — Table row: holds @th / @td cells
+- @th(text?, align=left|center|right(="left"), colspan=number(=1), id=) — Header cell. Text, or any content in a block (avatar, badge, icon…)
+- @td(text?, align=left|center|right(="left"), colspan=number(=1), id=) — Data cell. Text, or any content in a block (avatar, badge, button, row…)
+- @metric(label*, value=any*, trend=, id=) — KPI value with optional trend
+
+# Module: canvas
+Vector drawing, diagrams, flows and animation.
+Read first: core.
+
+- Inside `@canvas(width, height)` shapes use `fill stroke strokeWidth opacity rotate` — NOT `bg border w h color` (those are for layout components). `@polygon([[x,y],…])` takes a LIST, not an SVG "x,y x,y" string. `@icon(x, y, "name", size)` and `@text(x, y, "…")` position by CENTER/anchor.
+- Relative placement: `rightOf= leftOf= below= above= gap=`. Animation: `@animation(name, duration=) { @keyframe(offset, scale=, dx=) }`.
+```mdx2
+@canvas(120, 80) {
+  @rect(10, 10, 100, 60, fill="#eef2ff", stroke="#4f46e5", radius=8)
+  @circle(60, 40, 14, fill="#4f46e5")
+}
+```
+
+## Signatures (generated)
+- @canvas(width=number?, height=number?, bg=color, padding=number(=16), grid=boolean(=false), id=) — Vector drawing surface
+- @rect(x=number(=0)?, y=number(=0)?, width=number(=100)?, height=number(=60)?, radius=number(=0), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Rectangle
+- @circle(cx=number(=0)?, cy=number(=0)?, r=number(=10)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Circle by center and radius
+- @ellipse(cx=number(=0)?, cy=number(=0)?, rx=number(=20)?, ry=number(=10)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Ellipse
+- @line(x1=number(=0)?, y1=number(=0)?, x2=number(=0)?, y2=number(=0)?, arrow=boolean(=false), curve=number(=0), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0)) — Line, arrow or curve
+- @polygon(points=array*, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Polygon from points list [[x,y],...]
+- @star(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, points=number(=5)?, inner=number?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Star (points, inner radius)
+- @ngon(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, sides=number(=6)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Regular polygon
+- @triangle(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Equilateral triangle
+- @diamond(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Diamond (rotated square)
+- @arc(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Circular arc (stroke)
+- @sector(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Pie sector
+- @ring(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, inner=number?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Ring segment
+- @arrow(x1=number(=0)?, y1=number(=0)?, x2=number(=50)?, y2=number(=0)?, width=number(=6)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Arrow from (x1,y1) to (x2,y2)
+- @path(d*, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0)) — SVG-style path data (M L C Q A Z)
+- @text(x=number(=0)?, y=number(=0)?, text*, color=color, size=number(=14), anchor=start|middle|end(="middle"), bold=boolean(=false), id=, rotate=number(=0), opacity=number(=1), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Text in @canvas (centered on x,y by default)
+- @icon(x=number(=0)?, y=number(=0)?, name*, size=number(=24)?, color=color, id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Built-in icon (user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, lock, 
+- @node(label*, x=number?, y=number?, width=number?, height=number?, shape=rect|pill|circle|diamond(="rect"), color=color, radius=number(=8), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Labeled box for diagrams;
+- @connect(from*, to*, arrow=boolean(=true)?, curve=boolean(=false), label=, stroke=color, strokeWidth=number(=2), dash=boolean, id=) — Connector between two element ids (anchors chosen automatically)
+- @group(x=number(=0)?, y=number(=0)?, rotate=number(=0), scale=number(=1), origin=array, opacity=number(=1), id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center")) — Group with transform;
+- @flow(x=number(=0)?, y=number(=0)?, direction=row|column(="row"), gap=number(=40), align=start|center|end(="center"), id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=) — Auto-layout container:
+- @animation(name*, duration=number(=1000), repeat=(="1"), easing=linear|ease|ease-in|ease-out|ease-in-out(="ease"), direction=normal|reverse|alternate|alternate-reverse(="normal"), delay=number(=0), fill=none|forwards|backwards|both(="none"), id=) — Defines a named keyframe animation (top level)
+- @keyframe(offset=number*, opacity=number, scale=number, rotate=number, dx=number, dy=number, bg=color, border=color, w=number, h=number, id=) — One step of an @animation:
+- @parallel(id=) — Steps of a @timeline that start together
+- @animate(target*, opacity=array, scale=array, rotate=array, dx=array, dy=array, duration=number(=300), delay=number(=0), easing=linear|ease|ease-in|ease-out|ease-in-out(="ease"), id=) — A step of a @timeline:
+
+# Module: themes
+Design tokens, @style, @variant, states, dark mode, custom aesthetics.
+Read first: core.
+
+- `@theme(name) { token: value … }` tokens: primary background surface text muted border radius font fontSize density mode. Declarations ONE PER LINE. Theme names are one word. Activate with `@useTheme("name")` (page background included).
+- Reusable looks: nested `@style(panel) { bg: "#fff" ⏎ rounded: 12 }` then `style=panel`; variants `@variant(button.danger) { … }`; states as nested `@hover { … }` or props `hover.bg="#0f0"`.
+- Dark mode: `mode=dark` in `@theme`, or let the host choose. Break out of the default look entirely by overriding tokens and styles — nothing is locked.
+```mdx2
+@theme(brand) {
+  primary: "#0ea5e9"
+  @style(panel) {
+    bg: "#f1f5f9"
+    rounded: 12
+  }
+}
+@useTheme("brand")
+@card(style=panel) {
+  Themed
+}
+```
+
+## Signatures (generated)
+- @theme(name?, scheme=light|dark, mode=light|dark|auto|inherit, palette=indigo|ocean|forest|sunset|rose|mono, primary=color, secondary=color, background=color, surface=color, text=color, muted=color, border=color, success=color, warning=color, danger=color, info=color, radius=number, density=compact|comfortable|spacious, spacing=number, font=, fontSize=number, shadow=none|sm|md|lg, id=) ⏎sheet — Design tokens. Top level = whole document;
+- @style(name*, extends=, id=) ⏎sheet — Named, reusable style
+- @variant(name*, extends=, id=) ⏎sheet — A variant of a component:
+- @useTheme(name*, id=) — Selects which named @theme of this document is active (reactive:
+- @scope(theme=, id=) — Applies a named theme (and/or design tokens) only to its children
+- @hover(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+- @focus(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+- @active(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+- @selected(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+- @checked(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+- @disabled(id=) ⏎sheet — Visual state block inside @style / @variant / @style of a @theme
+
+# Module: composition
+Reusable components, slots, fills, modules, patches.
+Read first: core, reactivity.
+
+- Define once, call directly: `@component Stat(label, value, trend = "") { @card(pad=5) { @text(label) @heading(value, level=2) @slot(footer) { @text(trend) } } }` then `@Stat(label="Revenue", value="$24k", trend="+12%")`. Parameter kinds: plain, `n: number = 1`, `v: binding` (writable ref to the caller's state), `act: action`.
+- Named slots: `@slot(footer)` in the definition, `@fill(footer) { … }` in the call. Scoped: `@slot(row, item=x)` + `@fill(row, as=d) { {{ d.item }} }`.
+- Calling components repeatedly in data-driven UI: `@for r in rows key=r.id { @Stat(r.label, r.value) }`.
+- `@use` / `@module` import from other modules (host-provided); they are NOT how you call a component declared in the same document.
+```mdx2
+@component Stat(label, value, trend = "") {
+  @card(pad=5) {
+    @column(gap=1) {
+      @caption(label)
+      @heading(value, level=2)
+      @caption(trend)
+    }
+  }
+}
+@Stat(label="Revenue", value="$24,580", trend="+12%")
+```
+
+## Signatures (generated)
+- @page(name*, id=) — A named page of this document (top level)
+- @outlet(page*, fallback=, home=, id=) — Renders the @page whose name equals `page` (reactive)
+
+# Module: accessibility
+Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply.
+Read first: core.
+
+- Provided by the renderer: roles and names for every control (label text becomes the accessible name), keyboard for sliders/selects/menus/date picker, focus rings, ≥3:1 control borders, localized built-in strings.
+- Authors must supply: a `label` for every input and icon-only button (`@iconbutton(icon, label="Close")`), `alt` on images, heading levels in order, meaningful link text, colours with enough contrast when overriding theme tokens.
+- Respect motion: keep animations short and non-essential.
+
+## Signatures (generated)
+(no components: language-level module)
+
+# Module: host
+Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host.
+Read first: core.
+
+- The host decides: permissions (`@permissions` lines), which events leave the document, link opening (`link.open` is denied unless allowed), fonts, locale and message overrides, theme files, unlocking. A document cannot widen these.
+- Documents start LOCKED until the host unlocks them (controls look dimmed): not a styling bug.
+- Built-in UI strings are English by default; the host may set pt-BR or override messages. A document cannot change them.
+
+## Signatures (generated)
+- @permissions(id=) ⏎lines… — Declares what this document would like to use (request only, never a grant):
+- @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=) — Document-level events (not a visual component):
+
+# Every component (generated)
+Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex items justify wrap tracks font fs weight lh ls ta decor truncate textwrap tt clamp fblur backdrop gapx gapy mx my pos top right bottom left cursor style variant skew origin visible tooltip opacity scale rotate dx dy transition delay ease animate
+- @grid(cols=number(=2)?, gap=number(=4)?, id=)
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=)
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=)
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=)
+- @stack(gap=number(=4)?, id=)
+- @spacer(size=number(=4)?, id=)
+- @divider(label?, id=)
+- @card(title?, subtitle?, id=)
+- @badge(text?, variant=default|secondary|outline|destructive(="default"), color=color, id=)
+- @avatar(name?, src=url, size=number(=40)?, id=)
+- @tabs(bind=bind, change=action, id=)
+- @label(id=)
+- @tab(title?, id=)
+- @accordion(title?, open=boolean(=false)?, bind=bind, change=action, id=)
+- @accordions(multiple=boolean(=false), bind=bind, change=action, id=)
+- @link(text?, href=url*, id=)
+- @button(text?, click=action, variant=primary|secondary|ghost|danger|outline(="primary"), icon=, iconPosition=left|right(="left"), color=color, size=sm|md|lg(="md"), disabled=boolean(=false), loading=boolean(=false), pressed=boolean, block=boolean(=false), id=)
+- @modal(title*, trigger=, bind=bind, change=action, id=)
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @radio(label?, bind=bind, change=action, options=array(=[]), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.donut(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value…
+- @chart.scatter(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value…
+- @chart.radar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value…
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b…
+- @thead(id=)
+- @tbody(id=)
+- @tfoot(id=)
+- @tr(id=)
+- @th(text?, align=left|center|right(="left"), colspan=number(=1), id=)
+- @td(text?, align=left|center|right(="left"), colspan=number(=1), id=)
+- @metric(label*, value=any*, trend=, id=)
+- @timeline(name?, play=boolean(=true), repeat=number(=1), done=action, id=) ⏎label: value…
+- @tree(id=) ⏎lines…
+- @list(items=array, ordered=boolean(=false), id=) ⏎lines…
+- @listitem(text?, description=, icon=, id=)
+- @canvas(width=number?, height=number?, bg=color, padding=number(=16), grid=boolean(=false), id=)
+- @rect(x=number(=0)?, y=number(=0)?, width=number(=100)?, height=number(=60)?, radius=number(=0), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @circle(cx=number(=0)?, cy=number(=0)?, r=number(=10)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @ellipse(cx=number(=0)?, cy=number(=0)?, rx=number(=20)?, ry=number(=10)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @line(x1=number(=0)?, y1=number(=0)?, x2=number(=0)?, y2=number(=0)?, arrow=boolean(=false), curve=number(=0), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0))
+- @polygon(points=array*, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @star(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, points=number(=5)?, inner=number?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @ngon(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, sides=number(=6)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @triangle(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @diamond(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, rotation=number(=0)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @arc(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @sector(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @ring(cx=number(=0)?, cy=number(=0)?, r=number(=20)?, start=number(=0)?, sweep=number(=90)?, inner=number?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @arrow(x1=number(=0)?, y1=number(=0)?, x2=number(=50)?, y2=number(=0)?, width=number(=6)?, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @path(d*, fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0))
+- @text(x=number(=0)?, y=number(=0)?, text*, color=color, size=number(=14), anchor=start|middle|end(="middle"), bold=boolean(=false), id=, rotate=number(=0), opacity=number(=1), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @icon(x=number(=0)?, y=number(=0)?, name*, size=number(=24)?, color=color, id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @node(label*, x=number?, y=number?, width=number?, height=number?, shape=rect|pill|circle|diamond(="rect"), color=color, radius=number(=8), fill=color, stroke=color, strokeWidth=number(=1), opacity=number(=1), id=, rotate=number(=0), dash=any, cap=butt|round|square(="butt"), join=miter|round|bevel(="miter"), miterLimit=number, shadow=array, clip=, mask=, maskOpacity=number, animate=none|fade|pulse|spin|draw(="none"), click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @connect(from*, to*, arrow=boolean(=true)?, curve=boolean(=false), label=, stroke=color, strokeWidth=number(=2), dash=boolean, id=)
+- @group(x=number(=0)?, y=number(=0)?, rotate=number(=0), scale=number(=1), origin=array, opacity=number(=1), id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=, gap=number(=24), align=start|center|end(="center"))
+- @flow(x=number(=0)?, y=number(=0)?, direction=row|column(="row"), gap=number(=40), align=start|center|end(="center"), id=, click=action, transition=number, z=number(=0), rightOf=, leftOf=, below=, above=)
+- @alert.info(text*, title?, id=)
+- @alert.success(text*, title?, id=)
+- @alert.warning(text*, title?, id=)
+- @alert.error(text*, title?, id=)
+- @progress(value=number*, max=number(=100)?, label?, id=)
+- @tooltip(text*, id=)
+- @skeleton(lines=number(=3)?, id=)
+- @video(src=url*, controls=boolean(=true)?, id=)
+- @audio(src=url*, id=)
+- @buttongroup(label?, bind=bind, options=array(=[]), change=action, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), vertical=boolean(=false), disabled=boolean(=false), id=)
+- @segmented(label?, bind=bind, change=action, options=array(=[]), color=color, size=sm|md|lg(="md"), block=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), error=any, id=)
+- @toggle(text?, bind=bind, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), change=action, disabled=boolean(=false), loading=boolean(=false), id=)
+- @iconbutton(icon*, click=action, label=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), pressed=boolean, disabled=boolean(=false), loading=boolean(=false), id=)
+- @dropdown(text?, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="left"), disabled=boolean(=false), loading=boolean(=false), id=)
+- @split(text?, click=action, icon=, variant=primary|secondary|ghost|danger|outline(="secondary"), color=color, size=sm|md|lg(="md"), align=left|right(="right"), disabled=boolean(=false), loading=boolean(=false), id=)
+- @item(text?, click=action, icon=, color=color, disabled=boolean(=false), id=)
+- @combobox(label?, bind=bind, change=action, options=array(=[]), placeholder=, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @multiselect(label?, bind=bind, change=action, options=array(=[]), placeholder=, max=number, emptyText=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @checkboxgroup(label?, bind=bind, change=action, options=array(=[]), inline=boolean(=false), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @rangeslider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @rating(label?, bind=bind, change=action, max=number(=5), clearable=boolean(=true), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, id=)
+- @counter(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @theme(name?, scheme=light|dark, mode=light|dark|auto|inherit, palette=indigo|ocean|forest|sunset|rose|mono, primary=color, secondary=color, background=color, surface=color, text=color, muted=color, border=color, success=color, warning=color, danger=color, info=color, radius=number, density=compact|comfortable|spacious, spacing=number, font=, fontSize=number, shadow=none|sm|md|lg, id=) ⏎sheet
+- @container(maxWidth=number(=960)?, padding=number(=0)?, id=)
+- @overlay(height=number?, id=)
+- @permissions(id=) ⏎lines…
+- @animation(name*, duration=number(=1000), repeat=(="1"), easing=linear|ease|ease-in|ease-out|ease-in-out(="ease"), direction=normal|reverse|alternate|alternate-reverse(="normal"), delay=number(=0), fill=none|forwards|backwards|both(="none"), id=)
+- @keyframe(offset=number*, opacity=number, scale=number, rotate=number, dx=number, dy=number, bg=color, border=color, w=number, h=number, id=)
+- @parallel(id=)
+- @animate(target*, opacity=array, scale=array, rotate=array, dx=array, dy=array, duration=number(=300), delay=number(=0), easing=linear|ease|ease-in|ease-out|ease-in-out(="ease"), id=)
+- @timer(fps=number(=30), after=number, tick=action, timeout=action, enabled=boolean(=true), id=)
+- @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=)
+- @glyph(name*, size=number(=20)?, color=color, id=)
+- @chip(text?, color=color, icon=, selected=boolean, bind=bind, removable=boolean(=false), remove=action, click=action, change=action, disabled=boolean(=false), id=)
+- @heading(text*, level=number(=2)?, id=)
+- @text(text*, id=)
+- @caption(text*, id=)
+- @carousel(bind=bind, height=number, dots=boolean(=true), id=)
+- @stepper(bind=bind, id=)
+- @step(title*, id=)
+- @pagination(total=number*, pageSize=number(=10)?, bind=bind, id=)
+- @form(submit=action, submitText=(="Enviar"), reset=action, resetText=(="Limpar"), valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=)
+- @number(label?, bind=bind, change=action, min=number, max=number, step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @colorpicker(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @datepicker(label?, bind=bind, change=action, min=, max=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
+- @spinner(size=number(=20)?, label?, id=)
+- @empty(title(="Nada por aqui")?, text?, id=)
+- @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=)
+- @gallery(images=array, cols=number(=3)?, gap=number(=2)?, id=)
+- @image.group(images=array, cols=number(=3)?, gap=number(=2)?, id=)
+- @chart.area(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.pie(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), legend=boolean, labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, radius=number, id=) ⏎label: value…
+- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=(="number"), id=)
+- @chart.heatmap(title?, id=) ⏎a | b…
+- @drawer(title*, trigger=, bind=bind, change=action, side=left|right(="right"), id=)
+- @trigger(id=)
+- @popover(trigger=, bind=bind, change=action, id=)
+- @emit(name*, payload=any?, into=, id=)
+- @style(name*, extends=, id=) ⏎sheet
+- @variant(name*, extends=, id=) ⏎sheet
+- @useTheme(name*, id=)
+- @scope(theme=, id=)
+- @hover(id=) ⏎sheet
+- @focus(id=) ⏎sheet
+- @focusVisible(id=) ⏎sheet
+- @active(id=) ⏎sheet
+- @selected(id=) ⏎sheet
+- @checked(id=) ⏎sheet
+- @expanded(id=) ⏎sheet
+- @pressed(id=) ⏎sheet
+- @invalid(id=) ⏎sheet
+- @dragging(id=) ⏎sheet
+- @loading(id=) ⏎sheet
+- @readonly(id=) ⏎sheet
+- @disabled(id=) ⏎sheet
+- @locked(id=) ⏎sheet
+- @shell(collapseBelow=number(=480), height=number, id=)
+- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=)
+- @main(id=)
+- @header(id=)
+- @footer(id=)
+- @navigation(label?, direction=(="column"), id=)
+- @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=)
+- @toolbar(label(="Ferramentas")?, id=)
+- @breadcrumb(id=) ⏎lines…
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=)
+- @scrollarea(height=number?, direction=(="y"), id=)
+- @layer(w=number, height=number(=160)?, id=)
+- @anchor(left=any, top=any, right=any, bottom=any, id=)
+- @page(name*, id=)
+- @outlet(page*, fallback=, home=, id=)

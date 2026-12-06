@@ -1,0 +1,41 @@
+# NextMD core reference (.mdx2) — Markdown + components
+Output ONE document. Everything not listed here: see the module index at the end (ask for a module by name).
+
+## Syntax
+- Markdown lines are content. `@row(args)` is a component call. Children go in an explicit `{ … }` block that opens on the SAME line; leaf components take no block: `@badge("New")`. Indentation is cosmetic. `//` comment. A Markdown line starting with `@` or `}` is escaped: `\@`, `\}`.
+- Args: positional in the order of the signature below, or `name=value`. Strings in "quotes" (hex colors too: "#4f46e5"); bare words are only names/enums (`color=green`, `justify=between`). Numbers, `true/false`, lists `[1,2]`, objects `{a: 1}`. A hyphen is subtraction: write `justify=between`, never `space-between`.
+- A block holds children only. Text next to `{` on the same line is an error: `@box { hi }` ✗ — put prose on its own line.
+- `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
+
+## State, events, logic
+- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`.
+- `@if cond { … } @else { … }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { … }` (two names = index, item; one name = item).
+- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/lower/upper/len`, `list.*`, `len sum avg min max round range`. No methods on values (`x.repeat` fails), no lambdas, no JavaScript.
+- Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { … }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { … }`. Parameter types: `v: binding` (writable ref), `act: action`.
+
+## Layout and style (universal props: every visual component except Drawing shapes)
+- Containers: `@row(gap=2, items=center, justify=between, wrap=true)` `@column(gap=3)` `@grid(cols=3, gap=4)` `@box` `@card("Title")`. Responsive: prefix any arg with `sm.` (≤640) `md.` (≤1024) `lg.` (≤1280): `@grid(cols=3, md.cols=2, sm.cols=1)`.
+- Spacing (`pad gap m mt mr mb ml mx my pt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `w="full"`, `"50%"` ok. Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`.
+- Full-height app: `@column(h=full) { header, @scrollarea(grow=1) { … }, footer }`; sidebar + main: `@row(wrap=false)`.
+- Unknown properties are diagnosed (e.g. `bgcolor`, `color` on a box → use `bg`/`fg`). Drawing shapes use `fill`/`stroke`/`strokeWidth`, not `bg`/`border`.
+
+## Forms, tables, data
+- `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=save(), variant=primary|secondary|ghost|danger|outline, disabled=cond)`. Controls need `bind` to be editable. Never nest buttons/links/inputs.
+- Text table: `@table { ⏎ Name | Qty ⏎ Pen | 3 }` (first row = header). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`.
+- Theme: `@theme(brand) { primary: "#0ea5e9" ⏎ @style(panel) { … } }` — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
+- No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
+
+## Example
+```mdx2
+@state qty = 1
+@card("Order", w=360, pad=6) {
+  @row(justify=between, items=center) {
+    @heading("Pen", level=3)
+    @badge("In stock", color=green)
+  }
+  @input("Quantity", bind=qty, type="number")
+  @metric("Total", format.currency(qty * 2.5, "USD"))
+  @button("Buy", block=true, disabled=qty < 1, click=qty = 1)
+}
+```

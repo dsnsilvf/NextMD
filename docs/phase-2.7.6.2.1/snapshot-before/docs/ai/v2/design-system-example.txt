@@ -1,0 +1,6 @@
+# Reusable design system "Aurora" (already loaded in the environment: do NOT redefine it; use it)
+Theme tokens and styles are active. Styles: `style=panel` (white rounded surface), `style=muted`. Components available, call them directly:
+- `@StatCard(label, value, trend = "")` — metric card.
+- `@Section(title) { … }` — titled page section with consistent spacing (children go in the block).
+- `@PrimaryButton(text, click=)` — brand button.
+Example: `@Section("Overview") { @grid(cols=3, md.cols=1, gap=4) { @StatCard("Revenue", "$24k", "+12%") } }`

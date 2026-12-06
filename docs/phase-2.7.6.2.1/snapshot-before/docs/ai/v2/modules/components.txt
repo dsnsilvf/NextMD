@@ -1,0 +1,45 @@
+# Module: components
+Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media.
+Read first: core.
+
+- Tabs: `@tabs(bind=tab) { @tab("One") { … } @tab("Two") { … } }`. Accordion: `@accordion("Title") { … }`. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
+- Compose labels with a block: `@badge { @glyph("check") Ok }`, `@button(click=save) { @glyph("save") Save }`.
+- Never nest buttons, links or inputs inside each other.
+```mdx2
+@state open = false
+@button("Details", click=open = true)
+@modal("Details", bind=open) {
+  Body text.
+  @button("Close", click=open = false)
+}
+```
+
+## Signatures (generated)
+- @tabs(bind=bind, change=action, id=) — Tab container; children must be @tab
+- @tab(title?, id=) — A panel inside @tabs
+- @label(id=) — Rich header of a @tab or @accordion (icon, badge, text…):
+- @accordion(title?, open=boolean(=false)?, bind=bind, change=action, id=) — Collapsible section. Header:
+- @accordions(multiple=boolean(=false), bind=bind, change=action, id=) — Group of @accordion items:
+- @modal(title*, trigger=, bind=bind, change=action, id=) — Dialog. Uncontrolled:
+- @chip(text?, color=color, icon=, selected=boolean, bind=bind, removable=boolean(=false), remove=action, click=action, change=action, disabled=boolean(=false), id=) — Compact tag. Becomes interactive with `click`, `bind` (selected) or `remove`:
+- @drawer(title*, trigger=, bind=bind, change=action, side=left|right(="right"), id=) — Side panel. Uncontrolled:
+- @trigger(id=) — Child of @modal, @drawer or @popover:
+- @popover(trigger=, bind=bind, change=action, id=) — Small floating panel next to its trigger
+- @tooltip(text*, id=) — Shows text when hovering the children
+- @stepper(bind=bind, id=) — Multi-step flow; children must be @step
+- @step(title*, id=) — A step inside @stepper
+- @pagination(total=number*, pageSize=number(=10)?, bind=bind, id=) — Page selector
+- @carousel(bind=bind, height=number, dots=boolean(=true), id=) — Slides through ANY children (cards, charts, forms, images…)
+- @skeleton(lines=number(=3)?, id=) — Loading placeholder
+- @spinner(size=number(=20)?, label?, id=) — Loading indicator
+- @empty(title(="Nada por aqui")?, text?, id=) — Empty state
+- @alert.success(text*, title?, id=) — success message box
+- @alert.warning(text*, title?, id=) — warning message box
+- @alert.error(text*, title?, id=) — error message box
+- @video(src=url*, controls=boolean(=true)?, id=) — Video player
+- @audio(src=url*, id=) — Audio player
+- @gallery(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Grid of images (children @image, or images=[urls])
+- @image.group(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Alias of @gallery
+- @timeline(name?, play=boolean(=true), repeat=number(=1), done=action, id=) ⏎label: value… — Vertical timeline (body lines `when:
+- @tree(id=) ⏎lines… — Tree view. Body: indented lines
+- @listitem(text?, description=, icon=, id=) — Rich @list entry: icon, title, description;

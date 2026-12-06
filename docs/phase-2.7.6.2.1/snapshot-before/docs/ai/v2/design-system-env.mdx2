@@ -1,0 +1,33 @@
+@theme(aurora) {
+  primary: "#0ea5e9"
+  @style(panel) {
+    bg: "#ffffff"
+    border: "#e2e8f0"
+    rounded: 12
+    pad: 5
+  }
+  @style(muted) {
+    bg: "#f1f5f9"
+    rounded: 12
+    pad: 4
+  }
+}
+@useTheme("aurora")
+@component StatCard(label, value, trend = "") {
+  @card(style=panel) {
+    @column(gap=1) {
+      @caption(label)
+      @heading(value, level=2)
+      @caption(trend)
+    }
+  }
+}
+@component Section(title) {
+  @column(gap=3) {
+    @heading(title, level=2)
+    @slot
+  }
+}
+@component PrimaryButton(text, act: action) {
+  @button(text, click=act)
+}

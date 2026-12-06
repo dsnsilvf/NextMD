@@ -291,7 +291,7 @@ NextMD is currently suitable for controlled experimentation. Production use with
 | [Examples](examples) | Practical NextMD documents |
 | [Architecture decisions](docs/decisions.md) | Technical decisions and known limitations |
 | [Benchmarks](benchmarks) | Performance and expressiveness measurements |
-| [AI reference](docs/ai/llms.txt) | Compact language reference for AI generation experiments |
+| [AI reference](docs/ai/README.md) | Compact language references for AI generation: `docs/ai/v2/core.txt` (+ modules) is the maintained prompt; `docs/ai/llms.txt` is the single-file variant. Both derive their component signatures from the registry |
 | [Phase 2.7 status](docs/phase-2.7/traceability.md) | What is done and what is not yet |
 
 ## Project direction
