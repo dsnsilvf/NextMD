@@ -1,0 +1,858 @@
+{
+ "generatedBy": "docs/phase-2.7.6.3.3.3/compose.mts",
+ "baseline": {
+  "host": 249.19,
+  "isolated": 14.87,
+  "worker_replica": 86.87,
+  "worker_shipped": 86.87,
+  "guestJs": 170.7,
+  "guestCss": 8.19,
+  "guestRawKiB": 499.5,
+  "guestCssRawKiB": 37.1,
+  "workerRawKiB": 269.7,
+  "hostRawKiB": 740.6,
+  "guestProxyGz": 172.08
+ },
+ "composition": {
+  "host": {
+   "name": "host",
+   "rawKiB": 740.6,
+   "gzKiB": 249.2,
+   "inputs": 108,
+   "byPackage": [
+    {
+     "name": "npm:react-dom",
+     "bytes": 209855,
+     "pct": 27.8,
+     "gzAttributed": 69.2
+    },
+    {
+     "name": "@nextmd/runtime",
+     "bytes": 146309,
+     "pct": 19.4,
+     "gzAttributed": 48.2
+    },
+    {
+     "name": "@nextmd/renderer-react",
+     "bytes": 103797,
+     "pct": 13.7,
+     "gzAttributed": 34.2
+    },
+    {
+     "name": "@nextmd/core",
+     "bytes": 55529,
+     "pct": 7.3,
+     "gzAttributed": 18.3
+    },
+    {
+     "name": "npm:markdown-it",
+     "bytes": 51879,
+     "pct": 6.9,
+     "gzAttributed": 17.1
+    },
+    {
+     "name": "@nextmd/components",
+     "bytes": 46802,
+     "pct": 6.2,
+     "gzAttributed": 15.4
+    },
+    {
+     "name": "@nextmd/host",
+     "bytes": 34328,
+     "pct": 4.5,
+     "gzAttributed": 11.3
+    },
+    {
+     "name": "@nextmd/parser",
+     "bytes": 25255,
+     "pct": 3.3,
+     "gzAttributed": 8.3
+    },
+    {
+     "name": "npm:entities",
+     "bytes": 23893,
+     "pct": 3.2,
+     "gzAttributed": 7.9
+    },
+    {
+     "name": "@nextmd/canvas",
+     "bytes": 22331,
+     "pct": 3,
+     "gzAttributed": 7.4
+    },
+    {
+     "name": "npm:linkify-it",
+     "bytes": 11280,
+     "pct": 1.5,
+     "gzAttributed": 3.7
+    },
+    {
+     "name": "npm:react",
+     "bytes": 8480,
+     "pct": 1.1,
+     "gzAttributed": 2.8
+    }
+   ],
+   "topFiles": [
+    {
+     "name": "node_modules/react-dom/cjs/react-dom-client.production.js",
+     "bytes": 205683,
+     "pct": 27.2,
+     "gzAttributed": 67.8
+    },
+    {
+     "name": "node_modules/markdown-it/dist/markdown-it.mjs",
+     "bytes": 51879,
+     "pct": 6.9,
+     "gzAttributed": 17.1
+    },
+    {
+     "name": "packages/runtime/src/resolve.ts",
+     "bytes": 44647,
+     "pct": 5.9,
+     "gzAttributed": 14.7
+    },
+    {
+     "name": "packages/core/src/style.ts",
+     "bytes": 27002,
+     "pct": 3.6,
+     "gzAttributed": 8.9
+    },
+    {
+     "name": "packages/renderer-react/src/controls.tsx",
+     "bytes": 26443,
+     "pct": 3.5,
+     "gzAttributed": 8.7
+    },
+    {
+     "name": "packages/runtime/src/validate.ts",
+     "bytes": 25074,
+     "pct": 3.3,
+     "gzAttributed": 8.3
+    },
+    {
+     "name": "packages/components/src/index.ts",
+     "bytes": 19483,
+     "pct": 2.6,
+     "gzAttributed": 6.4
+    },
+    {
+     "name": "node_modules/entities/dist/generated/decode-data-html.js",
+     "bytes": 18562,
+     "pct": 2.5,
+     "gzAttributed": 6.1
+    },
+    {
+     "name": "packages/host/src/index.ts",
+     "bytes": 14861,
+     "pct": 2,
+     "gzAttributed": 4.9
+    },
+    {
+     "name": "packages/canvas/src/layout.ts",
+     "bytes": 13784,
+     "pct": 1.8,
+     "gzAttributed": 4.5
+    },
+    {
+     "name": "packages/renderer-react/src/charts.tsx",
+     "bytes": 13723,
+     "pct": 1.8,
+     "gzAttributed": 4.5
+    },
+    {
+     "name": "packages/renderer-react/src/components.tsx",
+     "bytes": 13333,
+     "pct": 1.8,
+     "gzAttributed": 4.4
+    },
+    {
+     "name": "packages/components/src/extra.ts",
+     "bytes": 12594,
+     "pct": 1.7,
+     "gzAttributed": 4.2
+    },
+    {
+     "name": "packages/runtime/src/runtime.ts",
+     "bytes": 12351,
+     "pct": 1.6,
+     "gzAttributed": 4.1
+    },
+    {
+     "name": "packages/parser/src/parser.ts",
+     "bytes": 11861,
+     "pct": 1.6,
+     "gzAttributed": 3.9
+    },
+    {
+     "name": "node_modules/linkify-it/build/index.mjs",
+     "bytes": 11280,
+     "pct": 1.5,
+     "gzAttributed": 3.7
+    },
+    {
+     "name": "packages/runtime/src/functions.ts",
+     "bytes": 11172,
+     "pct": 1.5,
+     "gzAttributed": 3.7
+    },
+    {
+     "name": "packages/renderer-react/src/extra.tsx",
+     "bytes": 10789,
+     "pct": 1.4,
+     "gzAttributed": 3.6
+    },
+    {
+     "name": "packages/runtime/src/evaluate.ts",
+     "bytes": 9772,
+     "pct": 1.3,
+     "gzAttributed": 3.2
+    },
+    {
+     "name": "packages/core/src/permissions.ts",
+     "bytes": 9259,
+     "pct": 1.2,
+     "gzAttributed": 3.1
+    },
+    {
+     "name": "node_modules/react/cjs/react.production.js",
+     "bytes": 8014,
+     "pct": 1.1,
+     "gzAttributed": 2.6
+    },
+    {
+     "name": "packages/renderer-react/src/motion.tsx",
+     "bytes": 7543,
+     "pct": 1,
+     "gzAttributed": 2.5
+    }
+   ]
+  },
+  "guest": {
+   "name": "guest(esbuild proxy)",
+   "rawKiB": 505.9,
+   "gzKiB": 172.1,
+   "inputs": 97,
+   "byPackage": [
+    {
+     "name": "npm:react-dom",
+     "bytes": 209806,
+     "pct": 40.7,
+     "gzAttributed": 70
+    },
+    {
+     "name": "@nextmd/renderer-react",
+     "bytes": 103485,
+     "pct": 20.1,
+     "gzAttributed": 34.5
+    },
+    {
+     "name": "npm:markdown-it",
+     "bytes": 51818,
+     "pct": 10,
+     "gzAttributed": 17.3
+    },
+    {
+     "name": "@nextmd/core",
+     "bytes": 34337,
+     "pct": 6.7,
+     "gzAttributed": 11.5
+    },
+    {
+     "name": "npm:entities",
+     "bytes": 23903,
+     "pct": 4.6,
+     "gzAttributed": 8
+    },
+    {
+     "name": "@nextmd/canvas",
+     "bytes": 22145,
+     "pct": 4.3,
+     "gzAttributed": 7.4
+    },
+    {
+     "name": "@nextmd/runtime",
+     "bytes": 19400,
+     "pct": 3.8,
+     "gzAttributed": 6.5
+    },
+    {
+     "name": "@nextmd/isolated",
+     "bytes": 14774,
+     "pct": 2.9,
+     "gzAttributed": 4.9
+    },
+    {
+     "name": "npm:linkify-it",
+     "bytes": 11280,
+     "pct": 2.2,
+     "gzAttributed": 3.8
+    },
+    {
+     "name": "npm:react",
+     "bytes": 8480,
+     "pct": 1.6,
+     "gzAttributed": 2.8
+    },
+    {
+     "name": "npm:uc.micro",
+     "bytes": 5323,
+     "pct": 1,
+     "gzAttributed": 1.8
+    },
+    {
+     "name": "npm:mdurl",
+     "bytes": 4842,
+     "pct": 0.9,
+     "gzAttributed": 1.6
+    }
+   ],
+   "topFiles": [
+    {
+     "name": "node_modules/react-dom/cjs/react-dom-client.production.js",
+     "bytes": 205634,
+     "pct": 39.9,
+     "gzAttributed": 68.6
+    },
+    {
+     "name": "node_modules/markdown-it/dist/markdown-it.mjs",
+     "bytes": 51818,
+     "pct": 10,
+     "gzAttributed": 17.3
+    },
+    {
+     "name": "packages/renderer-react/src/controls.tsx",
+     "bytes": 26324,
+     "pct": 5.1,
+     "gzAttributed": 8.8
+    },
+    {
+     "name": "packages/core/src/style.ts",
+     "bytes": 20469,
+     "pct": 4,
+     "gzAttributed": 6.8
+    },
+    {
+     "name": "node_modules/entities/dist/generated/decode-data-html.js",
+     "bytes": 18562,
+     "pct": 3.6,
+     "gzAttributed": 6.2
+    },
+    {
+     "name": "packages/renderer-react/src/charts.tsx",
+     "bytes": 13725,
+     "pct": 2.7,
+     "gzAttributed": 4.6
+    },
+    {
+     "name": "packages/canvas/src/layout.ts",
+     "bytes": 13598,
+     "pct": 2.6,
+     "gzAttributed": 4.5
+    },
+    {
+     "name": "packages/renderer-react/src/components.tsx",
+     "bytes": 13273,
+     "pct": 2.6,
+     "gzAttributed": 4.4
+    },
+    {
+     "name": "node_modules/linkify-it/build/index.mjs",
+     "bytes": 11280,
+     "pct": 2.2,
+     "gzAttributed": 3.8
+    },
+    {
+     "name": "packages/runtime/src/functions.ts",
+     "bytes": 11100,
+     "pct": 2.2,
+     "gzAttributed": 3.7
+    },
+    {
+     "name": "packages/renderer-react/src/extra.tsx",
+     "bytes": 10663,
+     "pct": 2.1,
+     "gzAttributed": 3.6
+    },
+    {
+     "name": "node_modules/react/cjs/react.production.js",
+     "bytes": 8014,
+     "pct": 1.6,
+     "gzAttributed": 2.7
+    },
+    {
+     "name": "packages/renderer-react/src/motion.tsx",
+     "bytes": 7547,
+     "pct": 1.5,
+     "gzAttributed": 2.5
+    },
+    {
+     "name": "packages/renderer-react/src/overlays.tsx",
+     "bytes": 6965,
+     "pct": 1.4,
+     "gzAttributed": 2.3
+    },
+    {
+     "name": "packages/renderer-react/src/NextMDView.tsx",
+     "bytes": 6006,
+     "pct": 1.2,
+     "gzAttributed": 2
+    },
+    {
+     "name": "packages/renderer-react/src/layout.tsx",
+     "bytes": 5566,
+     "pct": 1.1,
+     "gzAttributed": 1.9
+    },
+    {
+     "name": "packages/runtime/src/resources.ts",
+     "bytes": 5452,
+     "pct": 1.1,
+     "gzAttributed": 1.8
+    },
+    {
+     "name": "node_modules/uc.micro/build/index.mjs",
+     "bytes": 5323,
+     "pct": 1,
+     "gzAttributed": 1.8
+    },
+    {
+     "name": "packages/isolated/src/remote.ts",
+     "bytes": 5104,
+     "pct": 1,
+     "gzAttributed": 1.7
+    },
+    {
+     "name": "packages/renderer-react/src/primitives.tsx",
+     "bytes": 4682,
+     "pct": 0.9,
+     "gzAttributed": 1.6
+    },
+    {
+     "name": "packages/isolated/src/protocol.ts",
+     "bytes": 4600,
+     "pct": 0.9,
+     "gzAttributed": 1.5
+    },
+    {
+     "name": "packages/isolated/src/guest.tsx",
+     "bytes": 4368,
+     "pct": 0.8,
+     "gzAttributed": 1.5
+    }
+   ]
+  },
+  "worker": {
+   "name": "worker",
+   "rawKiB": 269.7,
+   "gzKiB": 86.9,
+   "inputs": 57,
+   "byPackage": [
+    {
+     "name": "@nextmd/runtime",
+     "bytes": 145741,
+     "pct": 52.8,
+     "gzAttributed": 45.8
+    },
+    {
+     "name": "@nextmd/core",
+     "bytes": 46509,
+     "pct": 16.8,
+     "gzAttributed": 14.6
+    },
+    {
+     "name": "@nextmd/components",
+     "bytes": 29386,
+     "pct": 10.6,
+     "gzAttributed": 9.2
+    },
+    {
+     "name": "@nextmd/parser",
+     "bytes": 25255,
+     "pct": 9.1,
+     "gzAttributed": 7.9
+    },
+    {
+     "name": "@nextmd/host",
+     "bytes": 25070,
+     "pct": 9.1,
+     "gzAttributed": 7.9
+    },
+    {
+     "name": "@nextmd/isolated",
+     "bytes": 4175,
+     "pct": 1.5,
+     "gzAttributed": 1.3
+    }
+   ],
+   "topFiles": [
+    {
+     "name": "packages/runtime/src/resolve.ts",
+     "bytes": 44643,
+     "pct": 16.2,
+     "gzAttributed": 14
+    },
+    {
+     "name": "packages/runtime/src/validate.ts",
+     "bytes": 25061,
+     "pct": 9.1,
+     "gzAttributed": 7.9
+    },
+    {
+     "name": "packages/core/src/style.ts",
+     "bytes": 21101,
+     "pct": 7.6,
+     "gzAttributed": 6.6
+    },
+    {
+     "name": "packages/host/src/index.ts",
+     "bytes": 14861,
+     "pct": 5.4,
+     "gzAttributed": 4.7
+    },
+    {
+     "name": "packages/runtime/src/runtime.ts",
+     "bytes": 12351,
+     "pct": 4.5,
+     "gzAttributed": 3.9
+    },
+    {
+     "name": "packages/parser/src/parser.ts",
+     "bytes": 11861,
+     "pct": 4.3,
+     "gzAttributed": 3.7
+    },
+    {
+     "name": "packages/components/src/index.ts",
+     "bytes": 11360,
+     "pct": 4.1,
+     "gzAttributed": 3.6
+    },
+    {
+     "name": "packages/runtime/src/functions.ts",
+     "bytes": 11054,
+     "pct": 4,
+     "gzAttributed": 3.5
+    },
+    {
+     "name": "packages/runtime/src/evaluate.ts",
+     "bytes": 9732,
+     "pct": 3.5,
+     "gzAttributed": 3.1
+    },
+    {
+     "name": "packages/core/src/permissions.ts",
+     "bytes": 9259,
+     "pct": 3.4,
+     "gzAttributed": 2.9
+    },
+    {
+     "name": "packages/runtime/src/link.ts",
+     "bytes": 7485,
+     "pct": 2.7,
+     "gzAttributed": 2.4
+    },
+    {
+     "name": "packages/host/src/security.ts",
+     "bytes": 7079,
+     "pct": 2.6,
+     "gzAttributed": 2.2
+    },
+    {
+     "name": "packages/components/src/extra.ts",
+     "bytes": 6862,
+     "pct": 2.5,
+     "gzAttributed": 2.2
+    },
+    {
+     "name": "packages/runtime/src/analyze.ts",
+     "bytes": 6531,
+     "pct": 2.4,
+     "gzAttributed": 2.1
+    },
+    {
+     "name": "packages/runtime/src/patch.ts",
+     "bytes": 5685,
+     "pct": 2.1,
+     "gzAttributed": 1.8
+    },
+    {
+     "name": "packages/runtime/src/resources.ts",
+     "bytes": 5452,
+     "pct": 2,
+     "gzAttributed": 1.7
+    },
+    {
+     "name": "packages/core/src/registry.ts",
+     "bytes": 4979,
+     "pct": 1.8,
+     "gzAttributed": 1.6
+    },
+    {
+     "name": "packages/runtime/src/store.ts",
+     "bytes": 4732,
+     "pct": 1.7,
+     "gzAttributed": 1.5
+    },
+    {
+     "name": "packages/parser/src/expr.ts",
+     "bytes": 4486,
+     "pct": 1.6,
+     "gzAttributed": 1.4
+    },
+    {
+     "name": "packages/components/src/layout.ts",
+     "bytes": 3911,
+     "pct": 1.4,
+     "gzAttributed": 1.2
+    },
+    {
+     "name": "packages/runtime/src/scheduler.ts",
+     "bytes": 3863,
+     "pct": 1.4,
+     "gzAttributed": 1.2
+    },
+    {
+     "name": "packages/parser/src/print.ts",
+     "bytes": 3686,
+     "pct": 1.3,
+     "gzAttributed": 1.2
+    }
+   ]
+  },
+  "isolated": {
+   "name": "isolated",
+   "rawKiB": 41,
+   "gzKiB": 14.9,
+   "inputs": 20,
+   "byPackage": [
+    {
+     "name": "@nextmd/core",
+     "bytes": 28941,
+     "pct": 69,
+     "gzAttributed": 10.3
+    },
+    {
+     "name": "@nextmd/isolated",
+     "bytes": 12962,
+     "pct": 30.9,
+     "gzAttributed": 4.6
+    },
+    {
+     "name": "entry",
+     "bytes": 23,
+     "pct": 0.1,
+     "gzAttributed": 0
+    }
+   ],
+   "topFiles": [
+    {
+     "name": "packages/core/src/style.ts",
+     "bytes": 16944,
+     "pct": 40.4,
+     "gzAttributed": 6
+    },
+    {
+     "name": "packages/isolated/src/parent.ts",
+     "bytes": 6381,
+     "pct": 15.2,
+     "gzAttributed": 2.3
+    },
+    {
+     "name": "packages/isolated/src/protocol.ts",
+     "bytes": 4502,
+     "pct": 10.7,
+     "gzAttributed": 1.6
+    },
+    {
+     "name": "packages/core/src/events.ts",
+     "bytes": 3066,
+     "pct": 7.3,
+     "gzAttributed": 1.1
+    },
+    {
+     "name": "packages/core/src/registry.ts",
+     "bytes": 2283,
+     "pct": 5.4,
+     "gzAttributed": 0.8
+    },
+    {
+     "name": "packages/core/src/resource-broker.ts",
+     "bytes": 2212,
+     "pct": 5.3,
+     "gzAttributed": 0.8
+    },
+    {
+     "name": "packages/isolated/src/broker.ts",
+     "bytes": 2079,
+     "pct": 5,
+     "gzAttributed": 0.7
+    },
+    {
+     "name": "packages/core/src/theme.ts",
+     "bytes": 1892,
+     "pct": 4.5,
+     "gzAttributed": 0.7
+    },
+    {
+     "name": "packages/core/src/permissions.ts",
+     "bytes": 1466,
+     "pct": 3.5,
+     "gzAttributed": 0.5
+    },
+    {
+     "name": "packages/core/src/security.ts",
+     "bytes": 821,
+     "pct": 2,
+     "gzAttributed": 0.3
+    },
+    {
+     "name": "packages/core/src/capabilities.ts",
+     "bytes": 210,
+     "pct": 0.5,
+     "gzAttributed": 0.1
+    },
+    {
+     "name": "packages/core/src/breakpoints.ts",
+     "bytes": 47,
+     "pct": 0.1,
+     "gzAttributed": 0
+    },
+    {
+     "name": "benchmarks/bundle-entries/isolated-parent.ts",
+     "bytes": 23,
+     "pct": 0.1,
+     "gzAttributed": 0
+    },
+    {
+     "name": "packages/isolated/src/index.ts",
+     "bytes": 0,
+     "pct": 0,
+     "gzAttributed": 0
+    },
+    {
+     "name": "packages/core/src/index.ts",
+     "bytes": 0,
+     "pct": 0,
+     "gzAttributed": 0
+    }
+   ]
+  }
+ },
+ "ablation": {
+  "repeatedLiterals_host": {
+   "distinctLongLiterals": 1245,
+   "repeated": 2,
+   "wastedRawBytes": 182
+  },
+  "repeatedLiterals_worker": {
+   "distinctLongLiterals": 674,
+   "repeated": 0,
+   "wastedRawBytes": 0
+  },
+  "repeatedLiterals_guest(esbuild proxy)": {
+   "distinctLongLiterals": 623,
+   "repeated": 2,
+   "wastedRawBytes": 182
+  },
+  "host_if_worker_slim_docs": {
+   "gzKiB": 236.62,
+   "deltaKiB": -12.57,
+   "note": "removes ALL component/prop/style/event documentation strings + host-only catalog/a11y/introspect (NOT valid for the host: the host serves catalog() and introspection)"
+  },
+  "host_if_stubs_catalog_a11y_introspect": {
+   "gzKiB": 245.3,
+   "deltaKiB": -3.9,
+   "note": "upper bound of what the catalog/a11y/introspect modules cost in the host entry (they are host features; the bench entry only imports createHost + NextMDView)"
+  }
+ },
+ "overlapWorkerGuest": {
+  "files": 18,
+  "minBytes": 53408,
+  "top": [
+   {
+    "file": "packages/core/src/style.ts",
+    "a": 21101,
+    "b": 20469
+   },
+   {
+    "file": "packages/runtime/src/functions.ts",
+    "a": 11054,
+    "b": 11100
+   },
+   {
+    "file": "packages/runtime/src/resources.ts",
+    "a": 5452,
+    "b": 5452
+   },
+   {
+    "file": "packages/core/src/events.ts",
+    "a": 3247,
+    "b": 3166
+   },
+   {
+    "file": "packages/core/src/security.ts",
+    "a": 2964,
+    "b": 2861
+   },
+   {
+    "file": "packages/core/src/theme.ts",
+    "a": 2845,
+    "b": 3820
+   },
+   {
+    "file": "packages/core/src/registry.ts",
+    "a": 4979,
+    "b": 2283
+   },
+   {
+    "file": "packages/core/src/permissions.ts",
+    "a": 9259,
+    "b": 1481
+   },
+   {
+    "file": "packages/runtime/src/methods.ts",
+    "a": 1985,
+    "b": 1169
+   },
+   {
+    "file": "packages/runtime/src/types.ts",
+    "a": 2874,
+    "b": 920
+   },
+   {
+    "file": "packages/isolated/src/bridge.ts",
+    "a": 692,
+    "b": 702
+   },
+   {
+    "file": "packages/runtime/src/chart-options.ts",
+    "a": 1106,
+    "b": 691
+   }
+  ]
+ },
+ "overlapHostGuest": {
+  "files": 39,
+  "minBytes": 179357
+ },
+ "duplicatePackages": {
+  "host": {},
+  "guest": {},
+  "worker": {}
+ },
+ "longStringLiterals": {
+  "host": {
+   "count": 1835,
+   "rawBytes": 644834
+  },
+  "worker": {
+   "count": 1074,
+   "rawBytes": 195778
+  },
+  "guestProxy": {
+   "count": 905,
+   "rawBytes": 456480
+  }
+ }
+}

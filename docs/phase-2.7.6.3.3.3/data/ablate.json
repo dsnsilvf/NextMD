@@ -1,0 +1,44 @@
+{
+ "sideEffectsFalse_host": {
+  "baseKiB": 249.19,
+  "whatIfKiB": 183.71,
+  "deltaKiB": -65.49
+ },
+ "sideEffectsFalse_isolated": {
+  "baseKiB": 14.87,
+  "whatIfKiB": 6.16,
+  "deltaKiB": -8.71
+ },
+ "sideEffectsFalse_guest": {
+  "baseKiB": 172.08,
+  "whatIfKiB": 166.81,
+  "deltaKiB": -5.28
+ },
+ "sideEffectsFalse_worker": {
+  "baseKiB": 86.87,
+  "whatIfKiB": 86.89,
+  "deltaKiB": 0.03
+ },
+ "markdownDeps_guest": {
+  "baseKiB": 172.08,
+  "linkifyItStubbed": -3.05,
+  "htmlEntityTableStubbed": -14.09
+ },
+ "markdownDeps_host": {
+  "baseKiB": 249.19,
+  "linkifyItStubbed": -3.09,
+  "htmlEntityTableStubbed": -14.33
+ },
+ "combined_guest_sideEffects_plus_linkify": {
+  "deltaKiB": -8.32
+ },
+ "combined_host_linkify_only": {
+  "deltaKiB": -3.09
+ },
+ "hostExamplesOnly": {
+  "deltaKiB": -0.07
+ },
+ "hostDocs": {
+  "slimDocsAll": -12.57
+ }
+}
