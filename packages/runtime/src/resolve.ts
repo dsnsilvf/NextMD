@@ -364,6 +364,7 @@ export class Resolver {
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
     let inline: Record<string, unknown> | undefined;
+    let inlineSpans: Map<string, Span> | undefined;
     let styleRef: unknown;
     const reactiveOk = this.cx.styling.get().allowReactiveStyles !== false;
     for (const [name, e] of exprs) {
@@ -372,7 +373,7 @@ export class Resolver {
       if (name === 'style' || name === 'variant' || isStyleProp(name)) {
         if (!reactiveOk && !this.staticExpr(e, scope)) { this.diags.push({ severity: 'warning', code: 'reactive-style-denied', message: `"${name}" depends on state; the host only allows static styles`, span: e.span, phase: 'runtime' }); continue; }
         const v = this.bare(e, scope);
-        if (name === 'style') styleRef = v; else if (name === 'variant') variantRef = v; else (inline ??= {})[name] = v;
+        if (name === 'style') styleRef = v; else if (name === 'variant') variantRef = v; else { (inline ??= {})[name] = v; (inlineSpans ??= new Map()).set(name, e.span); }
         continue;
       }
       const v = STATE_FLAGS.has(u.name) && u.type === 'boolean' ? this.flag(u.name, e, scope) : this.prop(u, e, scope, n.name, key);
@@ -433,6 +434,7 @@ export class Resolver {
     }
     const id = typeof props.id === 'string' && props.id ? props.id : undefined;
     if (n.name === 'scope') { const st = scoped ? this.themeNamed(scoped) : undefined; if (st) theme = mergeThemes(theme ?? emptyTheme(), st.tokens); }
+    this.styleSpan = n.nameSpan; this.styleArgSpans = inlineSpans;   // style diagnostics point at the value that caused them (or the component name)
     let sx = this.styleFor(spec.name, ix, inline, styleRef, variantRef, builtinVariant, stateArgs);
     // table parts must stay direct children of their table part in the DOM: they take no visual wrapper (so no universal visual props)
     if (TABLE_PARTS.has(spec.name) && (deco || sx)) {
@@ -525,11 +527,12 @@ export class Resolver {
     return {
       tokenVar: (n) => (this.known.has(n) ? tokenVarName(n) : Object.hasOwn(BUILTIN_TOKEN_VARS, n) ? BUILTIN_TOKEN_VARS[n] : undefined),
       fonts: cfg.fonts?.length ? new Set(cfg.fonts) : undefined, protectedProps: cfg.protectedProps?.length ? new Set(cfg.protectedProps) : undefined,
-      warn: (code, message) => { this.styleDiag(code, message); },
+      warn: (code, message, hint) => { this.styleDiag(code, message, hint); },
     };
   }
   private styleSpan: Span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
-  private styleDiag(code: string, message: string, hint?: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleSpan, phase: 'runtime', ...(hint ? { hint } : {}) }); }
+  private styleArgSpans: Map<string, Span> | undefined;
+  private styleDiag(code: string, message: string, hint?: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleArgSpans?.get(/^([A-Za-z]+):/.exec(message)?.[1] ?? '') ?? this.styleSpan, phase: 'runtime', ...(hint ? { hint } : {}) }); }
 
   private badNote = false;
   private badTheme(which: string) { if (!this.badNote) { this.badNote = true; this.diags.push({ severity: 'warning', code: 'invalid-host-theme', message: `The host's ${which} is not a valid theme and was ignored`, phase: 'runtime' } as Diagnostic); } }

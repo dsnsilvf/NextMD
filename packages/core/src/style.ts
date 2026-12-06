@@ -11,6 +11,7 @@
  * Security constraints are not a layer: protected tokens/properties are enforced when values are compiled and cannot be overridden.
  */
 import { paletteColor, sanitizeColor } from './security';
+import { nearest } from './suggest';
 import type { ThemeSet } from './theme';
 
 // ------------------------------------------------------------------------------------------------ visual states
@@ -30,7 +31,7 @@ export interface StyleCtx {
   /** Font families the host allows beyond the generic ones. */
   fonts?: ReadonlySet<string>;
   /** Called for each rejected value (code, message). */
-  warn?(code: string, message: string): void;
+  warn?(code: string, message: string, hint?: string): void;
   /** Host-protected properties: ignored when written by a document. */
   protectedProps?: ReadonlySet<string>;
 }
@@ -289,7 +290,7 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
     if (c.protectedProps?.has(d.name)) { c.warn?.('protected-style', `"${d.name}" is protected by the host and was ignored`); continue; }
     const r = d.parse(v, c);
     if (r === undefined) continue;
-    if (typeof r === 'string') { c.warn?.('bad-style-value', `${d.name}: ${r}`); continue; }
+    if (typeof r === 'string') { c.warn?.('bad-style-value', `${d.name}: ${r}`, d.values && typeof v === 'string' ? ((m) => (m ? `Did you mean "${m}"?` : undefined))(nearest(v, d.values)) : undefined); continue; }
     for (const [k, val] of r) {
       if (!safeDecl(k, val)) { c.warn?.('unsafe-style-value', `${d.name}: value rejected`); continue; }
       (d.target === 'box' ? out.box : out.self)[k] = val;
