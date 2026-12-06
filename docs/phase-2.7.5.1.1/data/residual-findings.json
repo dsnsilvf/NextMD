@@ -1,0 +1,2394 @@
+{
+ "generatedBy": "scripts/audit-registry.ts",
+ "note": "The 264 properties that showed no observable effect in a minimal document (2.7.5.1), each closed with evidence: a differential probe in its context (static), an interaction/data test (tests/residual-audit.test.tsx) or a fix",
+ "summary": {
+  "Context-dependent behavior": 191,
+  "Confirmed defect": 6,
+  "Working as intended": 14,
+  "Intentional limitation": 52,
+  "Dead or unsupported property": 1
+ },
+ "unclassified": [],
+ "findings": [
+  {
+   "id": "accordions.multiple",
+   "component": "accordions",
+   "property": "multiple",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "multiple=true keeps several items open, multiple=false only the last opened",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.opacity",
+   "component": "animate",
+   "property": "opacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.scale",
+   "component": "animate",
+   "property": "scale",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.rotate",
+   "component": "animate",
+   "property": "rotate",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.dx",
+   "component": "animate",
+   "property": "dx",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.dy",
+   "component": "animate",
+   "property": "dy",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.duration",
+   "component": "animate",
+   "property": "duration",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "duration / delay / easing reach the animation options",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.delay",
+   "component": "animate",
+   "property": "delay",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "duration / delay / easing reach the animation options",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "animate.easing",
+   "component": "animate",
+   "property": "easing",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "duration / delay / easing reach the animation options",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.dash",
+   "component": "arc",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.shadow",
+   "component": "arc",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.maskOpacity",
+   "component": "arc",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.z",
+   "component": "arc",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.gap",
+   "component": "arc",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arc.align",
+   "component": "arc",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.strokeWidth",
+   "component": "arrow",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.dash",
+   "component": "arrow",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.shadow",
+   "component": "arrow",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.maskOpacity",
+   "component": "arrow",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.z",
+   "component": "arrow",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.gap",
+   "component": "arrow",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "arrow.align",
+   "component": "arrow",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "badge.text",
+   "component": "badge",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "button.iconPosition",
+   "component": "button",
+   "property": "iconPosition",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs an icon: iconPosition places it before or after the label",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "buttongroup.variant",
+   "component": "buttongroup",
+   "property": "variant",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "applies to the buttons made from `options` (a group of child @button keeps each button's own variant)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "buttongroup.color",
+   "component": "buttongroup",
+   "property": "color",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "applies to the buttons made from `options`",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "buttongroup.size",
+   "component": "buttongroup",
+   "property": "size",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "applies to the buttons made from `options`",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "buttongroup.disabled",
+   "component": "buttongroup",
+   "property": "disabled",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "applies to the buttons made from `options`",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "canvas.width",
+   "component": "canvas",
+   "property": "width",
+   "cls": "Confirmed defect",
+   "how": "differential probe in context",
+   "evidence": "no effect before; effect after the fix (a fixed surface needs BOTH sides (one alone is ignored and reported))",
+   "fix": "packages/runtime/src/resolve.ts: one side alone (ignored by the layout) is now reported (unsupported-prop)",
+   "test": "tests/audit-fixes.test.tsx"
+  },
+  {
+   "id": "canvas.height",
+   "component": "canvas",
+   "property": "height",
+   "cls": "Confirmed defect",
+   "how": "differential probe in context",
+   "evidence": "no effect before; effect after the fix (a fixed surface needs BOTH sides (one alone is ignored and reported))",
+   "fix": "packages/runtime/src/resolve.ts: one side alone (ignored by the layout) is now reported (unsupported-prop)",
+   "test": "tests/audit-fixes.test.tsx"
+  },
+  {
+   "id": "canvas.padding",
+   "component": "canvas",
+   "property": "padding",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "padding is the margin around the content of an AUTO-FITTED canvas (no size)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "canvas:text.transition",
+   "component": "canvas:text",
+   "property": "transition",
+   "cls": "Confirmed defect",
+   "how": "differential probe in context",
+   "evidence": "no effect before; effect after the fix",
+   "fix": "packages/canvas/src/layout.ts + svg.ts: text now emits its CSS transition",
+   "test": "tests/audit-fixes.test.tsx"
+  },
+  {
+   "id": "canvas:text.z",
+   "component": "canvas:text",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "differential probe in context",
+   "evidence": "effective once the context exists: only reorders against overlapping siblings"
+  },
+  {
+   "id": "canvas:text.gap",
+   "component": "canvas:text",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "differential probe in context",
+   "evidence": "effective once the context exists: only for relative placement (rightOf/leftOf/below/above)"
+  },
+  {
+   "id": "canvas:text.align",
+   "component": "canvas:text",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "differential probe in context",
+   "evidence": "effective once the context exists: only for relative placement (rightOf/leftOf/below/above)"
+  },
+  {
+   "id": "chart.area.format",
+   "component": "chart.area",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.area.colors",
+   "component": "chart.area",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.area.legend",
+   "component": "chart.area",
+   "property": "legend",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.area: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.area.labels",
+   "component": "chart.area",
+   "property": "labels",
+   "cls": "Confirmed defect",
+   "how": "interaction/data test",
+   "evidence": "labels=\"Show value labels\" was accepted by line/area and never drawn; labels=true now writes the value above each point (default stays off)",
+   "fix": "packages/renderer-react/src/charts.tsx (Line): value labels",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.area.radius",
+   "component": "chart.area",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.area: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.bar.format",
+   "component": "chart.bar",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.bar.stroke",
+   "component": "chart.bar",
+   "property": "stroke",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.bar.legend",
+   "component": "chart.bar",
+   "property": "legend",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.bar.markers",
+   "component": "chart.bar",
+   "property": "markers",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.bar.curve",
+   "component": "chart.bar",
+   "property": "curve",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.height",
+   "component": "chart.donut",
+   "property": "height",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.format",
+   "component": "chart.donut",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.aspect",
+   "component": "chart.donut",
+   "property": "aspect",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.colors",
+   "component": "chart.donut",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.grid",
+   "component": "chart.donut",
+   "property": "grid",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.axes",
+   "component": "chart.donut",
+   "property": "axes",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.labels",
+   "component": "chart.donut",
+   "property": "labels",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.markers",
+   "component": "chart.donut",
+   "property": "markers",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.ymin",
+   "component": "chart.donut",
+   "property": "ymin",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.ymax",
+   "component": "chart.donut",
+   "property": "ymax",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.ticks",
+   "component": "chart.donut",
+   "property": "ticks",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.curve",
+   "component": "chart.donut",
+   "property": "curve",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.gradient",
+   "component": "chart.donut",
+   "property": "gradient",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.donut.radius",
+   "component": "chart.donut",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.gauge.format",
+   "component": "chart.gauge",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.line.format",
+   "component": "chart.line",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.line.colors",
+   "component": "chart.line",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.line.legend",
+   "component": "chart.line",
+   "property": "legend",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.line: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.line.labels",
+   "component": "chart.line",
+   "property": "labels",
+   "cls": "Confirmed defect",
+   "how": "interaction/data test",
+   "evidence": "labels=\"Show value labels\" was accepted by line/area and never drawn; labels=true now writes the value above each point (default stays off)",
+   "fix": "packages/renderer-react/src/charts.tsx (Line): value labels",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.line.radius",
+   "component": "chart.line",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.line: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.height",
+   "component": "chart.pie",
+   "property": "height",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.format",
+   "component": "chart.pie",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.aspect",
+   "component": "chart.pie",
+   "property": "aspect",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.colors",
+   "component": "chart.pie",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.stroke",
+   "component": "chart.pie",
+   "property": "stroke",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.grid",
+   "component": "chart.pie",
+   "property": "grid",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.axes",
+   "component": "chart.pie",
+   "property": "axes",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.labels",
+   "component": "chart.pie",
+   "property": "labels",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.markers",
+   "component": "chart.pie",
+   "property": "markers",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.ymin",
+   "component": "chart.pie",
+   "property": "ymin",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.ymax",
+   "component": "chart.pie",
+   "property": "ymax",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.ticks",
+   "component": "chart.pie",
+   "property": "ticks",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.curve",
+   "component": "chart.pie",
+   "property": "curve",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.gradient",
+   "component": "chart.pie",
+   "property": "gradient",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.pie.radius",
+   "component": "chart.pie",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.format",
+   "component": "chart.radar",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.colors",
+   "component": "chart.radar",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.legend",
+   "component": "chart.radar",
+   "property": "legend",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.labels",
+   "component": "chart.radar",
+   "property": "labels",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.markers",
+   "component": "chart.radar",
+   "property": "markers",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.ymin",
+   "component": "chart.radar",
+   "property": "ymin",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.ymax",
+   "component": "chart.radar",
+   "property": "ymax",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.ticks",
+   "component": "chart.radar",
+   "property": "ticks",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.curve",
+   "component": "chart.radar",
+   "property": "curve",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.gradient",
+   "component": "chart.radar",
+   "property": "gradient",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.radar.radius",
+   "component": "chart.radar",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.format",
+   "component": "chart.scatter",
+   "property": "format",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.colors",
+   "component": "chart.scatter",
+   "property": "colors",
+   "cls": "Working as intended",
+   "how": "interaction/data test",
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.stroke",
+   "component": "chart.scatter",
+   "property": "stroke",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.legend",
+   "component": "chart.scatter",
+   "property": "legend",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.labels",
+   "component": "chart.scatter",
+   "property": "labels",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.markers",
+   "component": "chart.scatter",
+   "property": "markers",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.ymin",
+   "component": "chart.scatter",
+   "property": "ymin",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.ymax",
+   "component": "chart.scatter",
+   "property": "ymax",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.ticks",
+   "component": "chart.scatter",
+   "property": "ticks",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.curve",
+   "component": "chart.scatter",
+   "property": "curve",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.gradient",
+   "component": "chart.scatter",
+   "property": "gradient",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chart.scatter.radius",
+   "component": "chart.scatter",
+   "property": "radius",
+   "cls": "Intentional limitation",
+   "how": "interaction/data test",
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "checkboxgroup.readonly",
+   "component": "checkboxgroup",
+   "property": "readonly",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs options and a binding",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "checkboxgroup.required",
+   "component": "checkboxgroup",
+   "property": "required",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs a label to carry the asterisk / aria-required",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "chip.text",
+   "component": "chip",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.strokeWidth",
+   "component": "circle",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.dash",
+   "component": "circle",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.shadow",
+   "component": "circle",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.maskOpacity",
+   "component": "circle",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.z",
+   "component": "circle",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.gap",
+   "component": "circle",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "circle.align",
+   "component": "circle",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "combobox.options",
+   "component": "combobox",
+   "property": "options",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "combobox.emptyText",
+   "component": "combobox",
+   "property": "emptyText",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "connect.curve",
+   "component": "connect",
+   "property": "curve",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "connect.label",
+   "component": "connect",
+   "property": "label",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "connect.stroke",
+   "component": "connect",
+   "property": "stroke",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "connect.strokeWidth",
+   "component": "connect",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "connect.dash",
+   "component": "connect",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "counter.step",
+   "component": "counter",
+   "property": "step",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "step is the amount of one + click",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "datepicker.min",
+   "component": "datepicker",
+   "property": "min",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "min / max disable the days outside the range in the OPENED calendar",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "datepicker.max",
+   "component": "datepicker",
+   "property": "max",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "min / max disable the days outside the range in the OPENED calendar",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.strokeWidth",
+   "component": "diamond",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.dash",
+   "component": "diamond",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.shadow",
+   "component": "diamond",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.maskOpacity",
+   "component": "diamond",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.z",
+   "component": "diamond",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.gap",
+   "component": "diamond",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "diamond.align",
+   "component": "diamond",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "drawer.side",
+   "component": "drawer",
+   "property": "side",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs the drawer to be open (bound state true)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "dropdown.align",
+   "component": "dropdown",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the alignment is that of the OPENED menu (left-0 vs right-0)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.strokeWidth",
+   "component": "ellipse",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.dash",
+   "component": "ellipse",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.shadow",
+   "component": "ellipse",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.maskOpacity",
+   "component": "ellipse",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.z",
+   "component": "ellipse",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.gap",
+   "component": "ellipse",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ellipse.align",
+   "component": "ellipse",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "emit.payload",
+   "component": "emit",
+   "property": "payload",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a click on the parent button sends {name, payload} to the host and tracks the request in the `into` state variable",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "emit.into",
+   "component": "emit",
+   "property": "into",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a click on the parent button sends {name, payload} to the host and tracks the request in the `into` state variable",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "flow.direction",
+   "component": "flow",
+   "property": "direction",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs children to lay out (row vs column)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "flow.gap",
+   "component": "flow",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "flow.align",
+   "component": "flow",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "flow.z",
+   "component": "flow",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "form.submitText",
+   "component": "form",
+   "property": "submitText",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the submit / reset buttons exist only when the form has a `submit` / `reset` action; there their text is submitText / resetText",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "form.resetText",
+   "component": "form",
+   "property": "resetText",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the submit / reset buttons exist only when the form has a `submit` / `reset` action; there their text is submitText / resetText",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "group.origin",
+   "component": "group",
+   "property": "origin",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "origin is the pivot of rotate/scale: it needs a rotation on a group with content",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "group.z",
+   "component": "group",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "group.gap",
+   "component": "group",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "group.align",
+   "component": "group",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "icon.transition",
+   "component": "icon",
+   "property": "transition",
+   "cls": "Confirmed defect",
+   "how": "differential probe in context",
+   "evidence": "no effect before; effect after the fix",
+   "fix": "packages/canvas/src/layout.ts + svg.ts: icon now emits its CSS transition",
+   "test": "tests/audit-fixes.test.tsx"
+  },
+  {
+   "id": "icon.z",
+   "component": "icon",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "icon.gap",
+   "component": "icon",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "icon.align",
+   "component": "icon",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "image.ratio",
+   "component": "image",
+   "property": "ratio",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs an allowed image source (the probe document is blocked by policy)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "item.text",
+   "component": "item",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "item.icon",
+   "component": "item",
+   "property": "icon",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "item.color",
+   "component": "item",
+   "property": "color",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "item.disabled",
+   "component": "item",
+   "property": "disabled",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.opacity",
+   "component": "keyframe",
+   "property": "opacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.scale",
+   "component": "keyframe",
+   "property": "scale",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.rotate",
+   "component": "keyframe",
+   "property": "rotate",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.dx",
+   "component": "keyframe",
+   "property": "dx",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.dy",
+   "component": "keyframe",
+   "property": "dy",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.bg",
+   "component": "keyframe",
+   "property": "bg",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.border",
+   "component": "keyframe",
+   "property": "border",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.w",
+   "component": "keyframe",
+   "property": "w",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "keyframe.h",
+   "component": "keyframe",
+   "property": "h",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "line.dash",
+   "component": "line",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "line.shadow",
+   "component": "line",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "line.maskOpacity",
+   "component": "line",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "line.z",
+   "component": "line",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "link.text",
+   "component": "link",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "multiselect.options",
+   "component": "multiselect",
+   "property": "options",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "multiselect.max",
+   "component": "multiselect",
+   "property": "max",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "max caps the number of selected values",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "multiselect.emptyText",
+   "component": "multiselect",
+   "property": "emptyText",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "navigation.direction",
+   "component": "navigation",
+   "property": "direction",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs @navitem children",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "navitem.text",
+   "component": "navitem",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.strokeWidth",
+   "component": "ngon",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.dash",
+   "component": "ngon",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.shadow",
+   "component": "ngon",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.maskOpacity",
+   "component": "ngon",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.z",
+   "component": "ngon",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.gap",
+   "component": "ngon",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ngon.align",
+   "component": "ngon",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.dash",
+   "component": "node",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.shadow",
+   "component": "node",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.maskOpacity",
+   "component": "node",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.z",
+   "component": "node",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.gap",
+   "component": "node",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "node.align",
+   "component": "node",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "outlet.home",
+   "component": "outlet",
+   "property": "home",
+   "cls": "Dead or unsupported property",
+   "how": "differential probe in context",
+   "evidence": "no effect before; effect after the fix (needs @page declarations)",
+   "fix": "packages/runtime/src/resolve.ts: implemented (page -> fallback -> home)",
+   "test": "tests/audit-fixes.test.tsx"
+  },
+  {
+   "id": "pagination.pageSize",
+   "component": "pagination",
+   "property": "pageSize",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs a `total` larger than one page: the page count changes",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "path.dash",
+   "component": "path",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "path.shadow",
+   "component": "path",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "path.maskOpacity",
+   "component": "path",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "path.z",
+   "component": "path",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.strokeWidth",
+   "component": "polygon",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.dash",
+   "component": "polygon",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.shadow",
+   "component": "polygon",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.maskOpacity",
+   "component": "polygon",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.z",
+   "component": "polygon",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.gap",
+   "component": "polygon",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "polygon.align",
+   "component": "polygon",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "radio.readonly",
+   "component": "radio",
+   "property": "readonly",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs options and a binding (readonly disables the radios)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "radio.required",
+   "component": "radio",
+   "property": "required",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs a label to carry the asterisk / aria-required",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rangeslider.step",
+   "component": "rangeslider",
+   "property": "step",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "step sets the keyboard increment of the thumbs",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rating.clearable",
+   "component": "rating",
+   "property": "clearable",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "clearable=true clears on the current star (covered by the semantic audit EV5 as well)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rating.required",
+   "component": "rating",
+   "property": "required",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs a label to carry the asterisk / aria-required",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.strokeWidth",
+   "component": "rect",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.dash",
+   "component": "rect",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.shadow",
+   "component": "rect",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.maskOpacity",
+   "component": "rect",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.z",
+   "component": "rect",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.gap",
+   "component": "rect",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "rect.align",
+   "component": "rect",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.strokeWidth",
+   "component": "ring",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.dash",
+   "component": "ring",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.shadow",
+   "component": "ring",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.maskOpacity",
+   "component": "ring",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.z",
+   "component": "ring",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.gap",
+   "component": "ring",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "ring.align",
+   "component": "ring",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "scope.theme",
+   "component": "scope",
+   "property": "theme",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs declared @theme blocks to choose from",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "scrollarea.direction",
+   "component": "scrollarea",
+   "property": "direction",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "`direction` is a free string documented as \"y | x | both\": the generic probe sampled \"a\"/\"b\", which both mean the default (y)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.strokeWidth",
+   "component": "sector",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.dash",
+   "component": "sector",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.shadow",
+   "component": "sector",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.maskOpacity",
+   "component": "sector",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.z",
+   "component": "sector",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.gap",
+   "component": "sector",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sector.align",
+   "component": "sector",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "segmented.color",
+   "component": "segmented",
+   "property": "color",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs options (the selected segment takes the accent)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "segmented.size",
+   "component": "segmented",
+   "property": "size",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs options",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "segmented.readonly",
+   "component": "segmented",
+   "property": "readonly",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "readonly=true: clicking another segment does not write the binding",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "select.options",
+   "component": "select",
+   "property": "options",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs a bound state; the options become the <option> list",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "sidebar.side",
+   "component": "sidebar",
+   "property": "side",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "lives inside @shell",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "slider.step",
+   "component": "slider",
+   "property": "step",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "step sets the keyboard increment of the thumb (ArrowRight: +1 vs +25)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "split.align",
+   "component": "split",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "the alignment is that of the OPENED menu (left-0 vs right-0)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "splitpane.direction",
+   "component": "splitpane",
+   "property": "direction",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "needs two panes",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.strokeWidth",
+   "component": "star",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.dash",
+   "component": "star",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.shadow",
+   "component": "star",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.maskOpacity",
+   "component": "star",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.z",
+   "component": "star",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.gap",
+   "component": "star",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "star.align",
+   "component": "star",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "tab.title",
+   "component": "tab",
+   "property": "title",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a @tab draws only inside @tabs; there its title is the visible tab label",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "td.text",
+   "component": "td",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a cell draws inside @table rows; its text is the cell content",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "th.text",
+   "component": "th",
+   "property": "text",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "a cell draws inside @table rows; its text is the cell content",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timeline.name",
+   "component": "timeline",
+   "property": "name",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "name labels the animationEnd event the timeline raises when it finishes (`event.animation`)",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timeline.play",
+   "component": "timeline",
+   "property": "play",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "play=false cancels: the steps never start",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timeline.repeat",
+   "component": "timeline",
+   "property": "repeat",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "repeat plays the whole sequence that many times",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timer.fps",
+   "component": "timer",
+   "property": "fps",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "fps is the tick rate: a higher fps ticks more often in the same time",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timer.after",
+   "component": "timer",
+   "property": "after",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "behaviour over time: `after` delays the one-shot timeout, enabled=false never fires",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "timer.enabled",
+   "component": "timer",
+   "property": "enabled",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "behaviour over time: `after` delays the one-shot timeout, enabled=false never fires",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.strokeWidth",
+   "component": "triangle",
+   "property": "strokeWidth",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.dash",
+   "component": "triangle",
+   "property": "dash",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.shadow",
+   "component": "triangle",
+   "property": "shadow",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.maskOpacity",
+   "component": "triangle",
+   "property": "maskOpacity",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.z",
+   "component": "triangle",
+   "property": "z",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.gap",
+   "component": "triangle",
+   "property": "gap",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  },
+  {
+   "id": "triangle.align",
+   "component": "triangle",
+   "property": "align",
+   "cls": "Context-dependent behavior",
+   "how": "interaction/data test",
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings",
+   "test": "tests/residual-audit.test.tsx"
+  }
+ ]
+}

@@ -45,6 +45,8 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
     const c = sanitizeColor(v);
     return c ? paletteColor(c) : fallback;
   };
+  /** `transition` (seconds) for the shapes that build their own style (text, icon) */
+  const tr = (p: Record<string, unknown>): Partial<Style> => (transitions && typeof p.transition === 'number' && p.transition > 0 ? { transition: Math.min(p.transition, 5) } : {});
   const style = (p: Record<string, unknown>, box: Box, defaults: Partial<Style> = {}): Style => {
     const s: Style = { ...defaults };
     const fill = color(p.fill); if (fill) s.fill = fill;
@@ -215,11 +217,11 @@ export function buildScene(canvas: ShapeInput, opts: BuildOptions = {}): Scene {
       case 'star': case 'ngon': case 'triangle': case 'diamond': case 'arc': case 'sector': case 'ring': case 'arrow': { const g = geomShape(r.node.name, p); if (g) items = [g.kind === 'polygon' ? { kind: 'polygon', points: g.data, style: st(), id } : { kind: 'path', d: g.data, style: st(r.node.name === 'arc' ? { fill: 'none', stroke: 'currentColor', strokeWidth: 2 } : {}), id }]; break; }
       case 'path': items = [{ kind: 'path', d: sanitizePath(String(p.d ?? '')) ?? (diagnostics.push('Invalid @path data ignored'), ''), style: st({ fill: 'none', stroke: 'currentColor', strokeWidth: 2 }), id }]; break;
       case 'line': items = lineItems(num(p.x1, 0), num(p.y1, 0), num(p.x2, 0), num(p.y2, 0), p, id); break;
-      case 'text': items = [{ kind: 'text', x: nat.x + (p.anchor === 'start' ? 0 : p.anchor === 'end' ? nat.w : nat.w / 2), y: nat.y + nat.h / 2, text: String(p.text ?? ''), size: num(p.size, 14), anchor: (p.anchor as 'start' | 'middle' | 'end') ?? 'middle', color: color(p.color), bold: p.bold === true, style: { ...(typeof p.opacity === 'number' && p.opacity !== 1 ? { opacity: p.opacity } : {}), ...(typeof p.rotate === 'number' && p.rotate ? { rotate: { deg: p.rotate, cx: nat.x + nat.w / 2, cy: nat.y + nat.h / 2 } } : {}) } }]; break;
+      case 'text': items = [{ kind: 'text', x: nat.x + (p.anchor === 'start' ? 0 : p.anchor === 'end' ? nat.w : nat.w / 2), y: nat.y + nat.h / 2, text: String(p.text ?? ''), size: num(p.size, 14), anchor: (p.anchor as 'start' | 'middle' | 'end') ?? 'middle', color: color(p.color), bold: p.bold === true, style: { ...tr(p), ...(typeof p.opacity === 'number' && p.opacity !== 1 ? { opacity: p.opacity } : {}), ...(typeof p.rotate === 'number' && p.rotate ? { rotate: { deg: p.rotate, cx: nat.x + nat.w / 2, cy: nat.y + nat.h / 2 } } : {}) } }]; break;
       case 'icon': {
         const name = String(p.name ?? '');
         const paths = Object.hasOwn(ICONS, name) ? ICONS[name]! : (diagnostics.push(`Unknown icon "${name}"`), []);
-        items = [{ kind: 'icon', x: nat.x, y: nat.y, size: nat.w, paths, color: color(p.color), style: {} }]; break;
+        items = [{ kind: 'icon', x: nat.x, y: nat.y, size: nat.w, paths, color: color(p.color), style: { ...tr(p) } }]; break;
       }
       case 'node': {
         const s = nodeSize(p);

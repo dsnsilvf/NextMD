@@ -74,6 +74,27 @@ describe('Phase 2.7.5.1: the 77 findings left open by 2.7.5, individually classi
   });
   it('the generated matrix has one row per component and records the final implementation', () => {
     const md = read('../docs/phase-2.7.5/consistency-matrix.md'); const rows = md.split('\n').filter((l) => l.startsWith('| `'));
-    expect(rows.length).toBe(reg.all().length); expect(md).toMatch(/Fase 2\.7\.5 → 2\.7\.5\.1/); expect(md).not.toMatch(/\| não \| (?:\d+\/\d+) \|.*Dead property or alias/);
+    expect(rows.length).toBe(reg.all().length); expect(md).toMatch(/Fase 2\.7\.5 → 2\.7\.5\.1\.1/); expect(md).not.toMatch(/\| não \| (?:\d+\/\d+) \|.*Dead property or alias/);
+  });
+});
+
+describe('Phase 2.7.5.1.1 — the 264 residual findings', () => {
+  const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const before = JSON.parse(read('../docs/phase-2.7.5.1.1/data/residual-before.json')).ids as string[];
+  const res = JSON.parse(read('../docs/phase-2.7.5.1.1/data/residual-findings.json'));
+  const evidence = JSON.parse(read('../docs/phase-2.7.5.1.1/data/residual-evidence.json')).evidence as { id: string; pass: boolean; cls: string }[];
+  const CLASSES = ['Working as intended', 'Context-dependent behavior', 'Intentional limitation', 'Confirmed defect', 'Dead or unsupported property'];
+  it('the baseline is the 264 (68 chart + 196 others)', () => {
+    expect(before.length).toBe(264); expect(new Set(before).size).toBe(264);
+    expect(before.filter((i) => i.startsWith('chart.')).length).toBe(68);
+  });
+  it('every one is classified with evidence, none left open', () => {
+    expect(res.unclassified).toEqual([]); expect(res.findings.map((f: any) => f.id).sort()).toEqual([...before].sort());
+    for (const f of res.findings) { expect(CLASSES, f.id).toContain(f.cls); expect(f.evidence.length, f.id).toBeGreaterThan(10); }
+    expect(Object.values(res.summary).reduce((a: number, b: any) => a + b, 0)).toBe(264);
+  });
+  it('every evidence entry the audit relies on passed (no weakened test)', () => { expect(evidence.filter((e) => !e.pass)).toEqual([]); });
+  it('the ids exist in the live registry (nothing invented)', () => {
+    for (const id of before) { const k = id.lastIndexOf('.'), s = reg.all().find((c) => (c.scope ? `${c.scope}:${c.name}` : c.name) === id.slice(0, k)); expect(s, id).toBeDefined(); expect(s!.props.some((p) => p.name === id.slice(k + 1)), id).toBe(true); }
   });
 });

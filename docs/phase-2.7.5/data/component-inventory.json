@@ -12,18 +12,17 @@
   "probes": 4096,
   "skippedNoSample": 22,
   "probesAccountedFor": 4118,
-  "contextProbes": 57,
+  "contextProbes": 453,
   "propertiesProbed": 1934,
-  "propertiesWithVisibleEffect": 1670,
-  "propertiesReachingTheNode": 1933,
+  "propertiesWithVisibleEffect": 1827,
+  "propertiesReachingTheNode": 1934,
   "findingsByClass": {
-   "Semantic inconsistency": 175,
+   "Semantic inconsistency": 173,
    "Intentional behavior": 1,
    "Documentation defect": 8,
-   "Ambiguous behavior": 251,
    "Compatibility concern": 9
   },
-  "findingsTotal": 444,
+  "findingsTotal": 191,
   "pendingFrom275": {
    "total": 77,
    "byClass": {
@@ -31,6 +30,17 @@
     "Context-dependent behavior": 38,
     "Insufficient test coverage": 23,
     "Actual implementation defect": 5,
+    "Dead or unsupported property": 1
+   }
+  },
+  "residualFrom2751": {
+   "total": 264,
+   "unclassified": 0,
+   "byClass": {
+    "Context-dependent behavior": 191,
+    "Confirmed defect": 6,
+    "Working as intended": 14,
+    "Intentional limitation": 52,
     "Dead or unsupported property": 1
    }
   }
@@ -4262,7 +4272,10 @@
    ],
    "allowChildren": null,
    "slots": null,
-   "aliases": null,
+   "aliases": {
+    "w": "width",
+    "h": "height"
+   },
    "states": null,
    "events": [],
    "bindings": [],

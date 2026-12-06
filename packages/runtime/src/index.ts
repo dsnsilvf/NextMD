@@ -23,3 +23,4 @@ export { Scheduler, Governor, DocMeter, realDriver, DEFAULT_GLOBAL_LIMITS, DEFAU
 export type { Driver, Owner, TaskHandle, SchedulerOptions, GlobalLimits, DocLimits, Lease, Usage } from './scheduler';
 export { parseThemeFile } from './themefile';
 export type { ThemeFile } from './themefile';
+export { CHART_INAPPLICABLE } from './chart-options';

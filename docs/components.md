@@ -3258,7 +3258,7 @@ Body: **none**
 |---|---|---|---|
 | `page` **\*** | string |  | Current page name |
 | `fallback` *(named)* | string |  | Page to show when `page` does not exist |
-| `home` *(named)* | string |  | Not implemented: accepted for compatibility, has no effect (a warning is reported). Use `fallback` |
+| `home` *(named)* | string |  | Default page: shown when neither `page` nor `fallback` names an existing @page (chain: page, fallback, home) |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```

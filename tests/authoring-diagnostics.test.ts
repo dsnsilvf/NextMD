@@ -11,7 +11,7 @@ describe('authoring diagnostics (real failure modes of AI-written documents)', (
     const d = one('@canvas(100,100) {\n  @circle(50, 50, 10, bg=red)\n}', 'unknown-prop')!;
     expect(d.severity).toBe('warning'); expect(d.message).toContain('"bg"'); expect(d.hint).toContain('"fill"');
   });
-  it('@canvas(w=, h=) points at width/height', () => { expect(one('@canvas(w=100, h=100) {\n  @circle(50, 50, 10)\n}', 'unknown-prop')!.hint).toContain('"width"'); });
+  it('@canvas(w=, h=) is accepted as width/height (no unknown-prop)', () => { expect(one('@canvas(w=100, h=100) {\n  @circle(50, 50, 10)\n}', 'unknown-prop')).toBeUndefined(); expect(one('@canvas(width=100, height=100) {\n  @circle(50, 50, 10)\n}', 'unknown-prop')).toBeUndefined(); });
   it('typos keep the closest-name suggestion', () => { expect(one('@row(gapp=3) {\n  @text("x")\n}', 'unknown-prop')!.hint).toBe('Did you mean "gap"?'); });
   it('justify=space-between explains the hyphen instead of only "undefined variable"', () => { expect(one('@row(justify=space-between) {\n  @text("a")\n}', 'undefined-variable')!.hint).toMatch(/hyphen is subtraction/); });
   it('component names used as variables are explained', () => { expect(one('@component Foo(a) {\n  @text(a)\n}\n@text(Foo + 1)', 'undefined-variable')!.hint).toContain('@Foo('); });

@@ -4,6 +4,7 @@ import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
 import type { Dispatcher, RunStatus } from './dispatcher';
+import { CHART_INAPPLICABLE } from './chart-options';
 import { GuardedHost, PermissionDenied } from './guard';
 import type { Deps, Store } from './store';
 
@@ -306,6 +307,13 @@ export class Resolver {
     const spec = this.cx.registry.get(n.name, this.canvasDepth > 0 ? 'canvas' : undefined);
     if (!spec) return [this.err(key, `Unknown component "@${n.name}"`, n.nameSpan)];
     if (n.name === 'page') return [];
+    if (n.name === 'canvas') {   // a fixed surface needs BOTH sides: one alone used to be ignored in silence (the surface auto-fits the content)
+      const named = (...ns: string[]) => n.args.some((a) => a.name !== undefined && ns.includes(a.name)), pos = n.args.filter((a) => !a.name).length;
+      const hasW = named('width', 'w') || pos >= 1, hasH = named('height', 'h') || pos >= 2;
+      if (hasW !== hasH) this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: '@canvas: give BOTH width and height for a fixed-size surface; a single side is ignored and the canvas auto-fits its content', span: n.span, phase: 'runtime' });
+    }
+    const inapplicable = CHART_INAPPLICABLE[n.name];   // an option of the shared chart schema this kind has nothing to draw with: said once, never dropped in silence
+    if (inapplicable) for (const a of n.args) if (a.name && inapplicable.includes(a.name)) this.diags.push({ severity: 'info', code: 'inapplicable-prop', message: `@${n.name} has no use for "${a.name}" (it belongs to the shared chart options): ignored`, span: a.span, phase: 'runtime' });
     if (n.name === 'outlet') return this.outlet(n, scope, key, depth);
     if (STYLE_DECLS.has(n.name)) { if (!/^r(\.\d+|#[\w.-]+)$/.test(key) && this.inTheme === 0) this.diags.push({ severity: 'info', code: 'style-misplaced', message: `@${n.name} only counts at the top level of the document (or inside @theme)`, span: n.nameSpan, phase: 'runtime' }); return []; }
     if (n.name === 'theme') { const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value); if (nm && nm !== 'light' && nm !== 'dark') return []; }
@@ -449,18 +457,17 @@ export class Resolver {
   /** Renders the top-level @page named by `page` (internal navigation: nothing outside the document is touched). */
   private outlet(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
     const arg = (name: string, i: number) => { const a = n.args.find((x) => x.name === name) ?? n.args.filter((x) => !x.name)[i]; return a ? this.bare(a.value, scope) : undefined; };
-    const want = arg('page', 0), fb = arg('fallback', 99);
-    // @outlet draws nothing of its own (it IS the chosen page's content): universal properties written on it used to vanish without a word; `home` was declared but never implemented.
+    const want = arg('page', 0), fb = arg('fallback', 99), home = arg('home', 99);
+    // @outlet draws nothing of its own (it IS the chosen page's content): universal properties written on it used to vanish without a word; `home` (the default page) is the last resort of the chain page → fallback → home.
     const oSpec = this.cx.registry.get('outlet');
     for (const a of n.args) {
       if (!a.name || a.name === 'id') continue;
       const p = oSpec ? findProp(oSpec, a.name.replace(/^[A-Za-z]+\./, '')) : undefined;
-      if (a.name === 'home') this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: '@outlet "home" is accepted for compatibility but has no effect: use "fallback" for the page shown when `page` does not exist', span: a.span, phase: 'runtime' });
-      else if (p?.universal) this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@outlet draws nothing of its own, so "${a.name}" has no effect: put it on the content of the @page`, span: a.span, phase: 'runtime' });
+      if (p?.universal) this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@outlet draws nothing of its own, so "${a.name}" has no effect: put it on the content of the @page`, span: a.span, phase: 'runtime' });
     }
     const pages = new Map<string, ElementNode>();
     for (const c of this.doc.children) if (c.type === 'Element' && c.name === 'page') { const nm = this.nameArg(c.args[0]?.value); if (nm && !pages.has(nm)) pages.set(nm, c); }
-    const name = typeof want === 'string' && pages.has(want) ? want : typeof fb === 'string' && pages.has(fb) ? fb : undefined;
+    const name = [want, fb, home].find((c): c is string => typeof c === 'string' && pages.has(c));
     if (!name) { this.diags.push({ severity: 'warning', code: 'unknown-page', message: `@outlet: there is no page "${String(want).slice(0, 30)}"`, span: n.span, phase: 'runtime' }); return [{ type: 'element', key, name: 'outlet', props: { page: null }, children: [] }]; }
     const kids = this.nodesOf(pages.get(name)!.children, scope, `${key}~p${name}`, depth + 1);
     return [{ type: 'element', key, name: 'outlet', props: { page: name }, children: kids }];

@@ -1,0 +1,1574 @@
+{
+ "generatedBy": "tests/residual-audit.test.tsx (AUDIT_WRITE=1)",
+ "count": 261,
+ "evidence": [
+  {
+   "id": "accordions.multiple",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "multiple=true keeps several items open, multiple=false only the last opened"
+  },
+  {
+   "id": "animate.delay",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "duration / delay / easing reach the animation options"
+  },
+  {
+   "id": "animate.duration",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "duration / delay / easing reach the animation options"
+  },
+  {
+   "id": "animate.dx",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id"
+  },
+  {
+   "id": "animate.dy",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id"
+  },
+  {
+   "id": "animate.easing",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "duration / delay / easing reach the animation options"
+  },
+  {
+   "id": "animate.opacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id"
+  },
+  {
+   "id": "animate.rotate",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id"
+  },
+  {
+   "id": "animate.scale",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "each [from, to] pair becomes a keyframe of the Web Animation on the component with that id"
+  },
+  {
+   "id": "arc.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "arc.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "arc.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "arc.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "arc.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "arc.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "arrow.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "arrow.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "arrow.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "arrow.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "arrow.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "arrow.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "arrow.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "badge.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)"
+  },
+  {
+   "id": "button.iconPosition",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs an icon: iconPosition places it before or after the label"
+  },
+  {
+   "id": "buttongroup.color",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "applies to the buttons made from `options`"
+  },
+  {
+   "id": "buttongroup.disabled",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "applies to the buttons made from `options`"
+  },
+  {
+   "id": "buttongroup.size",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "applies to the buttons made from `options`"
+  },
+  {
+   "id": "buttongroup.variant",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "applies to the buttons made from `options` (a group of child @button keeps each button's own variant)"
+  },
+  {
+   "id": "canvas.height",
+   "cls": "Confirmed defect",
+   "pass": true,
+   "evidence": "a fixed surface needs BOTH sides; one alone was ignored without a word and is now reported (unsupported-prop). Tests: audit-fixes.test.tsx"
+  },
+  {
+   "id": "canvas.padding",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "padding is the margin around the content of an AUTO-FITTED canvas (no size)"
+  },
+  {
+   "id": "canvas.width",
+   "cls": "Confirmed defect",
+   "pass": true,
+   "evidence": "a fixed surface needs BOTH sides; one alone was ignored without a word and is now reported (unsupported-prop). Tests: audit-fixes.test.tsx"
+  },
+  {
+   "id": "chart.area.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.area.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.area.labels",
+   "cls": "Confirmed defect",
+   "pass": true,
+   "evidence": "labels=\"Show value labels\" was accepted by line/area and never drawn; labels=true now writes the value above each point (default stays off)",
+   "fix": "packages/renderer-react/src/charts.tsx (Line): value labels"
+  },
+  {
+   "id": "chart.area.legend",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.area: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.area.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.area: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.bar.curve",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.bar.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.bar.grid",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "options a kind DOES draw are not reported (no false inapplicable-prop)"
+  },
+  {
+   "id": "chart.bar.legend",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.bar.markers",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.bar.stroke",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.bar: curve, markers, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.aspect",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.axes",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.donut.curve",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.donut.gradient",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.grid",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.height",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.labels",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.markers",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.ticks",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.ymax",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.donut.ymin",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.donut: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.gauge.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.line.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.line.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.line.labels",
+   "cls": "Confirmed defect",
+   "pass": true,
+   "evidence": "labels=\"Show value labels\" was accepted by line/area and never drawn; labels=true now writes the value above each point (default stays off)",
+   "fix": "packages/renderer-react/src/charts.tsx (Line): value labels"
+  },
+  {
+   "id": "chart.line.legend",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.line: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.line.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.line: radius, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.aspect",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.axes",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.pie.curve",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.pie.gradient",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.grid",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.height",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.labels",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.markers",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.stroke",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.ticks",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.ymax",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.pie.ymin",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.pie: grid, axes, ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, height, aspect change nothing (the kind has no axes, grid, points or domain) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.radar.curve",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.radar.gradient",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.labels",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.legend",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.markers",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.ticks",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.ymax",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.radar.ymin",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.radar: ymin, ymax, ticks, curve, gradient, radius, markers, labels, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.colors",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`colors` takes a LIST OF COLORS: the generic probe sampled [1, 2], which is not one (rejected by the renderer palette filter)"
+  },
+  {
+   "id": "chart.scatter.curve",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.format",
+   "cls": "Working as intended",
+   "pass": true,
+   "evidence": "`format` is a free string documented as \"number | currency | percent\": the generic probe sampled \"a\"/\"b\" (both = number). With real values every chart changes (axis labels, data table, centre total)"
+  },
+  {
+   "id": "chart.scatter.gradient",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.labels",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.legend",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.markers",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.radius",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.stroke",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.ticks",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.ymax",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "chart.scatter.ymin",
+   "cls": "Intentional limitation",
+   "pass": true,
+   "evidence": "@chart.scatter: ymin, ymax, ticks, curve, gradient, radius, markers, labels, stroke, legend change nothing (the kind has no such element) and each is reported as inapplicable-prop"
+  },
+  {
+   "id": "checkboxgroup.readonly",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs options and a binding"
+  },
+  {
+   "id": "checkboxgroup.required",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs a label to carry the asterisk / aria-required"
+  },
+  {
+   "id": "chip.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)"
+  },
+  {
+   "id": "circle.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "circle.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "circle.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "circle.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "circle.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "circle.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "circle.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "combobox.emptyText",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches"
+  },
+  {
+   "id": "combobox.options",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches"
+  },
+  {
+   "id": "connect.curve",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector"
+  },
+  {
+   "id": "connect.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector"
+  },
+  {
+   "id": "connect.label",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector"
+  },
+  {
+   "id": "connect.stroke",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector"
+  },
+  {
+   "id": "connect.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@connect needs two existing ids; then curve / label / stroke / strokeWidth / dash each change the connector"
+  },
+  {
+   "id": "counter.step",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "step is the amount of one + click"
+  },
+  {
+   "id": "datepicker.max",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "min / max disable the days outside the range in the OPENED calendar"
+  },
+  {
+   "id": "datepicker.min",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "min / max disable the days outside the range in the OPENED calendar"
+  },
+  {
+   "id": "diamond.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "diamond.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "diamond.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "diamond.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "diamond.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "diamond.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "diamond.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "drawer.side",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs the drawer to be open (bound state true)"
+  },
+  {
+   "id": "dropdown.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the alignment is that of the OPENED menu (left-0 vs right-0)"
+  },
+  {
+   "id": "ellipse.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "ellipse.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "emit.into",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a click on the parent button sends {name, payload} to the host and tracks the request in the `into` state variable"
+  },
+  {
+   "id": "emit.payload",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a click on the parent button sends {name, payload} to the host and tracks the request in the `into` state variable"
+  },
+  {
+   "id": "flow.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "flow.direction",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs children to lay out (row vs column)"
+  },
+  {
+   "id": "flow.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "flow.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "form.resetText",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the submit / reset buttons exist only when the form has a `submit` / `reset` action; there their text is submitText / resetText"
+  },
+  {
+   "id": "form.submitText",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the submit / reset buttons exist only when the form has a `submit` / `reset` action; there their text is submitText / resetText"
+  },
+  {
+   "id": "group.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "group.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "group.origin",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "origin is the pivot of rotate/scale: it needs a rotation on a group with content"
+  },
+  {
+   "id": "group.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "icon.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "icon.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "icon.transition",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "transition: is the CSS transition of the drawn element — two values give two different drawings"
+  },
+  {
+   "id": "icon.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "image.ratio",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs an allowed image source (the probe document is blocked by policy)"
+  },
+  {
+   "id": "item.color",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible"
+  },
+  {
+   "id": "item.disabled",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible"
+  },
+  {
+   "id": "item.icon",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible"
+  },
+  {
+   "id": "item.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "@item draws only inside an opened @dropdown/@split menu; there text, icon, tone and disabled are all visible"
+  },
+  {
+   "id": "keyframe.bg",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.border",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.dx",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.dy",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.h",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.opacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.rotate",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.scale",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "keyframe.w",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @keyframe property lives in the definition of an @animation and shows only through the element that uses it (the CSS @keyframes text)"
+  },
+  {
+   "id": "line.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "line.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "line.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "line.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "link.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)"
+  },
+  {
+   "id": "multiselect.emptyText",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches"
+  },
+  {
+   "id": "multiselect.max",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "max caps the number of selected values"
+  },
+  {
+   "id": "multiselect.options",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the list exists only when opened: options fill it, emptyText shows when nothing matches"
+  },
+  {
+   "id": "navigation.direction",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs @navitem children"
+  },
+  {
+   "id": "navitem.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "visible as the label once the component has no block body (a body replaces the label; the probe adds one to every container)"
+  },
+  {
+   "id": "ngon.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ngon.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ngon.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ngon.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "ngon.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ngon.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "ngon.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "node.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "node.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "node.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "node.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "node.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "node.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "outlet.home",
+   "cls": "Dead or unsupported property",
+   "pass": true,
+   "evidence": "declared since the pages commit and never read: now implemented (chain page -> fallback -> home); tests in audit-fixes.test.tsx"
+  },
+  {
+   "id": "pagination.pageSize",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs a `total` larger than one page: the page count changes"
+  },
+  {
+   "id": "path.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "path.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "path.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "path.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "polygon.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "polygon.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "polygon.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "polygon.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "polygon.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "polygon.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "polygon.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "radio.readonly",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs options and a binding (readonly disables the radios)"
+  },
+  {
+   "id": "radio.required",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs a label to carry the asterisk / aria-required"
+  },
+  {
+   "id": "rangeslider.step",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "step sets the keyboard increment of the thumbs"
+  },
+  {
+   "id": "rating.clearable",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "clearable=true clears on the current star (covered by the semantic audit EV5 as well)"
+  },
+  {
+   "id": "rating.required",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs a label to carry the asterisk / aria-required"
+  },
+  {
+   "id": "rect.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "rect.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "rect.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "rect.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "rect.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "rect.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "rect.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "ring.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ring.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ring.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "ring.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "ring.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "ring.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "ring.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "scope.theme",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs declared @theme blocks to choose from"
+  },
+  {
+   "id": "scrollarea.direction",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "`direction` is a free string documented as \"y | x | both\": the generic probe sampled \"a\"/\"b\", which both mean the default (y)"
+  },
+  {
+   "id": "sector.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "sector.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "sector.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "sector.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "sector.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "sector.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "sector.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "segmented.color",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs options (the selected segment takes the accent)"
+  },
+  {
+   "id": "segmented.readonly",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "readonly=true: clicking another segment does not write the binding"
+  },
+  {
+   "id": "segmented.size",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs options"
+  },
+  {
+   "id": "select.options",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs a bound state; the options become the <option> list"
+  },
+  {
+   "id": "sidebar.side",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "lives inside @shell"
+  },
+  {
+   "id": "slider.step",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "step sets the keyboard increment of the thumb (ArrowRight: +1 vs +25)"
+  },
+  {
+   "id": "split.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "the alignment is that of the OPENED menu (left-0 vs right-0)"
+  },
+  {
+   "id": "splitpane.direction",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "needs two panes"
+  },
+  {
+   "id": "star.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "star.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "star.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "star.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "star.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "star.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "star.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  },
+  {
+   "id": "tab.title",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a @tab draws only inside @tabs; there its title is the visible tab label"
+  },
+  {
+   "id": "td.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a cell draws inside @table rows; its text is the cell content"
+  },
+  {
+   "id": "th.text",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "a cell draws inside @table rows; its text is the cell content"
+  },
+  {
+   "id": "timeline.name",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "name labels the animationEnd event the timeline raises when it finishes (`event.animation`)"
+  },
+  {
+   "id": "timeline.play",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "play=false cancels: the steps never start"
+  },
+  {
+   "id": "timeline.repeat",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "repeat plays the whole sequence that many times"
+  },
+  {
+   "id": "timer.after",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "behaviour over time: `after` delays the one-shot timeout, enabled=false never fires"
+  },
+  {
+   "id": "timer.enabled",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "behaviour over time: `after` delays the one-shot timeout, enabled=false never fires"
+  },
+  {
+   "id": "timer.fps",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "fps is the tick rate: a higher fps ticks more often in the same time"
+  },
+  {
+   "id": "triangle.align",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "align: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "triangle.dash",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "dash: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "triangle.gap",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "gap: applies to relative placement (rightOf/…) against a sibling — two values give two different drawings"
+  },
+  {
+   "id": "triangle.maskOpacity",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "maskOpacity: needs `mask` pointing at a geometry shape — two values give two different drawings"
+  },
+  {
+   "id": "triangle.shadow",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "shadow: needs a stroked, filled shape and a valid value — two values give two different drawings"
+  },
+  {
+   "id": "triangle.strokeWidth",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "strokeWidth: needs a visible stroke — two values give two different drawings"
+  },
+  {
+   "id": "triangle.z",
+   "cls": "Context-dependent behavior",
+   "pass": true,
+   "evidence": "z: reorders only against an overlapping sibling — two values give two different drawings"
+  }
+ ]
+}

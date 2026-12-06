@@ -1029,12 +1029,12 @@
    "before": "Ambiguous behavior",
    "after": {
     "cls": "Dead or unsupported property",
-    "reason": "declared since the pages/outlet commit (8f63354), never read by the runtime; \"fallback\" already covers the page-not-found case. Advertised to AI authors by the generated catalogue",
-    "action": "registry doc says \"not implemented\"; the runtime now warns (unsupported-prop). Removal would be a breaking change: left to a deprecation phase",
+    "reason": "declared since the pages/outlet commit (8f63354), never read by the runtime; advertised to AI authors by the generated catalogue",
+    "action": "2.7.5.1: warned. 2.7.5.1.1: IMPLEMENTED as the last page of the chain page -> fallback -> home (packages/runtime/src/resolve.ts)",
     "tests": [
      "tests/audit-fixes.test.tsx"
     ],
-    "evidence": "probe: effective=false"
+    "evidence": "probe: effective=true; needs @page declarations"
    }
   }
  ]

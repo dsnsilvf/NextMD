@@ -39,11 +39,19 @@ describe('chart options that the renderer used to ignore', () => {
 describe('@outlet does not swallow properties silently', () => {
   const pages = '@page(home) {\n@text("p")\n}\n';
   it('a universal property written on @outlet is reported (it used to vanish)', () => { expect(mount(`${pages}@outlet(page="home", bg="#e11")`).diags).toContain('unsupported-prop'); });
-  it('"home" (declared, never implemented) is reported; fallback, page and id stay silent', () => {
-    expect(mount(`${pages}@outlet(page="home", home="home")`).diags).toContain('unsupported-prop');
-    expect(mount(`${pages}@outlet(page="zzz", fallback="home", id=o)`).diags).not.toContain('unsupported-prop');
+  const two = '@page(a) {\n@text("AAA")\n}\n@page(b) {\n@text("BBB")\n}\n';
+  const txt = (src: string) => mount(src).c.textContent;
+  it('"home" is the last page of the chain page -> fallback -> home', () => {
+    expect(txt(`${two}@outlet(page="a", fallback="b", home="b")`)).toContain('AAA');   // an existing page always wins
+    expect(txt(`${two}@outlet(page="zzz", fallback="b", home="a")`)).toContain('BBB');   // fallback before home
+    expect(txt(`${two}@outlet(page="zzz", home="a")`)).toContain('AAA');   // home when nothing else exists
+    expect(txt(`${two}@outlet(page="", home="b")`)).toContain('BBB');   // an empty `page` (state not chosen yet) shows the home page
+    expect(mount(`${two}@outlet(page="zzz", home="a")`).diags).not.toContain('unknown-page');
+    expect(mount(`${two}@outlet(page="zzz", home="nope")`).diags).toContain('unknown-page');   // an unknown home does not hide the problem
   });
-  it('the registry documents that "home" has no effect', () => { expect(reg.get('outlet')!.props.find((p) => p.name === 'home')!.doc).toMatch(/Not implemented/); });
+  it('without home the behaviour is unchanged (unknown page: warning and empty)', () => { const m = mount(`${two}@outlet(page="zzz")`); expect(m.diags).toContain('unknown-page'); expect(m.c.textContent).not.toMatch(/AAA|BBB/); });
+  it('fallback, page, home and id stay silent', () => { expect(mount(`${two}@outlet(page="zzz", fallback="a", home="b", id=o)`).diags).not.toContain('unsupported-prop'); });
+  it('the registry documents the chain', () => { expect(reg.get('outlet')!.props.find((p) => p.name === 'home')!.doc).toMatch(/page, fallback, home/); });
 });
 
 describe('@chip: the default tint no longer beats the author\'s own colours', () => {
@@ -61,12 +69,32 @@ describe('equivalent names are aliases, distinct concepts stay distinct', () => 
   const clean = (src: string) => compile(src, reg).diagnostics.filter((d) => d.severity !== 'info').map((d) => d.code);
   it('flow @text: color = fg (the text colour)', () => { expect(clean('@text("a", color="#e11")')).toEqual([]); const sx = (src: string) => { const inst: any = createHost({ security: { profile: 'trusted' } } as never).create({ source: src } as never); return JSON.stringify(inst.runtime.render().nodes[0].sx); }; expect(sx('@text("a", color="#e11")')).toContain('#e11'); expect(sx('@text("a", color="#e11")')).toBe(sx('@text("a", fg="#e11")')); });
   it('canvas @text / @icon: fg = color, canvas @text: fs = size', () => { expect(clean('@canvas(100, 50) {\n@text(5, 5, "a", fg="#e11", fs=20)\n@icon(1, 1, "user", fg="#0a0")\n}')).toEqual([]); });
-  it('drawing shapes: w / h = width / height and give the same size (the @canvas surface is excluded on purpose: its w/h stays a diagnosed trap pinned by the 2.7.4 lab)', () => {
-    expect(clean('@canvas(100, 50) {\n@rect(w=20, h=10)\n}')).toEqual([]);
-    expect(clean('@canvas(w=100, h=50) {\n}')).toContain('unknown-prop');
+  it('drawing shapes: w / h = width / height and give the same size (also on the @canvas surface)', () => {
+    expect(clean('@canvas(w=100, h=50) {\n@rect(w=20, h=10)\n}')).toEqual([]);
     const props = (src: string) => { const inst: any = createHost({ security: { profile: 'trusted' } } as never).create({ source: src } as never); return JSON.stringify(inst.runtime.render().nodes[0].props); };
-    expect(props('@canvas(120, 60) {\n@rect(w=20, h=10)\n}')).toBe(props('@canvas(120, 60) {\n@rect(20, 10)\n}').replace('"x":0,"y":0,', ''));
+    expect(props('@canvas(w=120, h=60) {\n@rect(w=20, h=10)\n}')).toBe(props('@canvas(120, 60) {\n@rect(20, 10)\n}').replace('"x":0,"y":0,', ''));
   });
   it('the accent `color` of @button/@badge is NOT merged with the text colour `fg`', () => { expect(clean('@button("a", color=green, fg=white)')).toEqual([]); const b = reg.get('button')!; expect(b.props.some((p) => p.name === 'color' && !p.universal)).toBe(true); expect(b.aliases).not.toHaveProperty('color'); });
   it('image keeps BOTH its own width/height and the universal w/h (different concepts)', () => { const i = reg.get('image')!; expect(i.props.some((p) => p.name === 'width' && !p.universal)).toBe(true); expect(i.props.some((p) => p.name === 'w' && p.universal)).toBe(true); });
+});
+
+describe('@canvas surface: w/h = width/height, one side alone is reported', () => {
+  const viewBox = (src: string) => /viewBox="([^"]*)"/.exec(mount(src).c.innerHTML)?.[1];
+  it('w/h, width/height and the positional form draw the same surface', () => {
+    const a = viewBox('@canvas(w=320, h=180) {\n@rect(0, 0, 10, 10)\n}');
+    expect(a).toBe('0 0 320 180'); expect(viewBox('@canvas(width=320, height=180) {\n@rect(0, 0, 10, 10)\n}')).toBe(a); expect(viewBox('@canvas(320, 180) {\n@rect(0, 0, 10, 10)\n}')).toBe(a);
+  });
+  it('a single side is ignored by the layout, so it is reported (it used to vanish)', () => {
+    for (const a of ['w=320', 'width=320', 'h=180', 'height=180', '320']) expect(mount(`@canvas(${a}) {\n@rect(0, 0, 10, 10)\n}`).diags, a).toContain('unsupported-prop');
+    for (const a of ['w=320, h=180', '320, 180', '']) expect(mount(`@canvas(${a}) {\n@rect(0, 0, 10, 10)\n}`).diags, a).not.toContain('unsupported-prop');
+  });
+});
+
+describe('@text / @icon honour transition (it used to be accepted and dropped)', () => {
+  const css = (src: string) => mount(src).c.querySelector('svg')!.innerHTML.replace(/transition: /g, 'transition:');
+  it('transition reaches the drawn text and icon', () => {
+    expect(css('@canvas(100, 100) {\n@text(5, 5, "a", transition=0.5)\n}')).toContain('transition:all 0.5s');
+    expect(css('@canvas(100, 100) {\n@icon(5, 5, "user", transition=0.5)\n}')).toContain('transition:all 0.5s');
+    expect(css('@canvas(100, 100) {\n@text(5, 5, "a")\n@icon(5, 5, "user")\n}')).not.toContain('transition');
+  });
 });

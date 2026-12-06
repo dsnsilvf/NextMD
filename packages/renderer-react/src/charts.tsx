@@ -125,6 +125,7 @@ export function Line({ node, area }: { node: RElement; area?: boolean }) {
           <g key={s}>
             {(s === 0 || area) && pts.length > 1 ? <polygon points={`${pts.map((p) => p.join(',')).join(' ')} ${pts.at(-1)![0]},${T + ph} ${pts[0]![0]},${T + ph}`} fill={o.gradient && s === 0 ? `url(#${id})` : o.color(s)} opacity={o.gradient && s === 0 ? 1 : area ? 0.28 : 0.12} /> : null}
             {o.curve ? <path d={smooth(pts)} fill="none" stroke={o.color(s)} strokeWidth={o.stroke} strokeLinecap="round" /> : <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={o.color(s)} strokeWidth={o.stroke} strokeLinejoin="round" />}
+            {o.labels === true ? pts.map((p, i) => <text key={`v${i}`} x={p[0]} y={p[1] - 8} textAnchor="middle" fontSize="10" fill="var(--nmd-fg)">{fmt(rows[i]!.values[s], f)}</text>) : null}
             {o.markers ? pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={Math.max(2, o.stroke * 1.4)} fill={o.color(s)}>{o.tooltip ? <title>{`${rows[i]!.label}: ${fmt(rows[i]!.values[s], f)}`}</title> : null}</circle>) : null}
           </g>
         );

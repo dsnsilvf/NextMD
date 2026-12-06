@@ -39,7 +39,7 @@ export function itemToV(i: SceneItem): VEl {
       if (i.style.halo) parts.push('stroke:var(--nmd-bg, #fff)', 'stroke-width:4', 'paint-order:stroke');
       return el('text', { ...a, x: i.x, y: i.y, 'font-size': i.size, 'text-anchor': i.anchor, 'dominant-baseline': 'central', 'font-weight': i.bold ? 700 : 400, 'font-family': 'inherit', style: parts.join(';') }, [i.text]);
     }
-    case 'icon': return el('g', { transform: `translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`, style: `fill:none;stroke:${i.color ?? 'currentColor'};stroke-width:2;stroke-linecap:round;stroke-linejoin:round` }, i.paths.map((d) => el('path', { d })));
+    case 'icon': return el('g', { transform: `translate(${i.x - i.size / 2} ${i.y - i.size / 2}) scale(${i.size / 24})`, style: `fill:none;stroke:${i.color ?? 'currentColor'};stroke-width:2;stroke-linecap:round;stroke-linejoin:round${i.style.transition ? `;transition:all ${i.style.transition}s ease` : ''}` }, i.paths.map((d) => el('path', { d })));
     case 'group': {
       const t: string[] = [];
       if (i.tx || i.ty) t.push(`translate(${i.tx} ${i.ty})`);
