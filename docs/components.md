@@ -34,7 +34,7 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 | `mr` | any | Right margin. |
 | `mb` | any | Bottom margin. |
 | `ml` | any | Left margin. |
-| `grow` | any | Flex grow (0–10). |
+| `grow` | any | Flex grow (0–10). A growing item may shrink below its content (min-size 0), so scroll regions inside it scroll. |
 | `shrink` | any | Flex shrink (0–10). |
 | `basis` | any | Flex basis. |
 | `place` | any | Alignment of this component inside its parent (flex/grid): start | center | end | stretch. |
@@ -345,7 +345,7 @@ Navigation list (landmark `nav`). Holds @navitem children.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `label` | string | `"Navegação"` | Accessible name |
+| `label` | string | `""` | Accessible name |
 | `direction` *(named)* | string | `"column"` | column | row |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
@@ -362,7 +362,7 @@ Navigation entry. `active` marks the current one (aria-current). Runs `click` un
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `text` **\*** | string |  | Label |
+| `text` | string | `""` | Label (or use a block body) |
 | `active` *(named)* | boolean | `false` | Current item |
 | `icon` *(named)* | string |  | Icon name |
 | `disabled` *(named)* | boolean | `false` | Not interactive |
@@ -436,11 +436,11 @@ Two panes (the first two children) separated by a draggable, keyboard-operable d
 
 ### `@scrollarea`
 
-Scrolls its content inside a fixed box (keyboard focusable).
+Scrolls its content (keyboard focusable). Without `height` it takes the space its parent gives it (use grow=1 / h=full in a column of a bounded surface); `height` caps it in px.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `height` | number | `200` | Max height in px (40–1200) |
+| `height` | number |  | Optional max height in px (40–1200) |
 | `direction` *(named)* | string | `"y"` | y | x | both |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
@@ -510,14 +510,13 @@ Surface container with optional title.
 
 ### `@badge`
 
-Small status label.
-
-Body: **none**
+Small status label: text, or a block body (icon + text…).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `text` **\*** | string |  | Label |
-| `color` | color | `"blue"` | Color |
+| `text` | string | `""` | Label (or use a block body) |
+| `variant` *(named)* | default \| secondary \| outline \| destructive | `"default"` | Neutral style (like @button). Ignored when `color` is given |
+| `color` *(named)* | color |  | Semantic tint (success, warning, danger, info, blue…); overrides `variant` |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -562,13 +561,33 @@ Tab container; children must be @tab. Optional bind= holds the active tab (index
 }
 ```
 
-### `@tab`
+### `@label`
 
-A panel inside @tabs.
+Rich header of a @tab or @accordion (icon, badge, text…): replaces `title`.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `title` **\*** | string |  | Tab label |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@tabs {
+  @tab(id=inbox) {
+    @label {
+      @glyph("mail")
+      Entrada
+    }
+    Conteúdo
+  }
+}
+```
+
+### `@tab`
+
+A panel inside @tabs. Title text, or a child @label for a rich header (then give the tab an `id`).
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `title` | string | `""` | Tab label |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -581,11 +600,11 @@ A panel inside @tabs.
 
 ### `@accordion`
 
-Collapsible section.
+Collapsible section. Header: `title`, or a child @label.
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `title` **\*** | string |  | Header |
+| `title` | string | `""` | Header |
 | `open` | boolean | `false` | Initially open (uncontrolled) |
 | `bind` *(named)* | bind |  | State variable (true/false) controlling open/closed |
 | `change` *(named)* | action |  | Runs when it opens or closes |
@@ -707,11 +726,9 @@ Body: **none**
 
 Compact tag. Becomes interactive with `click`, `bind` (selected) or `remove`: selectable and removable chips.
 
-Body: **none**
-
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `text` **\*** | string |  | Label |
+| `text` | string | `""` | Label (or use a block body) |
 | `color` *(named)* | color |  | Color |
 | `icon` *(named)* | string |  | Icon name (see @glyph) |
 | `selected` *(named)* | boolean |  | Selected look (aria-pressed) |
@@ -742,6 +759,21 @@ Body: **none**
 
 ```
 @heading("Título", 2)
+```
+
+### `@text`
+
+Styled inline text. Inside @canvas it is the drawing text.
+
+Body: **none**
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `text` **\*** | string |  | Content |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
+```
+@text("Total", fg=muted, tt=upper)
 ```
 
 ### `@caption`
@@ -824,6 +856,7 @@ Body: **none**
 | `bind` *(named)* | bind |  | Reactive @state variable to bind |
 | `change` *(named)* | action |  | Runs after the value changes |
 | `options` *(named)* | array | `[]` | List of options |
+| `placeholder` *(named)* | string | `""` | Placeholder |
 | `disabled` *(named)* | boolean | `false` | Not interactive; cannot change its binding or run actions. An invalid expression also disables it |
 | `readonly` *(named)* | boolean | `false` | Shows the value but cannot be edited |
 | `required` *(named)* | boolean | `false` | Marks the field as required (label asterisk, aria-required) |
@@ -983,6 +1016,9 @@ Body: **pairs**
 | `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
 | `radius` *(named)* | number |  | Bar corner radius |
+| `xlabel` *(named)* | string |  | X axis title |
+| `ylabel` *(named)* | string |  | Y axis title |
+| `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1020,6 +1056,9 @@ Body: **pairs**
 | `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
 | `radius` *(named)* | number |  | Bar corner radius |
+| `xlabel` *(named)* | string |  | X axis title |
+| `ylabel` *(named)* | string |  | Y axis title |
+| `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1171,6 +1210,9 @@ Body: **pairs**
 | `curve` *(named)* | boolean |  | Smooth line |
 | `gradient` *(named)* | boolean |  | Gradient fill under line/bars |
 | `radius` *(named)* | number |  | Bar corner radius |
+| `xlabel` *(named)* | string |  | X axis title |
+| `ylabel` *(named)* | string |  | Y axis title |
+| `yscale` *(named)* | linear \| log | `"linear"` | Y scale |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -1459,6 +1501,18 @@ Body: **lines**
   Dois
 }
 ```
+
+### `@listitem`
+
+Rich @list entry: icon, title, description; the block body (badge, button, text…) goes to the trailing side.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `text` | string | `""` | Title |
+| `description` *(named)* | string |  | Secondary text |
+| `icon` *(named)* | string |  | Leading icon |
+| `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
+
 
 ## Drawing
 
@@ -2077,7 +2131,7 @@ Body: **none**
 
 ### `@text`
 
-Text (centered on x,y by default).
+Text in @canvas (centered on x,y by default).
 
 Body: **none**
 
@@ -2397,7 +2451,7 @@ Body: **none**
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `size` | number | `20` | Size in px |
-| `label` | string | `"Carregando"` | Accessible label |
+| `label` | string | `""` | Accessible label |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -2655,11 +2709,9 @@ Split button: the main action plus a caret that opens secondary actions. Childre
 
 Entry of @dropdown / @split.
 
-Body: **none**
-
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `text` **\*** | string |  | Label |
+| `text` | string | `""` | Label (or give a block body for rich content: icon + text + badge…; no interactive controls inside) |
 | `click` *(named)* | action |  | Action |
 | `icon` *(named)* | string |  | Icon |
 | `color` *(named)* | color |  | Tone (e.g. danger) |
@@ -2688,7 +2740,7 @@ Body: **none**
 | `change` *(named)* | action |  | Runs after the value changes |
 | `options` *(named)* | array | `[]` | List of options: strings, numbers or { label, value, icon?, disabled? } objects. The bound value is the option value. |
 | `placeholder` *(named)* | string | `""` | Placeholder |
-| `emptyText` *(named)* | string | `"Nenhum resultado"` | Shown when nothing matches |
+| `emptyText` *(named)* | string | `""` | Shown when nothing matches |
 | `disabled` *(named)* | boolean | `false` | Not interactive; cannot change its binding or run actions. An invalid expression also disables it |
 | `readonly` *(named)* | boolean | `false` | Shows the value but cannot be edited |
 | `required` *(named)* | boolean | `false` | Marks the field as required (label asterisk, aria-required) |
@@ -2715,7 +2767,7 @@ Body: **none**
 | `options` *(named)* | array | `[]` | List of options: strings, numbers or { label, value, icon?, disabled? } objects. The bound value is the option value. |
 | `placeholder` *(named)* | string | `""` | Placeholder |
 | `max` *(named)* | number |  | Maximum selections |
-| `emptyText` *(named)* | string | `"Nenhum resultado"` | Shown when nothing matches |
+| `emptyText` *(named)* | string | `""` | Shown when nothing matches |
 | `disabled` *(named)* | boolean | `false` | Not interactive; cannot change its binding or run actions. An invalid expression also disables it |
 | `readonly` *(named)* | boolean | `false` | Shows the value but cannot be edited |
 | `required` *(named)* | boolean | `false` | Marks the field as required (label asterisk, aria-required) |

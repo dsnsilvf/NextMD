@@ -1,0 +1,19 @@
+{
+ "components": 154,
+ "withExample": 153,
+ "withoutExample": 1,
+ "ownPropertyDeclarations": 1246,
+ "ownPropertiesWithDoc": 1246,
+ "styleProperties": 67,
+ "styleAliases": 9,
+ "methods": 14,
+ "breakpoints": 3,
+ "fixtureExamples": 5,
+ "tokens": {
+  "chars": 18746,
+  "bytes": 18766,
+  "o200k": 6409,
+  "cl100k": 6389,
+  "claudeLegacy": 6768
+ }
+}

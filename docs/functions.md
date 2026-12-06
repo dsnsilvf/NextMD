@@ -4,7 +4,7 @@ Expressions can only call the functions below — nothing else is callable.
 
 ## Global
 
-`idle`, `busy`, `round`, `floor`, `ceil`, `abs`, `sqrt`, `pow`, `min`, `max`, `clamp`, `sum`, `avg`, `len`, `range`, `upper`, `lower`, `join`, `sort`, `reverse`, `number`, `string`, `gradient`, `radial`
+`idle`, `busy`, `round`, `floor`, `ceil`, `abs`, `sqrt`, `pow`, `min`, `max`, `clamp`, `sum`, `avg`, `len`, `range`, `upper`, `lower`, `join`, `sort`, `reverse`, `number`, `string`, `gradient`, `linear`, `radial`
 
 ## `format.*`
 
@@ -16,21 +16,31 @@ Expressions can only call the functions below — nothing else is callable.
 
 ## `str.*`
 
-`str.upper`, `str.lower`, `str.len`, `str.trim`, `str.includes`, `str.startsWith`, `str.endsWith`, `str.replace` (all occurrences), `str.replaceFirst`, `str.split`, `str.slice`
-
-## Familiar method calls (allowlist)
-
-Fourteen familiar calls are accepted and lowered onto the registered operations above (same limits, same budget; no other method exists):
-
-| receiver | methods |
-|---|---|
-| string | `includes` `startsWith` `endsWith` `trim` `toLowerCase` `toUpperCase` `slice` `split` `replace` `replaceAll` |
-| list | `includes` `at` `slice` `join` |
-
-`s.replace(a, b)` replaces the first occurrence only (as in JavaScript); `s.replaceAll(a, b)` replaces all. `list.join()` defaults to `","`. An unknown method (`s.charAt(0)`), a method on the wrong receiver (`n.trim()`) or a wrong argument count is a static diagnostic (`unknown-method`, `invalid-receiver`, `argument-count`) with a suggestion.
-
-Interpolation `{{ expr }}` works only in Markdown lines. Inside a string argument it is NOT interpolated; the validator warns (`interpolation-in-string`): write `"Items: " + n`.
+`str.upper`, `str.lower`, `str.len`, `str.trim`, `str.includes`, `str.replace`, `str.split`, `str.startsWith`, `str.endsWith`, `str.replaceFirst`, `str.slice`
 
 ## `list.*`
 
-`list.len`, `list.sum`, `list.avg`, `list.min`, `list.max`, `list.range`, `list.sort`, `list.reverse`, `list.join`, `list.includes`, `list.first`, `list.last`, `list.slice`, `list.push`, `list.remove`, `list.where`, `list.filter`, `list.find`, `list.some`, `list.every`, `list.count`, `list.indexOf`, `list.sortBy`, `list.search`, `list.unique`, `list.values`, `list.groupBy`, `list.countBy`, `list.sumBy`, `list.avgBy`, `list.minBy`, `list.maxBy`, `list.pairs`, `list.keys`, `list.update`, `list.removeBy`, `list.toggle`, `list.pluck`
+`list.len`, `list.sum`, `list.avg`, `list.min`, `list.max`, `list.range`, `list.sort`, `list.reverse`, `list.join`, `list.includes`, `list.at`, `list.first`, `list.last`, `list.slice`, `list.push`, `list.remove`, `list.where`, `list.filter`, `list.find`, `list.some`, `list.every`, `list.count`, `list.indexOf`, `list.sortBy`, `list.search`, `list.unique`, `list.values`, `list.groupBy`, `list.countBy`, `list.sumBy`, `list.avgBy`, `list.minBy`, `list.maxBy`, `list.pairs`, `list.keys`, `list.update`, `list.removeBy`, `list.toggle`, `list.pluck`
+
+## Familiar method calls (allowlist)
+
+The calls below are accepted and lowered onto the registered operations (same limits, same budget). No other method exists; an unknown method, a wrong receiver or a wrong argument count is a static diagnostic with a suggestion.
+
+| call | runs | notes |
+|---|---|---|
+| `text.includes(a1)` | `str.includes` |  |
+| `text.startsWith(a1)` | `str.startsWith` |  |
+| `text.endsWith(a1)` | `str.endsWith` |  |
+| `text.trim()` | `str.trim` |  |
+| `text.toLowerCase()` | `str.lower` |  |
+| `text.toUpperCase()` | `str.upper` |  |
+| `text.slice(a1, a2)` | `str.slice` |  |
+| `text.split(a1)` | `str.split` | a separator is required (JavaScript would return the whole string) |
+| `text.replace(a1, a2)` | `str.replaceFirst` | first occurrence only, like JavaScript; no regular expressions |
+| `text.replaceAll(a1, a2)` | `str.replace` |  |
+| `list.includes(a1)` | `list.includes` |  |
+| `list.at(a1)` | `list.at` |  |
+| `list.slice(a1, a2)` | `list.slice` |  |
+| `list.join(a1)` | `list.join` | default separator is "," as in JavaScript default: [","] |
+
+`{{ expr }}` interpolates only in Markdown lines. Inside a string argument it is not interpolated (the validator warns `interpolation-in-string`): write `"Items: " + n`.

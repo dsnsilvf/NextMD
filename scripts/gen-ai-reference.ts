@@ -1,64 +1,68 @@
-/**
- * Phase 2.7.4: generates the layered AI authoring references from the REAL registry, so the signatures cannot drift from the implementation.
- *   docs/ai/v2/core.txt        self-sufficient core (hand-written rules in docs/ai/src/core-head.txt + generated signatures of the core components)
- *   docs/ai/v2/modules/*.txt   one module per feature area (hand-written notes in docs/ai/src/modules/*.md + generated signatures of the listed components)
- *   docs/ai/v2/complete.txt    core + every module + signatures of every component
- * Usage: npx tsx scripts/gen-ai-reference.ts
- */
-import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+/** Phase 2.7.5 (E) — the optimized AI authoring reference, GENERATED from the registry, the style schema, the breakpoint table and the method allowlist.
+ *  Only the rule sentences below are hand-written; every name, enum value, alias, breakpoint and method comes from the live source of truth, and every
+ *  example is compiled by tests/ai-reference.test.ts. `npx tsx scripts/gen-ai-reference.ts` rewrites docs/phase-2.7.5/generated/. */
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createDefaultRegistry } from '@nextmd/components';
-import { UNIVERSAL_PROPS } from '@nextmd/core';
+import { exampleOf } from '@nextmd/components/examples';
+import { BREAKPOINTS, STYLE_PROP_LIST, propIndex, type ComponentSpec, type PropSpec } from '@nextmd/core';
+import { METHODS } from '@nextmd/runtime';
+import { countTokens } from '@nextmd/tokens';
 
-const root = new URL('..', import.meta.url).pathname;
-const reg: any = createDefaultRegistry();
-const all: any[] = reg.all();
-/** `Category/name` disambiguates components that exist in two categories (@text: flow text in Interface, canvas text in Drawing). */
-const by = (n: string) => { const [c, nm] = n.includes('/') ? n.split('/') : [undefined, n]; return all.find((s) => s.name === nm && (!c || s.category === c)); };
+const reg = createDefaultRegistry();
+const FIXTURES = ['f01-layout', 'f04-form', 'f07-canvas', 'f08-responsive', 'f09-components'];
+const fixture = (n: string) => readFileSync(new URL(`../experiments/authoring-profiles/fixtures/${n}.mdx2`, import.meta.url), 'utf8').trimEnd();
+const SKIP_NAMED = new Set(['id', 'class']);
 
-/** One component → `@name(positional?, named=a|b (=default), …)  — doc`. Signatures are the registry, nothing else. */
-const firstSentence = (d: string) => { const x = d.replace(/\s+/g, ' ').trim(); const m = /^(.{20,110}?[.;:])(\s|$)/.exec(x); return (m ? m[1]! : x.slice(0, 110)).replace(/\.$/, ''); };
-export function signature(s: any, withDoc = true): string {
-  const parts = s.props.filter((p: any) => !p.universal).map((p: any) => {
-    const t = p.type === 'enum' ? p.values.join('|') : p.type === 'string' ? '' : p.type;
-    const def = p.default !== undefined && p.default !== '' ? `(=${JSON.stringify(p.default)})` : '';
-    const named = p.positional === false;
-    return `${p.name}${named || p.type === 'enum' || t ? '=' : ''}${t}${def}${p.required ? '*' : named ? '' : '?'}`;
-  });
-  const body = s.body && s.body !== 'nodes' && s.body !== 'none' ? ` ⏎${s.body === 'pairs' ? 'label: value…' : s.body === 'rows' ? 'a | b…' : s.body === 'lines' ? 'lines…' : s.body}` : '';
-  return `@${s.name}(${parts.join(', ')})${body}${withDoc ? ' — ' + firstSentence(s.doc) : ''}`;
+const pname = (p: PropSpec) => p.name;
+function signature(s: ComponentSpec): string {
+  const ix = propIndex(s);
+  const pos = ix.positional.filter((p) => !p.universal).map((p) => (p.required ? pname(p) : `${pname(p)}?`));
+  const named = ix.own.filter((p) => p.positional === false && !SKIP_NAMED.has(p.name) && p.type !== 'action' && p.type !== 'bind').map((p) => (p.type === 'enum' && p.values!.length <= 6 ? `${p.name}=${p.values!.join('|')}` : `${p.name}=`));
+  const act = ix.own.filter((p) => p.type === 'action' || p.type === 'bind').map((p) => `${p.name}=`);
+  return `@${s.name}${s.scope ? '(canvas)' : ''}(${[...pos, ...named, ...act].join(', ')})${s.body && s.body !== 'none' && s.body !== 'nodes' ? ` {${s.body}}` : s.allowChildren === false ? '' : ''}`;
 }
 
-const CORE = ['row', 'column', 'grid', 'box', 'stack', 'spacer', 'divider', 'card', 'heading', 'Interface/text', 'caption', 'badge', 'button', 'link', 'glyph', 'avatar', 'input', 'select', 'checkbox', 'switch', 'slider', 'textarea', 'form', 'table', 'metric', 'list', 'alert.info', 'progress', 'chart.bar', 'chart.line', 'image', 'scrollarea'];
-const MODULES: Record<string, { about: string; components: string[]; needs: string[] }> = {
-  layout: { about: 'Page structure, shells, responsive layout, scrolling regions.', components: ['container', 'overlay', 'shell', 'sidebar', 'main', 'header', 'footer', 'navigation', 'navitem', 'toolbar', 'breadcrumb', 'splitpane', 'scrollarea', 'layer', 'anchor', 'grid', 'row', 'column', 'box', 'stack'], needs: [] },
-  components: { about: 'Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media.', components: ['tabs', 'tab', 'label', 'accordion', 'accordions', 'modal', 'chip', 'drawer', 'trigger', 'popover', 'tooltip', 'stepper', 'step', 'pagination', 'carousel', 'skeleton', 'spinner', 'empty', 'alert.success', 'alert.warning', 'alert.error', 'video', 'audio', 'gallery', 'image.group', 'timeline', 'tree', 'listitem'], needs: ['core'] },
-  forms: { about: 'Every input control, validation and submit.', components: ['input', 'textarea', 'select', 'checkbox', 'radio', 'switch', 'slider', 'rangeslider', 'combobox', 'multiselect', 'checkboxgroup', 'rating', 'counter', 'number', 'colorpicker', 'datepicker', 'buttongroup', 'segmented', 'toggle', 'iconbutton', 'dropdown', 'split', 'item', 'form'], needs: ['core', 'reactivity'] },
-  reactivity: { about: 'State, computed values, events, actions, patches and host events.', components: ['emit', 'timer', 'events'], needs: ['core', 'expressions'] },
-  expressions: { about: 'Operators, built-in functions, string/list/format helpers, limits.', components: [], needs: ['core'] },
-  charts: { about: 'Charts and data visualisation.', components: ['chart.bar', 'chart.line', 'chart.area', 'chart.donut', 'chart.pie', 'chart.scatter', 'chart.radar', 'chart.gauge', 'chart.heatmap', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'metric'], needs: ['core'] },
-  canvas: { about: 'Vector drawing, diagrams, flows and animation.', components: ['canvas', 'rect', 'circle', 'ellipse', 'line', 'polygon', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow', 'path', 'Drawing/text', 'icon', 'node', 'connect', 'group', 'flow', 'animation', 'keyframe', 'parallel', 'animate'], needs: ['core'] },
-  themes: { about: 'Design tokens, @style, @variant, states, dark mode, custom aesthetics.', components: ['theme', 'style', 'variant', 'useTheme', 'scope', 'hover', 'focus', 'active', 'selected', 'checked', 'disabled'], needs: ['core'] },
-  composition: { about: 'Reusable components, slots, fills, modules, patches.', components: ['page', 'outlet'], needs: ['core', 'reactivity'] },
-  accessibility: { about: 'Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply.', components: [], needs: ['core'] },
-  host: { about: 'Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host.', components: ['permissions', 'events'], needs: ['core'] },
-};
-const universal = `Universal props (all visual components except Drawing shapes): ${UNIVERSAL_PROPS.map((u: any) => u.name).join(' ')}`;
-const sigs = (names: string[]) => names.map((n) => by(n)).filter(Boolean).map((s) => '- ' + signature(s)).join('\n');
-const missing = [...CORE, ...Object.values(MODULES).flatMap((m) => m.components)].filter((n) => !by(n));
-if (missing.length) { console.error('Unknown components in generator lists (fix the lists, never document what does not exist):', [...new Set(missing)].join(', ')); process.exit(1); }
-
-const out = join(root, 'docs/ai/v2'); mkdirSync(join(out, 'modules'), { recursive: true });
-const head = readFileSync(join(root, 'docs/ai/src/core-head.txt'), 'utf8').trimEnd();
-const modIndex = Object.entries(MODULES).map(([k, m]) => `- ${k}: ${m.about}${m.needs.length ? ` (needs: ${m.needs.join(', ')})` : ''}`).join('\n');
-const core = `${head}\n\n## Core component signatures (generated from the registry)\nFormat: \`name\` positional (\`?\` optional, \`*\` required) · \`name=type|a|b\` named/enum · \`(=default)\`. ${universal.split(': ')[0]}: ${UNIVERSAL_PROPS.slice(0, 40).map((u: any) => u.name).join(' ')} …(more: styling module).\n${sigs(CORE)}\n\n## Modules (ask for one when the task needs it)\n${modIndex}\n`;
-writeFileSync(join(out, 'core.txt'), core);
-let complete = core;
-for (const [k, m] of Object.entries(MODULES)) {
-  const f = join(root, 'docs/ai/src/modules', `${k}.md`); const notes = existsSync(f) ? readFileSync(f, 'utf8').trimEnd() : '';
-  const txt = `# Module: ${k}\n${m.about}${m.needs.length ? `\nRead first: ${m.needs.join(', ')}.` : ''}\n\n${notes}\n\n## Signatures (generated)\n${sigs(m.components) || '(no components: language-level module)'}\n`;
-  writeFileSync(join(out, 'modules', `${k}.txt`), txt); complete += '\n' + txt;
+export function exampleList(): { source: string; label: string }[] {
+  const out: { source: string; label: string }[] = [];
+  for (const n of FIXTURES) out.push({ label: `fixture:${n}`, source: fixture(n) });
+  return out;
 }
-complete += `\n# Every component (generated)\n${universal}\n${all.map((s) => '- ' + signature(s, false)).join('\n')}\n`;
-writeFileSync(join(out, 'complete.txt'), complete);
-console.log('written', out, existsSync(join(root, 'docs/ai/src/modules')) ? readdirSync(join(root, 'docs/ai/src/modules')).length + ' module notes' : '0 module notes');
+
+export function renderAiReference(): string {
+  const L: string[] = [];
+  L.push('# NextMD authoring reference (generated from the registry)');
+  L.push('Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` opening on the SAME line; leaf components take no block. `//` starts a comment. Indentation is cosmetic.');
+  L.push('## Rules');
+  L.push('- Values are read by the property type. Write numbers, `true`/`false`, enum words and palette names bare (`gap=4`, `visible=false`, `justify=between`, `color=green`); quote strings and hex colours (`"#e11"`). A quoted number/boolean still works but warns (`quoted-scalar`).');
+  L.push('- Text never shares a line with `{` or with another component. Put text on its own line inside the block.');
+  L.push('- `{{ expr }}` interpolates ONLY in Markdown lines. String arguments are not interpolated: `@badge("Items: " + n)`.');
+  L.push('- `@state n = 0` · `@computed t = a * b` · `@if c { … } @else { … }` · `@for i, x in list key=x.id { … }` · `@component Name(a, n: number = 1, v: binding) { … @slot }`; bind=stateName; click=n += 1.');
+  L.push(`- Responsive is max-width (desktop-first): the unprefixed value is the WIDEST layout; ${Object.entries(BREAKPOINTS).sort((a, b) => b[1] - a[1]).map(([k, v]) => `\`${k}.\` (≤${v})`).join(' ')} override it on narrower screens: \`@grid(cols=4, md.cols=2, sm.cols=1)\`. Never \`cols=1, md.cols=2, lg.cols=4\`.`);
+  L.push(`- Expressions: \`+ - * / % ** == != < > && || ?? ?:\`, \`a.b\`, \`a[i]\`, \`str.*\`, \`list.*\`, \`math.*\`, \`format.*\`. Familiar methods (nothing else exists): ${['string', 'list'].map((r) => `${r === 'string' ? 'text' : 'list'}.{${METHODS.filter((m) => m.receiver === r).map((m) => m.name).join(', ')}}`).join('; ')}.`);
+  L.push('## Style properties (every component except drawing shapes)');
+  for (const d of STYLE_PROP_LIST) L.push(`- \`${d.name}\`${d.aliases?.length ? ` (also ${d.aliases.map((a) => `\`${a}\``).join(', ')})` : ''}: ${d.type}${d.values ? ` ${d.values.join('|')}` : ''}`);
+  L.push('## Components (positional first; `?` optional; `=` named)');
+  for (const cat of reg.categories()) { L.push(`### ${cat}`); for (const s of reg.all().filter((x) => x.category === cat)) L.push(`- ${signature(s)}`); }
+  L.push('## Examples (all compile without errors)');
+  for (const e of exampleList()) L.push('```mdx2\n' + e.source + '\n```');
+  return L.join('\n') + '\n';
+}
+
+export function coverage() {
+  const all = reg.all(); const withEx = all.filter((s) => !!exampleOf(s));
+  const ownProps = all.flatMap((s) => propIndex(s).own);
+  return {
+    components: all.length, withExample: withEx.length, withoutExample: all.length - withEx.length,
+    ownPropertyDeclarations: ownProps.length, ownPropertiesWithDoc: ownProps.filter((p) => !!p.doc?.trim()).length,
+    styleProperties: STYLE_PROP_LIST.length, styleAliases: STYLE_PROP_LIST.reduce((n, d) => n + (d.aliases?.length ?? 0), 0),
+    methods: METHODS.length, breakpoints: Object.keys(BREAKPOINTS).length, fixtureExamples: exampleList().length,
+  };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const dir = new URL('../docs/phase-2.7.5/generated/', import.meta.url); mkdirSync(dir, { recursive: true });
+  const text = renderAiReference(); writeFileSync(new URL('ai-reference.txt', dir), text);
+  const cov = { ...coverage(), tokens: countTokens(text) }; writeFileSync(new URL('coverage.json', dir), JSON.stringify(cov, null, 1) + '\n');
+  console.log(cov);
+}

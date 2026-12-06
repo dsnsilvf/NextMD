@@ -6,6 +6,7 @@ export { evaluate, execute, EvalError, Scope, Budget, DEFAULT_LIMITS, show, trut
 export type { Limits, Env, Host } from './evaluate';
 export { GLOBAL_FUNCTIONS, NAMESPACES, GLOBAL_NAMES, NativeFn } from './functions';
 export type { Gradient } from './functions';
+export { METHODS, METHOD_NAMES } from './methods';
 export { Store, exprKey } from './store';
 export { parseData } from './resolve';
 export { ResourceManager, DEFAULT_RESOURCE_LIMITS } from './resources';
