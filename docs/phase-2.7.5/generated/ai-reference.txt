@@ -97,7 +97,7 @@ Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` op
 - @toolbar(label?)
 - @breadcrumb() {lines}
 - @splitpane(size?, min=, max=, direction=, height=, bind=, change=)
-- @scrollarea(height?, direction=)
+- @scrollarea(height?, direction=y|x|both)
 - @layer(height?, w=)
 - @anchor(left=, top=, right=, bottom=)
 ### Interface

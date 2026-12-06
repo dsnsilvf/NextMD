@@ -441,7 +441,7 @@ Scrolls its content (keyboard focusable). Without `height` it takes the space it
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `height` | number |  | Optional max height in px (40–1200) |
-| `direction` *(named)* | string | `"y"` | y | x | both |
+| `direction` *(named)* | y \| x \| both | `"y"` | Scroll axis: y (vertical, default), x (horizontal) or both |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
