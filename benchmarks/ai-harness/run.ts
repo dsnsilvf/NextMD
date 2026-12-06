@@ -5,6 +5,7 @@ import { createHost } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { collectDiagnostics } from './diagnostics';
 
 export interface Provider { complete(prompt: string): Promise<{ text: string; inputTokens: number; outputTokens: number }> }
 export interface Check { ok: boolean; errors: string[]; missing: string[] }
@@ -17,7 +18,7 @@ export function checkNextMD(source: string, requiredText: string[]): Check {
   source = ENV ? `${ENV}\n${source}` : source;
   const host = createHost({ security: { profile: 'trusted' } } as never); const inst = host.create({ source } as never);
   inst.runtime.setSurface({ width: 1200 });
-  const diags = [...inst.diagnostics, ...inst.runtime.render().diagnostics].filter((d) => d.severity === 'error');
+  const diags = collectDiagnostics(inst).filter((d) => d.severity === 'error');   // creation + render, deduplicated (2.7.6.3.4)
   const text = renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime }));   // what the user would get: rendered text and accessible names
   return { ok: diags.length === 0 && requiredText.every((t) => text.includes(t)), errors: diags.map((d) => `${d.code}: ${d.message}`), missing: requiredText.filter((t) => !text.includes(t)) };
 }
@@ -55,7 +56,7 @@ export async function runCell(p: import('./providers').Provider, s: { id: string
 export function warningsOf(source: string): string[] {
   source = ENV ? `${ENV}\n${source}` : source;
   const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source } as never); inst.runtime.setSurface({ width: 1200 });
-  return [...inst.diagnostics, ...inst.runtime.render().diagnostics].filter((d) => d.severity !== 'info').map((d) => `${d.severity}:${d.code}: ${d.message}${(d as { hint?: string }).hint ? ` — ${(d as { hint?: string }).hint}` : ''}`);
+  return collectDiagnostics(inst).filter((d) => d.severity !== 'info').map((d) => `${d.severity}:${d.code}: ${d.message}${d.hint ? ` — ${d.hint}` : ''}`);
 }
 
 if (process.argv[1]?.endsWith('run.ts') && process.argv.includes('--run')) {

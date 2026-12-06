@@ -8,6 +8,7 @@
 import { createHost } from '@nextmd/host';
 import { NextMDView } from '@nextmd/renderer-react';
 import { createElement } from 'react';
+import { collectDiagnostics } from '../diagnostics';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 /** Impact class of a warning code. "property-ignored"/"value-ignored" mean the author's intent is dropped at render (verified for the common cases by
@@ -37,7 +38,7 @@ export function grade(source: string, requiredText: string[], env = '', ex = { f
   let diags: Diag[] = [], html = '', executes = true;
   try {
     const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source: full } as never); inst.runtime.setSurface({ width: 1200 });
-    diags = [...inst.diagnostics, ...inst.runtime.render().diagnostics].filter((d) => d.severity !== 'info').map((d: any) => ({ severity: d.severity, code: d.code, message: d.message, hint: d.hint, phase: d.phase, line: d.span?.start?.line ?? null, src: lines[(d.span?.start?.line ?? 1) - 1]?.trim().slice(0, 160) }));
+    diags = collectDiagnostics(inst).filter((d) => d.severity !== 'info').map((d: any) => ({ severity: d.severity, code: d.code, message: d.message, hint: d.hint, phase: d.phase, line: d.span?.start?.line ?? null, src: lines[(d.span?.start?.line ?? 1) - 1]?.trim().slice(0, 160) }));
     html = renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime }));
   } catch { executes = false; }
   const errors = diags.filter((d) => d.severity === 'error'), warnings = diags.filter((d) => d.severity === 'warning');

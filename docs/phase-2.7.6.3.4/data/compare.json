@@ -1,0 +1,115 @@
+{
+ "documents": 195,
+ "documentsWithDuplicates": 33,
+ "rawNonInfo": 603,
+ "mergedNonInfo": 541,
+ "removed": 62,
+ "rawErrors": 286,
+ "mergedErrors": 266,
+ "firstPassCleanClassificationChanged": 0,
+ "errorFlagChanged": 0,
+ "distinctCodeRangeLost": 0,
+ "hintsLost": 0,
+ "duplicatedCodes": {
+  "bad-style-value": 28,
+  "unknown-component": 17,
+  "assign-not-allowed": 2,
+  "render-error": 24,
+  "undefined-variable": 14,
+  "unknown-prop": 127,
+  "invalid-value": 2,
+  "bad-prop": 50,
+  "duplicate-prop": 4,
+  "type-mismatch": 4,
+  "unexpected-text": 4,
+  "unclosed-block": 4,
+  "expected-token": 1,
+  "bad-token": 6,
+  "bind-not-state": 1,
+  "unknown-function": 16,
+  "invalid-color": 2,
+  "interpolation-in-string": 1,
+  "form-no-action": 1,
+  "unknown-method": 2
+ },
+ "examples": [
+  {
+   "doc": "@row(justify=\"space-between\") {",
+   "before": [
+    "warning:bad-style-value@1:14 [runtime] hint=-",
+    "warning:bad-style-value@1:14 [runtime] hint=-"
+   ],
+   "after": [
+    "warning:bad-style-value@1:14 [runtime] hint=-"
+   ]
+  },
+  {
+   "doc": "@row(justify=\"space-between\", items=\"center\") {",
+   "before": [
+    "warning:bad-style-value@1:14 [runtime] hint=-",
+    "warning:bad-style-value@1:14 [runtime] hint=-"
+   ],
+   "after": [
+    "warning:bad-style-value@1:14 [runtime] hint=-"
+   ]
+  },
+  {
+   "doc": "@state annual = false",
+   "before": [
+    "error:unknown-component@4:3 [semantic] hint=Y",
+    "error:unknown-component@11:5 [semantic] hint=Y",
+    "error:assign-not-allowed@11:31 [semantic] hint=-",
+    "error:render-error@4:3 [runtime] hint=Y",
+    "error:render-error@4:3 [runtime] hint=Y"
+   ],
+   "after": [
+    "error:render-error@4:3 [runtime] hint=Y",
+    "error:unknown-component@4:3 [semantic] hint=Y",
+    "error:unknown-component@11:5 [semantic] hint=Y",
+    "error:assign-not-allowed@11:31 [semantic] hint=-"
+   ]
+  },
+  {
+   "doc": "@state annual = false",
+   "before": [
+    "error:unknown-component@10:3 [semantic] hint=Y",
+    "error:assign-not-allowed@10:29 [semantic] hint=-",
+    "error:render-error@10:3 [runtime] hint=Y",
+    "error:render-error@10:3 [runtime] hint=Y"
+   ],
+   "after": [
+    "error:render-error@10:3 [runtime] hint=Y",
+    "error:unknown-component@10:3 [semantic] hint=Y",
+    "error:assign-not-allowed@10:29 [semantic] hint=-"
+   ]
+  },
+  {
+   "doc": "@state email = \"\"",
+   "before": [
+    "error:unknown-component@4:1 [semantic] hint=Y",
+    "error:unknown-component@11:3 [semantic] hint=Y",
+    "error:render-error@4:1 [runtime] hint=Y",
+    "error:render-error@4:1 [runtime] hint=Y"
+   ],
+   "after": [
+    "error:render-error@4:1 [runtime] hint=Y",
+    "error:unknown-component@4:1 [semantic] hint=Y",
+    "error:unknown-component@11:3 [semantic] hint=Y"
+   ]
+  },
+  {
+   "doc": "@state email = \"\"",
+   "before": [
+    "error:unknown-component@5:1 [semantic] hint=Y",
+    "error:unknown-component@12:3 [semantic] hint=Y",
+    "error:render-error@5:1 [runtime] hint=Y",
+    "error:render-error@5:1 [runtime] hint=Y"
+   ],
+   "after": [
+    "error:render-error@5:1 [runtime] hint=Y",
+    "error:unknown-component@5:1 [semantic] hint=Y",
+    "error:unknown-component@12:3 [semantic] hint=Y"
+   ]
+  }
+ ]
+}

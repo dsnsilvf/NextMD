@@ -16,10 +16,11 @@ const diff = (a: any, b: any) => { const w = Math.min(a.width, b.width), h = Mat
 const file = process.argv[2]; if (!file) throw new Error('pass a run file');
 const run = JSON.parse(readFileSync(file, 'utf8')) as { provider: string; cells: { tech?: string; scenario: string; sample: number; pass: boolean; outputs: string[] }[] };
 const rows: Record<string, unknown>[] = [];
+import { collectDiagnostics } from './diagnostics';
 import { existsSync } from 'node:fs';
 for (const c of run.cells.filter((x) => (x.tech ?? 'nextmd') === 'nextmd')) {
   const doc = c.outputs.at(-1)!; const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source: doc } as never); inst.runtime.setSurface({ width: 1440 });
-  const ds = [...inst.diagnostics, ...inst.runtime.render().diagnostics].filter((d) => d.severity !== 'info');
+  const ds = collectDiagnostics(inst).filter((d) => d.severity !== 'info');
   const tag = `ai-${c.scenario}-${c.sample}`; await shootNextMD(c.scenario, OUT, doc, tag);
   const refP = join(SH, c.scenario, 'html-css-desktop.png'), mine = read(join(OUT, `${tag}-desktop.png`)), ref = existsSync(refP) ? read(refP) : null, nm = read(join(SH, c.scenario, 'nextmd-desktop.png'));
   rows.push({ scenario: c.scenario, sample: c.sample, mechanicalPass: c.pass, warnings: ds.length, warningCodes: [...new Set(ds.map((d) => d.code))], cleanPass: c.pass && ds.length === 0, diffVsHtmlRef: ref ? diff(mine, ref) : null, referenceNextmdDiffVsHtmlRef: ref ? diff(nm, ref) : null, diffVsNextmdReference: diff(mine, nm) });
