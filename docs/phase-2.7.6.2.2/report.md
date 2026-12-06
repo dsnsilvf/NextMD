@@ -5,7 +5,7 @@ Escopo: RC4, D6 e problemas equivalentes nas referências de IA mantidas. Zero c
 ## 1. Método e “antes”
 `docs/phase-2.7.6.2.2/scan.mts` (somente leitura) julga com o runtime atual todo bloco cercado e todo trecho `@…` em crase das referências mantidas (`llms.txt`, `guide.txt`, `catalog.generated.txt`, `v2/*`, `v2/modules/*`, `ai/modules/*`, `phase-2.7.5/generated/ai-reference.txt`). Saída: `before.json` / `after.json`.
 
-Antes: 166 ocorrências (82 textos distintos) de trechos rejeitados + **2 blocos cercados inválidos** (os “INVALID” de `components-slots.txt` e `state-events.txt`). Dos 82, 19 eram exemplos apresentados como válidos que a linguagem rejeita:
+Antes: 166 ocorrências (82 textos distintos) de trechos rejeitados + **2 blocos cercados inválidos** (os “INVALID” de `components-slots.txt` e `state-events.txt`). Dos 82, **17 trechos em crase + os 2 blocos cercados** eram exemplos apresentados como válidos que a linguagem rejeita (os demais eram fragmentos, hoje declarados):
 
 | Exemplo (antes) | Defeito | Correção |
 |---|---|---|
@@ -25,9 +25,9 @@ Regenerados: `docs/ai/catalog.generated.txt`, `docs/ai/llms.txt`, `docs/ai/v2/**
 ## 3. Cobertura dos exemplos (depois)
 - Blocos cercados: 51 nas referências mantidas, **todos com zero erros e zero avisos**, sem exceção (teste).
 - Trechos em crase balanceados e rejeitados como escritos: 64 textos distintos (132 ocorrências), **todos declarados explicitamente** em `tests/ai-reference-snippets.ts`, um a um (sem padrões, globs ou exceções por arquivo):
-  - **18+4 válidos-com-contexto** (`CTX`): compilam limpos quando o contexto que pressupõem é fornecido (ex.: `@state var`, componente `Stat`, `@canvas`, tema).
-  - **FRAG** (fragmentos ilustrativos, com motivo tipado: `placeholder`, `children-elided`, `signature`, `alternatives`, `name-only`, `header-only`): devem continuar *não* limpos; se algum passar a ser válido, o teste exige movê-lo.
-  - **NEG** (negativos intencionais): `@box { hi }` e `@badge { … Ok }`, com o código esperado (`unexpected-text`) verificado e a linha de prosa obrigada a dizer que está errado (`never|✗|error|not|…`).
+  - **22 válidos-com-contexto** (`CTX`): compilam limpos quando o contexto que pressupõem é fornecido (ex.: `@state var`, componente `Stat`, `@canvas`, tema).
+  - **40 FRAG** (fragmentos ilustrativos, com motivo tipado: `placeholder`, `children-elided`, `signature`, `alternatives`, `name-only`, `header-only`): devem continuar *não* limpos; se algum passar a ser válido, o teste exige movê-lo.
+  - **2 NEG** (negativos intencionais): `@box { hi }` e `@badge { … Ok }`, com o código esperado (`unexpected-text`) verificado e a linha de prosa obrigada a dizer que está errado (`never|✗|error|not|…`).
 
 ## 4. Testes
 `tests/ai-reference.test.ts` (estendido, expectativas anteriores intactas) + `tests/ai-reference-snippets.ts` (declarações). Sete novos testes: blocos cercados limpos; todo trecho aceito ou declarado; declarações exatas/únicas/não mortas (e não obsoletas: um trecho declarado que passa a ser aceito falha); CTX limpos no contexto; FRAG realmente não-documentos; NEG rejeitados com o código; nenhuma referência ensina interpolação em string. Prova de eficácia: reintroduzir `@badge { @glyph("check") Ok }` em `guide.txt` faz o teste falhar (`presents a rejected example … unexpected-text`); revertido.
