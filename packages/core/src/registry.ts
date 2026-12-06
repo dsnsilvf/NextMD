@@ -1,5 +1,5 @@
 import { UNIVERSAL_EVENT_PROPS } from './events';
-import { STYLE_PROP_LIST, type VisualState } from './style';
+import { STYLE_PROP_LIST, styleProp, type VisualState } from './style';
 export type PropType = 'string' | 'number' | 'boolean' | 'color' | 'enum' | 'any' | 'array' | 'bind' | 'action' | 'url';
 export interface PropSpec {
   name: string;
@@ -86,7 +86,12 @@ export function propIndex(spec: ComponentSpec): PropIndex {
 }
 export function findProp(spec: ComponentSpec, name: string): PropSpec | undefined {
   const n = propAlias(name);
-  return propIndex(spec).byName.get(spec.aliases && Object.hasOwn(spec.aliases, n) ? spec.aliases[n]! : n);
+  const ix = propIndex(spec);
+  const hit = ix.byName.get(spec.aliases && Object.hasOwn(spec.aliases, n) ? spec.aliases[n]! : n);
+  if (hit) return hit;
+  // A style alias (`background` → `bg`, `padding` → `pad`…) names the same universal property; a component's own prop of that name was found above and wins.
+  const d = styleProp(n);
+  return d && d.name !== n ? ix.byName.get(d.name) : undefined;
 }
 
 export class Registry {

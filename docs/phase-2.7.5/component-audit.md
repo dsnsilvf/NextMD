@@ -19,14 +19,16 @@
 ## 2. Achados por classe (391 no total; ver `data/audit-findings.json`)
 | classe | n | leitura |
 |---|---:|---|
-| **Dead property or alias** | 9 | **Defeito confirmado nas camadas** (§3.1) |
+| **Dead property or alias** | 9 → 0 | Corrigido no Milestone B (§3.1); os 9 passam a ser *Compatibility concern* (apelidos válidos) |
 | Semantic inconsistency | 175 | 173 sombreamentos universal×própria (§3.2) + 2 sondas a revisar |
 | Ambiguous behavior | 77 | “sem efeito observável” na sonda: maioria é artefato de contexto (§3.4) |
 | Documentation defect | 130 | 123 componentes sem `example` (baixa), 3 docs de IA citando `@patch`/`@name(` (§3.5), 4 para revisão |
 | Confirmed defect | **0** | **nenhum valor de enum documentado é rejeitado e nenhum default está fora do seu enum** em 154 componentes |
 
 ## 3. Achados detalhados
-### 3.1 Apelidos de estilo mortos — *Confirmed defect (camadas discordam)*
+### 3.1 Apelidos de estilo mortos — *Confirmed defect → CORRIGIDO no Milestone B*
+> **Estado atual:** `findProp` resolve os 9 apelidos para a propriedade universal canônica (uma propriedade própria de mesmo nome continua vencendo). Validador e renderer concordam; `tests/registry-audit.test.ts` verifica HTML idêntico ao da forma canônica e `duplicate-prop` para `bg`+`background`. A tabela abaixo descreve o estado **antes** da correção (auditoria do Milestone A).
+
 `STYLE_PROP_LIST` declara 9 apelidos longos. O **runtime/`isStyleProp()` os aceita**, o **validador os rejeita** (`unknown-prop`) e o **renderer os ignora em silêncio** na maioria dos casos (HTML idêntico ao documento sem a propriedade; verificado: `@box(padding=2)` não gera `margin/padding`, `@box(pad=2)` gera):
 
 | apelido | canônico | renderiza igual ao canônico? |

@@ -14,7 +14,7 @@
    "Documentation defect": 130,
    "Semantic inconsistency": 175,
    "Ambiguous behavior": 77,
-   "Dead property or alias": 9
+   "Compatibility concern": 9
   },
   "findingsTotal": 391
  },

@@ -13,7 +13,7 @@
    "Documentation defect": 130,
    "Semantic inconsistency": 175,
    "Ambiguous behavior": 77,
-   "Dead property or alias": 9
+   "Compatibility concern": 9
   },
   "findingsTotal": 391
  },
@@ -2695,85 +2695,85 @@
    "severity": "review"
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
    "id": "style.m",
    "alias": "margin",
    "canonical": "m",
-   "what": "alias \"margin\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"margin\" accepted by every layer",
    "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
+   "sameHtmlAsCanonical": true
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
    "id": "style.place",
    "alias": "alignSelf",
    "canonical": "place",
-   "what": "alias \"alignSelf\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"alignSelf\" accepted by every layer",
    "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
+   "sameHtmlAsCanonical": true
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
    "id": "style.bg",
    "alias": "background",
    "canonical": "bg",
-   "what": "alias \"background\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"background\" accepted by every layer",
    "runtimeAccepts": true,
    "sameHtmlAsCanonical": true
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
    "id": "style.fg",
    "alias": "textColor",
    "canonical": "fg",
-   "what": "alias \"textColor\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
-   "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
-  },
-  {
-   "cls": "Dead property or alias",
-   "id": "style.rounded",
-   "alias": "radius",
-   "canonical": "rounded",
-   "what": "alias \"radius\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
-   "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
-  },
-  {
-   "cls": "Dead property or alias",
-   "id": "style.pad",
-   "alias": "padding",
-   "canonical": "pad",
-   "what": "alias \"padding\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
-   "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
-  },
-  {
-   "cls": "Dead property or alias",
-   "id": "style.font",
-   "alias": "family",
-   "canonical": "font",
-   "what": "alias \"family\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"textColor\" accepted by every layer",
    "runtimeAccepts": true,
    "sameHtmlAsCanonical": true
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
+   "id": "style.rounded",
+   "alias": "radius",
+   "canonical": "rounded",
+   "what": "alias \"radius\" accepted by every layer",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": true
+  },
+  {
+   "cls": "Compatibility concern",
+   "id": "style.pad",
+   "alias": "padding",
+   "canonical": "pad",
+   "what": "alias \"padding\" accepted by every layer",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": true
+  },
+  {
+   "cls": "Compatibility concern",
+   "id": "style.font",
+   "alias": "family",
+   "canonical": "font",
+   "what": "alias \"family\" accepted by every layer",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": true
+  },
+  {
+   "cls": "Compatibility concern",
    "id": "style.fs",
    "alias": "textSize",
    "canonical": "fs",
-   "what": "alias \"textSize\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"textSize\" accepted by every layer",
    "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
+   "sameHtmlAsCanonical": true
   },
   {
-   "cls": "Dead property or alias",
+   "cls": "Compatibility concern",
    "id": "style.ta",
    "alias": "textAlign",
    "canonical": "ta",
-   "what": "alias \"textAlign\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "what": "alias \"textAlign\" accepted by every layer",
    "runtimeAccepts": true,
-   "sameHtmlAsCanonical": false
+   "sameHtmlAsCanonical": true
   },
   {
    "cls": "Documentation defect",
