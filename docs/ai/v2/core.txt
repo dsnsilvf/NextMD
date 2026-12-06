@@ -10,7 +10,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 ## State, events, logic
 - `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`.
 - `@if cond { … } @else { … }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { … }` (two names = index, item; one name = item).
-- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/lower/upper/len`, `list.*`, `len sum avg min max round range`. No methods on values (`x.repeat` fails), no lambdas, no JavaScript.
+- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/startsWith/endsWith/lower/upper/len` (also `s.includes(x) s.startsWith(x) s.endsWith(x) s.trim() s.toLowerCase() s.toUpperCase() s.slice(a,b) s.split(x) s.replace(a,b) s.replaceAll(a,b) list.includes(x) list.at(i) list.join(x)`; no other methods), `list.*`, `len sum avg min max round range`. No methods on values (`x.repeat` fails), no lambdas, no JavaScript.
 - Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { … }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { … }`. Parameter types: `v: binding` (writable ref), `act: action`.
 
 ## Layout and style (universal props: every visual component except Drawing shapes)

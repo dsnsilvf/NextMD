@@ -383,8 +383,10 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       }
       if (v.type === 'Literal' || (v.type === 'Identifier' && bare && !scope.has(v.name))) {
         const lit = v.type === 'Literal' ? v.value : v.name;
-        if (prop.type === 'number' && typeof lit !== 'number') add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span);
-        if (prop.type === 'boolean' && typeof lit !== 'boolean') add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span);
+        // A quoted number / boolean that reads back as exactly that value is coerced by the schema (style properties already do): a warning with the bare form, not an error.
+        const quoted = v.type === 'Literal' && typeof lit === 'string';
+        if (prop.type === 'number' && typeof lit !== 'number') { if (quoted && /^-?(\d+\.?\d*|\.\d+)$/.test(lit.trim())) add('warning', 'quoted-scalar', `"${prop.name}" is a number: it is read as ${Number(lit)}, but write ${Number(lit)} without quotes`, v.span, `${prop.name}=${Number(lit)}`); else add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span); }
+        if (prop.type === 'boolean' && typeof lit !== 'boolean') { if (quoted && (lit === 'true' || lit === 'false')) add('warning', 'quoted-scalar', `"${prop.name}" is true/false: it is read as ${lit}, but write ${lit} without quotes`, v.span, `${prop.name}=${lit}`); else add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span); }
         if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span, dym(String(lit), prop.values!));
         if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
       }

@@ -16,7 +16,20 @@ Expressions can only call the functions below — nothing else is callable.
 
 ## `str.*`
 
-`str.upper`, `str.lower`, `str.len`, `str.trim`, `str.includes`, `str.replace`, `str.split`, `str.slice`
+`str.upper`, `str.lower`, `str.len`, `str.trim`, `str.includes`, `str.startsWith`, `str.endsWith`, `str.replace` (all occurrences), `str.replaceFirst`, `str.split`, `str.slice`
+
+## Familiar method calls (allowlist)
+
+Fourteen familiar calls are accepted and lowered onto the registered operations above (same limits, same budget; no other method exists):
+
+| receiver | methods |
+|---|---|
+| string | `includes` `startsWith` `endsWith` `trim` `toLowerCase` `toUpperCase` `slice` `split` `replace` `replaceAll` |
+| list | `includes` `at` `slice` `join` |
+
+`s.replace(a, b)` replaces the first occurrence only (as in JavaScript); `s.replaceAll(a, b)` replaces all. `list.join()` defaults to `","`. An unknown method (`s.charAt(0)`), a method on the wrong receiver (`n.trim()`) or a wrong argument count is a static diagnostic (`unknown-method`, `invalid-receiver`, `argument-count`) with a suggestion.
+
+Interpolation `{{ expr }}` works only in Markdown lines. Inside a string argument it is NOT interpolated; the validator warns (`interpolation-in-string`): write `"Items: " + n`.
 
 ## `list.*`
 
