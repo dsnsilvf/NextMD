@@ -1,0 +1,2818 @@
+{
+ "summary": {
+  "components": 154,
+  "distinctNames": 153,
+  "categories": 18,
+  "universalProps": 82,
+  "ownPropertyDeclarations": 1246,
+  "distinctOwnPropertyNames": 197,
+  "componentsWithoutUniversal": 53,
+  "shadowPairs": 173,
+  "probes": 2310,
+  "findingsByClass": {
+   "Documentation defect": 130,
+   "Semantic inconsistency": 175,
+   "Ambiguous behavior": 77,
+   "Dead property or alias": 9
+  },
+  "findingsTotal": 391
+ },
+ "findings": [
+  {
+   "cls": "Documentation defect",
+   "id": "grid",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "grid",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "row",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "row",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "row",
+   "prop": "wrap",
+   "what": "own property \"wrap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "column",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "column",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "box",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "box",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "stack",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "stack",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "spacer",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "divider",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "card",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "badge",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "badge",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "avatar",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tabs",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "label",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tab",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "accordion",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "accordions",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "link",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "link",
+   "prop": "href",
+   "what": "required property is named-only"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "button",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "button",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "modal",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "input",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "slider",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "select",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "checkbox",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "radio",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "textarea",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "switch",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.bar",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.bar",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.line",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.line",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.donut",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.donut",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.scatter",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.scatter",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.radar",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.radar",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "table",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "thead",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tbody",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tfoot",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tr",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "th",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "th",
+   "prop": "colspan",
+   "what": "own property \"colspan\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "td",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "td",
+   "prop": "colspan",
+   "what": "own property \"colspan\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "metric",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "timeline",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tree",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "list",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "list",
+   "prop": "items",
+   "what": "own property \"items\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "listitem",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "canvas",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas",
+   "prop": "bg",
+   "what": "own property \"bg\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "color",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "rect",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "rect",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "circle",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "circle",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "ellipse",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ellipse",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "line",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "line",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "polygon",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "polygon",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "star",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ngon",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "triangle",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "diamond",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arc",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sector",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "ring",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "arrow",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "arrow",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "path",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "path",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "canvas:text",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "icon",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "icon",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "icon",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "icon",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "node",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "animate",
+   "what": "own property \"animate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "node",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "connect",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "group",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "scale",
+   "what": "own property \"scale\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "origin",
+   "what": "own property \"origin\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "enum"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "group",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "flow",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "flow",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "flow",
+   "prop": "transition",
+   "what": "own property \"transition\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "flow",
+   "prop": "z",
+   "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "progress",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "tooltip",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "skeleton",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "video",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "audio",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "buttongroup",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "buttongroup",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "segmented",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "toggle",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "toggle",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "iconbutton",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "iconbutton",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "dropdown",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "dropdown",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "split",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "split",
+   "prop": "variant",
+   "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "item",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "combobox",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "multiselect",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "checkboxgroup",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "rangeslider",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "rating",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "counter",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "theme",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "theme",
+   "prop": "border",
+   "what": "own property \"border\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "color",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "theme",
+   "prop": "font",
+   "what": "own property \"font\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "string",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "theme",
+   "prop": "shadow",
+   "what": "own property \"shadow\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "enum",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "container",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "overlay",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "permissions",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "animation",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animation",
+   "prop": "delay",
+   "what": "own property \"delay\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "keyframe",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "scale",
+   "what": "own property \"scale\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "dx",
+   "what": "own property \"dx\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "dy",
+   "what": "own property \"dy\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "bg",
+   "what": "own property \"bg\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "color",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "border",
+   "what": "own property \"border\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "color",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "w",
+   "what": "own property \"w\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "keyframe",
+   "prop": "h",
+   "what": "own property \"h\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "parallel",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "animate",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "opacity",
+   "what": "own property \"opacity\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "scale",
+   "what": "own property \"scale\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "rotate",
+   "what": "own property \"rotate\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "dx",
+   "what": "own property \"dx\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "dy",
+   "what": "own property \"dy\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "array",
+   "universal": "number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "animate",
+   "prop": "delay",
+   "what": "own property \"delay\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "number"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "timer",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "events",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "glyph",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chip",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "heading",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "text",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "caption",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "carousel",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "stepper",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "step",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "pagination",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "form",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "number",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "colorpicker",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "datepicker",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "spinner",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "empty",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "image",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "image",
+   "prop": "ratio",
+   "what": "own property \"ratio\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "string",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "gallery",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "gallery",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "image.group",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "image.group",
+   "prop": "gap",
+   "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.area",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.area",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.pie",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "chart.pie",
+   "prop": "tooltip",
+   "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "boolean",
+   "universal": "string"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.gauge",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "chart.heatmap",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "drawer",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "trigger",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "popover",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "emit",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "shell",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "sidebar",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "sidebar",
+   "prop": "w",
+   "what": "own property \"w\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "main",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "header",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "footer",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "navigation",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "navitem",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "toolbar",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "breadcrumb",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "splitpane",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "scrollarea",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "layer",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "layer",
+   "prop": "w",
+   "what": "own property \"w\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "number",
+   "universal": "any"
+  },
+  {
+   "cls": "Documentation defect",
+   "id": "anchor",
+   "what": "component has no example",
+   "severity": "low"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "anchor",
+   "prop": "left",
+   "what": "own property \"left\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "any",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "anchor",
+   "prop": "top",
+   "what": "own property \"top\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "any",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "anchor",
+   "prop": "right",
+   "what": "own property \"right\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "any",
+   "universal": "any"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "anchor",
+   "prop": "bottom",
+   "what": "own property \"bottom\" shadows the universal property of the same name (own wins; type/semantics may differ)",
+   "own": "any",
+   "universal": "any"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "grid",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "grid",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "row",
+   "prop": "wrap",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "row",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "row",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "column",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "column",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "box",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "box",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "card",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "card",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "badge",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "accordion",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "accordion",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "link",
+   "prop": "href",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "button",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "input",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "input",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.line",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.line",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.line",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.line",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "table",
+   "prop": "striped",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "table",
+   "prop": "hover",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "timeline",
+   "prop": "play",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "canvas:text",
+   "prop": "x",
+   "layer": "validator",
+   "what": "documented sample value 7 is rejected",
+   "detail": "error:type-mismatch:\"x\" expects a number"
+  },
+  {
+   "cls": "Semantic inconsistency",
+   "id": "icon",
+   "prop": "x",
+   "layer": "validator",
+   "what": "documented sample value 7 is rejected",
+   "detail": "error:type-mismatch:\"x\" expects a number"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "connect",
+   "prop": "arrow",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "video",
+   "prop": "controls",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rating",
+   "prop": "clearable",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "theme",
+   "prop": "name",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "theme",
+   "prop": "scheme",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "theme",
+   "prop": "fontSize",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "duration",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "repeat",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "easing",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "direction",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "delay",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animation",
+   "prop": "fill",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "timer",
+   "prop": "enabled",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "text",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "text",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "carousel",
+   "prop": "dots",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "form",
+   "prop": "valid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "image",
+   "prop": "lazy",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "image",
+   "prop": "style",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "image",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.area",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.area",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.area",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.area",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "grid",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "axes",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "markers",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "tooltip",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "style",
+   "prop": "extends",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "variant",
+   "prop": "extends",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sidebar",
+   "prop": "open",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "outlet",
+   "prop": "fallback",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "outlet",
+   "prop": "home",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "severity": "review"
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.m",
+   "alias": "margin",
+   "canonical": "m",
+   "what": "alias \"margin\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.place",
+   "alias": "alignSelf",
+   "canonical": "place",
+   "what": "alias \"alignSelf\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.bg",
+   "alias": "background",
+   "canonical": "bg",
+   "what": "alias \"background\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": true
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.fg",
+   "alias": "textColor",
+   "canonical": "fg",
+   "what": "alias \"textColor\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.rounded",
+   "alias": "radius",
+   "canonical": "rounded",
+   "what": "alias \"radius\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.pad",
+   "alias": "padding",
+   "canonical": "pad",
+   "what": "alias \"padding\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.font",
+   "alias": "family",
+   "canonical": "font",
+   "what": "alias \"family\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": true
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.fs",
+   "alias": "textSize",
+   "canonical": "fs",
+   "what": "alias \"textSize\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Dead property or alias",
+   "id": "style.ta",
+   "alias": "textAlign",
+   "canonical": "ta",
+   "what": "alias \"textAlign\" is declared in STYLE_PROP_LIST and accepted by isStyleProp(), but the validator rejects it (unknown-prop): disagreement between layers",
+   "runtimeAccepts": true,
+   "sameHtmlAsCanonical": false
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/llms.txt",
+   "what": "documents @patch( which is not a registered component"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/llms.txt",
+   "what": "documents @name( which is not a registered component"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/llms.txt",
+   "what": "shows named argument \"prop=\" that no component declares (may be a state/parameter in an example: review)",
+   "severity": "review"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/llms.txt",
+   "what": "shows named argument \"item=\" that no component declares (may be a state/parameter in an example: review)",
+   "severity": "review"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/llms.txt",
+   "what": "shows named argument \"as=\" that no component declares (may be a state/parameter in an example: review)",
+   "severity": "review"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/catalog.generated.txt",
+   "what": "documents @patch( which is not a registered component"
+  },
+  {
+   "cls": "Documentation defect",
+   "doc": "docs/ai/catalog.generated.txt",
+   "what": "shows named argument \"prop=\" that no component declares (may be a state/parameter in an example: review)",
+   "severity": "review"
+  }
+ ]
+}
