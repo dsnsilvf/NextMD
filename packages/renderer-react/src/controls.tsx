@@ -266,7 +266,7 @@ function Combo({ node, multiple }: { node: RElement; multiple: boolean }) {
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setHi((h) => Math.min(shown.length - 1, h + 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => Math.max(0, h - 1)); }
-    else if (e.key === 'Enter') { if (open) { e.preventDefault(); pick(shown[hi]); } }
+    else if (e.key === 'Enter') { if (open && !imeKey(e.nativeEvent)) { e.preventDefault(); pick(shown[hi]); } }   // an IME-confirming Enter must not pick an option
     else if (e.key === 'Escape') { if (open) { e.preventDefault(); setOpen(false); setQ(null); } }
     else if (e.key === 'Backspace' && multiple && !text && chosen.length) write(node, chosen.slice(0, -1));
   };
@@ -439,7 +439,9 @@ const chip = ({ node, children }: RendererProps) => {
  *  Nesting (2.7.6.2.5.1): HTML forbids <form> in <form>, so the OUTERMOST @form is the <form> and a nested one renders as <div role="group"> with its own submit/reset/valid/disabled/loading; its Enter and
  *  buttons run ITS submit only (the keydown stops at the innermost form). */
 const InForm = createContext(false);
-const NOT_TEXTLIKE = new Set(['button', 'submit', 'reset', 'image', 'file', 'color']);
+const NOT_TEXTLIKE = new Set(['button', 'submit', 'reset', 'image', 'file', 'color', 'range']);   // `range` is defensive: native engines disagree (Firefox does not submit); @slider is a div[role=slider] and never did (2.7.6.3.3)
+/** An Enter keydown that belongs to an IME, not to the user's intent: Chromium/Firefox flag it `isComposing`; Safari/WebKit delivers the confirming Enter AFTER `compositionend` with `isComposing=false` and `keyCode=229`. */
+const imeKey = (e: { isComposing?: boolean; keyCode?: number }) => e.isComposing === true || e.keyCode === 229;
 const form = ({ node, children }: RendererProps) => {
   const nested = useContext(InForm);
   const p = P(node), submit = act(node, 'submit'), reset = act(node, 'reset');
@@ -448,8 +450,8 @@ const form = ({ node, children }: RendererProps) => {
   const doReset = () => { if (!off) reset?.(); };
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     const t = e.target as HTMLInputElement;
-    if (e.key !== 'Enter' || e.defaultPrevented || e.nativeEvent.isComposing || t.tagName !== 'INPUT' || NOT_TEXTLIKE.has(t.type) || t.getAttribute('role') === 'combobox') return;
-    e.preventDefault(); e.stopPropagation(); if (submit) doSubmit();
+    if (e.key !== 'Enter' || e.defaultPrevented || imeKey(e.nativeEvent) || t.tagName !== 'INPUT' || NOT_TEXTLIKE.has(t.type) || t.getAttribute('role') === 'combobox') return;
+    e.preventDefault(); e.stopPropagation(); if (submit && !e.nativeEvent.repeat) doSubmit();   // a held key (auto-repeat) is one intent: it never re-submits
   };
   const body = (
     <>

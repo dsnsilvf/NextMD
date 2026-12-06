@@ -64,4 +64,25 @@ d(`form runtime in a real browser (${ENGINE})`, { timeout: 40000 }, () => {
     await mount('@state n = 0\n@form(submit=n++, disabled=true, submitText="Go") {\n  @input("S", bind=n)\n}\nRuns {{ n }}\n', { unlock: true });
     expect(await frame().getByRole('button', { name: 'Go' }).isDisabled()).toBe(true); expect(await frame().getByLabel('S').isDisabled()).toBe(true);
   });
+  // ---- Phase 2.7.6.3.3: keyboard reliability. The composition events are SYNTHETIC (dispatched KeyboardEvents); a real OS IME is not exercised.
+  const KB = '@state n = 0\n@state s = ""\n@state t = ""\n@state v = 5\n@form(submit=n++, submitText="Go") {\n  @input("S", bind=s)\n  @textarea("T", bind=t)\n  @slider("V", min=0, max=10, bind=v)\n}\nRuns {{ n }}\n';
+  const kruns = async () => Number(/Runs (\d+)/.exec(await body())![1]);
+  const synth = (label: string, init: Record<string, unknown>) => frame().getByLabel(label).evaluate((el, i) => { const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...(i as object) }); if ((i as any).keyCode !== undefined) Object.defineProperty(ev, 'keyCode', { get: () => (i as any).keyCode }); el.dispatchEvent(ev); return ev.defaultPrevented; }, init);
+  it('keyboard: IME-confirming Enter (isComposing, or WebKit isComposing=false+keyCode 229) never submits; the next real Enter submits once', async () => {
+    await mount(KB, { unlock: true });
+    await synth('S', { isComposing: true }); await synth('S', { isComposing: false, keyCode: 229 }); await env.page.waitForTimeout(400); expect(await kruns()).toBe(0);
+    await frame().getByLabel('S').press('Enter'); await expect.poll(kruns).toBe(1); await env.page.waitForTimeout(300); expect(await kruns()).toBe(1);
+  });
+  it('keyboard: a held Enter (auto-repeat) is one intent; separate presses are separate', async () => {
+    await mount(KB, { unlock: true });
+    await frame().getByLabel('S').press('Enter'); await expect.poll(kruns).toBe(1);
+    for (let i = 0; i < 4; i++) expect(await synth('S', { repeat: true })).toBe(true);   // native submission still cancelled
+    await env.page.waitForTimeout(300); expect(await kruns()).toBe(1);
+    await frame().getByLabel('S').press('Enter'); await expect.poll(kruns).toBe(2);
+  });
+  it('keyboard: Enter in a textarea and in a slider never submits (same in every engine); a text field does', async () => {
+    await mount(KB, { unlock: true });
+    await frame().getByLabel('T').press('Enter'); await frame().getByLabel('V').press('Enter'); await env.page.waitForTimeout(500); expect(await kruns()).toBe(0);
+    await frame().getByLabel('S').press('Enter'); await expect.poll(kruns).toBe(1);
+  });
 });
