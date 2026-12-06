@@ -15,7 +15,7 @@ Usage:
   nextmd check <file.mdx2> [--strict] [--agent]  Validate; --agent prints one compact line per diagnostic (L:C code @component.prop expected → fix) for AI repair loops; prints diagnostics (exit 1 on errors). --strict: every warning is an error
   nextmd check <file.mdx2> --json              Structured diagnostics (range, component, property, suggestion, fixes, contentHash)
   nextmd fix <file.mdx2> --safe [--write]      Apply only safe, localized fixes (refused if the file changed since the report)
-  nextmd fmt <file.mdx2> [--write|--check]  Canonical formatting (stdout by default; --check exits 1 if the file would change)
+  nextmd fmt <file.mdx2> [--compact] [--write|--check]  Canonical formatting (stdout by default; --check exits 1 if the file would change)
   nextmd ast <file.mdx2>         Print the typed AST as JSON
   nextmd tree <file.mdx2>        Print the resolved render tree as JSON
   nextmd svg <file.mdx2> [n]     Export the n-th @canvas (default 1) as SVG
@@ -46,7 +46,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   const oi = argv.indexOf('-o');
   const output = oi >= 0 ? argv[oi + 1] : undefined;
   const strict = argv.includes('--strict');
-  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && a !== '--agent' && a !== '--write' && a !== '--check' && a !== '--json' && a !== '--safe' && (i !== oi && i !== oi + 1 || oi < 0));
+  const [cmd, file, arg] = argv.filter((a, i) => a !== '--strict' && a !== '--agent' && a !== '--write' && a !== '--check' && a !== '--compact' && a !== '--json' && a !== '--safe' && (i !== oi && i !== oi + 1 || oi < 0));
   if (cmd === 'bundle' && file) {
     const r = bundleProject(readDir(file));
     r.problems.forEach((p) => out(`warning: ${p}`));
@@ -61,7 +61,7 @@ export function main(argv: string[], out: (s: string) => void = console.log): nu
   }
   if (cmd === 'fmt' && file) {
     const src = readFileSync(file, 'utf8');
-    const r = formatSource(src);
+    const r = formatSource(src, { style: argv.includes('--compact') ? 'compact' : 'readable' });
     if (!r.ok) { r.diagnostics.filter((d) => d.severity === 'error').forEach((d) => out(fmt(file, d))); out('✖ not formatted: fix the syntax errors first'); return 1; }
     if (argv.includes('--check')) { out(r.text === src ? '✔ formatted' : `✖ ${file} is not formatted`); return r.text === src ? 0 : 1; }
     if (argv.includes('--write')) { if (r.text !== src) writeFileSync(file, r.text); out(r.text === src ? 'unchanged' : `formatted ${file}`); return 0; }

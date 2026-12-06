@@ -20,7 +20,7 @@ function signature(s: ComponentSpec): string {
   const pos = ix.positional.filter((p) => !p.universal).map((p) => (p.required ? pname(p) : `${pname(p)}?`));
   const named = ix.own.filter((p) => p.positional === false && !SKIP_NAMED.has(p.name) && p.type !== 'action' && p.type !== 'bind').map((p) => (p.type === 'enum' && p.values!.length <= 6 ? `${p.name}=${p.values!.join('|')}` : `${p.name}=`));
   const act = ix.own.filter((p) => p.type === 'action' || p.type === 'bind').map((p) => `${p.name}=`);
-  return `@${s.name}${s.scope ? '(canvas)' : ''}(${[...pos, ...named, ...act].join(', ')})${s.body && s.body !== 'none' && s.body !== 'nodes' ? ` {${s.body}}` : s.allowChildren === false ? '' : ''}`;
+  return `@${s.name}${s.scope ? '(canvas)' : ''}(${[...pos, ...named, ...act].join(', ')})${s.body && s.body !== 'none' && s.body !== 'nodes' ? ` {${s.body}}` : ''}`;
 }
 
 export function exampleList(): { source: string; label: string }[] {
