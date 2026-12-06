@@ -763,7 +763,7 @@ Body: **none**
 
 ### `@text`
 
-Styled inline text. Inside @canvas it is the drawing text.
+Styled inline text. Inside @canvas it is the drawing text. `color` is accepted as another name of `fg` (the text colour).
 
 Body: **none**
 
@@ -3258,7 +3258,7 @@ Body: **none**
 |---|---|---|---|
 | `page` **\*** | string |  | Current page name |
 | `fallback` *(named)* | string |  | Page to show when `page` does not exist |
-| `home` *(named)* | string |  | Home page name |
+| `home` *(named)* | string |  | Not implemented: accepted for compatibility, has no effect (a warning is reported). Use `fallback` |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```

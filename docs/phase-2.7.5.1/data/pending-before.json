@@ -1,0 +1,485 @@
+{
+ "source": "docs/phase-2.7.5/data/audit-findings.json as committed by Phase 2.7.5 (5123dc3, regenerated 2.7.5 final)",
+ "summaryBefore": {
+  "components": 154,
+  "distinctNames": 153,
+  "categories": 18,
+  "universalProps": 82,
+  "ownPropertyDeclarations": 1246,
+  "distinctOwnPropertyNames": 197,
+  "componentsWithoutUniversal": 53,
+  "shadowPairs": 173,
+  "probes": 2310,
+  "findingsByClass": {
+   "Documentation defect": 130,
+   "Semantic inconsistency": 175,
+   "Ambiguous behavior": 77,
+   "Compatibility concern": 9
+  },
+  "findingsTotal": 391
+ },
+ "findings": [
+  {
+   "id": "link",
+   "prop": "href",
+   "kind": "named-only-required",
+   "what": "required property is named-only"
+  },
+  {
+   "id": "grid",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "grid",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "row",
+   "prop": "wrap",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "row",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "row",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "column",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "column",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "box",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "box",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "card",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "card",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "badge",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "accordion",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "accordion",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "link",
+   "prop": "href",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "button",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "input",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "input",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.bar",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.line",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.line",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.line",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.line",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.donut",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.donut",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.donut",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.donut",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.scatter",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.scatter",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.scatter",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.scatter",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.radar",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.radar",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.radar",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.radar",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "table",
+   "prop": "striped",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "table",
+   "prop": "hover",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "timeline",
+   "prop": "play",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "connect",
+   "prop": "arrow",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "video",
+   "prop": "controls",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "rating",
+   "prop": "clearable",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "theme",
+   "prop": "name",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "theme",
+   "prop": "scheme",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "theme",
+   "prop": "fontSize",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "duration",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "repeat",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "easing",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "direction",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "delay",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "animation",
+   "prop": "fill",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "timer",
+   "prop": "enabled",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "text",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "text",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "carousel",
+   "prop": "dots",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "form",
+   "prop": "valid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "image",
+   "prop": "lazy",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "image",
+   "prop": "style",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "image",
+   "prop": "variant",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.area",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.area",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.area",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.area",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.pie",
+   "prop": "grid",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.pie",
+   "prop": "axes",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.pie",
+   "prop": "markers",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "chart.pie",
+   "prop": "tooltip",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "style",
+   "prop": "extends",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "variant",
+   "prop": "extends",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "sidebar",
+   "prop": "open",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "outlet",
+   "prop": "fallback",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  },
+  {
+   "id": "outlet",
+   "prop": "home",
+   "kind": "no-observable-effect",
+   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)"
+  }
+ ]
+}

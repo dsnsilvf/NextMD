@@ -170,8 +170,8 @@ export function Scatter({ node }: { node: RElement }) {
   const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x)), ym = niceMax(Math.max(...pts.map((p) => p.y)));
   return (
     <Frame node={node} h={H}>
-      {[0, 0.5, 1].map((t) => (<g key={t}><line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /><text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(ym * t)}</text></g>))}
-      {[0, 0.5, 1].map((t) => <text key={t} x={L + pw * t} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--nmd-muted)">{fmt(x0 + (x1 - x0) * t)}</text>)}
+      {o.grid || o.axes ? [0, 0.5, 1].map((t) => (<g key={t}>{o.grid ? <line x1={L} x2={W - 8} y1={T + ph * (1 - t)} y2={T + ph * (1 - t)} stroke="var(--nmd-border)" /> : null}{o.axes ? <text x={L - 6} y={T + ph * (1 - t)} textAnchor="end" dominantBaseline="central" fontSize="10" fill="var(--nmd-muted)">{fmt(ym * t)}</text> : null}</g>)) : null}
+      {o.axes ? [0, 0.5, 1].map((t) => <text key={t} x={L + pw * t} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--nmd-muted)">{fmt(x0 + (x1 - x0) * t)}</text>) : null}
       {pts.map((p, i) => <circle key={i} cx={L + (x1 === x0 ? pw / 2 : ((p.x - x0) / (x1 - x0)) * pw)} cy={T + ph * (1 - p.y / ym)} r="5" fill={o.color(0)} opacity=".75">{o.tooltip ? <title>{`(${p.x}, ${p.y})`}</title> : null}</circle>)}
     </Frame>
   );
@@ -186,10 +186,10 @@ export function Radar({ node }: { node: RElement }) {
   const pt = (i: number, k: number) => [cx + Math.sin((2 * Math.PI * i) / n) * R * k, cy - Math.cos((2 * Math.PI * i) / n) * R * k] as const;
   return (
     <Frame node={node} h={H}>
-      {[0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={rows.map((_, i) => pt(i, k).join(',')).join(' ')} fill="none" stroke="var(--nmd-border)" />)}
-      {rows.map((_, i) => <line key={i} x1={cx} y1={cy} x2={pt(i, 1)[0]} y2={pt(i, 1)[1]} stroke="var(--nmd-border)" />)}
+      {o.grid ? [0.25, 0.5, 0.75, 1].map((k) => <polygon key={k} points={rows.map((_, i) => pt(i, k).join(',')).join(' ')} fill="none" stroke="var(--nmd-border)" />) : null}
+      {o.grid ? rows.map((_, i) => <line key={i} x1={cx} y1={cy} x2={pt(i, 1)[0]} y2={pt(i, 1)[1]} stroke="var(--nmd-border)" />) : null}
       <polygon points={rows.map((r, i) => pt(i, r.values[0]! / max).join(',')).join(' ')} fill={o.color(0)} fillOpacity=".25" stroke={o.color(0)} strokeWidth={o.stroke} />
-      {rows.map((r, i) => { const [lx, ly] = pt(i, 1.14); return <text key={i} x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="11" fill="var(--nmd-muted)"><title>{`${r.label}: ${r.values[0]}`}</title>{r.label}</text>; })}
+      {o.axes ? rows.map((r, i) => { const [lx, ly] = pt(i, 1.14); return <text key={i} x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize="11" fill="var(--nmd-muted)">{o.tooltip ? <title>{`${r.label}: ${r.values[0]}`}</title> : null}{r.label}</text>; }) : null}
     </Frame>
   );
 }

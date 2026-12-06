@@ -450,6 +450,14 @@ export class Resolver {
   private outlet(n: ElementNode, scope: Scope | null, key: string, depth: number): RNode[] {
     const arg = (name: string, i: number) => { const a = n.args.find((x) => x.name === name) ?? n.args.filter((x) => !x.name)[i]; return a ? this.bare(a.value, scope) : undefined; };
     const want = arg('page', 0), fb = arg('fallback', 99);
+    // @outlet draws nothing of its own (it IS the chosen page's content): universal properties written on it used to vanish without a word; `home` was declared but never implemented.
+    const oSpec = this.cx.registry.get('outlet');
+    for (const a of n.args) {
+      if (!a.name || a.name === 'id') continue;
+      const p = oSpec ? findProp(oSpec, a.name.replace(/^[A-Za-z]+\./, '')) : undefined;
+      if (a.name === 'home') this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: '@outlet "home" is accepted for compatibility but has no effect: use "fallback" for the page shown when `page` does not exist', span: a.span, phase: 'runtime' });
+      else if (p?.universal) this.diags.push({ severity: 'warning', code: 'unsupported-prop', message: `@outlet draws nothing of its own, so "${a.name}" has no effect: put it on the content of the @page`, span: a.span, phase: 'runtime' });
+    }
     const pages = new Map<string, ElementNode>();
     for (const c of this.doc.children) if (c.type === 'Element' && c.name === 'page') { const nm = this.nameArg(c.args[0]?.value); if (nm && !pages.has(nm)) pages.set(nm, c); }
     const name = typeof want === 'string' && pages.has(want) ? want : typeof fb === 'string' && pages.has(fb) ? fb : undefined;

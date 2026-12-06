@@ -8,22 +8,33 @@
   "distinctOwnPropertyNames": 197,
   "componentsWithoutUniversal": 53,
   "shadowPairs": 173,
-  "probes": 2310,
+  "probes": 4096,
+  "skippedNoSample": 22,
+  "probesAccountedFor": 4118,
+  "contextProbes": 57,
+  "propertiesProbed": 1934,
+  "propertiesWithVisibleEffect": 1670,
+  "propertiesReachingTheNode": 1933,
   "findingsByClass": {
-   "Documentation defect": 130,
    "Semantic inconsistency": 175,
-   "Ambiguous behavior": 77,
+   "Intentional behavior": 1,
+   "Documentation defect": 8,
+   "Ambiguous behavior": 251,
    "Compatibility concern": 9
   },
-  "findingsTotal": 391
+  "findingsTotal": 444,
+  "pendingFrom275": {
+   "total": 77,
+   "byClass": {
+    "Intentional behavior": 10,
+    "Context-dependent behavior": 38,
+    "Insufficient test coverage": 23,
+    "Actual implementation defect": 5,
+    "Dead or unsupported property": 1
+   }
+  }
  },
  "findings": [
-  {
-   "cls": "Documentation defect",
-   "id": "grid",
-   "what": "component has no example",
-   "severity": "low"
-  },
   {
    "cls": "Semantic inconsistency",
    "id": "grid",
@@ -31,12 +42,6 @@
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "row",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -55,24 +60,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "column",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "column",
    "prop": "gap",
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "box",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -83,42 +76,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "stack",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "stack",
    "prop": "gap",
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "spacer",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "divider",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "card",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "badge",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -129,58 +92,11 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "avatar",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tabs",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "label",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tab",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "accordion",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "accordions",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "link",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Ambiguous behavior",
+   "cls": "Intentional behavior",
    "id": "link",
    "prop": "href",
-   "what": "required property is named-only"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "button",
-   "what": "component has no example",
-   "severity": "low"
+   "what": "required property is named-only (the first positional is the visible text)",
+   "severity": "info"
   },
   {
    "cls": "Semantic inconsistency",
@@ -191,72 +107,12 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "modal",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "input",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "slider",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "select",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "checkbox",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "radio",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "textarea",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "switch",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chart.bar",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "chart.bar",
    "prop": "tooltip",
    "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "boolean",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chart.line",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -267,24 +123,12 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "chart.donut",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "chart.donut",
    "prop": "tooltip",
    "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "boolean",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chart.scatter",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -295,12 +139,6 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "chart.radar",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "chart.radar",
    "prop": "tooltip",
@@ -309,42 +147,6 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "table",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "thead",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tbody",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tfoot",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tr",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "th",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "th",
    "prop": "colspan",
@@ -353,42 +155,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "td",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "td",
    "prop": "colspan",
    "what": "own property \"colspan\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "metric",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "timeline",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tree",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "list",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -405,12 +177,6 @@
    "severity": "low"
   },
   {
-   "cls": "Documentation defect",
-   "id": "canvas",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "canvas",
    "prop": "bg",
@@ -419,12 +185,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "rect",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "rect",
    "prop": "opacity",
@@ -479,12 +239,6 @@
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "circle",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -543,12 +297,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "ellipse",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "ellipse",
    "prop": "opacity",
@@ -605,12 +353,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "line",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "line",
    "prop": "opacity",
@@ -657,12 +399,6 @@
    "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "polygon",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1113,12 +849,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "arrow",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "arrow",
    "prop": "opacity",
@@ -1175,12 +905,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "path",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "path",
    "prop": "opacity",
@@ -1227,12 +951,6 @@
    "what": "own property \"z\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "canvas:text",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1273,12 +991,6 @@
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "icon",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1305,12 +1017,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "node",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "node",
    "prop": "opacity",
@@ -1365,18 +1071,6 @@
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "connect",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "group",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1435,12 +1129,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "flow",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "flow",
    "prop": "gap",
@@ -1465,60 +1153,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "progress",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "tooltip",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "skeleton",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "video",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "audio",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "buttongroup",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "buttongroup",
    "prop": "variant",
    "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "enum",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "segmented",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "toggle",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1529,24 +1169,12 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "iconbutton",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "iconbutton",
    "prop": "variant",
    "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "enum",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "dropdown",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1557,66 +1185,12 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "split",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "split",
    "prop": "variant",
    "what": "own property \"variant\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "enum",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "item",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "combobox",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "multiselect",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "checkboxgroup",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "rangeslider",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "rating",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "counter",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "theme",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1643,42 +1217,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "container",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "overlay",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "permissions",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "animation",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "animation",
    "prop": "delay",
    "what": "own property \"delay\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "number"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "keyframe",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1753,18 +1297,6 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "parallel",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "animate",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "animate",
    "prop": "opacity",
@@ -1813,114 +1345,6 @@
    "universal": "number"
   },
   {
-   "cls": "Documentation defect",
-   "id": "timer",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "events",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "glyph",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chip",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "heading",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "text",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "caption",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "carousel",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "stepper",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "step",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "pagination",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "form",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "number",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "colorpicker",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "datepicker",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "spinner",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "empty",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "image",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "image",
    "prop": "ratio",
@@ -1929,24 +1353,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "gallery",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "gallery",
    "prop": "gap",
    "what": "own property \"gap\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "image.group",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1957,24 +1369,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "chart.area",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "chart.area",
    "prop": "tooltip",
    "what": "own property \"tooltip\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "boolean",
    "universal": "string"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chart.pie",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -1985,54 +1385,6 @@
    "universal": "string"
   },
   {
-   "cls": "Documentation defect",
-   "id": "chart.gauge",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "chart.heatmap",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "drawer",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "trigger",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "popover",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "emit",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "shell",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "sidebar",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "sidebar",
    "prop": "w",
@@ -2041,78 +1393,12 @@
    "universal": "any"
   },
   {
-   "cls": "Documentation defect",
-   "id": "main",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "header",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "footer",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "navigation",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "navitem",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "toolbar",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "breadcrumb",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "splitpane",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "scrollarea",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "layer",
-   "what": "component has no example",
-   "severity": "low"
-  },
-  {
    "cls": "Semantic inconsistency",
    "id": "layer",
    "prop": "w",
    "what": "own property \"w\" shadows the universal property of the same name (own wins; type/semantics may differ)",
    "own": "number",
    "universal": "any"
-  },
-  {
-   "cls": "Documentation defect",
-   "id": "anchor",
-   "what": "component has no example",
-   "severity": "low"
   },
   {
    "cls": "Semantic inconsistency",
@@ -2147,551 +1433,1776 @@
    "universal": "any"
   },
   {
-   "cls": "Ambiguous behavior",
-   "id": "grid",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
+   "cls": "Semantic inconsistency",
+   "id": "outlet",
+   "prop": "home",
+   "layer": "runtime",
+   "what": "documented sample value \"a\" is rejected",
+   "detail": "warning:unsupported-prop:@outlet \"home\" is accepted for compatibility but has no effect: use \"fallback\" for the page shown when `page` does not exist"
   },
   {
-   "cls": "Ambiguous behavior",
-   "id": "grid",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "row",
-   "prop": "wrap",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "row",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "row",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "column",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "column",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "box",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "box",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "card",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "card",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
+   "cls": "Semantic inconsistency",
+   "id": "outlet",
+   "prop": "home",
+   "layer": "runtime",
+   "what": "documented sample value \"b\" is rejected",
+   "detail": "warning:unsupported-prop:@outlet \"home\" is accepted for compatibility but has no effect: use \"fallback\" for the page shown when `page` does not exist"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "badge",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "accordion",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "tab",
+   "prop": "title",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "accordion",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "accordions",
+   "prop": "multiple",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "link",
-   "prop": "href",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "button",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "iconPosition",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "input",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "slider",
+   "prop": "step",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "input",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "select",
+   "prop": "options",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "chart.bar",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "radio",
+   "prop": "readonly",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "chart.bar",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "chart.bar",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "radio",
+   "prop": "required",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.bar",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.bar",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "stroke",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.bar",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "legend",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.bar",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.line",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.line",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.line",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "legend",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.line",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.line",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.donut",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "height",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.donut",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.donut",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "aspect",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.donut",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "ymin",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "ymax",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "ticks",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "gradient",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.donut",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.scatter",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.scatter",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.scatter",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "stroke",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.scatter",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "legend",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "ymin",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "ymax",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "ticks",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "gradient",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.scatter",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.radar",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.radar",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.radar",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "legend",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.radar",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "table",
-   "prop": "striped",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "chart.radar",
+   "prop": "ymin",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "table",
-   "prop": "hover",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "chart.radar",
+   "prop": "ymax",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "ticks",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "gradient",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.radar",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "th",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "td",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "timeline",
-   "prop": "play",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "name",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
-   "cls": "Semantic inconsistency",
-   "id": "canvas:text",
-   "prop": "x",
-   "layer": "validator",
-   "what": "documented sample value 7 is rejected",
-   "detail": "error:type-mismatch:\"x\" expects a number"
+   "cls": "Ambiguous behavior",
+   "id": "timeline",
+   "prop": "repeat",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
   },
   {
-   "cls": "Semantic inconsistency",
+   "cls": "Ambiguous behavior",
+   "id": "canvas",
+   "prop": "width",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas",
+   "prop": "height",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas",
+   "prop": "padding",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rect",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "circle",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ellipse",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "line",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "line",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "line",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "line",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "polygon",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "star",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ngon",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "triangle",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "diamond",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arc",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "sector",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "ring",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "arrow",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "path",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "path",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "path",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "path",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas:text",
+   "prop": "transition",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas:text",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas:text",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "canvas:text",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
    "id": "icon",
-   "prop": "x",
-   "layer": "validator",
-   "what": "documented sample value 7 is rejected",
-   "detail": "error:type-mismatch:\"x\" expects a number"
+   "prop": "transition",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "icon",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "icon",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "icon",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "shadow",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "maskOpacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "node",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "connect",
-   "prop": "arrow",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "video",
-   "prop": "controls",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "connect",
+   "prop": "label",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "connect",
+   "prop": "stroke",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "connect",
+   "prop": "strokeWidth",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "connect",
+   "prop": "dash",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "group",
+   "prop": "origin",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "group",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "group",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "group",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "flow",
+   "prop": "direction",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "flow",
+   "prop": "gap",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "flow",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "flow",
+   "prop": "z",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "buttongroup",
+   "prop": "variant",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "buttongroup",
+   "prop": "color",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "buttongroup",
+   "prop": "size",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "buttongroup",
+   "prop": "disabled",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "segmented",
+   "prop": "color",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "segmented",
+   "prop": "size",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "segmented",
+   "prop": "readonly",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "dropdown",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "split",
+   "prop": "align",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "item",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "item",
+   "prop": "icon",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "item",
+   "prop": "color",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "item",
+   "prop": "disabled",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "combobox",
+   "prop": "options",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "combobox",
+   "prop": "emptyText",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "multiselect",
+   "prop": "options",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "multiselect",
+   "prop": "max",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "multiselect",
+   "prop": "emptyText",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "checkboxgroup",
+   "prop": "readonly",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "checkboxgroup",
+   "prop": "required",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "rangeslider",
+   "prop": "step",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "rating",
-   "prop": "clearable",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "required",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "theme",
-   "prop": "name",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "counter",
+   "prop": "step",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "theme",
-   "prop": "scheme",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "keyframe",
+   "prop": "opacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "theme",
-   "prop": "fontSize",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "keyframe",
+   "prop": "scale",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "animation",
+   "id": "keyframe",
+   "prop": "rotate",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "dx",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "dy",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "bg",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "border",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "w",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "keyframe",
+   "prop": "h",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
+   "prop": "opacity",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
+   "prop": "scale",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
+   "prop": "rotate",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
+   "prop": "dx",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
+   "prop": "dy",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "animate",
    "prop": "duration",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "animation",
-   "prop": "repeat",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "animation",
-   "prop": "easing",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "animation",
-   "prop": "direction",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "animation",
+   "id": "animate",
    "prop": "delay",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "animation",
-   "prop": "fill",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "animate",
+   "prop": "easing",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "timer",
-   "prop": "enabled",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "fps",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "text",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "timer",
+   "prop": "after",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "text",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "chip",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "carousel",
-   "prop": "dots",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "pagination",
+   "prop": "pageSize",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "form",
-   "prop": "valid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "submitText",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "form",
+   "prop": "resetText",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "datepicker",
+   "prop": "min",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "datepicker",
+   "prop": "max",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "image",
-   "prop": "lazy",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "image",
-   "prop": "style",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
-   "severity": "review"
-  },
-  {
-   "cls": "Ambiguous behavior",
-   "id": "image",
-   "prop": "variant",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "ratio",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.area",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.area",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.area",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "legend",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.area",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.area",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.pie",
-   "prop": "grid",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "height",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.pie",
-   "prop": "axes",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.pie",
-   "prop": "markers",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "aspect",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "chart.pie",
-   "prop": "tooltip",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "colors",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "style",
-   "prop": "extends",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "chart.pie",
+   "prop": "stroke",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "variant",
-   "prop": "extends",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "chart.pie",
+   "prop": "labels",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "ymin",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "ymax",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "ticks",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "curve",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "gradient",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.pie",
+   "prop": "radius",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "chart.gauge",
+   "prop": "format",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "drawer",
+   "prop": "side",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "emit",
+   "prop": "payload",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "emit",
+   "prop": "into",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "scope",
+   "prop": "theme",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
    "id": "sidebar",
-   "prop": "open",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "prop": "side",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "outlet",
-   "prop": "fallback",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "navigation",
+   "prop": "direction",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {
    "cls": "Ambiguous behavior",
-   "id": "outlet",
-   "prop": "home",
-   "what": "accepted by validator and runtime but changes neither the resolved nodes nor the rendered HTML for any sampled value (dead property, or only effective in a context the probe does not build)",
+   "id": "navitem",
+   "prop": "text",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "splitpane",
+   "prop": "direction",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
+   "severity": "review"
+  },
+  {
+   "cls": "Ambiguous behavior",
+   "id": "scrollarea",
+   "prop": "direction",
+   "what": "accepted by validator and runtime but no observable effect (generic and contextual probes)",
    "severity": "review"
   },
   {

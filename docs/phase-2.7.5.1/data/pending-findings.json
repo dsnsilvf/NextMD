@@ -1,0 +1,1041 @@
+{
+ "generatedBy": "scripts/audit-registry.ts",
+ "note": "The 77 findings left open by Phase 2.7.5 (76 \"no observable effect\" + 1 \"required property is named-only\"), each classified individually",
+ "summary": {
+  "Intentional behavior": 10,
+  "Context-dependent behavior": 38,
+  "Insufficient test coverage": 23,
+  "Actual implementation defect": 5,
+  "Dead or unsupported property": 1
+ },
+ "findings": [
+  {
+   "id": "link.href",
+   "component": "link",
+   "property": "href",
+   "kind": "named-only-required",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "the destination is named on purpose (the first positional is the visible text); required + named-only is the contract, not an ambiguity",
+    "action": "none",
+    "evidence": "probe: effective=true; needs a valid destination"
+   }
+  },
+  {
+   "id": "grid.style",
+   "component": "grid",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "grid.variant",
+   "component": "grid",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "row.wrap",
+   "component": "row",
+   "property": "wrap",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "row.style",
+   "component": "row",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "row.variant",
+   "component": "row",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "column.style",
+   "component": "column",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "column.variant",
+   "component": "column",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "box.style",
+   "component": "box",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "box.variant",
+   "component": "box",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "card.style",
+   "component": "card",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "card.variant",
+   "component": "card",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "badge.style",
+   "component": "badge",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "accordion.style",
+   "component": "accordion",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "accordion.variant",
+   "component": "accordion",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "link.href",
+   "component": "link",
+   "property": "href",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs a valid destination",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "button.style",
+   "component": "button",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "input.style",
+   "component": "input",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "input.variant",
+   "component": "input",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "chart.bar.grid",
+   "component": "chart.bar",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.bar.axes",
+   "component": "chart.bar",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.bar.markers",
+   "component": "chart.bar",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "bars have no point markers. The option is part of the shared series schema",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.bar.tooltip",
+   "component": "chart.bar",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.bar.style",
+   "component": "chart.bar",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "chart.bar.variant",
+   "component": "chart.bar",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "chart.line.grid",
+   "component": "chart.line",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.line.axes",
+   "component": "chart.line",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.line.markers",
+   "component": "chart.line",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.line.tooltip",
+   "component": "chart.line",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.donut.grid",
+   "component": "chart.donut",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no grid; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.donut.axes",
+   "component": "chart.donut",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no axes; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.donut.markers",
+   "component": "chart.donut",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no point markers; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.donut.tooltip",
+   "component": "chart.donut",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.scatter.grid",
+   "component": "chart.scatter",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Actual implementation defect",
+    "reason": "the renderer ignored the documented option (grid=false) although the schema, validator and runtime accepted it",
+    "action": "fixed in packages/renderer-react/src/charts.tsx",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "now effective: true (pass generic)"
+   }
+  },
+  {
+   "id": "chart.scatter.axes",
+   "component": "chart.scatter",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Actual implementation defect",
+    "reason": "the renderer ignored the documented option (axes=false) although the schema, validator and runtime accepted it",
+    "action": "fixed in packages/renderer-react/src/charts.tsx",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "now effective: true (pass generic)"
+   }
+  },
+  {
+   "id": "chart.scatter.markers",
+   "component": "chart.scatter",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "the points of a scatter ARE the data; there is no separate marker layer. The option is part of the shared series schema",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.scatter.tooltip",
+   "component": "chart.scatter",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.radar.grid",
+   "component": "chart.radar",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Actual implementation defect",
+    "reason": "the renderer ignored the documented option (grid=false: rings and spokes were always drawn) although the schema, validator and runtime accepted it",
+    "action": "fixed in packages/renderer-react/src/charts.tsx",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "now effective: true (pass generic)"
+   }
+  },
+  {
+   "id": "chart.radar.axes",
+   "component": "chart.radar",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Actual implementation defect",
+    "reason": "the renderer ignored the documented option (axes=false: axis labels were always drawn) although the schema, validator and runtime accepted it",
+    "action": "fixed in packages/renderer-react/src/charts.tsx",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "now effective: true (pass generic)"
+   }
+  },
+  {
+   "id": "chart.radar.markers",
+   "component": "chart.radar",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a radar draws a filled polygon, not point markers. The option is part of the shared series schema",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.radar.tooltip",
+   "component": "chart.radar",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Actual implementation defect",
+    "reason": "the renderer ignored the documented option (tooltip=false: the <title> was always emitted) although the schema, validator and runtime accepted it",
+    "action": "fixed in packages/renderer-react/src/charts.tsx",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "now effective: true (pass generic)"
+   }
+  },
+  {
+   "id": "table.striped",
+   "component": "table",
+   "property": "striped",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "table.hover",
+   "component": "table",
+   "property": "hover",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "timeline.play",
+   "component": "timeline",
+   "property": "play",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "only a MOTION timeline (@animate/@parallel children) reads `play` (renderer motion.tsx); a data timeline (`when: what` lines) keeps it as an inert prop",
+    "action": "none; documented",
+    "tests": [
+     "tests/semantic-audit.test.tsx"
+    ],
+    "evidence": "probe: effective=false; only a MOTION timeline (@animate/@parallel children) reads `play`"
+   }
+  },
+  {
+   "id": "connect.arrow",
+   "component": "connect",
+   "property": "arrow",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs two ids to connect",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "video.controls",
+   "component": "video",
+   "property": "controls",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "a <video controls> attribute: it exists only once the host policy allows the media resource (the probe document is blocked by policy). The renderer reads it (extra.tsx)",
+    "action": "none; documented",
+    "evidence": "probe: effective=true"
+   }
+  },
+  {
+   "id": "rating.clearable",
+   "component": "rating",
+   "property": "clearable",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "behaviour on interaction (clicking the current star), not visible in a static render",
+    "action": "none; verified by semantic audit EV5",
+    "tests": [
+     "tests/semantic-audit.test.tsx#EV5"
+    ],
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "theme.name",
+   "component": "theme",
+   "property": "name",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "theme.scheme",
+   "component": "theme",
+   "property": "scheme",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "routes the declared tokens to the dark scheme (visible only in dark mode)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "theme.fontSize",
+   "component": "theme",
+   "property": "fontSize",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "animation.duration",
+   "component": "animation",
+   "property": "duration",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "animation.repeat",
+   "component": "animation",
+   "property": "repeat",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "animation.easing",
+   "component": "animation",
+   "property": "easing",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "animation.direction",
+   "component": "animation",
+   "property": "direction",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "animation.delay",
+   "component": "animation",
+   "property": "delay",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "animation.fill",
+   "component": "animation",
+   "property": "fill",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs keyframes and an element with animate=name (the result lives in render().animations)",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "timer.enabled",
+   "component": "timer",
+   "property": "enabled",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "behaviour over time (the timer never fires), not visible in a static render",
+    "action": "none; verified by semantic audit EV4",
+    "tests": [
+     "tests/semantic-audit.test.tsx#EV4"
+    ],
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "text.style",
+   "component": "text",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "text.variant",
+   "component": "text",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "carousel.dots",
+   "component": "carousel",
+   "property": "dots",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "form.valid",
+   "component": "form",
+   "property": "valid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "gates the submit button",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "image.lazy",
+   "component": "image",
+   "property": "lazy",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "an <img loading> attribute: it exists only once the host policy allows the image (the probe document is blocked). The renderer reads it (extra.tsx)",
+    "action": "none; documented",
+    "evidence": "probe: effective=true"
+   }
+  },
+  {
+   "id": "image.style",
+   "component": "image",
+   "property": "style",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @style declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "image.variant",
+   "component": "image",
+   "property": "variant",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs an @variant declaration",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "chart.area.grid",
+   "component": "chart.area",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.area.axes",
+   "component": "chart.area",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.area.markers",
+   "component": "chart.area",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.area.tooltip",
+   "component": "chart.area",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "chart.pie.grid",
+   "component": "chart.pie",
+   "property": "grid",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no grid; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.pie.axes",
+   "component": "chart.pie",
+   "property": "axes",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no axes; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.pie.markers",
+   "component": "chart.pie",
+   "property": "markers",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Intentional behavior",
+    "reason": "a circular chart has no point markers; the option belongs to the shared series schema and is accepted so a series can change kind without errors",
+    "action": "none (documented in docs/relatorio-fase-2.7.5.1.md)",
+    "evidence": "probe: effective=false"
+   }
+  },
+  {
+   "id": "chart.pie.tooltip",
+   "component": "chart.pie",
+   "property": "tooltip",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "style.extends",
+   "component": "style",
+   "property": "extends",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "variant.extends",
+   "component": "variant",
+   "property": "extends",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "sidebar.open",
+   "component": "sidebar",
+   "property": "open",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Insufficient test coverage",
+    "reason": "the 2.7.5 probe sampled one value (often the default), a document without data, or only compared the node tree; with two values / numeric data / the whole render result the effect is observable",
+    "evidence": "effect found by the generic probe",
+    "action": "probe improved (scripts/audit-registry.ts)"
+   }
+  },
+  {
+   "id": "outlet.fallback",
+   "component": "outlet",
+   "property": "fallback",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Context-dependent behavior",
+    "reason": "needs @page declarations",
+    "evidence": "effect found only inside its context",
+    "action": "none; contextual probe added"
+   }
+  },
+  {
+   "id": "outlet.home",
+   "component": "outlet",
+   "property": "home",
+   "kind": "no-observable-effect",
+   "before": "Ambiguous behavior",
+   "after": {
+    "cls": "Dead or unsupported property",
+    "reason": "declared since the pages/outlet commit (8f63354), never read by the runtime; \"fallback\" already covers the page-not-found case. Advertised to AI authors by the generated catalogue",
+    "action": "registry doc says \"not implemented\"; the runtime now warns (unsupported-prop). Removal would be a breaking change: left to a deprecation phase",
+    "tests": [
+     "tests/audit-fixes.test.tsx"
+    ],
+    "evidence": "probe: effective=false"
+   }
+  }
+ ]
+}

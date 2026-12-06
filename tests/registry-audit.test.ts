@@ -49,3 +49,31 @@ describe('style aliases name the same property as the canonical short form in ev
     for (const s of reg.all()) for (const [a] of aliases) { const own = propIndex(s).own.find((p) => p.name === a); if (own) expect(findProp(s, a)).toBe(own); }
   });
 });
+
+describe('Phase 2.7.5.1: the 77 findings left open by 2.7.5, individually classified', () => {
+  const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const pend = JSON.parse(read('../docs/phase-2.7.5.1/data/pending-findings.json'));
+  const before = JSON.parse(read('../docs/phase-2.7.5.1/data/pending-before.json'));
+  const CLASSES = ['Actual implementation defect', 'Insufficient test coverage', 'Intentional behavior', 'Context-dependent behavior', 'Dead or unsupported property'];
+  it('the baseline is the 77 findings of 2.7.5 (76 without observable effect + 1 named-only required)', () => {
+    expect(before.findings.length).toBe(77); expect(before.findings.filter((f: any) => f.kind === 'no-observable-effect').length).toBe(76); expect(before.findings.filter((f: any) => f.kind === 'named-only-required').length).toBe(1);
+  });
+  it('every one has exactly one of the five classes, a reason and an action; none is left unclassified', () => {
+    expect(pend.findings.length).toBe(77);
+    for (const f of pend.findings) { expect(CLASSES, f.id).toContain(f.after.cls); expect(f.after.reason.length, f.id).toBeGreaterThan(10); expect(f.after.action.length, f.id).toBeGreaterThan(3); expect(f.after.reason, f.id).not.toMatch(/UNEXPECTED/); }
+    expect(Object.values(pend.summary).reduce((a: number, b: any) => a + b, 0)).toBe(77);
+    expect(pend.summary['Actual implementation defect']).toBe(5); expect(pend.summary['Dead or unsupported property']).toBe(1);
+  });
+  it('the identities match the baseline one to one', () => {
+    const key = (f: any) => `${f.id}#${f.kind}`;
+    expect(pend.findings.map(key).sort()).toEqual(before.findings.map((f: any) => `${f.id}.${f.prop}#${f.kind}`).sort());
+  });
+  it('probe accounting reconciles: 2.7.5 reported 2,310 probes (2,332 before style-aware sampling) — the 22 are the style/variant props that need a declaration', () => {
+    const s = JSON.parse(read('../docs/phase-2.7.5/data/audit-findings.json')).summary;
+    expect(s.skippedNoSample).toBe(22); expect(s.probesAccountedFor).toBe(s.probes + s.skippedNoSample); expect(2310 + s.skippedNoSample).toBe(2332);
+  });
+  it('the generated matrix has one row per component and records the final implementation', () => {
+    const md = read('../docs/phase-2.7.5/consistency-matrix.md'); const rows = md.split('\n').filter((l) => l.startsWith('| `'));
+    expect(rows.length).toBe(reg.all().length); expect(md).toMatch(/Fase 2\.7\.5 → 2\.7\.5\.1/); expect(md).not.toMatch(/\| não \| (?:\d+\/\d+) \|.*Dead property or alias/);
+  });
+});

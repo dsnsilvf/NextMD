@@ -1,0 +1,291 @@
+{
+ "generatedBy": "tests/semantic-audit.test.tsx",
+ "summary": {
+  "cases": 39,
+  "passed": 39,
+  "failed": 0,
+  "byLayer": {
+   "bindings": "7/7",
+   "events": "7/7",
+   "precedence": "5/5",
+   "responsive": "7/7",
+   "silent-ignore": "1/1",
+   "theme-style": "12/12"
+  }
+ },
+ "cases": [
+  {
+   "id": "BD1",
+   "layer": "bindings",
+   "what": "input is two-way: typing writes state, state writes the input",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD2",
+   "layer": "bindings",
+   "what": "checkbox and switch write booleans",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD3",
+   "layer": "bindings",
+   "what": "bind to a name that is not @state is an error, not a silent no-op",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD4",
+   "layer": "bindings",
+   "what": "@computed follows a bound control",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD5",
+   "layer": "bindings",
+   "what": "a readonly / disabled input never writes its binding",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD6",
+   "layer": "bindings",
+   "what": "bind to a path (obj.name) writes the nested field",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "BD7",
+   "layer": "bindings",
+   "what": "select writes the chosen option",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV1",
+   "layer": "events",
+   "what": "universal click on a box runs its action",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV2",
+   "layer": "events",
+   "what": "button click runs its action; a disabled button is inert",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV3",
+   "layer": "events",
+   "what": "a control inside a disabled @form is inert",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV4",
+   "layer": "events",
+   "what": "@timer fires once after the delay; enabled=false never fires",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV5",
+   "layer": "events",
+   "what": "@rating clearable=true clears on the same star, clearable=false does not",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV6",
+   "layer": "events",
+   "what": "input change action runs and the binding is written",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "EV7",
+   "layer": "events",
+   "what": "an unknown event name on a component is reported",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "PR1",
+   "layer": "precedence",
+   "what": "a component's own property beats the universal of the same name (@row gap = spacing scale)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "PR2",
+   "layer": "precedence",
+   "what": "a style alias written together with its canonical name is reported as a duplicate",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "PR3",
+   "layer": "precedence",
+   "what": "alias and canonical give the same result (padding = pad)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "PR4",
+   "layer": "precedence",
+   "what": "positional and named for the same property is reported",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "PR5",
+   "layer": "precedence",
+   "what": "state override beats base only in that state (disabled.opacity)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS1",
+   "layer": "responsive",
+   "what": "a prefixed STYLE property changes with the surface width (md.pad)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS2",
+   "layer": "responsive",
+   "what": "md.visible=false hides the element on narrow surfaces only",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS3",
+   "layer": "responsive",
+   "what": "the smallest matching breakpoint wins (sm over md over base)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS4",
+   "layer": "responsive",
+   "what": "a theme breakpoint (breakpoint.compact: 480) is usable as a prefix",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS5",
+   "layer": "responsive",
+   "what": "a breakpoint prefix on an action or binding is rejected",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS6",
+   "layer": "responsive",
+   "what": "an unknown breakpoint prefix is reported",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "RS7",
+   "layer": "responsive",
+   "what": "a state prefix (hover.bg) is a style state, not a breakpoint",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "SI1",
+   "layer": "silent-ignore",
+   "what": "style properties (bg fg w pad rounded) × 100 components",
+   "pass": true,
+   "evidence": "{\"runs\":500,\"silent\":[],\"diagnosedIgnored\":35,\"ownGeometryWins\":[]}"
+  },
+  {
+   "id": "TS1",
+   "layer": "theme-style",
+   "what": "@style(name) + style=name is applied by the renderer",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS2",
+   "layer": "theme-style",
+   "what": "@variant(box.big) + variant=big is applied",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS3",
+   "layer": "theme-style",
+   "what": "inline property beats the named style",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS4",
+   "layer": "theme-style",
+   "what": "named style beats the theme default of the component",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS5",
+   "layer": "theme-style",
+   "what": "theme component default applies when nothing overrides it",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS6",
+   "layer": "theme-style",
+   "what": "@style extends: the child keeps its own declarations and inherits the parent's",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS7",
+   "layer": "theme-style",
+   "what": "@variant extends a @style",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS8",
+   "layer": "theme-style",
+   "what": "a visual-state block (@hover) is emitted as a :hover rule",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS9",
+   "layer": "theme-style",
+   "what": "an undeclared style name is reported, never silent",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS10",
+   "layer": "theme-style",
+   "what": "@useTheme of an undeclared theme is reported",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS11",
+   "layer": "theme-style",
+   "what": "a theme token reaches the renderer (primary → CSS variable)",
+   "pass": true,
+   "evidence": "ok"
+  },
+  {
+   "id": "TS12",
+   "layer": "theme-style",
+   "what": "theme mode=dark switches the root; scheme=dark routes the tokens to the dark scheme only",
+   "pass": true,
+   "evidence": "ok"
+  }
+ ]
+}

@@ -14,3 +14,6 @@
 
 ## Não feito / adiado
 Unificar `color` (acento) vs `fg` (texto) em `@button/@badge` e `w/h` vs `width/height` em desenho: mudaria o significado de documentos existentes. Fica como candidato para uma fase com ferramenta de migração (`fix --safe` já fornece o mecanismo de reescrita localizada).
+
+## Atualização 2.7.5.1
+Apelidos adicionados onde a semântica é idêntica e a compatibilidade se mantém: `w/h` → `width/height` em `@rect`, `@arrow` e `@node`; `fg`→`color` em `@icon` e `@text` do canvas (`fs`→`size`); `color`→`fg` no `@text` de fluxo. **Não unificados** (conceitos distintos): `color` (acento) de `@button/@badge` ≠ `fg`; `width/height` de `@image` ≠ `w/h` universais; `w/h` de `@canvas` permanece diagnosticado (`unknown-prop` com dica), pois o trap T02 do laboratório 2.7.4 depende desse comportamento e o benchmark não pode ser alterado. `@avatar.w` / `@spinner.w` são sobrepostos por `size` (intencional).

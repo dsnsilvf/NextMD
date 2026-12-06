@@ -419,7 +419,9 @@ const chip = ({ node, children }: RendererProps) => {
   const p = P(node), b = bind(node), click = act(node, 'click'), remove = act(node, 'remove'), off = p.disabled === true;
   const selected = b ? b.value === true : p.selected === true;
   const interactive = !!b || !!click || p.selected !== undefined;
-  const style = { ...tint(p.color), ...(selected ? { boxShadow: 'inset 0 0 0 1.5px currentColor' } : null) };
+  // The tint is the chip's DEFAULT look: an inline style would beat the author's own `bg` / `fg` / `border` (class rules), so a property the author set is left to the style sheet.
+  const own = node.sx?.self ?? {}, tn = tint(p.color);
+  const style = { ...(own.color === undefined ? { color: tn.color } : null), ...(own.background === undefined ? { background: tn.background } : null), ...(own.borderColor === undefined ? { borderColor: tn.borderColor } : null), ...(selected ? { boxShadow: 'inset 0 0 0 1.5px currentColor' } : null) };
   const body = <>{p.icon ? <Gly name={s(p.icon)} size={12} /> : null}{node.children.length ? children : s(p.text)}</>;
   const cls = 'inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium';
   return (
