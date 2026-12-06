@@ -1,0 +1,47 @@
+{
+ "docs": 514,
+ "withLit": 243,
+ "withRef": 51,
+ "withBoth": 34,
+ "identical": 484,
+ "nodesDiffer": 0,
+ "codesOnlyDiffer": 22,
+ "skipped": 0,
+ "diffExamples": [],
+ "codeDiffs": {
+  "-info:enum-collision": 35
+ },
+ "tokens": {
+  "benchmarks-mdx2": {
+   "orig": 24658,
+   "a1": 24840,
+   "a2": 24677
+  },
+  "repo-examples": {
+   "orig": 13693,
+   "a1": 13732,
+   "a2": 13710
+  },
+  "docs-blocks": {
+   "orig": 8439,
+   "a1": 8487,
+   "a2": 8444
+  },
+  "ai-generated": {
+   "orig": 174952,
+   "a1": 175461,
+   "a2": 174985
+  }
+ },
+ "keyOnlyDiffer": 8,
+ "keyOnlyFiles": [
+  "examples/diagram.mdx2",
+  "examples/style/13-canvas-interativo.mdx2",
+  "docs/ai/guide.txt",
+  "docs/components.md",
+  "docs/components.md",
+  "docs/components.md",
+  "docs/components.md",
+  "benchmarks/ai-harness/results/run-1796474812829.json"
+ ]
+}
