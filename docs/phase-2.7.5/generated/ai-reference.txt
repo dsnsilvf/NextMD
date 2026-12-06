@@ -88,15 +88,15 @@ Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` op
 - @container(maxWidth?, padding?)
 - @overlay(height?)
 - @shell(collapseBelow=, height=)
-- @sidebar(w=, open=, side=)
+- @sidebar(w=, open=, side=left|right)
 - @main()
 - @header()
 - @footer()
-- @navigation(label?, direction=)
+- @navigation(label?, direction=column|row)
 - @navitem(text?, active=, icon=, disabled=, click=)
 - @toolbar(label?)
 - @breadcrumb() {lines}
-- @splitpane(size?, min=, max=, direction=, height=, bind=, change=)
+- @splitpane(size?, min=, max=, direction=row|column, height=, bind=, change=)
 - @scrollarea(height?, direction=y|x|both)
 - @layer(height?, w=)
 - @anchor(left=, top=, right=, bottom=)
@@ -127,14 +127,14 @@ Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` op
 - @switch(label?, disabled=, readonly=, required=, error=, helperText=, bind=, change=)
 - @form(submitText=, resetText=, valid=, disabled=, loading=, submit=, reset=)
 ### Visualization
-- @chart.bar(title?, height?, data=, format=, aspect=, color=, colors=, grid=, axes=, labels=, tooltip=, ymin=, ymax=, ticks=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.line(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.donut(title?, data=, format=, color=, colors=, stroke=, legend=, tooltip=) {pairs}
-- @chart.scatter(title?, height?, data=, format=, aspect=, color=, colors=, grid=, axes=, tooltip=) {pairs}
-- @chart.radar(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, tooltip=) {pairs}
-- @chart.area(title?, height?, data=, format=, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
-- @chart.pie(title?, data=, format=, color=, colors=, legend=, tooltip=) {pairs}
-- @chart.gauge(value, min?, max?, label?, format=)
+- @chart.bar(title?, height?, data=, format=number|currency|percent, aspect=, color=, colors=, grid=, axes=, labels=, tooltip=, ymin=, ymax=, ticks=, gradient=, radius=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.line(title?, height?, data=, format=number|currency|percent, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.donut(title?, data=, format=number|currency|percent, color=, colors=, stroke=, legend=, tooltip=) {pairs}
+- @chart.scatter(title?, height?, data=, format=number|currency|percent, aspect=, color=, colors=, grid=, axes=, tooltip=) {pairs}
+- @chart.radar(title?, height?, data=, format=number|currency|percent, aspect=, color=, colors=, stroke=, grid=, axes=, tooltip=) {pairs}
+- @chart.area(title?, height?, data=, format=number|currency|percent, aspect=, color=, colors=, stroke=, grid=, axes=, labels=, markers=, tooltip=, ymin=, ymax=, ticks=, curve=, gradient=, xlabel=, ylabel=, yscale=linear|log) {pairs}
+- @chart.pie(title?, data=, format=number|currency|percent, color=, colors=, legend=, tooltip=) {pairs}
+- @chart.gauge(value, min?, max?, label?, format=number|currency|percent)
 - @chart.heatmap(title?) {rows}
 ### Data
 - @table(data=, striped=, hover=) {rows}

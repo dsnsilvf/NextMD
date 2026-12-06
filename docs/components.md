@@ -283,7 +283,7 @@ Side region of a @shell. Can be collapsed (`open=false`) and reacts to state. Ne
 |---|---|---|---|
 | `w` *(named)* | number | `200` | Width in px (80–400) |
 | `open` *(named)* | boolean | `true` | false collapses it to a thin rail |
-| `side` *(named)* | string | `"left"` | left | right |
+| `side` *(named)* | left \| right | `"left"` | Which side the sidebar sits on |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -346,7 +346,7 @@ Navigation list (landmark `nav`). Holds @navitem children.
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `label` | string | `""` | Accessible name |
-| `direction` *(named)* | string | `"column"` | column | row |
+| `direction` *(named)* | column \| row | `"column"` | List direction |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```
@@ -417,7 +417,7 @@ Two panes (the first two children) separated by a draggable, keyboard-operable d
 | `size` | number | `50` | First pane percent |
 | `min` *(named)* | number | `15` | Minimum percent (5–45) |
 | `max` *(named)* | number | `85` | Maximum percent (55–95) |
-| `direction` *(named)* | string | `"row"` | row | column |
+| `direction` *(named)* | row \| column | `"row"` | Pane layout: side by side (row) or stacked (column) |
 | `height` *(named)* | number | `240` | Height px (80–1200) |
 | `bind` *(named)* | bind |  | State variable receiving the size |
 | `change` *(named)* | action |  | Runs when the divider is released |
@@ -999,7 +999,7 @@ Body: **pairs**
 | `title` | string | `""` | Chart title |
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
@@ -1037,7 +1037,7 @@ Body: **pairs**
 | `title` | string | `""` | Chart title |
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
@@ -1077,7 +1077,7 @@ Body: **pairs**
 |---|---|---|---|
 | `title` | string | `""` | Chart title |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
 | `stroke` *(named)* | number |  | Line/outline width (0.5–12) |
@@ -1105,7 +1105,7 @@ Body: **pairs**
 | `title` | string | `""` | Chart title |
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
@@ -1135,7 +1135,7 @@ Body: **pairs**
 | `title` | string | `""` | Chart title |
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
@@ -1166,7 +1166,7 @@ Body: **pairs**
 | `title` | string | `""` | Chart title |
 | `height` | number | `220` | Height in px |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `aspect` *(named)* | number |  | Width/height ratio (0.2–5); overrides height |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
@@ -1206,7 +1206,7 @@ Body: **pairs**
 |---|---|---|---|
 | `title` | string | `""` | Chart title |
 | `data` *(named)* | array |  | Alternative to the body: list of {label, value} |
-| `format` *(named)* | string | `"number"` | Value format: number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `color` *(named)* | color |  | Series color |
 | `colors` *(named)* | array |  | Palette (list of colors) for series/slices |
 | `legend` *(named)* | boolean |  | Show legend |
@@ -1234,7 +1234,7 @@ Body: **none**
 | `min` | number | `0` | Minimum |
 | `max` | number | `100` | Maximum |
 | `label` | string | `""` | Label |
-| `format` *(named)* | string | `"number"` | number | currency | percent |
+| `format` *(named)* | number \| currency \| percent | `"number"` | Value format |
 | `id` *(named)* | string |  | Stable identifier (patches, anchors, canvas references) |
 
 ```

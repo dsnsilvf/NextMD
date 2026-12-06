@@ -71,8 +71,8 @@ Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/
 - @list(items=array, ordered=boolean(=false), id=) ⏎lines… — Bulleted list. Body lines, or items=[...]
 - @alert.info(text*, title?, id=) — info message box
 - @progress(value=number*, max=number(=100)?, label?, id=) — Progress bar
-- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
-- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @chart.bar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
 - @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=) — Image from https://, attachment://, asset:// or data:
 - @scrollarea(height=number?, direction=y|x|both(="y"), id=) — Scrolls its content (keyboard focusable)
 
@@ -115,15 +115,15 @@ Page structure, shells, responsive layout, scrolling regions.
 - @container(maxWidth=number(=960)?, padding=number(=0)?, id=) — Centered max-width wrapper
 - @overlay(height=number?, id=) — Layers its children on top of each other (first = bottom)
 - @shell(collapseBelow=number(=480), height=number, id=) — Application frame: an optional @sidebar next to the rest (@header, @main, @footer)
-- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=) — Side region of a @shell
+- @sidebar(w=number(=200), open=boolean(=true), side=left|right(="left"), id=) — Side region of a @shell
 - @main(id=) — Main region of a @shell (fills the remaining space, scrolls when taller than the shell)
 - @header(id=) — Header region (top of a @shell, @main or @card)
 - @footer(id=) — Footer region
-- @navigation(label?, direction=(="column"), id=) — Navigation list (landmark `nav`)
+- @navigation(label?, direction=column|row(="column"), id=) — Navigation list (landmark `nav`)
 - @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=) — Navigation entry. `active` marks the current one (aria-current)
 - @toolbar(label(="Ferramentas")?, id=) — Horizontal group of controls (role toolbar)
 - @breadcrumb(id=) ⏎lines… — Path of the current page;
-- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=row|column(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
 - @scrollarea(height=number?, direction=y|x|both(="y"), id=) — Scrolls its content (keyboard focusable)
 - @layer(w=number, height=number(=160)?, id=) — Stacks its children on top of each other inside its own box (like @overlay, with a fixed size)
 - @anchor(left=any, top=any, right=any, bottom=any, id=) — Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %)
@@ -284,14 +284,14 @@ Read first: core.
 ```
 
 ## Signatures (generated)
-- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
-- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
-- @chart.area(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Area chart. Body lines:
-- @chart.donut(title?, data=array, format=(="number"), color=color, colors=array, stroke=number, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value… — Donut chart. Body lines:
-- @chart.pie(title?, data=array, format=(="number"), color=color, colors=array, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value… — Pie chart. Body lines:
-- @chart.scatter(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value… — Scatter plot. Body lines:
-- @chart.radar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value… — Radar chart. Body lines:
-- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=(="number"), id=) — Gauge (semicircle meter)
+- @chart.bar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @chart.area(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Area chart. Body lines:
+- @chart.donut(title?, data=array, format=number|currency|percent(="number"), color=color, colors=array, stroke=number, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value… — Donut chart. Body lines:
+- @chart.pie(title?, data=array, format=number|currency|percent(="number"), color=color, colors=array, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value… — Pie chart. Body lines:
+- @chart.scatter(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value… — Scatter plot. Body lines:
+- @chart.radar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value… — Radar chart. Body lines:
+- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=number|currency|percent(="number"), id=) — Gauge (semicircle meter)
 - @chart.heatmap(title?, id=) ⏎a | b… — Heatmap. Body rows: header `| A | B |`, then `row | v1 | v2`
 - @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
 - @thead(id=) — Semantic table header group:
@@ -463,11 +463,11 @@ Universal props (all visual components except Drawing shapes): w h minw maxw min
 - @radio(label?, bind=bind, change=action, options=array(=[]), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
 - @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
 - @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=)
-- @chart.bar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
-- @chart.line(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
-- @chart.donut(title?, data=array, format=(="number"), color=color, colors=array, stroke=number, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value…
-- @chart.scatter(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value…
-- @chart.radar(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value…
+- @chart.bar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.line(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.donut(title?, data=array, format=number|currency|percent(="number"), color=color, colors=array, stroke=number, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value…
+- @chart.scatter(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value…
+- @chart.radar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), tooltip=boolean(=true), id=) ⏎label: value…
 - @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b…
 - @thead(id=)
 - @tbody(id=)
@@ -551,9 +551,9 @@ Universal props (all visual components except Drawing shapes): w h minw maxw min
 - @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=)
 - @gallery(images=array, cols=number(=3)?, gap=number(=2)?, id=)
 - @image.group(images=array, cols=number(=3)?, gap=number(=2)?, id=)
-- @chart.area(title?, height=number(=220)?, data=array, format=(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
-- @chart.pie(title?, data=array, format=(="number"), color=color, colors=array, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value…
-- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=(="number"), id=)
+- @chart.area(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value…
+- @chart.pie(title?, data=array, format=number|currency|percent(="number"), color=color, colors=array, legend=boolean, tooltip=boolean(=true), id=) ⏎label: value…
+- @chart.gauge(value=number*, min=number(=0)?, max=number(=100)?, label?, format=number|currency|percent(="number"), id=)
 - @chart.heatmap(title?, id=) ⏎a | b…
 - @drawer(title*, trigger=, bind=bind, change=action, side=left|right(="right"), id=)
 - @trigger(id=)
@@ -578,15 +578,15 @@ Universal props (all visual components except Drawing shapes): w h minw maxw min
 - @disabled(id=) ⏎sheet
 - @locked(id=) ⏎sheet
 - @shell(collapseBelow=number(=480), height=number, id=)
-- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=)
+- @sidebar(w=number(=200), open=boolean(=true), side=left|right(="left"), id=)
 - @main(id=)
 - @header(id=)
 - @footer(id=)
-- @navigation(label?, direction=(="column"), id=)
+- @navigation(label?, direction=column|row(="column"), id=)
 - @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=)
 - @toolbar(label(="Ferramentas")?, id=)
 - @breadcrumb(id=) ⏎lines…
-- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=)
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=row|column(="row"), height=number(=240), bind=bind, change=action, id=)
 - @scrollarea(height=number?, direction=y|x|both(="y"), id=)
 - @layer(w=number, height=number(=160)?, id=)
 - @anchor(left=any, top=any, right=any, bottom=any, id=)

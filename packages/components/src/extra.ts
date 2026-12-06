@@ -3,7 +3,7 @@ import { axisProps, chartOpts, e, field, named, p } from './shared';
 
 type X = Omit<ComponentSpec, 'name' | 'category' | 'doc' | 'props' | 'example'>;
 const mk = (category: string, name: string, doc: string, props: PropSpec[], example: string, extra: X = {}): ComponentSpec => ({ category, name, doc, props, example, ...extra });
-const series = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), p('format', 'string', 'Value format: number | currency | percent', { ...named, default: 'number' }), ...chartOpts];
+const series = [p('title', 'string', 'Chart title', { default: '' }), p('height', 'number', 'Height in px', { default: 220 }), p('data', 'array', 'Alternative to the body: list of {label, value}', named), e('format', ['number', 'currency', 'percent'], 'Value format', 'number', named), ...chartOpts];
 
 const themeProps: PropSpec[] = [
   p('name', 'string', 'Theme name. Omitted = the document\'s base theme. `light` / `dark` also apply their tokens to that color scheme only. Any name can be selected with @useTheme(name) or @scope(theme=name).', { positional: true }),
@@ -45,7 +45,7 @@ export const extraSpecs: ComponentSpec[] = [
   mk('Multimedia', 'image.group', 'Alias of @gallery.', [p('images', 'array', 'List of references', named), p('cols', 'number', 'Columns', { default: 3 }), p('gap', 'number', 'Gap (1 = 4px)', { default: 2 })], ''),
   mk('Visualization', 'chart.area', 'Area chart. Body lines: `label: value[, value…]`.', [...series, ...axisProps], '', { body: 'pairs' }),
   mk('Visualization', 'chart.pie', 'Pie chart. Body lines: `label: value`.', series, '', { body: 'pairs' }),
-  mk('Visualization', 'chart.gauge', 'Gauge (semicircle meter).', [p('value', 'number', 'Current value', { required: true }), p('min', 'number', 'Minimum', { default: 0 }), p('max', 'number', 'Maximum', { default: 100 }), p('label', 'string', 'Label', { default: '' }), p('format', 'string', 'number | currency | percent', { ...named, default: 'number' })], '', { body: 'none' }),
+  mk('Visualization', 'chart.gauge', 'Gauge (semicircle meter).', [p('value', 'number', 'Current value', { required: true }), p('min', 'number', 'Minimum', { default: 0 }), p('max', 'number', 'Maximum', { default: 100 }), p('label', 'string', 'Label', { default: '' }), e('format', ['number', 'currency', 'percent'], 'Value format', 'number', named)], '', { body: 'none' }),
   mk('Visualization', 'chart.heatmap', 'Heatmap. Body rows: header `| A | B |`, then `row | v1 | v2`.', [p('title', 'string', 'Title', { default: '' })], '', { body: 'rows' }),
   mk('Overlay', 'drawer', 'Side panel. Uncontrolled: opened by its trigger. Controlled: `bind=open`. A child @trigger replaces the trigger button with any content.', [p('title', 'string', 'Title', { required: true }), p('trigger', 'string', 'Trigger label (uncontrolled default: "Abrir")', named), p('bind', 'bind', 'State variable (true/false) controlling visibility', named), p('change', 'action', 'Runs when it opens or closes', named), e('side', ['left', 'right'], 'Side', 'right', named)], '', { requires: 'interactive' }),
   mk('Overlay', 'trigger', 'Child of @modal, @drawer or @popover: any content that opens it (icons, avatars, buttons…).', [], '', { noUniversal: true, requires: 'interactive' }),

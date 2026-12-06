@@ -24,15 +24,15 @@ Page structure, shells, responsive layout, scrolling regions.
 - @container(maxWidth=number(=960)?, padding=number(=0)?, id=) — Centered max-width wrapper
 - @overlay(height=number?, id=) — Layers its children on top of each other (first = bottom)
 - @shell(collapseBelow=number(=480), height=number, id=) — Application frame: an optional @sidebar next to the rest (@header, @main, @footer)
-- @sidebar(w=number(=200), open=boolean(=true), side=(="left"), id=) — Side region of a @shell
+- @sidebar(w=number(=200), open=boolean(=true), side=left|right(="left"), id=) — Side region of a @shell
 - @main(id=) — Main region of a @shell (fills the remaining space, scrolls when taller than the shell)
 - @header(id=) — Header region (top of a @shell, @main or @card)
 - @footer(id=) — Footer region
-- @navigation(label?, direction=(="column"), id=) — Navigation list (landmark `nav`)
+- @navigation(label?, direction=column|row(="column"), id=) — Navigation list (landmark `nav`)
 - @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=) — Navigation entry. `active` marks the current one (aria-current)
 - @toolbar(label(="Ferramentas")?, id=) — Horizontal group of controls (role toolbar)
 - @breadcrumb(id=) ⏎lines… — Path of the current page;
-- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=row|column(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
 - @scrollarea(height=number?, direction=y|x|both(="y"), id=) — Scrolls its content (keyboard focusable)
 - @layer(w=number, height=number(=160)?, id=) — Stacks its children on top of each other inside its own box (like @overlay, with a fixed size)
 - @anchor(left=any, top=any, right=any, bottom=any, id=) — Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %)
