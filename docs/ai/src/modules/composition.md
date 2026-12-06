@@ -1,5 +1,5 @@
 - Define once, call directly: `@component Stat(label, value, trend = "") { @card(pad=5) { @text(label) @heading(value, level=2) @slot(footer) { @text(trend) } } }` then `@Stat(label="Revenue", value="$24k", trend="+12%")`. Parameter kinds: plain, `n: number = 1`, `v: binding` (writable ref to the caller's state), `act: action`.
-- Named slots: `@slot(footer)` in the definition, `@fill(footer) { … }` in the call. Scoped: `@slot(row, item=x)` + `@fill(row, as=d)`; the fill body goes on its own lines:
+- Named slots: `@slot(footer)` in the definition, `@fill(footer) { @badge("a") }` in the call. Scoped: `@slot(row, item=x)` + `@fill(row, as=d)`; the fill body goes on its own lines:
 ```mdx2
 @component List2(items) {
   @for x in items key=x {

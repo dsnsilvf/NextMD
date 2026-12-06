@@ -82,3 +82,32 @@ describe('every AI-facing file is in sync (no diverging sources of truth)', () =
   it('README points at the maintained reference', () => { expect(read('README.md')).toContain('docs/ai/README.md'); expect(read('docs/ai/README.md')).toContain('scripts/gen-ai-v2.ts'); });
   it('compile of the guide examples still clean (sanity)', () => { expect(compile('@badge("ok")', reg).diagnostics.filter((d) => d.severity === 'error')).toEqual([]); });
 });
+
+describe('bare words: documented semantics equal the runtime (Phase 2.7.6.2.2.1)', () => {
+  const props = (src: string) => { const i = host.create({ source: src }); i.runtime.setSurface({ width: 1200 }); const r: any = i.runtime.render(); const d = [...i.diagnostics, ...r.diagnostics].filter((x: any) => x.severity !== 'info').map((x: any) => x.code as string); i.runtime.destroy?.(); return { d, p: r.nodes[r.nodes.length - 1]?.props as Record<string, unknown> }; };
+  it('runtime facts the documents describe', () => {
+    expect(props('@badge(Hello)').p.text).toBe('Hello');                                     // undeclared bare word in a text prop = its own name
+    expect(props('@badge(Hello)').d).toEqual([]);
+    expect(props('@state Hello = "S"\n@badge(Hello)').p.text).toBe('S');                     // a state of that name wins
+    expect(props('@badge("a", color=green)').p.color).toBe('green');                          // palette name
+    expect(props('@state email = "x"\n@input("E", type=email)').p.type).toBe('email');       // enum value beats a same-named state
+    expect(props('@select("a", options=[a, b])').d).toContain('undefined-variable');          // inside a list they are variables
+    expect(props('@badge(a-b)').d).toContain('undefined-variable');                           // a hyphen is subtraction
+    expect(props('@text(Hello World)').d).toContain('expected-token');                        // several words are not a string
+  });
+  it('catalog and Core say the same thing and neither claims that bare words are strings', () => {
+    const core = read('docs/ai/v2/core.txt');
+    for (const [name, t] of [['catalog', FULL], ['core', core]] as const) {
+      expect(t, name).not.toMatch(/bare words are strings/);
+      expect(t, name).not.toMatch(/bare words are only names\/enums/);
+      expect(t, name).toMatch(/enum value/); expect(t, name).toMatch(/palette name/); expect(t, name).toMatch(/variable reference/); expect(t, name).toMatch(/state (of that name|with that name) wins/); expect(t, name).toMatch(/quote|always quote/);
+    }
+    expect(read('docs/ai/catalog.generated.txt')).toBe(FULL);
+    expect(read('docs/ai/llms.txt')).toContain('variable reference');
+  });
+  it('the recommended form works and the quoted form is what the Core examples use', () => {
+    expect(props('@card("Hello") {\n  x\n}').d).toEqual([]);
+    expect(read('docs/ai/v2/core.txt')).toContain('@card("Hello")');
+  });
+});
+

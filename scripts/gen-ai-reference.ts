@@ -34,10 +34,11 @@ export function renderAiReference(): string {
   L.push('# NextMD authoring reference (generated from the registry)');
   L.push('Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` opening on the SAME line; leaf components take no block. `//` starts a comment. Indentation is cosmetic.');
   L.push('## Rules');
+  L.push('- Notation: a backticked snippet is real syntax (it assumes the state/components it names) unless it is a SHAPE (a lone `@name`, a header without its block, `args`/`…` placeholders); adapt shapes, never copy them.');
   L.push('- Values are read by the property type. Write numbers, `true`/`false`, enum words and palette names bare (`gap=4`, `visible=false`, `justify=between`, `color=green`); quote strings and hex colours (`"#e11"`). A quoted number/boolean still works but warns (`quoted-scalar`).');
   L.push('- Text never shares a line with `{` or with another component. Put text on its own line inside the block.');
   L.push('- `{{ expr }}` interpolates ONLY in Markdown lines. String arguments are not interpolated: `@badge("Items: " + n)`.');
-  L.push('- `@state n = 0` · `@computed t = a * b` · `@if c { … } @else { … }` · `@for i, x in list key=x.id { … }` · `@component Name(a, n: number = 1, v: binding) { … @slot }`; bind=stateName; click=n += 1.');
+  L.push('- `@state n = 0` · `@computed t = a * b` · `@if c { @badge("a") } @else { @badge("b") }` · `@for i, x in list key=x.id { @badge(x.name) }` · `@component Name(a, n: number = 1, v: binding) { @slot }`; bind=stateName; click=n += 1.');
   L.push(`- Responsive is max-width (desktop-first): the unprefixed value is the WIDEST layout; ${Object.entries(BREAKPOINTS).sort((a, b) => b[1] - a[1]).map(([k, v]) => `\`${k}.\` (≤${v})`).join(' ')} override it on narrower screens: \`@grid(cols=4, md.cols=2, sm.cols=1)\`. Never \`cols=1, md.cols=2, lg.cols=4\`.`);
   L.push(`- Expressions: \`+ - * / % ** == != < > && || ?? ?:\`, \`a.b\`, \`a[i]\`, \`str.*\`, \`list.*\`, \`math.*\`, \`format.*\`. Familiar methods (nothing else exists): ${['string', 'list'].map((r) => `${r === 'string' ? 'text' : 'list'}.{${METHODS.filter((m) => m.receiver === r).map((m) => m.name).join(', ')}}`).join('; ')}.`);
   L.push('## Style properties (every component except drawing shapes)');

@@ -1,10 +1,11 @@
 # NextMD authoring reference (generated from the registry)
 Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` opening on the SAME line; leaf components take no block. `//` starts a comment. Indentation is cosmetic.
 ## Rules
+- Notation: a backticked snippet is real syntax (it assumes the state/components it names) unless it is a SHAPE (a lone `@name`, a header without its block, `args`/`…` placeholders); adapt shapes, never copy them.
 - Values are read by the property type. Write numbers, `true`/`false`, enum words and palette names bare (`gap=4`, `visible=false`, `justify=between`, `color=green`); quote strings and hex colours (`"#e11"`). A quoted number/boolean still works but warns (`quoted-scalar`).
 - Text never shares a line with `{` or with another component. Put text on its own line inside the block.
 - `{{ expr }}` interpolates ONLY in Markdown lines. String arguments are not interpolated: `@badge("Items: " + n)`.
-- `@state n = 0` · `@computed t = a * b` · `@if c { … } @else { … }` · `@for i, x in list key=x.id { … }` · `@component Name(a, n: number = 1, v: binding) { … @slot }`; bind=stateName; click=n += 1.
+- `@state n = 0` · `@computed t = a * b` · `@if c { @badge("a") } @else { @badge("b") }` · `@for i, x in list key=x.id { @badge(x.name) }` · `@component Name(a, n: number = 1, v: binding) { @slot }`; bind=stateName; click=n += 1.
 - Responsive is max-width (desktop-first): the unprefixed value is the WIDEST layout; `lg.` (≤1280) `md.` (≤1024) `sm.` (≤640) override it on narrower screens: `@grid(cols=4, md.cols=2, sm.cols=1)`. Never `cols=1, md.cols=2, lg.cols=4`.
 - Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, `str.*`, `list.*`, `math.*`, `format.*`. Familiar methods (nothing else exists): text.{includes, startsWith, endsWith, trim, toLowerCase, toUpperCase, slice, split, replace, replaceAll}; list.{includes, at, slice, join}.
 ## Style properties (every component except drawing shapes)

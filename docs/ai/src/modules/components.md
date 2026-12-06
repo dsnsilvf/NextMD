@@ -1,4 +1,4 @@
-- Tabs: `@tabs(bind=tab) { @tab("One") { … } @tab("Two") { … } }`. Accordion: `@accordion("Title") { … }`. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
+- Tabs: `@tabs(bind=tab) { @tab("One") @tab("Two") }`. Accordion: `@accordion("Title")` with its content as a block. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
 - Compose labels with a block (children on their own lines, never `@badge { … Ok }` on one line):
 ```mdx2
 @state n = 0

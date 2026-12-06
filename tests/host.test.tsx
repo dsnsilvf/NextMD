@@ -75,7 +75,7 @@ describe('host API', () => {
     const full = nm.catalog('full'), basic = nm.catalog('basic');
     expect(basic.length).toBeLessThan(full.length);
     expect(basic).not.toContain('@button'); expect(full).toContain('@carousel'); expect(full).toContain('emit');
-    expect(full.length).toBeLessThan(10200);   // 2.7.3: 9000 → 9100 (axis titles + log scale props on bar/line/area, select placeholder); 2.7.6.2.1: 9100 → 10200 (+~1000 chars: the breakpoint/justify/methods/functions rules and Drawing signatures the 2.7.6.1 investigation proved missing; size reduction is out of scope)
+    expect(full.length).toBeLessThan(10600);   // 2.7.3: 9000 → 9100 (axis titles + log scale props on bar/line/area, select placeholder); 2.7.6.2.1: 9100 → 10200 (+~1000 chars: the breakpoint/justify/methods/functions rules and Drawing signatures the 2.7.6.1 investigation proved missing; 2.7.6.2.2.1: 10200 → 10600 (the real bare-word semantics replace a false one-line claim); size reduction is out of scope)
     const i = nm.create({ source: '@nextmd 0.1\n@requires full\n@button("x")', capabilities: 'basic' });
     expect(i.capabilities.profile).toBe('basic');
   });

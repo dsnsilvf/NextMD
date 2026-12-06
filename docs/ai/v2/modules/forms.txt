@@ -3,7 +3,7 @@ Every input control, validation and submit.
 Read first: core, reactivity.
 
 - Every control: `label` first (positional), `bind=stateVar` (required to be editable), `change=` action, `disabled readonly required error helperText`. Errors are expressions: `error=len(name) < 2 ? "Too short" : ""`.
-- `@form(submit=…, valid=expr, submitText="Save")` blocks submit while `valid` is false.
+- `@form(submit=n++, valid=ok, submitText="Save")` blocks submit while `valid` is false.
 - Choices: `options=["a","b"]` (list of strings or `{label, value}`); multi-value controls (`@multiselect`, `@checkboxgroup`) bind to a list state.
 - A placeholder-only input: `@input("", placeholder="Search…", bind=q)`.
 ```mdx2
