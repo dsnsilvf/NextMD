@@ -1,9 +1,12 @@
 import { exampleOf } from '@nextmd/components/examples';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { createDefaultRegistry, logicDocs } from '@nextmd/components';
 import { GLOBAL_FUNCTIONS, NAMESPACES, METHODS, CHART_INAPPLICABLE } from '@nextmd/runtime';
 import { SPEC_VERSION } from '@nextmd/core';
 
+/** DOCS_OUT (relative to the repo root) redirects the output; the drift test uses it to compare against the committed files. */
+const OUT = process.env.DOCS_OUT ? new URL(`../${process.env.DOCS_OUT.replace(/\/?$/, '/')}`, import.meta.url) : new URL('../docs/', import.meta.url); mkdirSync(OUT, { recursive: true });
 const r = createDefaultRegistry();
 let md = `# Component reference\n\n> Generated from the component registry (\`npm run docs\`). NextMD spec v${SPEC_VERSION}.\n\nPositional arguments follow the order of the property table; properties marked *named* can only be passed by name.\n\n## Language constructs\n\n| Construct | Syntax | Description |\n|---|---|---|\n`;
 for (const l of logicDocs) md += `| \`@${l.name}\` | \`${l.syntax}\` | ${l.doc} |\n`;
@@ -30,11 +33,11 @@ for (const cat of r.categories()) {
     if (exampleOf(s)) md += '```\n' + exampleOf(s) + '\n```\n';
   }
 }
-writeFileSync(new URL('../docs/components.md', import.meta.url), md);
+writeFileSync(new URL('components.md', OUT), md);
 let fn = `# Built-in functions\n\nExpressions can only call the functions below — nothing else is callable.\n\n## Global\n\n\`${Object.keys(GLOBAL_FUNCTIONS).join('`, `')}\`\n`;
 for (const [ns, o] of Object.entries(NAMESPACES)) fn += `\n## \`${ns}.*\`\n\n\`${Object.keys(o).map((k) => `${ns}.${k}`).join('`, `')}\`\n`;
 fn += `\n## Familiar method calls (allowlist)\n\nThe calls below are accepted and lowered onto the registered operations (same limits, same budget). No other method exists; an unknown method, a wrong receiver or a wrong argument count is a static diagnostic with a suggestion.\n\n| call | runs | notes |\n|---|---|---|\n`;
 for (const m of METHODS) fn += `| \`${m.receiver === 'string' ? 'text' : 'list'}.${m.name}(${m.args.map((_, i) => `a${i + 1}`).slice(0, Math.max(m.min, m.args.length)).join(', ')})\` | \`${m.op}\` | ${m.note ?? ''}${m.defaults ? ` default: ${JSON.stringify(m.defaults)}` : ''} |\n`;
 fn += `\n\`{{ expr }}\` interpolates only in Markdown lines. Inside a string argument it is not interpolated (the validator warns \`interpolation-in-string\`): write \`"Items: " + n\`.\n`;
-writeFileSync(new URL('../docs/functions.md', import.meta.url), fn);
+writeFileSync(new URL('functions.md', OUT), fn);
 console.log('docs/components.md, docs/functions.md written');

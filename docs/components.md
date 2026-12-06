@@ -971,9 +971,9 @@ Groups fields. Submit (button or Enter) runs `submit` only when the form is not 
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `submit` *(named)* | action |  | Action on submit |
-| `submitText` *(named)* | string | `"Enviar"` | Submit button label |
+| `submitText` *(named)* | string | `"Enviar"` | Submit button label (default is Portuguese; set it in any other language) |
 | `reset` *(named)* | action |  | Action for the reset button (e.g. [name = "", ok = false]) |
-| `resetText` *(named)* | string | `"Limpar"` | Reset button label |
+| `resetText` *(named)* | string | `"Limpar"` | Reset button label (default is Portuguese; set it in any other language) |
 | `valid` *(named)* | boolean | `true` | false blocks submission (an invalid expression also blocks it) |
 | `disabled` *(named)* | boolean | `false` | Disables the whole form |
 | `loading` *(named)* | boolean | `false` | Shows the submit button as busy and blocks submission |
