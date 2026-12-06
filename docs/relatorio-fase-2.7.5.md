@@ -1,6 +1,6 @@
 # NextMD — Fase 2.7.5: Consistência semântica e base de linguagem nativa para IA
 
-Branch `phase-2.7.5-semantic-consistency` · 14 commits (e3ff9f6 … 5bfb678) · **suíte: 1.291 → 1.363 testes (99 → 106 arquivos), 100% passando, `tsc` limpo.** Nenhuma chamada paga a modelo foi feita nesta fase.
+Branch `phase-2.7.5-semantic-consistency` · 12 commits (e3ff9f6 … a609198) · **suíte: 1.291 → 1.363 testes (99 → 106 arquivos), 100% passando, `tsc` limpo.** Nenhuma chamada paga a modelo foi feita nesta fase.
 
 ## 1. Resumo executivo
 A 2.7.4.2 mostrou que sintaxe não era o gargalo (Atual = Humana = Compacta). Esta fase atacou o que os dados apontaram: **inconsistências de produção que fazem o modelo falhar em silêncio**. Mantidos: um vocabulário, uma gramática, um runtime, um modelo de segurança; sem dialetos.
