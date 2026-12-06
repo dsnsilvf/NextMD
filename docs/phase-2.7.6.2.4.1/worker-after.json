@@ -1,0 +1,207 @@
+{
+ "target": "worker",
+ "minified": 273774,
+ "gzKiB": 86.047,
+ "byPackage": {
+  "packages/runtime": 143371,
+  "packages/core": 46470,
+  "packages/host": 25070,
+  "packages/parser": 25255,
+  "packages/components": 29408,
+  "packages/isolated": 4175
+ },
+ "files": [
+  {
+   "f": "packages/runtime/src/resolve.ts",
+   "bytes": 44643
+  },
+  {
+   "f": "packages/runtime/src/validate.ts",
+   "bytes": 22691
+  },
+  {
+   "f": "packages/core/src/style.ts",
+   "bytes": 21101
+  },
+  {
+   "f": "packages/host/src/index.ts",
+   "bytes": 14861
+  },
+  {
+   "f": "packages/runtime/src/runtime.ts",
+   "bytes": 12351
+  },
+  {
+   "f": "packages/parser/src/parser.ts",
+   "bytes": 11861
+  },
+  {
+   "f": "packages/components/src/index.ts",
+   "bytes": 11368
+  },
+  {
+   "f": "packages/runtime/src/functions.ts",
+   "bytes": 11054
+  },
+  {
+   "f": "packages/runtime/src/evaluate.ts",
+   "bytes": 9732
+  },
+  {
+   "f": "packages/core/src/permissions.ts",
+   "bytes": 9259
+  },
+  {
+   "f": "packages/runtime/src/link.ts",
+   "bytes": 7485
+  },
+  {
+   "f": "packages/host/src/security.ts",
+   "bytes": 7079
+  },
+  {
+   "f": "packages/components/src/extra.ts",
+   "bytes": 6850
+  },
+  {
+   "f": "packages/runtime/src/analyze.ts",
+   "bytes": 6531
+  },
+  {
+   "f": "packages/runtime/src/patch.ts",
+   "bytes": 5685
+  },
+  {
+   "f": "packages/runtime/src/resources.ts",
+   "bytes": 5452
+  },
+  {
+   "f": "packages/core/src/registry.ts",
+   "bytes": 4979
+  },
+  {
+   "f": "packages/runtime/src/store.ts",
+   "bytes": 4732
+  },
+  {
+   "f": "packages/parser/src/expr.ts",
+   "bytes": 4486
+  },
+  {
+   "f": "packages/components/src/layout.ts",
+   "bytes": 3931
+  },
+  {
+   "f": "packages/runtime/src/scheduler.ts",
+   "bytes": 3863
+  },
+  {
+   "f": "packages/parser/src/print.ts",
+   "bytes": 3686
+  },
+  {
+   "f": "packages/components/src/controls.ts",
+   "bytes": 3552
+  },
+  {
+   "f": "packages/isolated/src/worker.ts",
+   "bytes": 3483
+  },
+  {
+   "f": "packages/core/src/events.ts",
+   "bytes": 3208
+  },
+  {
+   "f": "packages/core/src/security.ts",
+   "bytes": 2964
+  },
+  {
+   "f": "packages/runtime/src/types.ts",
+   "bytes": 2874
+  },
+  {
+   "f": "packages/core/src/theme.ts",
+   "bytes": 2845
+  },
+  {
+   "f": "packages/parser/src/lexer.ts",
+   "bytes": 2733
+  },
+  {
+   "f": "packages/components/src/style.ts",
+   "bytes": 2625
+  },
+  {
+   "f": "packages/parser/src/stream.ts",
+   "bytes": 2489
+  },
+  {
+   "f": "packages/runtime/src/dispatcher.ts",
+   "bytes": 2343
+  },
+  {
+   "f": "packages/host/src/surface.ts",
+   "bytes": 2044
+  },
+  {
+   "f": "packages/runtime/src/methods.ts",
+   "bytes": 1985
+  },
+  {
+   "f": "packages/runtime/src/chart-options.ts",
+   "bytes": 1106
+  },
+  {
+   "f": "packages/components/src/shared.ts",
+   "bytes": 1082
+  },
+  {
+   "f": "packages/core/src/capabilities.ts",
+   "bytes": 916
+  },
+  {
+   "f": "packages/runtime/src/guard.ts",
+   "bytes": 844
+  },
+  {
+   "f": "packages/host/src/sanitize.ts",
+   "bytes": 701
+  },
+  {
+   "f": "packages/isolated/src/bridge.ts",
+   "bytes": 692
+  },
+  {
+   "f": "packages/core/src/suggest.ts",
+   "bytes": 464
+  },
+  {
+   "f": "packages/core/src/ast.ts",
+   "bytes": 388
+  },
+  {
+   "f": "packages/core/src/icons.ts",
+   "bytes": 299
+  },
+  {
+   "f": "packages/host/src/introspect.ts",
+   "bytes": 155
+  },
+  {
+   "f": "packages/host/src/catalog.ts",
+   "bytes": 86
+  },
+  {
+   "f": "packages/host/src/a11y.ts",
+   "bytes": 85
+  },
+  {
+   "f": "packages/host/src/contracts.ts",
+   "bytes": 59
+  },
+  {
+   "f": "packages/core/src/breakpoints.ts",
+   "bytes": 47
+  }
+ ]
+}
