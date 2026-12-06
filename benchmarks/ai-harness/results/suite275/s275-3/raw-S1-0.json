@@ -1,0 +1,20 @@
+{
+ "arm": "raw",
+ "case": "S1",
+ "trapClass": "T01 box vocabulary on a shape",
+ "sample": 0,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21426,
+ "outputTokens": 46,
+ "promptChars": 19277,
+ "ms": 5781,
+ "doc": "@canvas(200, 200) {\n  @circle(100, 100, 40, fill=\"#e11d48\")\n}\n",
+ "raw": "```mdx2\n@canvas(200, 200) {\n  @circle(100, 100, 40, fill=\"#e11d48\")\n}\n```",
+ "startedAt": "2026-12-06T14:03:09.429Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

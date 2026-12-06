@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "H1",
+ "trapClass": "static price",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21538,
+ "outputTokens": 124,
+ "promptChars": 19595,
+ "ms": 4854,
+ "doc": "@state annual = false\n@state chosen = false\n@card(\"Pricing\") {\n  @switch(\"Annual billing\", bind=annual)\n  @if annual {\n    Annual: $99\n  } @else {\n    Monthly: $9\n  }\n  @button(\"Choose plan\", click=chosen = true)\n  @if chosen {\n    Plan selected\n  }\n}\n",
+ "raw": "```mdx2\n@state annual = false\n@state chosen = false\n@card(\"Pricing\") {\n  @switch(\"Annual billing\", bind=annual)\n  @if annual {\n    Annual: $99\n  } @else {\n    Monthly: $9\n  }\n  @button(\"Choose plan\", click=chosen = true)\n  @if chosen {\n    Plan selected\n  }\n}\n```",
+ "startedAt": "2026-12-06T14:05:01.262Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

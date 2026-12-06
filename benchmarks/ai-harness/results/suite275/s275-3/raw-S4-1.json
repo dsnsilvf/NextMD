@@ -1,0 +1,20 @@
+{
+ "arm": "raw",
+ "case": "S4",
+ "trapClass": "T12 canvas @text vocabulary in flow",
+ "sample": 1,
+ "ok": false,
+ "clean": false,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": "text is not bold #dc2626",
+ "inputTokens": 21447,
+ "outputTokens": 94,
+ "promptChars": 19374,
+ "ms": 5059,
+ "doc": "@box(fg=\"#dc2626\", weight=bold) {\n  Alert\n}\n@button(\"Go\", color=green, fg=white)\n",
+ "raw": "Style props `fg` and `bold` work on layout components, so I put the bold red text in markdown and styled it with a `@box`.\n\n```mdx2\n@box(fg=\"#dc2626\", weight=bold) {\n  Alert\n}\n@button(\"Go\", color=green, fg=white)\n```",
+ "startedAt": "2026-12-06T14:04:18.597Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

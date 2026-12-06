@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "S3",
+ "trapClass": "T06 CSS keyword (current)",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21546,
+ "outputTokens": 45,
+ "promptChars": 19697,
+ "ms": 4435,
+ "doc": "@row(justify=between) {\n  @badge(\"A\")\n  @badge(\"B\")\n  @badge(\"C\")\n}\n",
+ "raw": "```mdx2\n@row(justify=between) {\n  @badge(\"A\")\n  @badge(\"B\")\n  @badge(\"C\")\n}\n```",
+ "startedAt": "2026-12-06T14:03:58.099Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "S5",
+ "trapClass": "binding to a non-state",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21498,
+ "outputTokens": 65,
+ "promptChars": 19488,
+ "ms": 4550,
+ "doc": "@state qty = 1\n@input(\"Qty\", bind=qty, type=number)\n@button(\"Buy\", disabled=qty < 1)\nQty: {{ qty }}\n",
+ "raw": "```mdx2\n@state qty = 1\n@input(\"Qty\", bind=qty, type=number)\n@button(\"Buy\", disabled=qty < 1)\nQty: {{ qty }}\n```",
+ "startedAt": "2026-12-06T14:04:37.704Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

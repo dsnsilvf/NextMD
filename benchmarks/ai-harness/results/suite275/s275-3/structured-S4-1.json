@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "S4",
+ "trapClass": "T12 canvas @text vocabulary in flow",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21855,
+ "outputTokens": 111,
+ "promptChars": 20217,
+ "ms": 5538,
+ "doc": "@text(\"Alert\", fg=\"#dc2626\", weight=bold)\n@button(\"Go\", color=green, fg=white)\n",
+ "raw": "```mdx2\n@text(\"Alert\", fg=\"#dc2626\", weight=bold)\n@button(\"Go\", color=green, fg=white)\n```",
+ "startedAt": "2026-12-06T14:04:24.137Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

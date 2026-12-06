@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "R1",
+ "trapClass": "mobile-first breakpoint ladder",
+ "sample": 0,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21719,
+ "outputTokens": 116,
+ "promptChars": 20004,
+ "ms": 4835,
+ "doc": "@card(\"Catalog\") {\n  @grid(cols=3, md.cols=2, sm.cols=1, gap=3) {\n    @card(\"Product 1\")\n    @card(\"Product 2\")\n    @card(\"Product 3\")\n    @card(\"Product 4\")\n    @card(\"Product 5\")\n    @card(\"Product 6\")\n  }\n}\n",
+ "raw": "```mdx2\n@card(\"Catalog\") {\n  @grid(cols=3, md.cols=2, sm.cols=1, gap=3) {\n    @card(\"Product 1\")\n    @card(\"Product 2\")\n    @card(\"Product 3\")\n    @card(\"Product 4\")\n    @card(\"Product 5\")\n    @card(\"Product 6\")\n  }\n}\n```",
+ "startedAt": "2026-12-06T14:05:25.269Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

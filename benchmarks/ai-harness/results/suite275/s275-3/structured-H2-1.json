@@ -1,0 +1,20 @@
+{
+ "arm": "structured",
+ "case": "H2",
+ "trapClass": "bg on shapes",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21651,
+ "outputTokens": 89,
+ "promptChars": 19767,
+ "ms": 5073,
+ "doc": "@state data = [30, 60, 90]\n@canvas(300, 120) {\n  @for i, v in data key=i {\n    @rect(20 + i * 60, 110 - v, 40, v, fill=\"#0ea5e9\")\n  }\n}\n",
+ "raw": "```mdx2\n@state data = [30, 60, 90]\n@canvas(300, 120) {\n  @for i, v in data key=i {\n    @rect(20 + i * 60, 110 - v, 40, v, fill=\"#0ea5e9\")\n  }\n}\n```",
+ "startedAt": "2026-12-06T14:05:15.733Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

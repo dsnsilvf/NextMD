@@ -1,0 +1,20 @@
+{
+ "arm": "raw",
+ "case": "S2",
+ "trapClass": "T02 w/h on canvas (current syntax)",
+ "sample": 1,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21450,
+ "outputTokens": 51,
+ "promptChars": 19322,
+ "ms": 4984,
+ "doc": "@canvas(320, 180) {\n  @rect(0, 0, 320, 180, fill=\"#0ea5e9\")\n}\n",
+ "raw": "```mdx2\n@canvas(320, 180) {\n  @rect(0, 0, 320, 180, fill=\"#0ea5e9\")\n}\n```",
+ "startedAt": "2026-12-06T14:03:37.724Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}

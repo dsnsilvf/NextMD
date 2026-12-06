@@ -1,0 +1,20 @@
+{
+ "arm": "raw",
+ "case": "R6",
+ "trapClass": "interpolation inside a string argument",
+ "sample": 0,
+ "ok": true,
+ "clean": true,
+ "syntaxValid": true,
+ "semanticValid": true,
+ "warningFree": true,
+ "failure": null,
+ "inputTokens": 21487,
+ "outputTokens": 63,
+ "promptChars": 19449,
+ "ms": 4407,
+ "doc": "@state n = 0\nCount: {{ n }}\n@button(\"+\", click=n += 1)\n@button(\"Reset\", click=n = 0, disabled=n == 0)\n",
+ "raw": "```mdx2\n@state n = 0\nCount: {{ n }}\n@button(\"+\", click=n += 1)\n@button(\"Reset\", click=n = 0, disabled=n == 0)\n```",
+ "startedAt": "2026-12-06T14:05:44.082Z",
+ "provider": "claude-cli:claude-sonnet-5-5"
+}
