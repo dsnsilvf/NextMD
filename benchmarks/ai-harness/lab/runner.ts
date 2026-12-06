@@ -17,7 +17,7 @@ const atomic = (p: string, data: string) => { writeFileSync(`${p}.tmp`, data); r
 export const buildPrompt = (ref: string, t: Task) => `You write documents in NextMD (.mdx2). Use ONLY the reference below.\n\n${ref}\n\nTASK: ${t.brief}\nThe rendered page must contain these texts: ${JSON.stringify(t.requiredText)}.\nAnswer with ONE fenced code block containing the complete document and nothing else.`;
 export const repairPrompt = (prev: string, doc: string, g: Grade) => `${prev}\n\nYour previous answer:\n\`\`\`\n${doc}\`\`\`\nProblems found: ${[...g.syntaxErrors, ...g.semanticErrors, ...g.warnings].slice(0, 8).map((d) => `${d.code}: ${d.message}`).concat(g.missingAbsentFromSource.concat(g.missingHiddenByState).map((m) => `missing text "${m}"`)).join(' | ')}\nReturn the corrected complete document in ONE fenced block.`;
 
-export interface RunOpts { /** custom grader (syntax-aware); default = the 2.7.4.1 multi-metric grader */ gradeDoc?: (doc: string, t: Task, cfg: Config, ex: { fences: number; extracted: boolean }) => Round['grade']; /** configurations rotated per (task, sample) instead of config-major order */ interleave?: boolean; /** 'stop' = persist what exists and return when the provider fails N times in a row (default: throw on first failure) */ onError?: 'throw' | 'stop'; maxConsecutiveErrors?: number; root: string; runId: string; provider: Provider; configs: Config[]; tasks: Task[]; samples: number; repairs: number; maxCalls: number; read: (f: string) => string; onCall?: (r: Round) => void }
+export interface RunOpts { /** builds the repair prompt of a configuration (default: the 2.7.4 raw-diagnostics prompt) */ repairFn?: (cfg: Config, prev: string, doc: string, g: Grade) => string; /** custom grader (syntax-aware); default = the 2.7.4.1 multi-metric grader */ gradeDoc?: (doc: string, t: Task, cfg: Config, ex: { fences: number; extracted: boolean }) => Round['grade']; /** configurations rotated per (task, sample) instead of config-major order */ interleave?: boolean; /** 'stop' = persist what exists and return when the provider fails N times in a row (default: throw on first failure) */ onError?: 'throw' | 'stop'; maxConsecutiveErrors?: number; root: string; runId: string; provider: Provider; configs: Config[]; tasks: Task[]; samples: number; repairs: number; maxCalls: number; read: (f: string) => string; onCall?: (r: Round) => void }
 export async function run(o: RunOpts): Promise<{ calls: number; skipped: number; stopped: boolean; reason?: string }> {
   const base = join(o.root, o.runId); mkdirSync(base, { recursive: true });
   const manifestP = join(base, 'manifest.json');
@@ -35,7 +35,7 @@ export async function run(o: RunOpts): Promise<{ calls: number; skipped: number;
     let prompt = buildPrompt(ref, t);
     for (let r = 0; r <= o.repairs; r++) {
       const f = join(dir, `round-${r}.json`);
-      if (existsSync(f)) { const prev = JSON.parse(readFileSync(f, 'utf8')) as Round; skipped++; if (prev.grade.legacyClean || r >= o.repairs) break; prompt = repairPrompt(prompt, prev.doc, prev.grade as Grade); continue; }
+      if (existsSync(f)) { const prev = JSON.parse(readFileSync(f, 'utf8')) as Round; skipped++; if (prev.grade.legacyClean || r >= o.repairs) break; prompt = (o.repairFn ?? ((_c, p, d, g) => repairPrompt(p, d, g)))(cfg, prompt, prev.doc, prev.grade as Grade); continue; }
       if (calls >= o.maxCalls) return { calls, skipped, stopped: true, reason: 'maxCalls' };
       const t0 = Date.now(), startedAt = new Date().toISOString();
       let c; try { c = await o.provider.complete(prompt); consecutive = 0; } catch (e) { if (o.onError !== 'stop') throw e; if (++consecutive >= (o.maxConsecutiveErrors ?? 3)) return { calls, skipped, stopped: true, reason: `provider failed ${consecutive}x: ${(e as Error).message.slice(0, 120)}` }; r--; continue; }
@@ -43,7 +43,7 @@ export async function run(o: RunOpts): Promise<{ calls: number; skipped: number;
       const ex = extract(c.text); const g = o.gradeDoc ? o.gradeDoc(ex.doc, t, cfg, ex) : grade(ex.doc, t.requiredText, env, ex);
       const round: Round = { round: r, prompt, raw: c.text, doc: ex.doc, grade: g, inputTokens: c.inputTokens, outputTokens: c.outputTokens, ms: Date.now() - t0, startedAt, provider: o.provider.id, config: cfg.name, task: t.id, sample: s };
       atomic(f, JSON.stringify(round, null, 1)); o.onCall?.(round);
-      if (g.legacyClean || r >= o.repairs) break; prompt = repairPrompt(prompt, ex.doc, g as Grade);
+      if (g.legacyClean || r >= o.repairs) break; prompt = (o.repairFn ?? ((_c, p, d, gg) => repairPrompt(p, d, gg)))(cfg, prompt, ex.doc, g as Grade);
     }
   }
   return { calls, skipped, stopped: false };

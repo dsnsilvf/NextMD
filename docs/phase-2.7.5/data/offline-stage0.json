@@ -1,0 +1,834 @@
+{
+ "generatedBy": "benchmarks/ai-harness/lab/offline275.ts",
+ "modelCalls": 0,
+ "refs": {
+  "A_baseline": {
+   "chars": 5779,
+   "bytes": 5834,
+   "o200k": 1949,
+   "cl100k": 1942,
+   "claudeLegacy": 2021
+  },
+  "generated_2_7_5": {
+   "chars": 18746,
+   "bytes": 18766,
+   "o200k": 6409,
+   "cl100k": 6389,
+   "claudeLegacy": 6768
+  }
+ },
+ "replay": {
+  "documents": 24,
+  "passedBefore": 21,
+  "passedNow": 23,
+  "passedAfterSafeFix": 23,
+  "failedBefore": 3,
+  "silentFailuresBefore": 1,
+  "silentFailuresNow": 0,
+  "failuresNowWithDiagnostic": 1,
+  "flipped": [
+   "dual-s2/H3#0",
+   "dual-s2/H3#1"
+  ],
+  "regressed": [],
+  "rows": [
+   {
+    "run": "dual-s1",
+    "task": "S1",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S1",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S1",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S2",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S2",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S2",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S3",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S3",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S3",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S4",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S4",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S4",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S5",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S5",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S5",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S6",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S6",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s1",
+    "task": "S6",
+    "sample": 2,
+    "was": {
+     "taskSatisfied": false,
+     "silentFailure": true,
+     "clean": false
+    },
+    "now": {
+     "taskSatisfied": false,
+     "silentFailure": false,
+     "clean": false,
+     "diagnostics": [
+      "breakpoint-mobile-first"
+     ]
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": false,
+     "clean": false
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H1",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H1",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H2",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H2",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H3",
+    "sample": 0,
+    "was": {
+     "taskSatisfied": false,
+     "silentFailure": false,
+     "clean": false
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   },
+   {
+    "run": "dual-s2",
+    "task": "H3",
+    "sample": 1,
+    "was": {
+     "taskSatisfied": false,
+     "silentFailure": false,
+     "clean": false
+    },
+    "now": {
+     "taskSatisfied": true,
+     "silentFailure": false,
+     "clean": true,
+     "diagnostics": []
+    },
+    "safeFixes": 0,
+    "afterSafeFix": {
+     "taskSatisfied": true,
+     "clean": true
+    }
+   }
+  ]
+ },
+ "trapSummary": {
+  "traps": 17,
+  "failCheck": 17,
+  "withDiagnostic": 10,
+  "silent": 7,
+  "repairedBySafeFix": 0,
+  "rows": [
+   {
+    "scenario": "S1",
+    "class": "T01 box vocabulary on a shape",
+    "failsCheck": true,
+    "diagnostics": [
+     "unknown-prop"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S1",
+    "class": "T01 box vocabulary (Human)",
+    "failsCheck": true,
+    "diagnostics": [
+     "unknown-prop"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S2",
+    "class": "T02 w/h on canvas (current syntax)",
+    "failsCheck": true,
+    "diagnostics": [
+     "unknown-prop",
+     "unknown-prop"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S3",
+    "class": "T06 CSS keyword (current)",
+    "failsCheck": true,
+    "diagnostics": [
+     "undefined-variable",
+     "undefined-variable"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S4",
+    "class": "T12 canvas @text vocabulary in flow",
+    "failsCheck": true,
+    "diagnostics": [
+     "unknown-prop",
+     "unknown-prop"
+    ],
+    "silent": false,
+    "safeFixes": 1,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S4",
+    "class": "accent used as text colour",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S5",
+    "class": "static text (no binding)",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S5",
+    "class": "binding to a non-state",
+    "failsCheck": true,
+    "diagnostics": [
+     "bind-not-state",
+     "not-state"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "S6",
+    "class": "missing responsive columns",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "H1",
+    "class": "static price",
+    "failsCheck": true,
+    "diagnostics": [
+     "bind-not-state",
+     "not-state"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "H2",
+    "class": "bg on shapes",
+    "failsCheck": true,
+    "diagnostics": [
+     "unknown-prop"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "H3",
+    "class": "never enabled",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "R1",
+    "class": "mobile-first breakpoint ladder",
+    "failsCheck": true,
+    "diagnostics": [
+     "breakpoint-mobile-first"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "R2",
+    "class": "case-sensitive match",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "R2",
+    "class": "static list",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "R3",
+    "class": "no styling",
+    "failsCheck": true,
+    "diagnostics": [],
+    "silent": true,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   },
+   {
+    "scenario": "R6",
+    "class": "interpolation inside a string argument",
+    "failsCheck": true,
+    "diagnostics": [
+     "interpolation-in-string"
+    ],
+    "silent": false,
+    "safeFixes": 0,
+    "passesAfterSafeFix": false
+   }
+  ]
+ },
+ "repairPromptSizes": [
+  {
+   "scenario": "S1",
+   "rawDiagnosticChars": 28,
+   "structuredChars": 80,
+   "baselineRepairTemplateTokens": 52
+  },
+  {
+   "scenario": "S1",
+   "rawDiagnosticChars": 36,
+   "structuredChars": 88,
+   "baselineRepairTemplateTokens": 52
+  },
+  {
+   "scenario": "S2",
+   "rawDiagnosticChars": 55,
+   "structuredChars": 156,
+   "baselineRepairTemplateTokens": 58
+  },
+  {
+   "scenario": "S3",
+   "rawDiagnosticChars": 55,
+   "structuredChars": 169,
+   "baselineRepairTemplateTokens": 52
+  },
+  {
+   "scenario": "S4",
+   "rawDiagnosticChars": 58,
+   "structuredChars": 212,
+   "baselineRepairTemplateTokens": 50
+  },
+  {
+   "scenario": "S4",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 47
+  },
+  {
+   "scenario": "S5",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 56
+  },
+  {
+   "scenario": "S5",
+   "rawDiagnosticChars": 56,
+   "structuredChars": 200,
+   "baselineRepairTemplateTokens": 46
+  },
+  {
+   "scenario": "S6",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 75
+  },
+  {
+   "scenario": "H1",
+   "rawDiagnosticChars": 59,
+   "structuredChars": 206,
+   "baselineRepairTemplateTokens": 54
+  },
+  {
+   "scenario": "H2",
+   "rawDiagnosticChars": 26,
+   "structuredChars": 78,
+   "baselineRepairTemplateTokens": 88
+  },
+  {
+   "scenario": "H3",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 62
+  },
+  {
+   "scenario": "R1",
+   "rawDiagnosticChars": 196,
+   "structuredChars": 364,
+   "baselineRepairTemplateTokens": 102
+  },
+  {
+   "scenario": "R2",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 91
+  },
+  {
+   "scenario": "R2",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 51
+  },
+  {
+   "scenario": "R3",
+   "rawDiagnosticChars": 0,
+   "structuredChars": 2,
+   "baselineRepairTemplateTokens": 34
+  },
+  {
+   "scenario": "R6",
+   "rawDiagnosticChars": 76,
+   "structuredChars": 138,
+   "baselineRepairTemplateTokens": 66
+  }
+ ]
+}
