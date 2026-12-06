@@ -1,0 +1,472 @@
+{
+ "polygon-string": {
+  "src": "@canvas(100, 100) {\n  @polygon(\"10,10 50,10 30,40\", fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: \"points\" expects a list of [x, y] pairs, not a string",
+    "hint": "The SVG \"x,y x,y\" string form is not accepted here (it is for @path d=…). Write [[10, 10], [50, 10], [30, 40]]",
+    "at": "2:12-2:31"
+   }
+  ]
+ },
+ "polygon-string-named": {
+  "src": "@canvas(100, 100) {\n  @polygon(points=\"10,10 50,10 30,40\", fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: \"points\" expects a list of [x, y] pairs, not a string",
+    "hint": "The SVG \"x,y x,y\" string form is not accepted here (it is for @path d=…). Write [[10, 10], [50, 10], [30, 40]]",
+    "at": "2:19-2:38"
+   }
+  ]
+ },
+ "polygon-flat-numbers": {
+  "src": "@canvas(100, 100) {\n  @polygon([10, 10, 50, 10, 30, 40], fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: the points are a flat list of numbers; none is drawn",
+    "hint": "Group the numbers in pairs: [[10, 10], [50, 10], …]",
+    "at": "2:12-2:36"
+   }
+  ]
+ },
+ "polygon-short-pair": {
+  "src": "@canvas(100, 100) {\n  @polygon([[10, 10], [50], [30, 40]], fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: points[1] is not an [x, y] pair of numbers; 1 of 3 entries are skipped",
+    "hint": "Each point is a two-number list: [x, y]",
+    "at": "2:12-2:38"
+   }
+  ]
+ },
+ "polygon-two-points": {
+  "src": "@canvas(100, 100) {\n  @polygon([[10, 10], [50, 10]], fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: 2 point(s) enclose no area; a polygon needs at least 3",
+    "hint": "Add points, or draw a segment with @line(x1, y1, x2, y2)",
+    "at": "2:12-2:32"
+   }
+  ]
+ },
+ "polygon-objects": {
+  "src": "@canvas(100, 100) {\n  @polygon([{x: 10, y: 10}, {x: 50, y: 10}, {x: 30, y: 40}], fill=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@polygon: points[0] is not an [x, y] pair of numbers; 3 of 3 entries are skipped",
+    "hint": "Points are [x, y] lists, not {x, y} objects: [[10, 10], [50, 10], [30, 40]]",
+    "at": "2:12-2:60"
+   }
+  ]
+ },
+ "polygon-valid": {
+  "src": "@canvas(100, 100) {\n  @polygon([[10, 10], [50, 10], [30, 40]], fill=\"#e11\")\n}",
+  "diags": []
+ },
+ "invalid-child-shell": {
+  "src": "@shell {\n  @row {\n    x\n  }\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "invalid-child",
+    "msg": "@row is not allowed inside @shell (expected: @sidebar, @header, @main, @footer)",
+    "hint": "Wrap it in one of the allowed parents (@sidebar, @header, @main, @footer), or move it outside @shell",
+    "at": "2:3-2:7"
+   }
+  ]
+ },
+ "invalid-child-style": {
+  "src": "@style(a) {\n  @style(b) {\n    bg: \"#fff\"\n  }\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "invalid-child",
+    "msg": "@style is not allowed inside @style (expected: @hover, @focus, @focusVisible, @active, @selected, @checked, @expanded, @pressed, @invalid, @dragging, @loading, @readonly, @disabled, @locked)",
+    "hint": "Wrap it in one of the allowed parents (@hover, @focus, @focusVisible, @active), or move it outside @style; @style is a top-level declaration, not a child of @style",
+    "at": "2:3-2:9"
+   }
+  ]
+ },
+ "bind-not-state": {
+  "src": "@input(\"A\", bind=draft)",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "bind-not-state",
+    "msg": "bind must reference a @state variable (\"draft\" is not one)",
+    "hint": "Declare it at the top level: @state draft = \"\"",
+    "at": "1:18-1:23"
+   },
+   {
+    "sev": "error",
+    "code": "not-state",
+    "msg": "bind target \"draft\" is not a @state variable",
+    "hint": "Declare it at the top level: @state draft = \"\"",
+    "at": "1:18-1:23"
+   }
+  ]
+ },
+ "bind-param": {
+  "src": "@component P(email) {\n  @input(\"E\", bind=email)\n}\n@P(\"a\")",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "bind-not-state",
+    "msg": "bind must reference a @state variable (\"email\" is not one)",
+    "hint": "\"email\" is a parameter or loop variable (read-only): declare the parameter as `email: binding` and pass a @state variable, or bind to a top-level @state",
+    "at": "2:20-2:25"
+   },
+   {
+    "sev": "error",
+    "code": "readonly",
+    "msg": "bind target \"email\" is a loop variable or parameter (read-only)",
+    "hint": "Declare the parameter as `email: binding` and pass a @state variable, or bind to a top-level @state",
+    "at": "2:20-2:25"
+   }
+  ]
+ },
+ "font-stack": {
+  "src": "@text(\"hi\", font=\"Georgia, serif\")",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-style-value",
+    "msg": "font: \"Georgia, serif\" is not an allowed font",
+    "hint": "A font is ONE name, not a CSS stack: use font=serif (or a family the host allows)",
+    "at": "1:18-1:34"
+   }
+  ]
+ },
+ "flex-none": {
+  "src": "@box(flex=none) {\n  x\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-style-value",
+    "msg": "flex: must be row, column or true",
+    "hint": "flex takes row, column or true; leave it out for a normal block (flex=none is not a value)",
+    "at": "1:11-1:15"
+   }
+  ]
+ },
+ "space-between": {
+  "src": "@row(justify=space-between) {\n  @badge(\"a\")\n}",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "undefined-variable",
+    "msg": "Undefined variable \"space\"",
+    "hint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it.",
+    "at": "1:14-1:19"
+   },
+   {
+    "sev": "error",
+    "code": "undefined-variable",
+    "msg": "Undefined variable \"between\"",
+    "hint": "A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it.",
+    "at": "1:20-1:27"
+   }
+  ]
+ },
+ "text-bold": {
+  "src": "@text(\"hi\", bold=true)",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@text has no property \"bold\"",
+    "hint": "@text uses \"weight\" instead of \"bold\". Properties: text, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, gap, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration",
+    "at": "1:13-1:22"
+   }
+  ]
+ },
+ "text-colour": {
+  "src": "@text(\"hi\", colour=\"red\")",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@text has no property \"colour\"",
+    "hint": "@text uses \"fg\" instead of \"colour\". Properties: text, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, gap, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration",
+    "at": "1:13-1:25"
+   }
+  ]
+ },
+ "canvas-w-full": {
+  "src": "@canvas(width=640, height=400, w=\"full\") {\n  @rect(0, 0, 10, 10)\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "duplicate-prop",
+    "msg": "Property \"width\" is given more than once (\"w\" is an alias of \"width\")",
+    "hint": "Keep one of them",
+    "at": "1:32-1:40"
+   },
+   {
+    "sev": "error",
+    "code": "type-mismatch",
+    "msg": "\"w\" (alias of \"width\") expects a number",
+    "hint": "Give a number of pixels, e.g. width=100; \"full\" is not a number (a canvas has a fixed numeric size: it cannot be \"full\")",
+    "at": "1:34-1:40"
+   },
+   {
+    "sev": "warning",
+    "code": "bad-prop",
+    "msg": "@canvas: \"width\" expects a number",
+    "hint": "Write a plain number (got \"full\"), e.g. width=100",
+    "at": "1:34-1:40"
+   }
+  ]
+ },
+ "standalone-hover": {
+  "src": "@hover {\n  bg: \"#eee\"\n}",
+  "diags": [
+   {
+    "sev": "info",
+    "code": "style-misplaced",
+    "msg": "@hover is a state block: it only has an effect inside @style, @variant or @theme, so it does nothing here",
+    "hint": "Nest it: @style(name) { @hover { … } } and apply it with style=name",
+    "at": "1:1-1:7"
+   }
+  ]
+ },
+ "standalone-variant": {
+  "src": "@variant(button.danger) {\n  bg: \"#e11\"\n}",
+  "diags": []
+ },
+ "hover-in-box": {
+  "src": "@box {\n  @hover {\n    bg: \"#eee\"\n  }\n}",
+  "diags": [
+   {
+    "sev": "info",
+    "code": "style-misplaced",
+    "msg": "@hover is a state block: it only has an effect inside @style, @variant or @theme, so it does nothing here",
+    "hint": "Nest it: @style(name) { @hover { … } } and apply it with style=name",
+    "at": "2:3-2:9"
+   }
+  ]
+ },
+ "state-not-top": {
+  "src": "@box {\n  @state x = 1\n}",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "decl-not-top-level",
+    "msg": "@state must be declared at the top level",
+    "hint": "Move it out of the enclosing block, to the top of the document (state is global, not scoped to a block).",
+    "at": "2:3-2:15"
+   }
+  ]
+ },
+ "theme-font": {
+  "src": "@theme(a) {\n  font: \"Georgia, serif\"\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-token",
+    "msg": "@theme: font must be a plain family name",
+    "hint": "Write ONE family name, without commas or quotes: font: Georgia (or sans | serif | mono | system)",
+    "at": "1:1-1:10"
+   }
+  ]
+ },
+ "use-local": {
+  "src": "@component T(l) {\n  @badge(l)\n}\n@use T(\"a\")",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "bad-use",
+    "msg": "@use expects a module path (e.g. @use components.Metric). A component declared in this document is called directly: @Name(…)",
+    "hint": "Call a component declared in this document directly: @Name(args), without @use",
+    "at": "4:1-4:12"
+   }
+  ]
+ },
+ "unknown-prop-box": {
+  "src": "@box(bgcolor=\"red\") {\n  x\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@box has no property \"bgcolor\"",
+    "hint": "@box uses \"bg\" instead of \"bgcolor\". Properties: gap, align, id, w, h, minw, maxw, minh, maxh, ratio, m, mt, mr, mb, ml, grow, shrink, basis, place, order, z, colspan, rowspan, bg, fg, border, bw, bstyle, bt, br, bb, bl, rounded, shadow, outline, pad, pt, pr, pb, pl, overflow, flex, items, justify, wrap, tracks, font, fs, weight, lh, ls, ta, decor, truncate, textwrap, tt, clamp, fblur, backdrop, gapx, gapy, mx, my, pos, top, right, bottom, left, cursor, style, variant, skew, origin, visible, tooltip, opacity, scale, rotate, dx, dy, transition, delay, ease, animate, click, doubleClick, pointerDown, pointerUp, pointerMove, enter, leave, keyDown, keyUp, focus, blur, dragStart, drag, dragEnd, swipe, mount, unmount, enterViewport, leaveViewport, animationStart, animationEnd, animationCancel, animationIteration",
+    "at": "1:6-1:19"
+   }
+  ]
+ },
+ "unknown-prop-rect": {
+  "src": "@canvas(50, 50) {\n  @rect(0, 0, 10, 10, bgg=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@rect has no property \"bgg\"",
+    "hint": "Properties: x, y, width, height, radius, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, animate, click, transition, z, rightOf, leftOf, below, above, gap, align",
+    "at": "2:23-2:33"
+   }
+  ]
+ },
+ "unknown-prop-circle-bg": {
+  "src": "@canvas(50, 50) {\n  @circle(5, 5, 3, bg=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@circle has no property \"bg\"",
+    "hint": "@circle uses \"fill\" instead of \"bg\". Properties: cx, cy, r, fill, stroke, strokeWidth, opacity, id, rotate, dash, cap, join, miterLimit, shadow, clip, mask, maskOpacity, animate, click, transition, z, rightOf, leftOf, below, above, gap, align",
+    "at": "2:20-2:29"
+   }
+  ]
+ },
+ "unknown-prop-chart": {
+  "src": "@chart.bar(curv=true) {\n  A: 1\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@chart.bar has no property \"curv\"",
+    "hint": "Did you mean \"curve\"?",
+    "at": "1:12-1:21"
+   }
+  ]
+ },
+ "unknown-prop-fill-typo": {
+  "src": "@canvas(50, 50) {\n  @rect(0, 0, 10, 10, fil=\"#e11\")\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-prop",
+    "msg": "@rect has no property \"fil\"",
+    "hint": "Did you mean \"fill\"?",
+    "at": "2:23-2:33"
+   }
+  ]
+ },
+ "unknown-component": {
+  "src": "@bagde(\"x\")",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "unknown-component",
+    "msg": "Unknown component \"@bagde\"",
+    "hint": "Did you mean \"@badge\"?",
+    "at": "1:1-1:7"
+   },
+   {
+    "sev": "error",
+    "code": "render-error",
+    "msg": "Unknown component \"@bagde\"",
+    "hint": "Did you mean \"@badge\"?",
+    "at": "1:1-1:7"
+   }
+  ]
+ },
+ "unknown-component-canvas-in-flow": {
+  "src": "@circle(1, 1, 1)",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "outside-canvas",
+    "msg": "@circle draws only inside @canvas: nothing is shown here",
+    "hint": "Wrap it: @canvas(width, height) { … }, or use a flow component",
+    "at": "1:1-1:8"
+   }
+  ]
+ },
+ "unknown-method": {
+  "src": "@state e = \"a\"\n@text(e.contains(\"a\") ? \"y\" : \"n\")",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "unknown-method",
+    "msg": "Unknown method \".contains()\" on a string",
+    "hint": "Available for string: includes, startsWith, endsWith, trim, toLowerCase, toUpperCase, slice, split, replace, replaceAll. Namespaced forms such as str.includes(text, \"@\") also work.",
+    "at": "2:7-2:22"
+   }
+  ]
+ },
+ "unknown-method-list": {
+  "src": "@state l = [1]\n@text(l.push(2))",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "unknown-method",
+    "msg": "Unknown method \".push()\" on a list",
+    "hint": "Available for list: includes, at, slice, join. Namespaced forms such as str.includes(text, \"@\") also work.",
+    "at": "2:7-2:16"
+   }
+  ]
+ },
+ "unknown-function": {
+  "src": "@text(lenght(\"a\"))",
+  "diags": [
+   {
+    "sev": "error",
+    "code": "unknown-function",
+    "msg": "Unknown function \"lenght\"",
+    "hint": "Did you mean \"len\"?",
+    "at": "1:7-1:18"
+   }
+  ]
+ },
+ "unknown-var": {
+  "src": "@state count = 0\n@text(cuont)",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bare-word-text",
+    "msg": "@text: \"cuont\" is not a variable, so it is shown as the literal text \"cuont\"",
+    "hint": "Did you mean the state \"count\"? Write text=count to show its value, or quote the text: text=\"cuont\"",
+    "at": "2:7-2:12"
+   }
+  ]
+ },
+ "unknown-enum": {
+  "src": "@button(\"a\", variant=primry)",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-variant",
+    "msg": "@button has no variant \"primry\"",
+    "hint": "Did you mean \"primary\"?",
+    "at": "1:1-1:8"
+   }
+  ]
+ },
+ "unknown-theme": {
+  "src": "@useTheme(\"nope\")",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "unknown-theme",
+    "msg": "@useTheme: there is no theme \"nope\"",
+    "hint": "Declare it with @theme(name) { … } in this document, or check the name the host registered",
+    "at": "1:11-1:17"
+   }
+  ]
+ },
+ "bad-key": {
+  "src": "@state l = [1]\n@for x in l key=x.id {\n  @badge(x)\n}",
+  "diags": [
+   {
+    "sev": "warning",
+    "code": "bad-key",
+    "msg": "@for key must evaluate to a string or number; using the position instead",
+    "hint": "Use a unique scalar of the item: key=x.id when items are objects with an id, key=x when the items are strings or numbers",
+    "at": "2:17-2:21"
+   }
+  ]
+ }
+}

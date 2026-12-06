@@ -25,7 +25,7 @@ export type GuestToHost =
   | { t: 'emit'; requestId: string; name: string; payload: unknown }
   | { t: 'resource'; id: string; url: string; kind: 'image' | 'video' | 'audio' }
   | { t: 'resize-request'; width: number; height: number }
-  | { t: 'diagnostics'; items: { severity: string; message: string }[] }
+  | { t: 'diagnostics'; items: { severity: string; message: string; code?: string; hint?: string; line?: number; col?: number }[] }
   | { t: 'violation'; kind: string; detail: string }
   | { t: 'pong'; n: number }
   | { t: 'destroyed' };
@@ -118,7 +118,7 @@ export function validate(raw: unknown, dir: 'h2g' | 'g2h', expect: { inst: strin
     case 'ping': case 'pong': return num(m.n, 0, 1e12) ? OK : bad('n');
     case 'emit': return str(m.requestId, 100) && str(m.name, 100) ? OK : bad('emit');
     case 'resource': return str(m.id, 100) && str(m.url, 2048) && KINDS.has(m.kind as string) ? OK : bad('resource');
-    case 'diagnostics': return Array.isArray(m.items) && m.items.length <= 100 && m.items.every((i) => i && str((i as { message?: unknown }).message, 500) && str((i as { severity?: unknown }).severity, 20)) ? OK : bad('diagnostics');
+    case 'diagnostics': return Array.isArray(m.items) && m.items.length <= 100 && m.items.every((i) => { const x = i as { message?: unknown; severity?: unknown; code?: unknown; hint?: unknown; line?: unknown; col?: unknown }; return i && str(x.message, 500) && str(x.severity, 20) && (x.code === undefined || str(x.code, 60)) && (x.hint === undefined || str(x.hint, 300)) && (x.line === undefined || num(x.line, 0, 1e7)) && (x.col === undefined || num(x.col, 0, 1e7)); }) ? OK : bad('diagnostics');
     case 'violation': return str(m.kind, 100) && str(m.detail, 500) ? OK : bad('violation');
     case 'ready': return num(m.diagnostics, 0, 1e6) ? OK : bad('ready');
     default: return OK;   // suspend, resume, destroy, destroyed

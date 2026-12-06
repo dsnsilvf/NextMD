@@ -2,6 +2,8 @@
 import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
 import { CHART_INAPPLICABLE } from './chart-options';
+const STYLE_ONLY = new Set(['style', 'variant', 'useTheme', 'theme']);
+const CANVAS_PASS = new Set(['animation', 'keyframe', 'emit', 'slot', 'fill', 'tooltip']);   // not drawn but legitimate inside a canvas block
 import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { METHODS, METHOD_NAMES, findMethod, methodsFor } from './methods';
@@ -16,7 +18,7 @@ const usesSlot = (ns: readonly Node[], depth = 0): boolean => depth < 60 && ns.s
   return Array.isArray(kids) && usesSlot(kids, depth + 1);
 });
 /** Habits from CSS/SVG/Tailwind that do not exist here, mapped to the property this component really has (only suggested when the component has it). */
-const FOREIGN: Record<string, string[]> = { w: ['width'], h: ['height'], bg: ['fill'], color: ['fill', 'stroke'], border: ['stroke'], bw: ['strokeWidth'], borderWidth: ['strokeWidth'], rotation: ['rotate'], bold: ['weight'], background: ['bg', 'fill'] };
+const FOREIGN: Record<string, string[]> = { w: ['width'], h: ['height'], bg: ['fill'], color: ['fill', 'stroke'], border: ['stroke'], bw: ['strokeWidth'], borderWidth: ['strokeWidth'], rotation: ['rotate'], bold: ['weight'], background: ['bg', 'fill'], colour: ['fg', 'fill', 'stroke'], bgcolor: ['bg', 'fill'], fontSize: ['fs'], fontWeight: ['weight'], borderRadius: ['rounded', 'radius'] };
 const foreignAlt = (name: string, props: string[]) => { const c = (FOREIGN[name] ?? []).filter((x) => props.includes(x)); return c.length ? c.map((x) => `"${x}"`).join(' or ') : undefined; };
 const HYPHEN_WORDS = new Set(['space', 'between', 'around', 'evenly', 'start', 'end', 'center', 'flex', 'self', 'justify']);
 
@@ -96,7 +98,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         case 'Identifier': if (!scope.has(x.name)) sink(x.name, x.span); break;
         case 'Member': w(x.object); break;
         case 'Index': w(x.object); w(x.index); break;
-        case 'Call': w(x.callee); x.args.forEach(w); break;
+        case 'Call': if (x.callee.type !== 'Identifier') w(x.callee); x.args.forEach(w); break;   // an unknown callee is reported once, as unknown-function, not also as an undefined variable
         case 'Unary': w(x.arg); break;
         case 'Binary': w(x.left); w(x.right); break;
         case 'Conditional': w(x.test); w(x.then); w(x.else); break;
@@ -242,7 +244,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         case 'Markdown': n.parts.forEach((p) => typeof p !== 'string' && checkExpr(p.expr, scope)); break;
         case 'State': case 'Computed':
           if (!has(caps, 'state')) add('warning', 'capability-denied', 'Reactive state is not supported by this client profile', n.span);
-          if (!top) add('error', 'decl-not-top-level', `@${n.type.toLowerCase()} must be declared at the top level`, n.span);
+          if (!top) add('error', 'decl-not-top-level', `@${n.type.toLowerCase()} must be declared at the top level`, n.span, `Move it out of the enclosing block, to the top of the document (state is global, not scoped to a block).`);
           checkExpr(n.type === 'State' ? n.init : n.expr, n.type === 'State' ? new Set(states) : scope);
           break;
         case 'Component': {
@@ -317,11 +319,13 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     }
     const spec = registry.get(n.name, canvasDepth > 0 ? 'canvas' : undefined);
     if (!spec) {
-      const s = nearest(n.name, [...registry.names(), ...components.keys()]);
+      const s = nearest(n.name, [...registry.all().filter((x) => (canvasDepth > 0) === (x.category === 'Drawing' && x.name !== 'canvas')).map((x) => x.name), ...components.keys()]);   // only what is valid HERE: shapes inside @canvas, everything else outside it
       add('error', 'unknown-component', `Unknown component "@${n.name}"`, n.nameSpan, s ? `Did you mean "@${s}"?` : 'Declare it with @component or register it in the registry.');
       n.args.forEach((a) => checkExpr(a.value, scope, { bareOk: true }));
       return walk(n.children, scope, false, inComponent);
     }
+    if (canvasDepth === 0 && !inComponent && spec.category === 'Drawing' && n.name !== 'canvas') add('warning', 'outside-canvas', `@${n.name} draws only inside @canvas: nothing is shown here`, n.nameSpan, 'Wrap it: @canvas(width, height) { … }, or use a flow component');
+    else if (canvasDepth > 0 && spec.category !== 'Drawing' && !CANVAS_PASS.has(n.name)) add('warning', 'not-drawable-in-canvas', `@${n.name} cannot be used inside @canvas: it is not drawn (a canvas holds shapes, @text, @icon, @node, @group, @flow and @connect)`, n.nameSpan, 'Move it outside the @canvas block, or draw it with a shape');
     if (!componentAllowed(spec, caps)) add('warning', 'capability-denied', `@${n.name} is not supported by this client profile (${caps.profile}); only its content will be shown`, n.nameSpan);
     // Breakpoints are MAX-width (desktop-first): `md.cols=2` applies up to 1024 px and the unprefixed value above it. A mobile-first ladder
     // (`cols=1, md.cols=2, lg.cols=4`) therefore does the opposite of what it reads like; flag a numeric ladder that grows with the breakpoint.
@@ -349,7 +353,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       if (bpm && prop && (prop.type === 'bind' || prop.type === 'action' || prop.name === 'id' || prop.name === 'name')) { add('error', 'responsive-unsupported', `"${prop.name}" cannot vary by breakpoint`, a.span); continue; }
       if (prop?.name === 'name' && (n.name === 'style' || n.name === 'variant' || n.name === 'theme')) { given.add('name'); continue; }
       if (a.name && !prop) {
-        const s = nearest(aname!, spec.props.map((p) => p.name));
+        const near = nearest(aname!, spec.props.map((p) => p.name));
+        const s = near && !FOREIGN[aname!]?.some((x) => spec.props.some((p) => p.name === x)) && !(near.length <= 2 && aname!.length >= 4) ? near : undefined;   // a known cross-vocabulary habit (bold→weight) beats an edit-distance accident (bold→bl, the left border)
         const guardTypo = !!nearest(aname!, ['disabled', 'readonly', 'loading']);
         const alt = s ? undefined : foreignAlt(aname!, spec.props.map((p) => p.name));
         const listed = spec.props.map((p) => p.name).filter((nm) => !CHART_INAPPLICABLE[n.name]?.includes(nm));   // never offer, as a fix, an option this chart kind ignores
@@ -361,13 +366,13 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const m = nearest(a.value.value, ICON_NAMES); add('warning', 'unknown-icon', `Unknown icon "${a.value.value}"${m ? ` (did you mean "${m}"?)` : ''}`, a.span, `Built-in icons: ${ICON_NAMES.join(', ')}`);
       }
       if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
-      if (!bpm && given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once`, a.span);
+      if (!bpm && given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once${a.name && a.name !== prop.name ? ` ("${a.name}" is an alias of "${prop.name}")` : ''}`, a.span, 'Keep one of them');
       if (!bpm) given.add(prop.name);
       const bare = prop.type === 'string' || prop.type === 'color' || prop.type === 'enum' || prop.type === 'url' || (!!prop.universal && (prop.name === 'style' || prop.name === 'variant' || isStyleProp(prop.name)));
       if (prop.type === 'bind') {
         let root: Expr = a.value;
         while (root.type === 'Member' || root.type === 'Index') root = root.object;
-        if (root.type !== 'Identifier' || !states.has(root.name)) add('error', 'bind-not-state', `bind must reference a @state variable${root.type === 'Identifier' ? ` ("${root.name}" is not one)` : ''}`, a.value.span);
+        if (root.type !== 'Identifier' || !states.has(root.name)) add('error', 'bind-not-state', `bind must reference a @state variable${root.type === 'Identifier' ? ` ("${root.name}" is not one)` : ''}`, a.value.span, root.type === 'Identifier' ? (scope.has(root.name) ? `"${root.name}" is a parameter or loop variable (read-only): declare the parameter as \`${root.name}: binding\` and pass a @state variable, or bind to a top-level @state` : `Declare it at the top level: @state ${root.name} = ""`) : 'Bind to a plain @state name (or a path inside one), e.g. bind=form.email');
         else if (prop.bindsTo && a.value.type === 'Identifier') {
           const init = stateInits.get(root.name);
           const lit = init && (init.type === 'Array' ? [] : init.type === 'Object' ? {} : init.type === 'Literal' ? init.value : undefined);
@@ -387,14 +392,14 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const lit = v.type === 'Literal' ? v.value : v.name;
         // A quoted number / boolean that reads back as exactly that value is coerced by the schema (style properties already do): a warning with the bare form, not an error.
         const quoted = v.type === 'Literal' && typeof lit === 'string';
-        if (prop.type === 'number' && typeof lit !== 'number') { if (quoted && /^-?(\d+\.?\d*|\.\d+)$/.test(lit.trim())) add('warning', 'quoted-scalar', `"${prop.name}" is a number: it is read as ${Number(lit)}, but write ${Number(lit)} without quotes`, v.span, `${prop.name}=${Number(lit)}`); else add('error', 'type-mismatch', `"${prop.name}" expects a number`, v.span); }
+        if (prop.type === 'number' && typeof lit !== 'number') { if (quoted && /^-?(\d+\.?\d*|\.\d+)$/.test(lit.trim())) add('warning', 'quoted-scalar', `"${prop.name}" is a number: it is read as ${Number(lit)}, but write ${Number(lit)} without quotes`, v.span, `${prop.name}=${Number(lit)}`); else add('error', 'type-mismatch', `${a.name && a.name !== prop.name ? `"${a.name}" (alias of "${prop.name}")` : `"${prop.name}"`} expects a number`, v.span, typeof lit === 'string' ? `Give a number of pixels, e.g. ${prop.name}=${prop.default ?? 100}; "${lit.slice(0, 20)}" is not a number${prop.name === 'width' || prop.name === 'height' ? ' (a canvas has a fixed numeric size: it cannot be "full")' : ''}` : `Write a plain number, e.g. ${prop.name}=${prop.default ?? 100}`); }
         if (prop.type === 'boolean' && typeof lit !== 'boolean') { if (quoted && (lit === 'true' || lit === 'false')) add('warning', 'quoted-scalar', `"${prop.name}" is true/false: it is read as ${lit}, but write ${lit} without quotes`, v.span, `${prop.name}=${lit}`); else add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span); }
         if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span, dym(String(lit), prop.values!));
         if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
       }
     }
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
-    if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan);
+    if (spec.allowChildren) for (const c of n.children) if (c.type === 'Element' && !spec.allowChildren.includes(c.name) && c.name !== 'emit') add('warning', 'invalid-child', `@${c.name} is not allowed inside @${n.name} (expected: ${spec.allowChildren.map((x) => '@' + x).join(', ')})`, c.nameSpan, `Wrap it in one of the allowed parents (${spec.allowChildren.slice(0, 4).map((x) => '@' + x).join(', ')}), or move it outside @${n.name}${STYLE_ONLY.has(c.name) ? `; @${c.name} is a top-level declaration, not a child of @${n.name}` : ''}`);
     if (n.name === 'button' || n.name === 'link' || n.name === 'navitem' || n.name === 'item' || (n.name === 'chip' && n.args.some((a) => a.name === 'click' || a.name === 'bind' || a.name === 'remove'))) {
       // an interactive control inside another one has undefined behaviour (which handler runs? which element takes focus?) and is invalid HTML
       const INTERACTIVE = new Set(['button', 'link', 'input', 'select', 'checkbox', 'switch', 'textarea', 'slider', 'radio', 'combobox', 'tabs', 'toggle', 'iconbutton', 'dropdown', 'split', 'navitem']);

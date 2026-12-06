@@ -43,7 +43,8 @@ function start(source: string, cfg: GuestConfig) {
   inst.runtime.subscribe(schedule);
   pushTree();
   post({ t: 'ready', diagnostics: inst.diagnostics.length });
-  post({ t: 'diagnostics', items: inst.diagnostics.slice(0, 100).map((d) => ({ severity: String(d.severity), message: String(d.message).slice(0, 500) })) });
+  const rank: Record<string, number> = { error: 0, warning: 1 };   // the 100-item cap must never push an error out behind informational notes
+  post({ t: 'diagnostics', items: [...inst.diagnostics].sort((a, b) => (rank[a.severity] ?? 2) - (rank[b.severity] ?? 2)).slice(0, 100).map((d) => ({ severity: String(d.severity), message: String(d.message).slice(0, 500), code: String(d.code).slice(0, 60), ...(d.hint ? { hint: String(d.hint).slice(0, 300) } : {}), line: d.span?.start?.line ?? 0, col: d.span?.start?.col ?? 0 })) });
 }
 
 self.onmessage = (e) => {

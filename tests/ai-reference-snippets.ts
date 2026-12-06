@@ -37,6 +37,8 @@ export const CTX: Ctx[] = [
   { src: '@tabs(bind=tab) { @tab("One") @tab("Two") }', ctx: S('@state tab = "One"\n') },
   { src: '@form(submit=n++, valid=ok, submitText="Save")', ctx: S('@state n = 0\n@state ok = true\n') },
   { src: '@navitem("Home", icon="home", active=cond, click=n++)', ctx: S('@state n = 0\n@state cond = true\n') },
+  { src: '@icon(10, 10, "star", 20, color="#e11")', ctx: { pre: '@canvas(100, 50) {\n  ', post: '\n}' } },
+  { src: '@polygon([[10,10],[50,10],[30,40]])', ctx: { pre: '@canvas(100, 50) {\n  ', post: '\n}' } },
 ];
 export const FRAG: Frag[] = [
   ...['@name(args)', '@row(args)', '@Name(args)', '@canvas(width, height)', '@icon(x, y, "name", size)', '@name(args) { children }'].map((src) => ({ src, why: 'placeholder' as const })),

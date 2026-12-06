@@ -40,7 +40,7 @@ export function link(doc: Document, caps: Capabilities): { document: Document; d
   const mods = new Map<string, Mod>();
   const useOf = (n: ElementNode): Use | null => {
     const a = n.args[0]; const p = a && pathOf(a.value);
-    return p ? { path: p.join('.'), span: n.span } : (err('bad-use', `@${n.name} expects a module path (e.g. @${n.name} components.Metric). A component declared in this document is called directly: @Name(…)`, n.span), null);
+    return p ? { path: p.join('.'), span: n.span } : (err('bad-use', `@${n.name} expects a module path (e.g. @${n.name} components.Metric). A component declared in this document is called directly: @Name(…)`, n.span, 'Call a component declared in this document directly: @Name(args), without @use'), null);
   };
   for (const n of top) {
     if (n.type !== 'Element' || n.name !== 'module') continue;

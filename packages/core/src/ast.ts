@@ -56,6 +56,7 @@ export function span(line: number, c1: number, c2: number): Span {
 
 /** Same problem reported by the static validator and again at runtime → show it once. */
 export function dedupeDiagnostics(ds: Diagnostic[]): Diagnostic[] {
-  const seen = new Set<string>();
-  return ds.filter((d) => { const k = `${d.severity}|${d.code}|${d.message}|${d.span.start.line}:${d.span.start.col}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const seen = new Set<string>(), at = (d: Diagnostic) => `${d.severity}|${d.code}|${d.span.start.line}:${d.span.start.col}`;
+  const hinted = new Set(ds.filter((d) => d.hint).map(at));   // the same finding told twice, once with its fix (validator) and once without (runtime wording): keep the one that says what to do
+  return ds.filter((d) => { const k = `${d.severity}|${d.code}|${d.message}|${d.span.start.line}:${d.span.start.col}`; if (seen.has(k) || (!d.hint && hinted.has(at(d)))) return false; seen.add(k); return true; });
 }

@@ -36,7 +36,7 @@ export class RemoteRuntime {
   private anim = 0; private animMax = 100;
   readonly resources: ResourceManager; readonly policy: ResourcePolicy = { ...DEFAULT_POLICY, allowExternal: true, allowedHosts: [] };
   readonly renderTrust = 'isolated-shell' as const;
-  readonly diagnosticsSeen: { severity: string; message: string }[] = [];
+  readonly diagnosticsSeen: { severity: string; message: string; code?: string; hint?: string; line?: number; col?: number }[] = [];
   private queued: Extract<WorkerOut, { t: 'tree' }> | undefined; private commitTimer: ReturnType<typeof setTimeout> | undefined;
   readonly stats = { received: 0, committed: 0, superseded: 0, rejected: 0 };
   private L: Required<RenderLimits>;

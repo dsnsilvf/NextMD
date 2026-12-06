@@ -34,7 +34,7 @@ export interface IsolatedOptions {
   maxUpdatesPerSecond?: number; maxPatchesPerSecond?: number; maxQueuedPatches?: number;
   onTerminated?: (reason: string) => void;
   onViolation?: (kind: string, detail: string) => void;
-  onDiagnostics?: (items: { severity: string; message: string }[]) => void;
+  onDiagnostics?: (items: { severity: string; message: string; code?: string; hint?: string; line?: number; col?: number }[]) => void;
   /** Called after the guest answers its handshake. */
   onReady?: () => void;
 }
@@ -98,7 +98,7 @@ export function createIsolatedView(o: IsolatedOptions): IsolatedView {
     switch (m.t) {
       case 'ready': state = 'locked'; o.onReady?.(); break;
       case 'pong': lastPong = Date.now(); break;
-      case 'diagnostics': o.onDiagnostics?.(m.items); break;
+      case 'diagnostics': o.onDiagnostics?.(m.items.map((i) => ({ severity: i.severity, message: i.message, ...(i.code ? { code: i.code } : {}), ...(i.hint ? { hint: i.hint } : {}), ...(i.line ? { line: i.line, col: i.col ?? 0 } : {}) }))); break;
       case 'violation': violation(`guest:${m.kind}`, m.detail); break;
       case 'resize-request': { const s = clamp(m.width, m.height); iframe.style.width = `${s.width}px`; iframe.style.height = `${s.height}px`; send({ t: 'resize', ...s }); break; }
       case 'emit': {

@@ -11,7 +11,7 @@ export interface Limits {
 export const DEFAULT_LIMITS: Limits = { maxSteps: 20_000, maxDepth: 64, maxIterations: 2_000, maxNodes: 20_000, maxStringLength: 100_000, maxArrayLength: 10_000, maxComponentDepth: 24, maxCanvasItems: 5000, maxAnimatedShapes: 100, maxOperations: 1_000_000 };
 
 export class EvalError extends Error {
-  constructor(message: string, public span?: Span, public code = 'eval-error') { super(message); }
+  constructor(message: string, public span?: Span, public code = 'eval-error', public hint?: string) { super(message); }
 }
 
 export type Lookup = { found: true; value: unknown } | { found: false };
@@ -136,7 +136,10 @@ export function evaluate(e: Expr, env: Env, depth = 0): unknown {
           }
         }
         f = e.callee.optional && (recv === null || recv === undefined) ? null : memberOf(e.callee, recv);
-      } else f = ev(e.callee);
+      } else {
+        if (e.callee.type === 'Identifier' && !lookup(env, e.callee.name).found && !Object.hasOwn(GLOBAL_FUNCTIONS, e.callee.name) && !Object.hasOwn(NAMESPACES, e.callee.name)) { const s = nearest(e.callee.name, Object.keys(GLOBAL_FUNCTIONS)); throw new EvalError(`Unknown function "${e.callee.name}"`, e.span, 'unknown-function', s ? `Did you mean "${s}"?` : 'Only built-in functions can be called (see docs/functions).'); }
+        f = ev(e.callee);
+      }
       if (!(f instanceof NativeFn)) throw new EvalError('Only built-in functions can be called', e.span, 'not-callable');
       if (e.args.length > 16) throw new EvalError('Too many arguments', e.span, 'limit-args');
       const argv = e.args.map(ev);
@@ -240,8 +243,8 @@ export function execute(e: Expr, env: Env): void {
   switch (e.type) {
     case 'Assign': {
       const { root, path, scope: rs } = assignPath(e.target, env);
-      if (rs?.lookup(root).found) throw new EvalError(`"${root}" is a loop variable or parameter and is read-only`, e.span, 'readonly');
-      if (!env.host.hasState(root)) throw new EvalError(`Cannot assign to "${root}": only @state variables are writable`, e.span, 'not-state');
+      if (rs?.lookup(root).found) throw new EvalError(`"${root}" is a loop variable or parameter and is read-only`, e.span, 'readonly', `Assign to a top-level @state instead, or declare the parameter as \`${root}: binding\` and pass a @state variable`);
+      if (!env.host.hasState(root)) throw new EvalError(`Cannot assign to "${root}": only @state variables are writable`, e.span, 'not-state', `Declare it at the top level: @state ${root} = 0`);
       let v = evaluate(e.value, env);
       if (e.op !== '=') {
         const cur = evaluate(e.target, env);

@@ -23,7 +23,7 @@ export type WorkerIn =
 export type WorkerOut =
   | { t: 'tree'; version: number; ack: number; tree: unknown; gate: GateSnapshot; docEvents: string[]; suspended: boolean; budget: { animations: number } }
   | { t: 'emit'; requestId: string; name: string; payload: unknown }
-  | { t: 'ready'; diagnostics: number } | { t: 'diagnostics'; items: { severity: string; message: string }[] }
+  | { t: 'ready'; diagnostics: number } | { t: 'diagnostics'; items: { severity: string; message: string; code?: string; hint?: string; line?: number; col?: number }[] }
   | { t: 'violation'; kind: string; detail: string }
   | { t: 'pong'; n: number } | { t: 'fatal'; message: string };
 export interface GateSnapshot { locked: boolean; allowed: Record<string, boolean> }

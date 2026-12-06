@@ -242,6 +242,12 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('cursor', 'self', 'enum', 'Mouse cursor (allowlisted).', same('cursor', ...CURSORS), { values: CURSORS }),
 ];
 
+/** A deterministic, valid alternative for the style values authors most often get wrong (never applied automatically). */
+function valueHint(name: string, v: unknown): string | undefined {
+  if (name === 'font' && typeof v === 'string') { const g = v.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).reverse().find((x) => Object.hasOwn(FONTS, x)); return `A font is ONE name, not a CSS stack: ${g ? `use font=${g} (` : 'use sans, serif, mono or system ('}or a family the host allows)`; }
+  if (name === 'flex') return 'flex takes row, column or true; leave it out for a normal block (flex=none is not a value)';
+  return undefined;
+}
 const BY_NAME = new Map<string, StylePropDef>();
 for (const d of STYLE_PROP_LIST) { BY_NAME.set(d.name, d); for (const a of d.aliases ?? []) BY_NAME.set(a, d); }
 /** Style property definition by canonical name or alias. */
@@ -290,7 +296,7 @@ export function compileProps(raw: Record<string, unknown>, c: StyleCtx): Compile
     if (c.protectedProps?.has(d.name)) { c.warn?.('protected-style', `"${d.name}" is protected by the host and was ignored`); continue; }
     const r = d.parse(v, c);
     if (r === undefined) continue;
-    if (typeof r === 'string') { c.warn?.('bad-style-value', `${d.name}: ${r}`, d.values && typeof v === 'string' ? ((m) => (m ? `Did you mean "${m}"?` : undefined))(nearest(v, d.values)) : undefined); continue; }
+    if (typeof r === 'string') { c.warn?.('bad-style-value', `${d.name}: ${r}`, (d.values && typeof v === 'string' ? ((m) => (m ? `Did you mean "${m}"?` : undefined))(nearest(v, d.values)) : undefined) ?? valueHint(d.name, v)); continue; }
     for (const [k, val] of r) {
       if (!safeDecl(k, val)) { c.warn?.('unsafe-style-value', `${d.name}: value rejected`); continue; }
       (d.target === 'box' ? out.box : out.self)[k] = val;

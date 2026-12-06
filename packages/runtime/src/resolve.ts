@@ -13,6 +13,7 @@ const LAYOUT_RANGE: Record<string, readonly [number, number]> = {
   gap: [0, 64], cols: [1, 24], size: [0, 512], height: [0, 10_000], width: [0, 10_000], maxWidth: [0, 10_000], padding: [0, 64], lines: [0, 20], level: [1, 6], rows: [1, 50], max: [-1e9, 1e9],
 };
 const STYLE_DECLS = new Set<string>(['style', 'variant', 'useTheme', ...STATE_ORDER]);
+const STATE_NAMES = new Set<string>(STATE_ORDER);
 const STATE_FLAGS = new Set(['disabled', 'loading', 'readonly', 'visible', 'pressed', 'required', 'valid']);
 export interface StylingHolder { get(): StylingConfig; version(): number }
 export interface ResolveCtx { styling: StylingHolder; registry: Registry; store: Store; limits: Limits; policy: ResourcePolicy; caps: Capabilities; onEventError: (d: Diagnostic) => void; gate: Gate; origin: () => Origin; onBlocked: (e: PermissionDenied, span: Span) => void; dispatcher: Dispatcher }
@@ -143,15 +144,30 @@ export class Resolver {
   /** >0 while resolving the descendants of a disabled @form. */
   private lock = 0;
   private env(scope: Scope | null, shared: Budget = this.ops): Env { return { scope, host: this.guard, budget: new Budget(this.cx.limits.maxSteps, shared), limits: this.cx.limits }; }
+  /** `@polygon(points=…)`: the canvas silently drops anything that is not an [x, y] pair of numbers, so every dropped entry is said here (the drawing itself is unchanged). */
+  private polygonPoints(raw: unknown, bad: (m: string, h?: string) => unknown, span: Span): unknown {
+    if (typeof raw === 'string') {
+      const nums = raw.trim().split(/[\s,]+/).map(Number), ok = nums.length >= 2 && nums.length % 2 === 0 && nums.every(Number.isFinite);
+      const list = ok ? `[${Array.from({ length: nums.length / 2 }, (_, i) => `[${nums[2 * i]}, ${nums[2 * i + 1]}]`).join(', ')}]` : '[[x1, y1], [x2, y2], [x3, y3]]';
+      return bad('"points" expects a list of [x, y] pairs, not a string', `The SVG "x,y x,y" string form is not accepted here (it is for @path d=…). Write ${list}`);
+    }
+    if (!Array.isArray(raw)) return bad('"points" expects a list of [x, y] pairs', 'Write [[x1, y1], [x2, y2], [x3, y3]]');
+    const good = raw.filter((q) => Array.isArray(q) && q.length === 2 && typeof q[0] === 'number' && typeof q[1] === 'number');
+    const flat = raw.length > 0 && raw.every((q) => typeof q === 'number');
+    const first = raw.findIndex((q) => !(Array.isArray(q) && q.length === 2 && typeof q[0] === 'number' && typeof q[1] === 'number'));
+    if (first >= 0) this.diags.push({ severity: 'warning', code: 'bad-prop', message: `@polygon: ${flat ? 'the points are a flat list of numbers' : `points[${first}] is not an [x, y] pair of numbers`}; ${flat ? 'none is drawn' : `${raw.length - good.length} of ${raw.length} entries are skipped`}`, span, phase: 'runtime', hint: flat ? `Group the numbers in pairs: [[${raw[0]}, ${raw[1]}], [${raw[2] ?? 'x'}, ${raw[3] ?? 'y'}], …]` : (raw[first] && typeof raw[first] === 'object' && !Array.isArray(raw[first]) ? 'Points are [x, y] lists, not {x, y} objects: [[10, 10], [50, 10], [30, 40]]' : 'Each point is a two-number list: [x, y]') });
+    else if (good.length < 3) this.diags.push({ severity: 'warning', code: 'bad-prop', message: `@polygon: ${good.length} point(s) enclose no area; a polygon needs at least 3`, span, phase: 'runtime', hint: 'Add points, or draw a segment with @line(x1, y1, x2, y2)' });
+    return raw;
+  }
   private warn(e: unknown, span: Span, sev: Diagnostic['severity'] = 'error') {
     if (!(e instanceof EvalError)) throw e;
-    this.diags.push({ severity: sev, code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime' });
+    this.diags.push({ severity: sev, code: e.code, message: e.message, span: e.span ?? span, phase: 'runtime', ...(e.hint ? { hint: e.hint } : {}) });
   }
   private safeEval(x: Expr, scope: Scope | null): unknown {
     try { return evaluate(x, this.env(scope)); } catch (e) { this.warn(e, x.span); return null; }
   }
-  private err(key: string, message: string, span: Span): RNode {
-    this.diags.push({ severity: 'error', code: 'render-error', message, span, phase: 'runtime' });
+  private err(key: string, message: string, span: Span, hint?: string): RNode {
+    this.diags.push({ severity: 'error', code: 'render-error', message, span, phase: 'runtime', ...(hint ? { hint } : {}) });
     return { type: 'error', key, message, span };
   }
 
@@ -256,7 +272,7 @@ export class Resolver {
             if (typeof kv === 'string' || typeof kv === 'number') {
               id = `k:${String(kv)}`;
               if (seen.has(id)) { this.diags.push({ severity: 'warning', code: 'duplicate-key', message: `@for key "${String(kv)}" is used more than once; identity falls back to the position for the repeats`, span: n.key.span, phase: 'runtime' }); id = `${id}~${idx}`; }
-            } else this.diags.push({ severity: 'warning', code: 'bad-key', message: '@for key must evaluate to a string or number; using the position instead', span: n.key.span, phase: 'runtime' });
+            } else this.diags.push({ severity: 'warning', code: 'bad-key', message: '@for key must evaluate to a string or number; using the position instead', span: n.key.span, phase: 'runtime', hint: 'Use a unique scalar of the item: key=x.id when items are objects with an id, key=x when the items are strings or numbers' });
             seen.add(id);
           }
           out.push(...this.nodesOf(n.children, sc, `${k}.${id}`, depth));
@@ -305,7 +321,7 @@ export class Resolver {
     const user = this.components.get(n.name);
     if (user) return this.userComponent(user, n, scope, key, depth);
     const spec = this.cx.registry.get(n.name, this.canvasDepth > 0 ? 'canvas' : undefined);
-    if (!spec) return [this.err(key, `Unknown component "@${n.name}"`, n.nameSpan)];
+    if (!spec) { const m = nearest(n.name, this.cx.registry.all().filter((x) => (this.canvasDepth > 0) === (x.category === 'Drawing' && x.name !== 'canvas')).map((x) => x.name)); return [this.err(key, `Unknown component "@${n.name}"`, n.nameSpan, m ? `Did you mean "@${m}"?` : 'Declare it with @component, or check that this client supports it')]; }
     if (n.name === 'page') return [];
     if (n.name === 'canvas') {   // a fixed surface needs BOTH sides: one alone used to be ignored in silence (the surface auto-fits the content)
       const named = (...ns: string[]) => n.args.some((a) => a.name !== undefined && ns.includes(a.name)), pos = n.args.filter((a) => !a.name).length;
@@ -318,7 +334,7 @@ export class Resolver {
       for (const a of n.args) { const opt = a.name ?? posNames[k++]; if (opt && inapplicable.includes(opt)) { const x = inapplicableChartOption(n.name, opt, schema); this.diags.push({ severity: 'info', code: 'inapplicable-prop', message: x.message, hint: x.hint, span: a.span, phase: 'runtime' }); } }
     }
     if (n.name === 'outlet') return this.outlet(n, scope, key, depth);
-    if (STYLE_DECLS.has(n.name)) { if (!/^r(\.\d+|#[\w.-]+)$/.test(key) && this.inTheme === 0) this.diags.push({ severity: 'info', code: 'style-misplaced', message: `@${n.name} only counts at the top level of the document (or inside @theme)`, span: n.nameSpan, phase: 'runtime' }); return []; }
+    if (STYLE_DECLS.has(n.name)) { if ((STATE_NAMES.has(n.name) || !/^r(\.\d+|#[\w.-]+)$/.test(key)) && this.inTheme === 0) this.diags.push({ severity: 'info', code: 'style-misplaced', message: STATE_NAMES.has(n.name) ? `@${n.name} is a state block: it only has an effect inside @style, @variant or @theme, so it does nothing here` : `@${n.name} only counts at the top level of the document (or inside @theme)`, span: n.nameSpan, phase: 'runtime', hint: STATE_NAMES.has(n.name) ? `Nest it: @style(name) { @${n.name} { … } } and apply it with style=name` : undefined }); return []; }
     if (n.name === 'theme') { const nm = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value); if (nm && nm !== 'light' && nm !== 'dark') return []; }
     if (!componentAllowed(spec, this.cx.caps)) {
       this.diags.push({ severity: 'info', code: 'capability-degraded', message: `@${n.name} is not supported by this client; showing its content only`, span: n.nameSpan, phase: 'runtime' });
@@ -346,13 +362,14 @@ export class Resolver {
     }
     // Own props first (defaults included); universal props (presentation, motion, events, style) only when the document wrote them.
     let variantRef: unknown;
+    let inlineSpans: Map<string, Span> | undefined;
     let builtinVariant: string | undefined;   // a variant the component ships with (ghost, outline…): a theme may still restyle it
     for (const p of ix.own) {
       const e = exprs.get(p.name);
       if (p.name === 'variant' && p.type === 'enum' && e) {
         // a component's built-in variants (primary, ghost…) stay as they are; any other name is a custom @variant of this component
         const raw = this.bare(e, scope);
-        if (typeof raw === 'string' && !p.values!.includes(raw)) { variantRef = raw; props.variant = p.default; continue; }
+        if (typeof raw === 'string' && !p.values!.includes(raw)) { variantRef = raw; (inlineSpans ??= new Map()).set('variant', e.span); props.variant = p.default; continue; }
         if (typeof raw === 'string') builtinVariant = raw;
       }
       if (!e && p.default === undefined && !p.required) continue;      // absent optional prop without default: leave the key out (smaller objects; a spec growing optional props costs nothing per element)
@@ -375,7 +392,6 @@ export class Resolver {
     let deco: Deco | undefined;
     let events: Record<string, EventHandler> | undefined;
     let inline: Record<string, unknown> | undefined;
-    let inlineSpans: Map<string, Span> | undefined;
     let styleRef: unknown;
     const reactiveOk = this.cx.styling.get().allowReactiveStyles !== false;
     for (const [name, e] of exprs) {
@@ -384,7 +400,7 @@ export class Resolver {
       if (name === 'style' || name === 'variant' || isStyleProp(name)) {
         if (!reactiveOk && !this.staticExpr(e, scope)) { this.diags.push({ severity: 'warning', code: 'reactive-style-denied', message: `"${name}" depends on state; the host only allows static styles`, span: e.span, phase: 'runtime' }); continue; }
         const v = this.bare(e, scope);
-        if (name === 'style') styleRef = v; else if (name === 'variant') variantRef = v; else { (inline ??= {})[name] = v; (inlineSpans ??= new Map()).set(name, e.span); }
+        if (name === 'style') { styleRef = v; (inlineSpans ??= new Map()).set('style', e.span); } else if (name === 'variant') { variantRef = v; (inlineSpans ??= new Map()).set('variant', e.span); } else { (inline ??= {})[name] = v; (inlineSpans ??= new Map()).set(name, e.span); }
         continue;
       }
       const v = STATE_FLAGS.has(u.name) && u.type === 'boolean' ? this.flag(u.name, e, scope) : this.prop(u, e, scope, n.name, key);
@@ -549,9 +565,10 @@ export class Resolver {
       warn: (code, message, hint) => { this.styleDiag(code, message, hint); },
     };
   }
+  private useThemeSpan: Span | undefined;
   private styleSpan: Span = { start: { line: 1, col: 1 }, end: { line: 1, col: 1 } };
   private styleArgSpans: Map<string, Span> | undefined;
-  private styleDiag(code: string, message: string, hint?: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleArgSpans?.get(/^([A-Za-z]+):/.exec(message)?.[1] ?? '') ?? this.styleSpan, phase: 'runtime', ...(hint ? { hint } : {}) }); }
+  private styleDiag(code: string, message: string, hint?: string) { if (this.diags.length < 600) this.diags.push({ severity: code === 'protected-style' || code === 'state-unsupported' ? 'info' : 'warning', code, message, span: this.styleArgSpans?.get(/^([A-Za-z]+):/.exec(message)?.[1] ?? (code === 'unknown-variant' ? 'variant' : code === 'unknown-style' ? 'style' : '')) ?? this.styleSpan, phase: 'runtime', ...(hint ? { hint } : {}) }); }
 
   private badNote = false;
   private badTheme(which: string) { if (!this.badNote) { this.badNote = true; this.diags.push({ severity: 'warning', code: 'invalid-host-theme', message: `The host's ${which} is not a valid theme and was ignored`, phase: 'runtime' } as Diagnostic); } }
@@ -596,7 +613,7 @@ export class Resolver {
       const key = `${comp}.${variantRef}`;
       let found = false;
       for (const [o, t] of src) if (Object.hasOwn(t.variants, key)) { this.pushDef(layers, `variant (${o})`, t.variants[key], src); found = true; used = true; }
-      if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.variants)) if (k.startsWith(comp + '.')) names.add(k.slice(comp.length + 1)); const m = nearest(String(variantRef), names); this.styleDiag('unknown-variant', `@${comp} has no variant "${String(variantRef).slice(0, 30)}"`, m && `Did you mean "${m}"?`); }
+      if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.variants)) if (k.startsWith(comp + '.')) names.add(k.slice(comp.length + 1)); const bv = (((this.cx.registry.get(comp) && findProp(this.cx.registry.get(comp)!, 'variant')) || undefined)?.values ?? []) as string[]; for (const b of bv) names.add(b); const m = nearest(String(variantRef), names); this.styleDiag('unknown-variant', `@${comp} has no variant "${String(variantRef).slice(0, 30)}"`, m ? `Did you mean "${m}"?` : names.size ? `Variants: ${[...names].join(', ')}` : `Declare it with @variant(${comp}.${String(variantRef).slice(0, 20)}) { … }`); }
     } else if (variantRef !== undefined && cfg.allowComponentVariants === false) this.styleDiag('variants-denied', 'component variants are not allowed here');
     if (builtinVariant !== undefined && cfg.allowComponentVariants !== false) {
       // same lookup as a custom variant, but no diagnostic when the theme does not restyle it (built-in variants need no declaration)
@@ -642,7 +659,7 @@ export class Resolver {
         if (n.type !== 'Element') continue;
         if (!['theme', 'style', 'variant', 'useTheme'].includes(n.name)) continue;
         if (!allowDoc) { this.diags.push({ severity: 'info', code: 'document-themes-denied', message: `@${n.name} ignored: the host does not allow document themes`, span: n.nameSpan, phase: 'runtime' }); continue; }
-        if (n.name === 'useTheme') { const a = n.args[0]; if (a) { const v = this.bare(a.value, null); if (typeof v === 'string') sheet.active = v; } continue; }
+        if (n.name === 'useTheme') { const a = n.args[0]; if (a) { const v = this.bare(a.value, null); if (typeof v === 'string') { sheet.active = v; this.useThemeSpan = a.value.span; } } continue; }
         if (n.name === 'style' || n.name === 'variant') { this.defineStyle(n, sheet.base); continue; }
         const name = this.nameArg(n.args.find((a) => !a.name || a.name === 'name')?.value);
         const target = name ? (sheet.themes[name] ??= emptyThemeDef(name)) : sheet.base;
@@ -705,7 +722,7 @@ export class Resolver {
       t = mergeThemes(t, docBase);
       const act = this.sheet.active;
       const found = act ? this.themeNamed(act) : undefined;
-      if (act && !found) this.diags.push({ severity: 'warning', code: 'unknown-theme', message: `@useTheme: there is no theme "${act.slice(0, 30)}"`, span: this.styleSpan, phase: 'runtime' });
+      if (act && !found) this.diags.push({ severity: 'warning', code: 'unknown-theme', message: `@useTheme: there is no theme "${act.slice(0, 30)}"`, span: this.useThemeSpan ?? this.styleSpan, phase: 'runtime', hint: ((m) => (m ? `Did you mean "${m}"?` : 'Declare it with @theme(name) { … } in this document, or check the name the host registered'))(nearest(act, Object.keys(this.sheet.themes))) });
       if (act && found) { const at = found.tokens; t = mergeThemes(t, at); if (!at.mode && (act === 'light' || act === 'dark')) t.mode = act; }
     }
     return t;
@@ -731,7 +748,7 @@ export class Resolver {
   private themeOf(props: Record<string, unknown>, data: DataBody | undefined, n: ElementNode, quiet = false): ThemeSet {
     const t = emptyTheme();
     const cfg = this.cx.styling.get();
-    const warn = (code: string, message: string) => { if (!quiet) this.diags.push({ severity: 'warning', code, message, span: n.span, phase: 'runtime' }); };
+    const warn = (code: string, message: string, hint?: string) => { if (!quiet) this.diags.push({ severity: 'warning', code, message, span: n.span, phase: 'runtime', ...(hint ? { hint } : {}) }); };
     if (cfg.allowDocumentThemes === false) { if (!quiet) this.diags.push({ severity: 'info', code: 'document-themes-denied', message: '@theme ignored: the host does not allow document themes', span: n.span, phase: 'runtime' }); return t; }
     const sch = props.scheme ?? props.name;
     const scheme = sch === 'dark' ? 'dark' : sch === 'light' ? 'light' : 'base';
@@ -746,7 +763,7 @@ export class Resolver {
       if (prot?.has(k)) { warn('protected-token', `Token "${k}" is protected by the host and was ignored`); continue; }
       if (!isTokenName(k)) { warn('unknown-token', `Unknown theme token "${k}"`); continue; }
       const r = checkToken(k, v);
-      if (!r.ok) { warn('bad-token', `@theme: ${r.error}`); continue; }
+      if (!r.ok) { warn('bad-token', `@theme: ${r.error}`, k === 'font' ? 'Write ONE family name, without commas or quotes: font: Georgia (or sans | serif | mono | system)' : `Check the value of "${k}": see the token list in the theme reference`); continue; }
       if (k === 'mode') t.mode = r.value as ThemeSet['mode']; else t[scheme][k] = r.value;
     }
     return t;
@@ -878,8 +895,8 @@ export class Resolver {
       try {
         const env = this.env(scope);
         const { root, path, scope: rs } = assignPath(x, env);
-        if (rs?.lookup(root).found) throw new EvalError(`bind target "${root}" is a loop variable or parameter (read-only)`, span, 'readonly');
-        if (!this.cx.store.hasState(root)) throw new EvalError(`bind target "${root}" is not a @state variable`, span, 'not-state');
+        if (rs?.lookup(root).found) throw new EvalError(`bind target "${root}" is a loop variable or parameter (read-only)`, span, 'readonly', `Declare the parameter as \`${root}: binding\` and pass a @state variable, or bind to a top-level @state`);
+        if (!this.cx.store.hasState(root)) throw new EvalError(`bind target "${root}" is not a @state variable`, span, 'not-state', `Declare it at the top level: @state ${root} = ""`);
         const label = [root, ...path.map((s) => (typeof s === 'number' ? `[${s}]` : `.${s}`))].join('');
         const cur = evaluate(x, env);
         const kindErr = bindMismatch(p.bindsTo, cur);
@@ -895,15 +912,19 @@ export class Resolver {
     // Literal-vs-reference rule (ADR-2.7-02): in an `enum` prop a bare identifier that is one of the declared values is ALWAYS that literal, even when a
     // state variable has the same name (`type=email` with `@state email`). Any other identifier is read as a reference to state.
     const literalEnum = p.type === 'enum' && x.type === 'Identifier' && p.values?.includes(x.name);
+    if (p.type === 'string' && x.type === 'Identifier' && !p.universal && x.name.length >= 4) {   // an unquoted word that is NOT a variable is shown as text; when it is one typo away from a state, say so (it would otherwise print the typo in silence)
+      const near = nearest(x.name, this.cx.store.stateNames());
+      if (near && near !== x.name && !lookup(this.env(scope), x.name).found && !GLOBAL_NAMES.has(x.name)) this.diags.push({ severity: 'warning', code: 'bare-word-text', message: `@${comp}: "${x.name}" is not a variable, so it is shown as the literal text "${x.name}"`, span, phase: 'runtime', hint: `Did you mean the state "${near}"? Write ${p.name}=${near} to show its value, or quote the text: ${p.name}="${x.name}"` });
+    }
     const raw = literalEnum ? (x as { name: string }).name : p.type === 'string' || p.type === 'color' || p.type === 'enum' || p.type === 'url' ? this.bare(x, scope) : this.safeEval(x, scope);
-    const bad = (msg: string) => { this.diags.push({ severity: 'warning', code: 'bad-prop', message: `@${comp}: ${msg}`, span, phase: 'runtime' }); return p.default; };
+    const bad = (msg: string, hint?: string) => { this.diags.push({ severity: 'warning', code: 'bad-prop', message: `@${comp}: ${msg}`, span, phase: 'runtime', ...(hint ? { hint } : {}) }); return p.default; };
     if (raw === null || raw === undefined) return p.default;
     switch (p.type) {
       case 'any': return raw;
       case 'string': return typeof raw === 'object' ? show(raw) : sstr(raw);
       case 'number': {
         const v = typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : raw;
-        if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`"${p.name}" expects a number`);
+        if (typeof v !== 'number' || !Number.isFinite(v)) return bad(`"${p.name}" expects a number`, `Write a plain number${typeof raw === 'string' ? ` (got "${raw.slice(0, 20)}")` : ''}, e.g. ${p.name}=${p.default ?? 100}`);
         // layout bombs: a document must not be able to ask for a 10-million-pixel spacer or a million grid columns
         const spec = this.cx.registry.get(comp);
         const range = spec && (spec.category !== 'Drawing' || comp === 'canvas') ? LAYOUT_RANGE[p.name] : undefined;
@@ -915,12 +936,15 @@ export class Resolver {
         }
         return v;
       }
-      case 'boolean': return typeof raw === 'boolean' ? raw : bad(`"${p.name}" expects true or false`);
-      case 'array': return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list${p.doc ? ` (${p.doc})` : ''}, not ${typeof raw === 'string' ? 'a string' : typeof raw}`);
-      case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`);
+      case 'boolean': return typeof raw === 'boolean' ? raw : bad(`"${p.name}" expects true or false`, `Write ${p.name}=true or ${p.name}=false (no quotes)`);
+      case 'array': {
+        if (comp === 'polygon' && p.name === 'points') return this.polygonPoints(raw, bad, span);
+        return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list${p.doc ? ` (${p.doc})` : ''}, not ${typeof raw === 'string' ? 'a string' : typeof raw}`, `Write a list in brackets, e.g. ${p.name}=[a, b]`);
+      }
+      case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`, ((m) => (m ? `Did you mean "${m}"?` : undefined))(nearest(sstr(raw), p.values!)));
       case 'color': {
         if (typeof raw === 'object' && (raw as { type?: string }).type === 'gradient') return raw;
-        return sanitizeColor(raw) ?? bad(`"${sstr(raw)}" is not a valid color`);
+        return sanitizeColor(raw) ?? bad(`"${sstr(raw)}" is not a valid color`, 'Use a palette name (green), a quoted hex ("#4f46e5") or a gradient');
       }
       case 'url': {
         const r = checkUrl(sstr(raw), p.name === 'href' ? 'link' : 'media', this.cx.policy);
