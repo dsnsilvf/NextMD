@@ -62,8 +62,8 @@ describe('consistency across enums (no per-property exception)', () => {
     expect(run('@state l = ["a"]\n@for row in l key=row {\n  @navigation(direction=row) {\n    @navitem("A")\n  }\n}').collisions).toHaveLength(1);
     expect(run('@component C(row) {\n  @navigation(direction=row) {\n    @navitem("A")\n  }\n}\n@C("column")').collisions).toHaveLength(1);
   });
-  it('`variant` is resolved by its own path where the variable wins, so it is not reported (the message would be false)', () => {
-    expect(run('@state primary = "neon"\n@button("a", variant=primary)').collisions).toEqual([]);
+  it('`variant` is resolved by its own path (value-dependent); since 2.7.6.3.3.2 it IS reported, with its own accurate message (see bareword-diagnostics.test.ts)', () => {
+    const c = run('@state primary = "neon"\n@button("a", variant=primary)').collisions; expect(c).toHaveLength(1); expect(c[0].message).toContain('built-in variant');
   });
 });
 

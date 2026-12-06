@@ -4,7 +4,7 @@ import { bindMismatch } from './resolve';
 import { CHART_INAPPLICABLE } from './chart-options';
 const STYLE_ONLY = new Set(['style', 'variant', 'useTheme', 'theme']);
 const CANVAS_PASS = new Set(['animation', 'keyframe', 'emit', 'slot', 'fill', 'tooltip']);   // not drawn but legitimate inside a canvas block
-import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
+import { ICON_NAMES, isVisualState, BREAKPOINTS, isColorWord, isStyleProp, styleProp, isMotionTimeline, componentAllowed, has, findProp, nearest, positionalProps, propAlias, resolveCapabilities, sanitizeColor } from '@nextmd/core';
 import { GLOBAL_FUNCTIONS, GLOBAL_NAMES, NAMESPACES } from './functions';
 import { METHODS, METHOD_NAMES, findMethod, methodsFor } from './methods';
 import { compatible, inferType, sigOf, type T, type TypeEnv } from './types';
@@ -383,8 +383,15 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
       }
       checkExpr(a.value, scope, { bareOk: bare, action: prop.type === 'action' });
       const v = a.value;
-      if (prop.type === 'enum' && prop.name !== 'variant' && v.type === 'Identifier' && prop.values?.includes(v.name) && scope.has(v.name))   // ADR-2.7-02 keeps the literal; say so instead of changing it in silence. `variant` is resolved by its own path (resolve.ts: the variable wins, it may name a custom @variant), so the message would be false there
-        add('info', 'enum-collision', `"${v.name}" is a declared value of ${prop.name}, so it is read as the literal "${v.name}", not as the variable "${v.name}" that is also in scope`, v.span, `Write ${prop.name}="${v.name}" to say it is the literal, or ${prop.name}=${v.name} + "" to use the variable's value (or rename the variable)`);
+      if (v.type === 'Identifier' && scope.has(v.name)) {   // a bare word that is both a closed-set keyword and a variable in scope: what wins differs by path, so each message says which one (resolve.ts; ADR-2.7-02 + addendum 2.7.6.3.3.2). Values never change here.
+        const fixLit = `Write ${prop.name}="${v.name}" to say it is the keyword`, fixVar = `${prop.name}=${v.name} + "" to use the variable's value`;
+        if (prop.type === 'enum' && prop.name === 'variant' && prop.values?.includes(v.name))
+          add('info', 'enum-collision', `"${v.name}" is a built-in variant and also a variable in scope: if the variable holds a built-in variant name the built-in "${v.name}" is used, if it holds a custom @variant name the variable is used`, v.span, `${fixLit}, or ${fixVar} (or rename the variable)`);
+        else if (prop.type === 'enum' && prop.name !== 'variant' && prop.values?.includes(v.name))
+          add('info', 'enum-collision', `"${v.name}" is a declared value of ${prop.name}, so it is read as the literal "${v.name}", not as the variable "${v.name}" that is also in scope`, v.span, `Write ${prop.name}="${v.name}" to say it is the literal, or ${fixVar} (or rename the variable)`);
+        else if (prop.universal && styleProp(prop.name)?.type === 'enum' && styleProp(prop.name)?.values?.includes(v.name))
+          add('info', 'enum-collision', `"${v.name}" is a keyword of ${prop.name} and also a variable in scope: the variable's value is used here, not the keyword "${v.name}"`, v.span, `${fixLit}, or rename the variable (${prop.name}=${v.name} already reads the variable)`);
+      }
       if (v.type !== 'Literal' && !(v.type === 'Identifier' && bare && !scope.has(v.name))) {
         const want: T = prop.type === 'number' ? 'number' : prop.type === 'array' ? 'list' : 'any';
         const t = want === 'any' ? 'any' : inferType(v, env);
