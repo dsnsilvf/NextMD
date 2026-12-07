@@ -1,0 +1,106 @@
+{
+ "pilot": [
+  "B02",
+  "B05",
+  "B07",
+  "B08"
+ ],
+ "samplesPerScenario": 2,
+ "maxRepairs": 2,
+ "cells": 8,
+ "reference": [
+  "docs/ai/v2/core.txt"
+ ],
+ "rows": [
+  {
+   "scenario": "B02",
+   "title": "Authentication page",
+   "firstPromptTokens": 6738,
+   "firstPromptO200k": 6411,
+   "storedDocs": 5,
+   "outputTokensMean": 421,
+   "referenceSolutionTokens": 424,
+   "outputTokensMax": 477,
+   "v2FirstRoundFailRateOnStored": 1,
+   "expectedCallsPerCell": 2.5,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 37255,
+   "expectedOutputTokens": 2106,
+   "maxInputTokens": 45775,
+   "maxOutputTokens": 2862
+  },
+  {
+   "scenario": "B05",
+   "title": "Messaging application (Relay)",
+   "firstPromptTokens": 7603,
+   "firstPromptO200k": 7207,
+   "storedDocs": 5,
+   "outputTokensMean": 1010,
+   "referenceSolutionTokens": 899,
+   "outputTokensMax": 1148,
+   "v2FirstRoundFailRateOnStored": 1,
+   "expectedCallsPerCell": 2.5,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 43936,
+   "expectedOutputTokens": 5051,
+   "maxInputTokens": 54499,
+   "maxOutputTokens": 6888
+  },
+  {
+   "scenario": "B07",
+   "title": "Settings application",
+   "firstPromptTokens": 7250,
+   "firstPromptO200k": 6869,
+   "storedDocs": 5,
+   "outputTokensMean": 634,
+   "referenceSolutionTokens": 407,
+   "outputTokensMax": 669,
+   "v2FirstRoundFailRateOnStored": 1,
+   "expectedCallsPerCell": 2.5,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 40666,
+   "expectedOutputTokens": 3170,
+   "maxInputTokens": 50124,
+   "maxOutputTokens": 4014
+  },
+  {
+   "scenario": "B08",
+   "title": "Advanced geometry",
+   "firstPromptTokens": 7849,
+   "firstPromptO200k": 7483,
+   "storedDocs": 5,
+   "outputTokensMean": 926,
+   "referenceSolutionTokens": 292,
+   "outputTokensMax": 1331,
+   "v2FirstRoundFailRateOnStored": 1,
+   "expectedCallsPerCell": 2.5,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 44830,
+   "expectedOutputTokens": 4631,
+   "maxInputTokens": 55471,
+   "maxOutputTokens": 7986
+  }
+ ],
+ "totals": {
+  "outputTokensIfReferenceSized": 10110,
+  "hardOutputCeiling": 144000,
+  "minCalls": 8,
+  "expectedCalls": 20,
+  "maxCalls": 24,
+  "expectedInputTokens": 166686,
+  "expectedOutputTokens": 14958,
+  "maxInputTokens": 205870,
+  "maxOutputTokens": 21750
+ },
+ "assumptions": [
+  "tokens: Claude legacy tokenizer (@anthropic-ai/tokenizer) is an approximation of the current model tokenizer; real usage is recorded by the provider in the result file",
+  "output size = mean/max of the stored 2.7.3 generations of the same scenario (proxy)",
+  "first-round failure rate = share of those stored generations that would not be First-Pass Success under v2",
+  "second-repair failure chance assumed 0.5 (unknown until measured)",
+  "repair prompt = previous prompt + previous answer + ~350 tokens of diagnostics + ~120 of requirements (it grows each round, as in the runner)"
+ ]
+}

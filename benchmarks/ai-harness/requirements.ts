@@ -10,9 +10,18 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createDefaultRegistry } from '@nextmd/components';
 
-export interface Requirement { id: string; text: string; check: (c: Ctx) => boolean }
-export interface RequirementResult { id: string; text: string; ok: boolean }
-export interface RequirementReport { scenario: string; total: number; met: number; unmet: string[]; results: RequirementResult[] }
+/** `structural`: presence of a feature in the source/rendered output. `functional`: a scripted interaction on a fresh instance (type, toggle, press, resize) and a check of what happens. */
+export interface Requirement { id: string; text: string; kind?: 'structural' | 'functional'; check: (c: Ctx, act: () => Act) => boolean }
+export interface RequirementResult { id: string; text: string; kind: 'structural' | 'functional'; ok: boolean }
+/** A manifest requirement this harness CANNOT verify. It is never counted as met: it is listed in every report and cell. */
+export interface Unverifiable { id: string; text: string; reason: string }
+export interface RequirementReport { scenario: string; total: number; met: number; unmet: string[]; results: RequirementResult[]; unverifiable: Unverifiable[]; functional: { total: number; met: number } }
+/** Scripted interaction on a fresh instance (what a user would do). */
+export interface Act {
+  text(): string; width(w: number): void;
+  /** a control with a live binding whose label, text or placeholder matches */ bound(re: RegExp): { set(v: unknown): void } | undefined;
+  /** presses a button/navitem/tab/link whose text or label matches; false when there is none or it has no action */ press(re: RegExp): boolean; state(): Record<string, unknown>;
+}
 interface El { name: string; args: { name?: string; value: any }[]; line: number }
 export interface Ctx {
   els: El[]; defs: string[]; html: string; text: string; src: string;
@@ -34,6 +43,15 @@ export function contextOf(source: string): Ctx {
   /** `count` = uses in the source or elements actually rendered, whichever is larger (a `@for` that renders three cards is three cards). */
   return { els, defs, html, text, src: source, all: (n) => els.filter((e) => is(e, n)), count: (...n) => Math.max(els.filter((e) => n.some((x) => is(e, x))).length, rnodes.filter((e) => n.some((x) => nm(e.name, x))).length),
     arg: (n) => els.filter((e) => e.args.some((a) => a.name === n)), argPrefixed: (p) => els.reduce((s, e) => s + e.args.filter((a) => a.name?.startsWith(p + '.')).length, 0), htmlCount: (re) => (html.match(re) ?? []).length };
+}
+function makeAct(source: string): Act {
+  const inst: any = createHost({ security: { profile: 'trusted' } } as never).create({ source } as never); inst.runtime.setSurface({ width: 1200 });
+  const flat = (ns: any[], o: any[] = []): any[] => { for (const n of ns) if (n?.type === 'element') { o.push(n); flat(n.children ?? [], o); } return o; };
+  const nodes = () => flat(inst.runtime.render().nodes); const lab = (n: any) => [n.props?.label, n.props?.text, n.props?.placeholder].filter((x) => typeof x === 'string').join(' ');
+  const html = () => renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime }));
+  return { text: () => html().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), width: (w) => inst.runtime.setSurface({ width: w }), state: () => inst.runtime.snapshot().state,
+    bound: (re) => { const n = nodes().find((x) => x.props?.bind && typeof x.props.bind.set === 'function' && re.test(lab(x))); return n ? { set: (v) => n.props.bind.set(v) } : undefined; },
+    press: (re) => { const n = nodes().find((x) => ['button', 'navitem', 'tab', 'link', 'iconbutton'].includes(x.name) && re.test(lab(x)) && typeof x.props?.click === 'function'); if (!n) return false; n.props.click(); return true; } };
 }
 const custom = (c: Ctx, min: number) => c.defs.some((d) => c.els.filter((e) => e.name === d).length >= min);
 const responsive = (c: Ctx) => c.argPrefixed('sm') + c.argPrefixed('md') + c.argPrefixed('lg') >= 1 || /\bsurface\.width\b/.test(c.src);   // breakpoint arguments or an expression on the surface width
@@ -120,11 +138,50 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
     { id: 'search', text: 'a search input in the header', check: (c) => c.count('input') >= 1 },
   ],
 };
+
+const F = (id: string, text: string, check: Requirement['check']): Requirement => ({ id, text, kind: 'functional', check });
+/** Functional requirements (scripted interactions). Appended to the structural list of the scenario. */
+const FUNCTIONAL: Record<string, Requirement[]> = {
+  B02: [
+    F('email-editable', 'the Email field accepts input (it is bound to state)', (_c, a) => { const x = a(); const f = x.bound(/email/i); if (!f) return false; f.set('a@b.co'); return Object.values(x.state()).includes('a@b.co'); }),
+    F('remember-toggles', 'the "Remember me" checkbox can be toggled', (_c, a) => { const x = a(); const f = x.bound(/remember/i); if (!f) return false; const before = JSON.stringify(x.state()); f.set(true); return JSON.stringify(x.state()) !== before || Object.values(x.state()).includes(true); }),
+  ],
+  B05: [F('composer-types', 'the message composer is bound and accepts text', (_c, a) => { const x = a(); const f = x.bound(/message/i); if (!f) return false; f.set('hello team'); return Object.values(x.state()).includes('hello team'); })],
+  B06: [
+    F('in-stock-toggles', 'the "In stock only" toggle changes state', (_c, a) => { const x = a(); const f = x.bound(/in stock/i); if (!f) return false; const before = JSON.stringify(x.state()); f.set(true); return JSON.stringify(x.state()) !== before; }),
+    F('search-types', 'the search box is bound and accepts text', (_c, a) => { const x = a(); const f = x.bound(/search/i); if (!f) return false; f.set('lamp'); return Object.values(x.state()).includes('lamp'); }),
+  ],
+  B07: [
+    F('inputs-bound', 'at least two inputs are bound (editable)', (_c, a) => { const x = a(); const f = ['name', 'email', 'display', 'bio', 'phone', 'username'].filter((k) => x.bound(new RegExp(k, 'i'))); return f.length >= 2; }),
+    F('navigation-switches', 'pressing a navigation item shows that section', (_c, a) => { const x = a(); const before = x.text(); if (!x.press(/notifications/i)) return false; return x.text() !== before; }),
+  ],
+  B10: [
+    F('new-order-opens-modal', 'pressing "New order" opens a modal with Save and Cancel', (_c, a) => { const x = a(); if (!x.press(/new order/i)) return false; const t = x.text(); return /Save/.test(t) && /Cancel/.test(t); }),
+    F('navigation-switches', 'pressing "Orders" in the sidebar changes the page', (_c, a) => { const x = a(); const before = x.text(); if (!x.press(/^orders$/i)) return false; return x.text() !== before; }),
+  ],
+};
+for (const [k, v] of Object.entries(FUNCTIONAL)) REQUIREMENTS[k] = [...(REQUIREMENTS[k] ?? []), ...v];
+
+/** Manifest requirements this harness cannot verify mechanically. NEVER counted as met; reported in every cell and summary. Visual fidelity is measured by the separate regrade tooling, outside the generation loop. */
+const VIS = (what: string): Unverifiable => ({ id: 'visual-fidelity', text: what, reason: 'exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)' });
+export const UNVERIFIABLE: Record<string, Unverifiable[]> = {
+  B01: [VIS('card width 360, colours, 32px bold value, icon chip, pill growth'), { id: 'centering', text: 'card centered horizontally at every viewport', reason: 'layout geometry is not measured without a browser' }],
+  B02: [VIS('card 400px, input height 40, red invalid border, indigo primary'), { id: 'mobile-padding', text: 'page padding 24px (16px on mobile)', reason: 'computed geometry is not measured' }],
+  B03: [VIS('dark theme palette, 220px sidebar, 56px header'), { id: 'sidebar-hidden-below-900', text: 'sidebar hidden below 900px', reason: 'the hiding is done by CSS in the renderer shell; a static render keeps the text, so it needs a browser' }, { id: 'grid-4-2-1', text: 'metric grid 4/2/1 columns at >=1100 / >=600 / <600', reason: 'only the sidebar behaviour is checked; column counts need layout measurement' }, { id: 'chart-data', text: 'area chart plots the same 12 monthly values', reason: 'data fidelity of the chart is not checked' }],
+  B04: [VIS('light theme, section backgrounds, highlighted Pro plan'), { id: 'columns-3-2-1', text: 'desktop 3 columns, tablet 2, mobile 1', reason: 'column counts need layout measurement' }, { id: 'pro-highlight', text: 'the Pro plan is highlighted', reason: 'subjective/visual' }],
+  B05: [VIS('dark palette, rail 72px, channels 240px, members 240px'), { id: 'tablet-mobile-panels', text: 'tablet hides the member list; mobile shows rail + chat only', reason: 'panel visibility per breakpoint is not checked' }],
+  B06: [VIS('light theme, teal accent, product cards'), { id: 'grid-4-3-2-1', text: 'product grid 4/3/2/1 columns by width', reason: 'only the presence of responsive arguments is checked, not the resulting column counts' }, { id: 'page-label', text: 'pagination labelled "Page"', reason: 'the built-in label is Portuguese (known gap B06)' }],
+  B07: [VIS('neutral light application, accent #2563eb'), { id: 'sidebar-collapse', text: 'the sidebar collapses above the content on narrow surfaces', reason: 'responsive reflow is not measured' }, { id: 'validation-behaviour', text: 'validation messages appear for invalid values', reason: 'only the presence of an error expression is checked' }],
+  B08: [{ id: 'composition-quality', text: 'a composed illustration; no simplified shapes', reason: 'aesthetic quality is subjective' }, { id: 'scales-with-viewport', text: 'the composition scales with the viewport', reason: 'not measured' }, { id: 'hit-testing', text: 'hit-testing where equivalent', reason: 'pointer behaviour of shapes is not exercised' }],
+  B09: [{ id: 'distinct-identity', text: 'an identity clearly different from the default look', reason: 'subjective; needs visual comparison' }, { id: 'hover-states', text: 'hover/disabled visual states of buttons', reason: 'visual states are not rendered in the loop' }],
+  B10: [VIS('dark-teal palette, sidebar sections, toolbar'), { id: 'sparkline-geometry', text: 'a geometric sparkline matching the overview data', reason: 'only its presence is checked' }, { id: 'nested-layouts', text: 'nested layouts', reason: 'structural depth is not asserted' }],
+};
 export const requirementsFor = (scenario: string): Requirement[] => REQUIREMENTS[scenario] ?? [];
 /** Checks every requirement of `scenario` on `source` (a document that does not parse/render simply meets fewer). */
 export function verifyRequirements(scenario: string, source: string): RequirementReport {
   const rs = requirementsFor(scenario); const ctx = contextOf(source);
-  const results = rs.map((r) => { let ok = false; try { ok = !!r.check(ctx); } catch { ok = false; } return { id: r.id, text: r.text, ok }; });
-  return { scenario, total: rs.length, met: results.filter((r) => r.ok).length, unmet: results.filter((r) => !r.ok).map((r) => r.id), results };
+  const results: RequirementResult[] = rs.map((r) => { let ok = false; try { ok = !!r.check(ctx, () => makeAct(source)); } catch { ok = false; } return { id: r.id, text: r.text, kind: r.kind ?? 'structural', ok }; });
+  const fn = results.filter((r) => r.kind === 'functional');
+  return { scenario, total: rs.length, met: results.filter((r) => r.ok).length, unmet: results.filter((r) => !r.ok).map((r) => r.id), results, unverifiable: UNVERIFIABLE[scenario] ?? [], functional: { total: fn.length, met: fn.filter((r) => r.ok).length } };
 }
 void reg;

@@ -24,7 +24,7 @@ describe('the scenario references (calibration)', () => {
   const FULL = ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B08', 'B10'];
   it.each(FULL)('%s: the reference meets every requirement', (id) => { expect(verifyRequirements(id, ref(id)).unmet).toEqual([]); });
   it('B07 and B09 references are themselves incomplete against their manifests (documented, pinned)', () => {
-    expect(verifyRequirements('B07', ref('B07')).unmet).toEqual(['reusable']);
+    expect(verifyRequirements('B07', ref('B07')).unmet).toEqual(['reusable', 'navigation-switches']);
     expect(verifyRequirements('B09', ref('B09')).unmet).toEqual(['button-variants', 'input-error', 'badge', 'custom-component']);
   });
   it('adding the missing feature flips exactly that requirement', () => {
@@ -47,7 +47,7 @@ describe('recorded generations: silent failures the old harness could not see', 
     const req = Object.fromEntries(SC.map((s) => [s.id, s.requiredText])); let docs = 0, clean = 0, silent = 0, all = 0;
     for (const c of run.cells.filter((x) => x.tech === 'nextmd')) { const d = c.outputs[0]!; const isClean = checkNextMD(d, req[c.scenario]!).ok && warningsOf(d).length === 0; const r = verifyRequirements(c.scenario, d); expect(verifyRequirements(c.scenario, d)).toEqual(r);
       docs++; if (isClean) clean++; if (!r.unmet.length) all++; if (isClean && r.unmet.length) silent++; }
-    expect({ docs, clean, all, silent }).toEqual({ docs: 50, clean: 20, all: 19, silent: 13 });
+    expect({ docs, clean, all, silent }).toEqual({ docs: 50, clean: 20, all: 18, silent: 13 });
   });
 });
 

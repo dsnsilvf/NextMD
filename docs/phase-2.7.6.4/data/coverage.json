@@ -1,0 +1,110 @@
+[
+ {
+  "id": "B01",
+  "structural": 1,
+  "functional": 0,
+  "verifiable": 1,
+  "unverifiable": 2,
+  "coverage": 0.33,
+  "referenceMeets": "1/1",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B02",
+  "structural": 4,
+  "functional": 2,
+  "verifiable": 6,
+  "unverifiable": 2,
+  "coverage": 0.75,
+  "referenceMeets": "6/6",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B03",
+  "structural": 7,
+  "functional": 0,
+  "verifiable": 7,
+  "unverifiable": 4,
+  "coverage": 0.64,
+  "referenceMeets": "7/7",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B04",
+  "structural": 5,
+  "functional": 0,
+  "verifiable": 5,
+  "unverifiable": 3,
+  "coverage": 0.63,
+  "referenceMeets": "5/5",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B05",
+  "structural": 4,
+  "functional": 1,
+  "verifiable": 5,
+  "unverifiable": 2,
+  "coverage": 0.71,
+  "referenceMeets": "5/5",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B06",
+  "structural": 6,
+  "functional": 2,
+  "verifiable": 8,
+  "unverifiable": 3,
+  "coverage": 0.73,
+  "referenceMeets": "8/8",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B07",
+  "structural": 9,
+  "functional": 2,
+  "verifiable": 11,
+  "unverifiable": 3,
+  "coverage": 0.79,
+  "referenceMeets": "9/11",
+  "referenceUnmet": [
+   "reusable",
+   "navigation-switches"
+  ]
+ },
+ {
+  "id": "B08",
+  "structural": 7,
+  "functional": 0,
+  "verifiable": 7,
+  "unverifiable": 3,
+  "coverage": 0.7,
+  "referenceMeets": "7/7",
+  "referenceUnmet": []
+ },
+ {
+  "id": "B09",
+  "structural": 9,
+  "functional": 0,
+  "verifiable": 9,
+  "unverifiable": 2,
+  "coverage": 0.82,
+  "referenceMeets": "5/9",
+  "referenceUnmet": [
+   "button-variants",
+   "input-error",
+   "badge",
+   "custom-component"
+  ]
+ },
+ {
+  "id": "B10",
+  "structural": 7,
+  "functional": 2,
+  "verifiable": 9,
+  "unverifiable": 3,
+  "coverage": 0.75,
+  "referenceMeets": "9/9",
+  "referenceUnmet": []
+ }
+]
