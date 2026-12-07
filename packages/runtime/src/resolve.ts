@@ -378,8 +378,9 @@ export class Resolver {
     }
     if (n.name === 'link') {
       const href = typeof props.href === 'string' ? props.href : '';
-      const bad = (why: string) => { this.diags.push({ severity: 'warning', code: 'link-blocked', message: `@link: ${why}`, span: n.span, phase: 'runtime' }); props.href = undefined; };
+      const bad = (why: string, hint?: string) => { this.diags.push({ severity: 'warning', code: 'link-blocked', message: `@link: ${why}`, span: n.span, phase: 'runtime', ...(hint ? { hint } : {}) }); props.href = undefined; };
       if (!href) { if (!this.diags.some((d) => d.span === n.span)) bad('no valid href'); }
+      else if (href === '#') bad('bare "#" is not a valid anchor', 'Use #id pointing to an element with id="..." in the document (e.g. href="#pricing" with @box(id="pricing")), or https://, mailto: or tel:');
       else if (href.startsWith('#')) { if (!/^#[A-Za-z0-9_-]{1,64}$/.test(href)) bad('an anchor must look like #id (letters, digits, - and _)'); else props.kind = 'anchor'; }
       else if (/^[a-z][a-z0-9+.-]*:/i.test(href)) {
         props.kind = /^(mailto|tel):/i.test(href) ? href.slice(0, href.indexOf(':')).toLowerCase() : 'external';
