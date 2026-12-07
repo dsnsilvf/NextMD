@@ -345,15 +345,16 @@ export function cascade(layers: Layer[], c: StyleCtx, opts: { trace?: boolean; s
     }
   }
   if (!any) return undefined;
+  const bpHint = (u: string): string | undefined => { const m = /^(sm|md|lg)\.(.+)$/.exec(u); return m && isStyleProp(m[2]!) ? `Breakpoint prefixes (sm./md./lg.) work on component arguments (e.g. ${u}=...), not inside @style blocks — put "${u}" directly on the component, or use "${m[2]}" here` : undefined; };
   const base = compileProps(merged, c);
-  for (const u of base.unknown) c.warn?.('unknown-style-prop', `Unknown style property "${u}"`);
+  for (const u of base.unknown) c.warn?.('unknown-style-prop', `Unknown style property "${u}"`, bpHint(u));
   const sx: Sx = {};
   if (Object.keys(base.box).length) sx.box = base.box;
   if (Object.keys(base.self).length) sx.self = base.self;
   for (const s of STATE_ORDER) {
     const raw = states[s]; if (!raw) continue;
     const cs = compileProps(raw, c);
-    for (const u of cs.unknown) c.warn?.('unknown-style-prop', `Unknown style property "${u}"`);
+    for (const u of cs.unknown) c.warn?.('unknown-style-prop', `Unknown style property "${u}"`, bpHint(u));
     // state blocks style the component itself (a box-level state would let a document move things around on hover)
     if (Object.keys(cs.self).length) (sx.states ??= {})[s] = cs.self;
   }
