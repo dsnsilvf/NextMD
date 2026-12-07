@@ -82,25 +82,64 @@ describe('Task A — px and py horizontal/vertical padding props', () => {
   });
 });
 
-describe('Task B — truthful bind-not-state hint and composition doc example', () => {
-  it('binding parameter used in native bind= stays error:bind-not-state with a truthful hint that reaches the repair prompt', async () => {
-    const bad = '@state email = "a"\n@component F(emailVal: binding) {\n  @input("Email", bind=emailVal)\n}\n@F(email)\n';
-    const d = diagsOf(bad).find((x) => x.code === 'bind-not-state');
-    expect(d).toBeDefined();
-    expect(d!.severity).toBe('error');
-    expect(d!.hint).toContain('binding parameter');
-    expect(d!.hint).toContain('@slot');
-    expect(d!.hint).not.toContain('declare the parameter as');
+describe('Task B — bind= on : binding parameters (validator bug fix 2.7.6.8.1)', () => {
+  function bindInput(source: string) {
+    const host = createHost({ security: { profile: 'trusted' } } as never);
+    const inst = host.create({ source } as never);
+    inst.runtime.setSurface({ width: 1200 });
+    const render = inst.runtime.render();
+    const diags = [...inst.diagnostics, ...render.diagnostics].filter((d) => d.severity !== 'info');
+    const flat = (ns: any[], o: any[] = []): any[] => { for (const n of ns) if (n?.type === 'element') { o.push(n); flat(n.children ?? [], o); } return o; };
+    const input = flat(render.nodes).find((n) => n.name === 'input');
+    return { inst, diags, input };
+  }
+
+  it('bind=v on a : binding parameter validates clean and updates the caller @state when edited', () => {
+    const src = '@state a = ""\n@component F(label, v: binding) {\n  @input(label, bind=v)\n}\n@F("Email", v=a)\n';
+    const { inst, diags, input } = bindInput(src);
+    expect(diags).toEqual([]);
+    expect(input?.props?.bind?.value).toBe('');
+    input.props.bind.set('ada@nimbus.io');
+    expect(inst.runtime.snapshot().state.a).toBe('ada@nimbus.io');
+    inst.runtime.destroy?.();
+  });
+
+  it('bind=v.email path on a : binding parameter validates clean and updates the nested caller @state', () => {
+    const src = '@state user = { email: "old@nimbus.io" }\n@component F(label, v: binding) {\n  @input(label, bind=v.email)\n}\n@F("Email", v=user)\n';
+    const { inst, diags, input } = bindInput(src);
+    expect(diags).toEqual([]);
+    expect(input?.props?.bind?.value).toBe('old@nimbus.io');
+    input.props.bind.set('new@nimbus.io');
+    expect((inst.runtime.snapshot().state.user as { email: string }).email).toBe('new@nimbus.io');
+    inst.runtime.destroy?.();
+  });
+
+  it('plain parameter (without : binding) and @for loop variable remain error:bind-not-state with original truthful hint', async () => {
+    const plain = '@state email = "a"\n@component F(emailVal) {\n  @input("Email", bind=emailVal)\n}\n@F(email)\n';
+    const dPlain = diagsOf(plain).find((x) => x.code === 'bind-not-state');
+    expect(dPlain).toBeDefined();
+    expect(dPlain!.severity).toBe('error');
+    expect(dPlain!.hint).toContain('declare the parameter as `emailVal: binding` and pass a @state variable');
 
     const s = scenarios().find((x) => x.id === 'B09')!;
     const prompts: string[] = [];
-    await runCell(fake((pr) => { prompts.push(pr); return '```mdx2\n' + bad + '```'; }), { id: s.id, title: s.title, brief: 'BRIEF', requiredText: s.requiredText }, 0, 1, 'REF', 'nextmd', { protocol: 2 });
-    expect(prompts[1]).toContain('native bind= currently requires a top-level @state variable');
+    await runCell(fake((pr) => { prompts.push(pr); return '```mdx2\n' + plain + '```'; }), { id: s.id, title: s.title, brief: 'BRIEF', requiredText: s.requiredText }, 0, 1, 'REF', 'nextmd', { protocol: 2 });
+    expect(prompts[1]).toContain('declare the parameter as `emailVal: binding`');
+
+    const loop = '@state items = ["a", "b"]\n@for it in items key=it {\n  @input("Item", bind=it)\n}\n';
+    const dLoop = diagsOf(loop).find((x) => x.code === 'bind-not-state');
+    expect(dLoop).toBeDefined();
+    expect(dLoop!.severity).toBe('error');
   });
 
-  it('all fenced examples in docs/ai/v2/modules/composition.txt compile with zero warnings or errors', () => {
+  it('Neon B09#0 and B09#1 round-1 outputs no longer emit bind-not-state; composition doc examples compile clean', () => {
+    for (const sample of [0, 1]) {
+      const codes = diagsOf(neonOut('B09', sample, 0)).map((d) => d.code);
+      expect(codes, `B09#${sample}`).not.toContain('bind-not-state');
+    }
     const txt = readFileSync('docs/ai/v2/modules/composition.txt', 'utf8');
-    expect(txt).toContain('pass bound controls via a slot');
+    expect(txt).toContain('v: binding');
+    expect(txt).not.toContain('pass bound controls via a slot');
     const blocks = [...txt.matchAll(/```mdx2\n([\s\S]*?)```/g)];
     expect(blocks.length).toBeGreaterThan(0);
     for (const b of blocks) expect(warningsOf(b[1]!)).toEqual([]);

@@ -13,10 +13,10 @@
   - *Antes:* B06#0 L49 e B06#1 L42 (`@box(..., px=6, py=4)`) → `warning:unknown-prop: @box has no property "px" — Did you mean "pt"?` (sugestão falsa). `grep` confirmou ausência prévia de `px`/`py` como props de estilo.
   - *Mudança:* `packages/core/src/style.ts:199-200` (`px` → `paddingLeft/Right`, `py` → `paddingTop/Bottom`, `space(v, 0, 24, c)`, `target: 'self'`, sem `"auto"`, mesma precedência por ordem de declaração/camada de `pad × pt/pr/pb/pl` e `m × mx/my`); `docs/decisions.md:277-280`; `docs/spec.md:212`; `docs/ai/src/core-head.txt:19` → `docs/ai/v2/{core,complete}.txt`, `docs/components.md`, `docs/phase-2.7.5/generated/*`.
   - *Verdade/teste:* `px=6` equivale exatamente a `pl=6, pr=6`; `py=4` a `pt=4, pb=4`; `"auto"` rejeitado. Coberto em `tests/ai-neon-calibration.test.ts` (bloco Task A + B06#0/#1 limpos) e `tests/style/support-matrix.test.ts`.
-- **Tarefa B — `bind` em parâmetro de componente (D + R; contradição registrada):**
-  - *Antes (evidência real):* B09#0 L312/354 (`@component KitShowcase(..., email: binding)` + `@input(..., bind=email)`) e B09#1 L397/441 (`@component SpecimenBoard(..., emailVal: binding)` + `@input(..., bind=emailVal)`). **Contradição encontrada:** o Neon **já declarou** `: binding` e o runtime (`resolve.ts:815,898`) resolve sem erro, mas `packages/runtime/src/validate.ts:386` esqueceu `&& refKinds.get(root.name) !== 'binding'` e emitia um hint **falso** pedindo para declarar `emailVal: binding`.
-  - *Mudança (respeitando restrição "só mensagens/hints"):* sem alterar a regra de aceitação, `packages/runtime/src/validate.ts:386` passou a informar com verdade que `bind=` nativo hoje exige `@state` de topo (passar o controle via `@slot` ou mutar em ação); `docs/ai/src/modules/composition.md:1` → `docs/ai/v2/modules/composition.txt` esclarece o mesmo limite.
-  - *Verdade/teste:* `bind=emailVal` segue `error:bind-not-state`; passar `@input` via `@slot` é exatamente o que funcionou em B09#1 `outputs[1]`. Coberto em `tests/ai-neon-calibration.test.ts` (Task B) e `tests/ai-reference.test.ts`.
+- **Tarefa B — `bind` em parâmetro de componente (bug do validador corrigido na 2.7.6.8.1):**
+  - *Antes (evidência real):* B09#0 L312/354 (`@component KitShowcase(..., email: binding)` + `@input(..., bind=email)`) e B09#1 L397/441 (`@component SpecimenBoard(..., emailVal: binding)` + `@input(..., bind=emailVal)`), ambos chamados corretamente com `@state` (`email=lightEmail` / `emailVal=lightEmail`). O runtime (`resolve.ts:815,898`) já lia e gravava corretamente (tanto `bind=v` quanto `bind=v.email`), mas `packages/runtime/src/validate.ts:386` esquecia `refKinds.get(root.name) !== 'binding'` e rejeitava com `error:bind-not-state`.
+  - *Mudança (2.7.6.8.1, aprovada):* `packages/runtime/src/validate.ts:386-387` aceita `bind=` quando `refKinds.get(root.name) === 'binding'` (incluindo caminhos como `bind=v.email`, sem relaxar parâmetro comum nem variável de `@for`, e evitando falso `bind-type` por sombreamento); restaurados o hint original verdadeiro em `validate.ts:386` e o texto original de `docs/ai/src/modules/composition.md:1` → `docs/ai/v2/modules/composition.txt`.
+  - *Verdade/teste:* `bind=v` e `bind=v.email` com `v: binding` validam limpos e atualizam o `@state` do chamador; parâmetro comum e variável de `@for` seguem `error:bind-not-state`; B09#0/#1 `outputs[0]` deixam de emitir `bind-not-state`. Coberto em `tests/ai-neon-calibration.test.ts` (Task B).
 - **Tarefa C — `font` com vírgulas no `@theme` (R):**
   - *Antes:* B09#0 L7/144 e B09#1 L7/182 (`font: "Georgia, serif"`). `modules/themes.md` (auto-carregado em B09) não dizia que `font` aceita uma única família sem vírgulas/aspas.
   - *Mudança:* `docs/ai/src/modules/themes.md:1,7` → `docs/ai/v2/modules/themes.txt` explicita `font` de família única e adiciona `font: Georgia` ao exemplo cercado.
@@ -40,8 +40,8 @@
 | B06#1 | `failed-validation` (`px`,`py`) → **`verified-success`** | `verified-success` (R2) → **`verified-success` (R1)** | 0 diags, 9/9 reqs na R1 |
 | B07#0 | `failed-requirements` (`navigation`) → **`verified-success`** | `failed-validation` (R3) → **`verified-success` (R1)** | R3 (`outputs[2]`) passa `navigation`, resta `sm.br/bb` com hint |
 | B07#1 | `failed-validation` (`style=sidebar`+`nav`) → `failed-validation` (`unmet=[]`, hint) | `failed-requirements` (R3) → **`verified-success` (R2/R3)** | R2 e R3 limpos e 11/11 |
-| B09#0 | `failed-validation` (`bind`+`font`+`card`) → `failed-validation` (hint verdadeiro) | `verified-success` (R2) → `verified-success` (R2) | Hint `bind` aponta `@slot`; `themes` ensina `font` |
-| B09#1 | `failed-validation` (`bind`+`font`+`style`+`ghost`+`card`) → `failed-validation` (hints novos) | `verified-success` (R2) → `verified-success` (R2) | Hints de `bind` e `unknown-style` corrigidos |
+| B09#0 | `failed-validation` (`bind`+`font`+`card`) → `failed-validation` (sem `bind`, resta `font`+`card`) | `verified-success` (R2) → `verified-success` (R2) | `bind-not-state` eliminado; `themes` ensina `font` |
+| B09#1 | `failed-validation` (`bind`+`font`+`style`+`ghost`+`card`) → `failed-validation` (sem `bind`, hints novos) | `verified-success` (R2) → `verified-success` (R2) | `bind-not-state` eliminado; `unknown-style` com hint |
 
 ## 4. Tokens do core e delta de bundle
 - **`docs/ai/v2/core.txt` (o200k):** antes **3794** → depois **3794** (+0; limite 4000; margem 206).
@@ -53,9 +53,9 @@
 - **Classificação inalterada:** `tests/ai-pilot-calibration.test.ts` (46/46), `tests/ai-calibration-full.test.ts` (46/46), `tests/ai-protocol.test.ts` (18/18, 50 gerações 2.7.3), `tests/ai-requirements.test.ts` (20/20, `{docs: 50, clean: 20, all: 18, silent: 13}`) e `tests/ai-neon-calibration.test.ts` (ambos os pilotos do Sonnet = 16 células) idênticos.
 - **Expectativas atualizadas (2):** `tests/style/support-matrix.test.ts` (+`px`/`py` em `SAMPLES`); `tests/registry-audit.test.ts:16` (`UNIVERSAL_PROPS.length` 82 → 84).
 
-## 6. Propostas não implementadas (aguardam aprovação)
-- **Bug em `validate.ts:386` (aceitar `: binding` em `bind=` nativo):** 1 linha (`&& refKinds.get(root.name) !== 'binding'`), custo ~0 B, risco muito baixo (`resolve.ts:815,898` já suporta em runtime); eliminaria a falha de 1ª rodada de B09#0 e B09#1 quando o modelo segue a sintaxe `: binding`.
-- **Breakpoints (`sm.`/`md.`/`lg.`) dentro de `@style(...)`:** exigiria cascade sensível à largura da superfície em `style.ts` + `resolve.ts` (custo médio de código/bundle e risco de regressão de cache); o hint atual cobre o caso redirecionando para argumentos de componente.
+## 6. Propostas (implementada na 2.7.6.8.1 e não implementadas)
+- **Bug em `validate.ts:386` (aceitar `: binding` em `bind=` nativo) — IMPLEMENTADA na 2.7.6.8.1:** `refKinds.get(root.name) !== 'binding'` corrigido com proteção em `bind-type`; elimina `bind-not-state` na 1ª rodada de B09#0 e B09#1.
+- **Breakpoints (`sm.`/`md.`/`lg.`) dentro de `@style(...)` (não implementada):** exigiria cascade sensível à largura da superfície em `style.ts` + `resolve.ts` (custo médio de código/bundle e risco de regressão de cache); o hint atual cobre o caso redirecionando para argumentos de componente.
 
 ## 7. Próximo passo
 Repetir o piloto no Gemini 4 Neon (B06, B07, B09) **somente quando o dono autorizar**; nenhuma chamada externa foi feita nesta fase.

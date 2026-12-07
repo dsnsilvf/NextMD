@@ -48,7 +48,7 @@ describe('recorded generations: silent failures the old harness could not see', 
     const req = Object.fromEntries(SC.map((s) => [s.id, s.requiredText])); let docs = 0, clean = 0, silent = 0, all = 0;
     for (const c of run.cells.filter((x) => x.tech === 'nextmd')) { const d = c.outputs[0]!; const isClean = checkNextMD(d, req[c.scenario]!).ok && warningsOf(d).length === 0; const r = verifyRequirements(c.scenario, d); expect(verifyRequirements(c.scenario, d)).toEqual(r);
       docs++; if (isClean) clean++; if (!r.unmet.length) all++; if (isClean && r.unmet.length) silent++; }
-    expect({ docs, clean, all, silent }).toEqual({ docs: 50, clean: 20, all: 18, silent: 13 });
+    expect({ docs, clean, all, silent }).toEqual({ docs: 50, clean: 21, all: 18, silent: 14 });   // 2.7.6.8.1: B09#0 validly used `: binding` in `bind=` (previously rejected by validate.ts:386 bug), so clean 20→21, silent 13→14
   });
 });
 
