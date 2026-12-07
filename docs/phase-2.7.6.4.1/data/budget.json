@@ -1,0 +1,113 @@
+{
+ "model": "claude-sonnet-5-5",
+ "samplesPerScenario": 2,
+ "maxRepairs": 2,
+ "protocol": "bench-protocol-2",
+ "reference": "docs/ai/v2/core.txt + modules=auto",
+ "rows": [
+  {
+   "scenario": "B02",
+   "title": "Authentication page",
+   "modules": [
+    "forms",
+    "reactivity"
+   ],
+   "firstPromptTokens": 6738,
+   "repair1PromptTokens": 7229,
+   "repair2PromptTokens": 7721,
+   "storedOutputTokensMean": 421,
+   "referenceSolutionTokens": 424,
+   "centralOutputPerCall": 424,
+   "cells": 2,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 35656,
+   "maxInputTokens": 43376,
+   "expectedOutputTokens": 2120,
+   "highOutputTokens": 5088
+  },
+  {
+   "scenario": "B05",
+   "title": "Messaging application (Relay)",
+   "modules": [
+    "layout",
+    "reactivity",
+    "forms"
+   ],
+   "firstPromptTokens": 7603,
+   "repair1PromptTokens": 8789,
+   "repair2PromptTokens": 9975,
+   "storedOutputTokensMean": 1010,
+   "referenceSolutionTokens": 899,
+   "centralOutputPerCall": 1010,
+   "cells": 2,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 42760,
+   "maxInputTokens": 52735,
+   "expectedOutputTokens": 5051,
+   "highOutputTokens": 12122
+  },
+  {
+   "scenario": "B08",
+   "title": "Advanced geometry",
+   "modules": [
+    "canvas"
+   ],
+   "firstPromptTokens": 7849,
+   "repair1PromptTokens": 9293,
+   "repair2PromptTokens": 10737,
+   "storedOutputTokensMean": 926,
+   "referenceSolutionTokens": 292,
+   "centralOutputPerCall": 926,
+   "cells": 2,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 45021,
+   "maxInputTokens": 55758,
+   "expectedOutputTokens": 4631,
+   "highOutputTokens": 11114
+  },
+  {
+   "scenario": "B10",
+   "title": "Complex application shell (Forge)",
+   "modules": [
+    "layout",
+    "components",
+    "reactivity"
+   ],
+   "firstPromptTokens": 6583,
+   "repair1PromptTokens": 8320,
+   "repair2PromptTokens": 10057,
+   "storedOutputTokensMean": 1493,
+   "referenceSolutionTokens": 1320,
+   "centralOutputPerCall": 1493,
+   "cells": 2,
+   "expectedCalls": 5,
+   "maxCalls": 6,
+   "expectedInputTokens": 39863,
+   "maxInputTokens": 49920,
+   "expectedOutputTokens": 7465,
+   "highOutputTokens": 17916
+  }
+ ],
+ "totals": {
+  "cells": 8,
+  "minCalls": 8,
+  "expectedCalls": 20,
+  "maxCalls": 24,
+  "callCap": 24,
+  "expectedInputTokens": 163299,
+  "maxInputTokens": 201790,
+  "expectedOutputTokens": 19267,
+  "maxCentralOutputTokens": 23120,
+  "highOutputTokens": 46241,
+  "hardOutputCeiling": 144000
+ },
+ "assumptions": [
+  "tokens: @anthropic-ai/tokenizer (legacy) approximates the real tokenizer; the result file records the provider-reported usage",
+  "repair prompts are exact (real runner, recording provider) for a failing stored answer; they grow every round",
+  "p(fail round 1)=1 is a prior from the stored generations (older prompt without the design); second-repair failure chance assumed 0.5",
+  "central output per call = max(stored mean, reference solution) because the old brief produced shorter documents; \"high\" = 2x that; hard ceiling = max_tokens 6000 per call"
+ ]
+}

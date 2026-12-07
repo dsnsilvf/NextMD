@@ -6,7 +6,7 @@ import { NextMDView } from '@nextmd/renderer-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { collectDiagnostics } from './diagnostics';
-import { verifyRequirements } from './requirements';
+import { hiddenTextOf, verifyRequirements } from './requirements';
 
 export interface Provider { complete(prompt: string): Promise<{ text: string; inputTokens: number; outputTokens: number }> }
 export interface Check { ok: boolean; errors: string[]; missing: string[] }
@@ -43,6 +43,8 @@ export const extractDoc = (t: string) => (/```(?:mdx2|html|markdown|md|text)?\n(
  *  Requirements this harness cannot verify are listed in every cell (`unverifiable`) and are NEVER counted as met. First-Pass Clean (`firstTryPass`) keeps its v1 meaning in both protocols. */
 export const PROTOCOL_NAMES = { 1: 'bench-protocol-1', 2: 'bench-protocol-2' } as const;
 export type ProtocolVersion = 1 | 2;
+export type Verdict = 'verified-success' | 'failed-requirements' | 'failed-validation';
+export const verdictOf = (clean: boolean, unmet: readonly string[]): Verdict => (!clean ? 'failed-validation' : unmet.length ? 'failed-requirements' : 'verified-success');
 /** The task statement given to the model. v1 (historical, frozen): `Title. Theme: <design.theme>. Layout: <design.layout>.` — for B01–B06, whose manifests have no `design.theme`/`design.layout`, that reads
  *  "Theme: undefined. Layout: undefined." and the model never saw the design. v2 renders the WHOLE scenario spec (every `design` entry, responsive behaviour, interactive count, the feature list) from the manifest,
  *  so a requirement derived from the manifest is something the model was actually asked for. No reference solution is included. */
@@ -58,20 +60,22 @@ export function briefFor(scenarioId: string, protocol: ProtocolVersion = 1): str
 }
 export interface Cell { tech: string; warnings: number; cleanPass: boolean; scenario: string; sample: number; rounds: number; pass: boolean; firstTryPass: boolean; protocol: ProtocolVersion;
   /** v2 only: First-Pass Success (clean + all verifiable requirements and functional checks, round 1) and final Success (same, any round). Absent in v1. */
-  firstPassSuccess?: boolean; success?: boolean; successRound?: number; inputTokens: number; outputTokens: number; ms: number; errors: string[]; firstErrors?: string[]
+  firstPassSuccess?: boolean; success?: boolean; successRound?: number;
+  /** v2: `verified-success` = clean AND every verifiable requirement met (the unverifiable ones are listed beside it, never counted); `failed-requirements` = clean but a verifiable requirement failed; `failed-validation` = diagnostics or missing text. */
+  verdict?: Verdict; firstPassVerdict?: Verdict; inputTokens: number; outputTokens: number; ms: number; errors: string[]; firstErrors?: string[]
   /** Structured requirement verification (2.7.6.3.5). Reporting only: it never changes `pass`, `firstTryPass` or `cleanPass`, so results stay comparable with earlier rounds. */
-  requirements?: { total: number; met: number; unmet: string[]; firstTryMet: number; firstTryUnmet: string[]; silentFailure: boolean; firstTrySilentFailure: boolean; functional: { total: number; met: number }; unverifiable: { id: string; text: string; reason: string }[] } }
+  requirements?: { total: number; met: number; unmet: string[]; firstTryMet: number; firstTryUnmet: string[]; silentFailure: boolean; firstTrySilentFailure: boolean; functional: { total: number; met: number }; /** verified part only: met / (met + failed); `coverage` = verifiable ÷ (verifiable + unverifiable mandatory requirements) */ status: { failedRequirements: string[]; unverifiedMandatory: string[]; coverage: number }; unverifiable: { id: string; text: string; reason: string }[] } }
 /** One generation + up to `repairs` repair rounds, graded ONLY by the mechanical check. Raw outputs are kept. */
 export async function runCell(p: import('./providers').Provider, s: { id: string; title: string; requiredText: string[]; brief: string }, sample: number, repairs: number, ref: string, tech: 'nextmd' | 'html' = 'nextmd', opts: { protocol?: ProtocolVersion } = {}): Promise<Cell & { outputs: string[] }> {
   const t0 = Date.now(); const protocol: ProtocolVersion = tech === 'nextmd' ? opts.protocol ?? 1 : 1;
   const head = tech === 'nextmd' ? `You write documents in NextMD (.mdx2). Use ONLY the reference below.\n\n${ref}\n\nTASK: ${s.brief}` : `You write ONE self-contained HTML file (inline <style>, no external resources, no JavaScript frameworks; small inline <script> allowed only if needed for interaction).\n\nTASK: ${s.brief}`;
-  let prompt = `${head}\nThe rendered page must contain these texts: ${JSON.stringify(s.requiredText)}.\nAnswer with ONE fenced code block containing the complete ${tech === 'nextmd' ? 'document' : 'HTML file'} and nothing else.`;
-  const outputs: string[] = []; let inT = 0, outT = 0, chk: Check = { ok: false, errors: [], missing: [] }, first = false, rounds = 0, warnings = 0, firstErrors: string[] = [], rq0: ReturnType<typeof verifyRequirements> | undefined, rq: ReturnType<typeof verifyRequirements> | undefined, firstClean = false, firstSuccess = false, success = false, successRound = 0;
+  let prompt = `${head}\nThe rendered page must contain these texts: ${JSON.stringify(s.requiredText)}.\n${protocol === 2 && hiddenTextOf(s.id).length ? `Some of these texts (${hiddenTextOf(s.id).map((t) => JSON.stringify(t)).join(', ')}) live in an element that starts hidden (for example a modal) and must be visible once the user opens it.\n` : ''}Answer with ONE fenced code block containing the complete ${tech === 'nextmd' ? 'document' : 'HTML file'} and nothing else.`;
+  const outputs: string[] = []; let inT = 0, outT = 0, chk: Check = { ok: false, errors: [], missing: [] }, first = false, rounds = 0, warnings = 0, firstErrors: string[] = [], rq0: ReturnType<typeof verifyRequirements> | undefined, rq: ReturnType<typeof verifyRequirements> | undefined, firstClean = false, firstSuccess = false, firstVerdict: Verdict | undefined, verdict: Verdict | undefined, success = false, successRound = 0;
   for (let r = 0; r <= repairs; r++) {
     const c = await p.complete(prompt); inT += c.inputTokens; outT += c.outputTokens; const doc = extractDoc(c.text); outputs.push(doc); rounds = r + 1;
-    if (tech === 'nextmd') { chk = checkNextMD(doc, s.requiredText); const w = warningsOf(doc); warnings = w.length; if (w.length) chk = { ...chk, errors: [...new Set([...chk.errors.map((e) => e.replace(/^([\w-]+): /, 'error:$1: ')), ...w])] }; } else chk = await checkHtml(doc, s.requiredText);
+    if (tech === 'nextmd') { chk = checkNextMD(doc, protocol === 2 ? s.requiredText.filter((t) => !hiddenTextOf(s.id).includes(t)) : s.requiredText); const w = warningsOf(doc); warnings = w.length; if (w.length) chk = { ...chk, errors: [...new Set([...chk.errors.map((e) => e.replace(/^([\w-]+): /, 'error:$1: ')), ...w])] }; } else chk = await checkHtml(doc, s.requiredText);
     const clean = chk.ok && warnings === 0; if (tech === 'nextmd') { rq = verifyRequirements(s.id, ENV ? `${ENV}\n${doc}` : doc); if (r === 0) { rq0 = rq; firstClean = clean; } } if (r === 0) { first = clean; firstErrors = [...chk.errors, ...chk.missing.map((m) => `missing:${m}`)]; }
-    const ok2 = clean && !!rq && rq.unmet.length === 0; if (protocol === 2) { if (r === 0) firstSuccess = ok2; if (ok2) { success = true; successRound = r + 1; } }
+    const ok2 = clean && !!rq && rq.unmet.length === 0; if (protocol === 2) { verdict = verdictOf(clean, rq?.unmet ?? []); if (r === 0) { firstSuccess = ok2; firstVerdict = verdict; } if (ok2) { success = true; successRound = r + 1; } }
     if (protocol === 2 ? ok2 : clean) break;   // STRICT: warnings count as failing a round (v2: so does any unmet requirement)
     if (protocol === 2) {
       const unmet = (rq?.results ?? []).filter((x) => !x.ok).map((x) => `- ${x.text}`);
@@ -79,7 +83,7 @@ export async function runCell(p: import('./providers').Provider, s: { id: string
     }
     prompt = `${prompt}\n\nYour previous answer:\n\`\`\`\n${doc}\`\`\`\nProblems found: ${[...chk.errors.slice(0, 8), ...chk.missing.map((m) => `missing text "${m}"`)].join(' | ')}\nReturn the corrected complete ${tech === 'nextmd' ? 'document' : 'file'} in ONE fenced block.`;
   }
-  const pass = chk.ok; return { tech, warnings, cleanPass: pass && warnings === 0, scenario: s.id, sample, rounds, pass, firstTryPass: first, protocol, ...(protocol === 2 ? { firstPassSuccess: firstSuccess, success, successRound } : {}), inputTokens: inT, outputTokens: outT, ms: Date.now() - t0, ...(rq && rq0 ? { requirements: { total: rq.total, met: rq.met, unmet: rq.unmet, firstTryMet: rq0.met, firstTryUnmet: rq0.unmet, silentFailure: pass && warnings === 0 && rq.unmet.length > 0, firstTrySilentFailure: firstClean && rq0.unmet.length > 0, functional: rq.functional, unverifiable: rq.unverifiable } } : {}), errors: [...chk.errors.slice(0, 5), ...chk.missing.map((m) => `missing:${m}`)], firstErrors, outputs };
+  const pass = chk.ok; return { tech, warnings, cleanPass: pass && warnings === 0, scenario: s.id, sample, rounds, pass, firstTryPass: first, protocol, ...(protocol === 2 ? { firstPassSuccess: firstSuccess, success, successRound, verdict, firstPassVerdict: firstVerdict } : {}), inputTokens: inT, outputTokens: outT, ms: Date.now() - t0, ...(rq && rq0 ? { requirements: { total: rq.total, met: rq.met, unmet: rq.unmet, firstTryMet: rq0.met, firstTryUnmet: rq0.unmet, silentFailure: pass && warnings === 0 && rq.unmet.length > 0, firstTrySilentFailure: firstClean && rq0.unmet.length > 0, functional: rq.functional, status: { failedRequirements: rq.unmet, unverifiedMandatory: rq.unverifiable.map((u) => u.id), coverage: +((rq.total) / (rq.total + rq.unverifiable.length || 1)).toFixed(2) }, unverifiable: rq.unverifiable } } : {}), errors: [...chk.errors.slice(0, 5), ...chk.missing.map((m) => `missing:${m}`)], firstErrors, outputs };
 }
 /** Non-info diagnostics of a NextMD document (warnings and errors), as strings. */
 export function warningsOf(source: string): string[] {

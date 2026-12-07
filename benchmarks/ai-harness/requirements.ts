@@ -156,7 +156,6 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
     F('navigation-switches', 'pressing a navigation item shows that section', (_c, a) => { const x = a(); const before = x.text(); if (!x.press(/notifications/i)) return false; return x.text() !== before; }),
   ],
   B10: [
-    F('new-order-opens-modal', 'pressing "New order" opens a modal with Save and Cancel', (_c, a) => { const x = a(); if (!x.press(/new order/i)) return false; const t = x.text(); return /Save/.test(t) && /Cancel/.test(t); }),
     F('navigation-switches', 'pressing "Orders" in the sidebar changes the page', (_c, a) => { const x = a(); const before = x.text(); if (!x.press(/^orders$/i)) return false; return x.text() !== before; }),
   ],
 };
@@ -176,6 +175,14 @@ export const UNVERIFIABLE: Record<string, Unverifiable[]> = {
   B09: [{ id: 'distinct-identity', text: 'an identity clearly different from the default look', reason: 'subjective; needs visual comparison' }, { id: 'hover-states', text: 'hover/disabled visual states of buttons', reason: 'visual states are not rendered in the loop' }],
   B10: [VIS('dark-teal palette, sidebar sections, toolbar'), { id: 'sparkline-geometry', text: 'a geometric sparkline matching the overview data', reason: 'only its presence is checked' }, { id: 'nested-layouts', text: 'nested layouts', reason: 'structural depth is not asserted' }],
 };
+/** Mandatory texts that live inside an element that STARTS hidden (a closed modal, a section behind a tab). A static render can never contain them, so v2 does not require them in the static
+ *  text check; it requires them as a FUNCTIONAL requirement instead: press `reveal`, then every text must be visible. Nothing is weakened: the texts are still mandatory, and are now
+ *  checked where they can actually appear. (v1 keeps its historical behaviour, including the known B10 gap.) */
+export const HIDDEN_TEXT: Record<string, { texts: string[]; reveal: RegExp; revealLabel: string }> = {
+  B10: { texts: ['Save', 'Cancel'], reveal: /new order/i, revealLabel: 'New order' },
+};
+export const hiddenTextOf = (scenario: string): string[] => HIDDEN_TEXT[scenario]?.texts ?? [];
+for (const [sid, h] of Object.entries(HIDDEN_TEXT)) REQUIREMENTS[sid] = [...(REQUIREMENTS[sid] ?? []), F('hidden-content', `${h.texts.map((t) => `"${t}"`).join(' and ')} become visible after pressing "${h.revealLabel}"`, (_c, a) => { const x = a(); if (!x.press(h.reveal)) return false; const t = x.text(); return h.texts.every((w) => t.includes(w)); })];
 export const requirementsFor = (scenario: string): Requirement[] => REQUIREMENTS[scenario] ?? [];
 /** Checks every requirement of `scenario` on `source` (a document that does not parse/render simply meets fewer). */
 export function verifyRequirements(scenario: string, source: string): RequirementReport {

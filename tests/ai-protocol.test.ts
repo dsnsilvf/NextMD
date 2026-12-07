@@ -34,7 +34,8 @@ describe('v1 is frozen: same repair prompt, same verdicts as before', () => {
   it('First-Pass Clean / pass / cleanPass / warnings are identical in v1 and v2 for all 50 stored generations (repairs=0)', async () => {
     let n = 0;
     for (const c of run.cells.filter((x) => x.tech === 'nextmd')) { const a = await runCell(fake(() => fence(c.outputs[0]!)), sc(c.scenario), 0, 0, 'R'); const b = await runCell(fake(() => fence(c.outputs[0]!)), sc(c.scenario), 0, 0, 'R', 'nextmd', { protocol: 2 }); n++;
-      expect([b.firstTryPass, b.pass, b.cleanPass, b.warnings, b.errors]).toEqual([a.firstTryPass, a.pass, a.cleanPass, a.warnings, a.errors]); }
+      if (c.scenario === 'B10') { const k = (e: string[]) => e.filter((m) => !/^missing:(Save|Cancel)$/.test(m)); expect([b.warnings, k(b.errors)]).toEqual([a.warnings, k(a.errors)]); }   // v2 checks B10's hidden Save/Cancel functionally (2.7.6.4.1)
+      else expect([b.firstTryPass, b.pass, b.cleanPass, b.warnings, b.errors]).toEqual([a.firstTryPass, a.pass, a.cleanPass, a.warnings, a.errors]); }
     expect(n).toBe(50);
   }, 120000);
 });
@@ -79,7 +80,7 @@ describe('functional checks (calibration and falsifiability)', () => {
     expect(verifyRequirements('B09', ref('B09')).unmet).toEqual(['button-variants', 'input-error', 'badge', 'custom-component']);
   });
   it('the checks fail on the omission they describe', () => {
-    const doc = (s: string) => verifyRequirements('B10', s).results.find((r) => r.id === 'new-order-opens-modal')!.ok;
+    const doc = (s: string) => verifyRequirements('B10', s).results.find((r) => r.id === 'hidden-content')!.ok;
     expect(doc(ref('B10'))).toBe(true); expect(doc(ref('B10').replace(/click=newOpen = true/, ''))).toBe(false);                               // the button does nothing
     expect(verifyRequirements('B06', ref('B06').replace(/@toggle\("In stock only", bind=onlyStock\)/, '@toggle("In stock only")')).unmet).toContain('in-stock-toggles');   // unbound toggle
   });
