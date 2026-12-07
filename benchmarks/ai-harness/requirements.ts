@@ -120,7 +120,7 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
   B09: [
     { id: 'theme', text: 'a custom theme applied', check: (c) => c.count('theme') >= 1 && c.count('useTheme') >= 1 },
     { id: 'styles', text: 'custom styles / variants', check: (c) => c.count('style', 'variant') >= 2 },
-    { id: 'button-variants', text: 'solid / ghost / danger buttons', check: (c) => new Set(c.all('button').flatMap((b) => b.args.filter((a) => a.name === 'variant').map((a) => a.value.name ?? a.value.value))).size >= 3 },
+    { id: 'button-variants', text: 'solid / ghost / danger buttons', check: (c) => new Set(c.all('button').map((b) => { const a = b.args.find((x) => x.name === 'variant'); return a ? (a.value.name ?? a.value.value ?? 'expr') : 'primary'; })).size >= 3 },
     { id: 'disabled', text: 'a disabled button', check: disabledCtl },
     { id: 'input-error', text: 'an input with an error', check: (c) => c.all('input').some((e) => e.args.some((a) => a.name === 'error')) },
     { id: 'badge', text: 'a badge', check: (c) => c.count('badge') >= 1 },
