@@ -11,7 +11,7 @@ NextMD é uma linguagem de documento (Markdown + componentes `@nome(args) { ... 
 3. **`;` como separador de ações** (B10#0): `@form(submit=created++; open = false; customer = "", ...)`. O lexer dá `unexpected-char` ("Unexpected character ';'", `packages/parser/src/lexer.ts` ~linha 58), sem dica de como escrever várias ações. A forma correta é uma lista: `[created++, open = false, ...]`.
 4. (Secundário, recorrente nas gerações) `interpolation-in-string`: `{{ x }}` dentro de uma string de argumento renderiza literal. O aviso já existe e é bom; **não mexa**, só verifique a documentação.
 
-Estado do repositório (não assuma, confirme com `git log`/`git status`): branch `phase-2.7.6.4.1-pilot-calibration`, com commits locais recentes `786c5b7` (piloto), `971e82b`, `6749f25`. Crie sua branch a partir dela: `phase-2.7.6.5-friction-fixes`. Não faça push. Não toque em `main`.
+Estado do repositório (não assuma, confirme com `git log`/`git status`): a branch `main` local contém todo o trabalho (as antigas branches de fase foram removidas; só existe `main`), com commits recentes `786c5b7` (piloto), `971e82b`, `6749f25`. Crie sua branch a partir de `main`: `phase-2.7.6.5-friction-fixes`. Não faça push. Não toque em `main`.
 
 Ponto de partida: este próprio arquivo (`docs/phase-2.7.6.5/prompt-gemini.md`) já está commitado na branch de origem. Ele é a sua instrução: **não o edite, não o apague e não o inclua em nenhum commit seu**. Se `git status` mostrar qualquer arquivo não rastreado ou modificado que você não criou, **não o toque nem o commite**; registre-o no relatório.
 
