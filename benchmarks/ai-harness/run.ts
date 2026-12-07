@@ -6,6 +6,7 @@ import { NextMDView } from '@nextmd/renderer-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { collectDiagnostics } from './diagnostics';
+import { verifyRequirements } from './requirements';
 
 export interface Provider { complete(prompt: string): Promise<{ text: string; inputTokens: number; outputTokens: number }> }
 export interface Check { ok: boolean; errors: string[]; missing: string[] }
@@ -37,20 +38,22 @@ export async function checkHtml(html: string, requiredText: string[]): Promise<C
 /** Pull the document out of a model answer (fenced block if present). */
 export const extractDoc = (t: string) => (/```(?:mdx2|html|markdown|md|text)?\n([\s\S]*?)```/.exec(t)?.[1] ?? t).trim() + '\n';
 
-export interface Cell { tech: string; warnings: number; cleanPass: boolean; scenario: string; sample: number; rounds: number; pass: boolean; firstTryPass: boolean; inputTokens: number; outputTokens: number; ms: number; errors: string[]; firstErrors?: string[] }
+export interface Cell { tech: string; warnings: number; cleanPass: boolean; scenario: string; sample: number; rounds: number; pass: boolean; firstTryPass: boolean; inputTokens: number; outputTokens: number; ms: number; errors: string[]; firstErrors?: string[]
+  /** Structured requirement verification (2.7.6.3.5). Reporting only: it never changes `pass`, `firstTryPass` or `cleanPass`, so results stay comparable with earlier rounds. */
+  requirements?: { total: number; met: number; unmet: string[]; firstTryMet: number; firstTryUnmet: string[]; silentFailure: boolean; firstTrySilentFailure: boolean } }
 /** One generation + up to `repairs` repair rounds, graded ONLY by the mechanical check. Raw outputs are kept. */
 export async function runCell(p: import('./providers').Provider, s: { id: string; title: string; requiredText: string[]; brief: string }, sample: number, repairs: number, ref: string, tech: 'nextmd' | 'html' = 'nextmd'): Promise<Cell & { outputs: string[] }> {
   const t0 = Date.now();
   const head = tech === 'nextmd' ? `You write documents in NextMD (.mdx2). Use ONLY the reference below.\n\n${ref}\n\nTASK: ${s.brief}` : `You write ONE self-contained HTML file (inline <style>, no external resources, no JavaScript frameworks; small inline <script> allowed only if needed for interaction).\n\nTASK: ${s.brief}`;
   let prompt = `${head}\nThe rendered page must contain these texts: ${JSON.stringify(s.requiredText)}.\nAnswer with ONE fenced code block containing the complete ${tech === 'nextmd' ? 'document' : 'HTML file'} and nothing else.`;
-  const outputs: string[] = []; let inT = 0, outT = 0, chk: Check = { ok: false, errors: [], missing: [] }, first = false, rounds = 0, warnings = 0, firstErrors: string[] = [];
+  const outputs: string[] = []; let inT = 0, outT = 0, chk: Check = { ok: false, errors: [], missing: [] }, first = false, rounds = 0, warnings = 0, firstErrors: string[] = [], rq0: ReturnType<typeof verifyRequirements> | undefined, rq: ReturnType<typeof verifyRequirements> | undefined, firstClean = false;
   for (let r = 0; r <= repairs; r++) {
     const c = await p.complete(prompt); inT += c.inputTokens; outT += c.outputTokens; const doc = extractDoc(c.text); outputs.push(doc); rounds = r + 1;
     if (tech === 'nextmd') { chk = checkNextMD(doc, s.requiredText); const w = warningsOf(doc); warnings = w.length; if (w.length) chk = { ...chk, errors: [...new Set([...chk.errors.map((e) => e.replace(/^([\w-]+): /, 'error:$1: ')), ...w])] }; } else chk = await checkHtml(doc, s.requiredText);
-    const clean = chk.ok && warnings === 0; if (r === 0) { first = clean; firstErrors = [...chk.errors, ...chk.missing.map((m) => `missing:${m}`)]; } if (clean) break;   // STRICT: warnings count as failing a round
+    const clean = chk.ok && warnings === 0; if (tech === 'nextmd') { rq = verifyRequirements(s.id, ENV ? `${ENV}\n${doc}` : doc); if (r === 0) { rq0 = rq; firstClean = clean; } } if (r === 0) { first = clean; firstErrors = [...chk.errors, ...chk.missing.map((m) => `missing:${m}`)]; } if (clean) break;   // STRICT: warnings count as failing a round
     prompt = `${prompt}\n\nYour previous answer:\n\`\`\`\n${doc}\`\`\`\nProblems found: ${[...chk.errors.slice(0, 8), ...chk.missing.map((m) => `missing text "${m}"`)].join(' | ')}\nReturn the corrected complete ${tech === 'nextmd' ? 'document' : 'file'} in ONE fenced block.`;
   }
-  const pass = chk.ok; return { tech, warnings, cleanPass: pass && warnings === 0, scenario: s.id, sample, rounds, pass, firstTryPass: first, inputTokens: inT, outputTokens: outT, ms: Date.now() - t0, errors: [...chk.errors.slice(0, 5), ...chk.missing.map((m) => `missing:${m}`)], firstErrors, outputs };
+  const pass = chk.ok; return { tech, warnings, cleanPass: pass && warnings === 0, scenario: s.id, sample, rounds, pass, firstTryPass: first, inputTokens: inT, outputTokens: outT, ms: Date.now() - t0, ...(rq && rq0 ? { requirements: { total: rq.total, met: rq.met, unmet: rq.unmet, firstTryMet: rq0.met, firstTryUnmet: rq0.unmet, silentFailure: pass && warnings === 0 && rq.unmet.length > 0, firstTrySilentFailure: firstClean && rq0.unmet.length > 0 } } : {}), errors: [...chk.errors.slice(0, 5), ...chk.missing.map((m) => `missing:${m}`)], firstErrors, outputs };
 }
 /** Non-info diagnostics of a NextMD document (warnings and errors), as strings. */
 export function warningsOf(source: string): string[] {

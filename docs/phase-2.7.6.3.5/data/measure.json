@@ -1,0 +1,831 @@
+{
+ "docs": 62,
+ "cleanNow": 30,
+ "allRequirementsMet": 23,
+ "silentFailures": 21,
+ "byScenario": {
+  "B01": {
+   "docs": 8,
+   "clean": 8,
+   "allReqMet": 0,
+   "silent": 8
+  },
+  "B02": {
+   "docs": 8,
+   "clean": 6,
+   "allReqMet": 0,
+   "silent": 6
+  },
+  "B03": {
+   "docs": 8,
+   "clean": 6,
+   "allReqMet": 6,
+   "silent": 2
+  },
+  "B04": {
+   "docs": 8,
+   "clean": 5,
+   "allReqMet": 8,
+   "silent": 0
+  },
+  "B05": {
+   "docs": 5,
+   "clean": 1,
+   "allReqMet": 3,
+   "silent": 1
+  },
+  "B06": {
+   "docs": 5,
+   "clean": 0,
+   "allReqMet": 3,
+   "silent": 0
+  },
+  "B07": {
+   "docs": 5,
+   "clean": 4,
+   "allReqMet": 0,
+   "silent": 4
+  },
+  "B08": {
+   "docs": 5,
+   "clean": 0,
+   "allReqMet": 0,
+   "silent": 0
+  },
+  "B09": {
+   "docs": 5,
+   "clean": 0,
+   "allReqMet": 0,
+   "silent": 0
+  },
+  "B10": {
+   "docs": 5,
+   "clean": 0,
+   "allReqMet": 3,
+   "silent": 0
+  }
+ },
+ "unmetCount": {
+  "B01:icon": 8,
+  "B02:invalid": 8,
+  "B02:disabled": 8,
+  "B07:checkboxes": 5,
+  "B07:validation": 5,
+  "B07:reusable": 5,
+  "B08:clip-or-mask": 5,
+  "B09:button-variants": 5,
+  "B08:transform": 4,
+  "B08:group": 4,
+  "B09:styles": 4,
+  "B08:shadow": 3,
+  "B05:responsive": 2,
+  "B06:grid-4321": 2,
+  "B07:navigation": 2,
+  "B09:custom-component": 2,
+  "B10:stat-cards": 2,
+  "B03:avatar": 2,
+  "B09:card": 1,
+  "B09:disabled": 1,
+  "B09:light-dark": 1
+ },
+ "rows": [
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B01",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B01",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B01",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B01",
+   "sample": 3,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B01",
+   "sample": 4,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B02",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B02",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B02",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B02",
+   "sample": 3,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B02",
+   "sample": 4,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B03",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B03",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B03",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B03",
+   "sample": 3,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B03",
+   "sample": 4,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B04",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B04",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B04",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B04",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B04",
+   "sample": 4,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B05",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "3/4",
+   "unmet": [
+    "responsive"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B05",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "3/4",
+   "unmet": [
+    "responsive"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B05",
+   "sample": 2,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "4/4",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B05",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "4/4",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B05",
+   "sample": 4,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "4/4",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B06",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": false,
+   "requirements": "6/6",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B06",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/6",
+   "unmet": [
+    "grid-4321"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B06",
+   "sample": 2,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/6",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B06",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/6",
+   "unmet": [
+    "grid-4321"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B06",
+   "sample": 4,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/6",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B07",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/9",
+   "unmet": [
+    "navigation",
+    "checkboxes",
+    "validation",
+    "reusable"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B07",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": false,
+   "requirements": "6/9",
+   "unmet": [
+    "checkboxes",
+    "validation",
+    "reusable"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B07",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/9",
+   "unmet": [
+    "navigation",
+    "checkboxes",
+    "validation",
+    "reusable"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B07",
+   "sample": 3,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "6/9",
+   "unmet": [
+    "checkboxes",
+    "validation",
+    "reusable"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B07",
+   "sample": 4,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "6/9",
+   "unmet": [
+    "checkboxes",
+    "validation",
+    "reusable"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B08",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "3/7",
+   "unmet": [
+    "transform",
+    "group",
+    "shadow",
+    "clip-or-mask"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B08",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/7",
+   "unmet": [
+    "shadow",
+    "clip-or-mask"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B08",
+   "sample": 2,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "3/7",
+   "unmet": [
+    "transform",
+    "group",
+    "shadow",
+    "clip-or-mask"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B08",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "4/7",
+   "unmet": [
+    "transform",
+    "group",
+    "clip-or-mask"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B08",
+   "sample": 4,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "4/7",
+   "unmet": [
+    "transform",
+    "group",
+    "clip-or-mask"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B09",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/9",
+   "unmet": [
+    "styles",
+    "button-variants"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B09",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/9",
+   "unmet": [
+    "styles",
+    "button-variants",
+    "custom-component"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B09",
+   "sample": 2,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/9",
+   "unmet": [
+    "styles",
+    "button-variants"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B09",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/9",
+   "unmet": [
+    "styles",
+    "button-variants",
+    "card"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B09",
+   "sample": 4,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/9",
+   "unmet": [
+    "button-variants",
+    "disabled",
+    "custom-component",
+    "light-dark"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B10",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/7",
+   "unmet": [
+    "stat-cards"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B10",
+   "sample": 1,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B10",
+   "sample": 2,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "6/7",
+   "unmet": [
+    "stat-cards"
+   ],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B10",
+   "sample": 3,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796474812829.json",
+   "scenario": "B10",
+   "sample": 4,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B01",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B01",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B01",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "0/1",
+   "unmet": [
+    "icon"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B02",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B02",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B02",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "2/4",
+   "unmet": [
+    "invalid",
+    "disabled"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B03",
+   "sample": 0,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "6/7",
+   "unmet": [
+    "avatar"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B03",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "6/7",
+   "unmet": [
+    "avatar"
+   ],
+   "silentFailure": true
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B03",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": false,
+   "requirements": "7/7",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B04",
+   "sample": 0,
+   "storedFirstTryPass": false,
+   "cleanNow": false,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B04",
+   "sample": 1,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  },
+  {
+   "file": "run-1796471125898.json",
+   "scenario": "B04",
+   "sample": 2,
+   "storedFirstTryPass": true,
+   "cleanNow": true,
+   "requirements": "5/5",
+   "unmet": [],
+   "silentFailure": false
+  }
+ ]
+}
