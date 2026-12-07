@@ -147,6 +147,12 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
     F('email-editable', 'the Email field accepts input (it is bound to state)', (_c, a) => { const x = a(); const f = x.bound(/email/i); if (!f) return false; f.set('a@b.co'); return Object.values(x.state()).includes('a@b.co'); }),
     F('remember-toggles', 'the "Remember me" checkbox can be toggled', (_c, a) => { const x = a(); const f = x.bound(/remember/i); if (!f) return false; const before = JSON.stringify(x.state()); f.set(true); return JSON.stringify(x.state()) !== before || Object.values(x.state()).includes(true); }),
   ],
+  B03: [
+    F('grid-reflows', 'metric grid adapts columns from 4 (desktop) to 2 (tablet) to 1 (mobile) when resized', (_c, a) => { const x = a(); x.width(1200); const d = gridCols(x.html()); x.width(800); const t = gridCols(x.html()); x.width(480); const m = gridCols(x.html()); return d.includes(4) && t.includes(2) && m.includes(1); }),
+  ],
+  B04: [
+    F('grid-reflows', 'grids adapt from 3 columns on desktop to 2 or 1 on tablet and 1 on mobile when resized', (_c, a) => { const x = a(); x.width(1200); const d = gridCols(x.html()); x.width(800); const t = gridCols(x.html()); x.width(480); const m = gridCols(x.html()); return d.includes(3) && t.some((n) => n === 1 || n === 2) && m.includes(1); }),
+  ],
   B05: [F('composer-types', 'the message composer is bound and accepts text', (_c, a) => { const x = a(); const f = x.bound(/message/i); if (!f) return false; f.set('hello team'); return Object.values(x.state()).includes('hello team'); })],
   B06: [
     F('in-stock-toggles', 'the "In stock only" toggle changes state', (_c, a) => { const x = a(); const f = x.bound(/in stock/i); if (!f) return false; const before = JSON.stringify(x.state()); f.set(true); return JSON.stringify(x.state()) !== before; }),
@@ -168,8 +174,8 @@ const VIS = (what: string): Unverifiable => ({ id: 'visual-fidelity', text: what
 export const UNVERIFIABLE: Record<string, Unverifiable[]> = {
   B01: [VIS('card width 360, colours, 32px bold value, icon chip, pill growth'), { id: 'centering', text: 'card centered horizontally at every viewport', reason: 'layout geometry is not measured without a browser' }],
   B02: [VIS('card 400px, input height 40, red invalid border, indigo primary'), { id: 'mobile-padding', text: 'page padding 24px (16px on mobile)', reason: 'computed geometry is not measured' }],
-  B03: [VIS('dark theme palette, 220px sidebar, 56px header'), { id: 'sidebar-hidden-below-900', text: 'sidebar hidden below 900px', reason: 'the hiding is done by CSS in the renderer shell; a static render keeps the text, so it needs a browser' }, { id: 'grid-4-2-1', text: 'metric grid 4/2/1 columns at >=1100 / >=600 / <600', reason: 'only the sidebar behaviour is checked; column counts need layout measurement' }, { id: 'chart-data', text: 'area chart plots the same 12 monthly values', reason: 'data fidelity of the chart is not checked' }],
-  B04: [VIS('light theme, section backgrounds, highlighted Pro plan'), { id: 'columns-3-2-1', text: 'desktop 3 columns, tablet 2, mobile 1', reason: 'column counts need layout measurement' }, { id: 'pro-highlight', text: 'the Pro plan is highlighted', reason: 'subjective/visual' }],
+  B03: [VIS('dark theme palette, 220px sidebar, 56px header'), { id: 'sidebar-hidden-below-900', text: 'sidebar hidden below 900px', reason: 'the hiding is done by CSS in the renderer shell; a static render keeps the text, so it needs a browser' }, { id: 'chart-data', text: 'area chart plots the same 12 monthly values', reason: 'data fidelity of the chart is not checked' }],
+  B04: [VIS('light theme, section backgrounds, highlighted Pro plan'), { id: 'pro-highlight', text: 'the Pro plan is highlighted', reason: 'subjective/visual' }],
   B05: [VIS('dark palette, rail 72px, channels 240px, members 240px'), { id: 'tablet-mobile-panels', text: 'tablet hides the member list; mobile shows rail + chat only', reason: 'panel visibility per breakpoint is not checked' }],
   B06: [VIS('light theme, teal accent, product cards'), { id: 'price-filter', text: 'price filter in the sidebar', reason: 'price filters can use varied controls (slider, select, inputs, chips) whose behaviour is not asserted structurally' }],
   B07: [VIS('neutral light application, accent #2563eb'), { id: 'sidebar-collapse', text: 'the sidebar collapses above the content on narrow surfaces', reason: 'responsive reflow is not measured' }, { id: 'validation-behaviour', text: 'validation messages appear for invalid values', reason: 'only the presence of an error expression is checked' }],
