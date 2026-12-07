@@ -20,6 +20,17 @@ const usesSlot = (ns: readonly Node[], depth = 0): boolean => depth < 60 && ns.s
 /** Habits from CSS/SVG/Tailwind that do not exist here, mapped to the property this component really has (only suggested when the component has it). */
 const FOREIGN: Record<string, string[]> = { w: ['width'], h: ['height'], bg: ['fill'], color: ['fill', 'stroke'], border: ['stroke'], bw: ['strokeWidth'], borderWidth: ['strokeWidth'], rotation: ['rotate'], bold: ['weight'], background: ['bg', 'fill'], colour: ['fg', 'fill', 'stroke'], bgcolor: ['bg', 'fill'], fontSize: ['fs'], fontWeight: ['weight'], borderRadius: ['rounded', 'radius'] };
 const foreignAlt = (name: string, props: string[]) => { const c = (FOREIGN[name] ?? []).filter((x) => props.includes(x)); return c.length ? c.map((x) => `"${x}"`).join(' or ') : undefined; };
+/** Common icon names (Lucide/Heroicons/Material) mapped to an existing built-in icon — suggestion-only in diagnostics, never resolved at runtime. */
+export const ICON_SUGGESTIONS: Readonly<Record<string, string>> = {
+  list: 'file', menu: 'settings', close: 'x', cancel: 'x', remove: 'trash', delete: 'trash',
+  add: 'plus', pencil: 'edit', pen: 'edit', cog: 'settings', gear: 'settings',
+  email: 'mail', envelope: 'mail', person: 'user', profile: 'user', account: 'user',
+  'check-circle': 'check', done: 'check', 'arrow-right': 'arrow', 'arrow-left': 'chevron-left',
+  'arrow-up': 'chevron-up', 'arrow-down': 'chevron-down', loading: 'loader', spinner: 'loader',
+  lightning: 'bolt', zap: 'bolt', flash: 'bolt', dashboard: 'chart', analytics: 'chart',
+  'bar-chart': 'chart', document: 'file', doc: 'file', find: 'search', house: 'home',
+  security: 'lock', world: 'globe', web: 'globe', favorite: 'heart',
+};
 const HYPHEN_WORDS = new Set(['space', 'between', 'around', 'evenly', 'start', 'end', 'center', 'flex', 'self', 'justify']);
 
 export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
@@ -363,7 +374,8 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         continue;
       }
       if (prop && (prop.name === 'icon' || (n.name === 'glyph' && prop.name === 'name')) && a.value.type === 'Literal' && typeof a.value.value === 'string' && a.value.value && !ICON_NAMES.includes(a.value.value)) {
-        const m = nearest(a.value.value, ICON_NAMES); add('warning', 'unknown-icon', `Unknown icon "${a.value.value}"${m ? ` (did you mean "${m}"?)` : ''}`, a.span, `Built-in icons: ${ICON_NAMES.join(', ')}`);
+        const m = ICON_SUGGESTIONS[a.value.value.toLowerCase()] ?? nearest(a.value.value, ICON_NAMES);
+        add('warning', 'unknown-icon', `Unknown icon "${a.value.value}"${m ? ` (did you mean "${m}"?)` : ''}`, a.span, `Built-in icons: ${ICON_NAMES.join(', ')}`);
       }
       if (!prop) { add('warning', 'too-many-args', `@${n.name} takes at most ${pos.length} positional argument(s)`, a.span); checkExpr(a.value, scope); continue; }
       if (!bpm && given.has(prop.name)) add('warning', 'duplicate-prop', `Property "${prop.name}" is given more than once${a.name && a.name !== prop.name ? ` ("${a.name}" is an alias of "${prop.name}")` : ''}`, a.span, 'Keep one of them');
