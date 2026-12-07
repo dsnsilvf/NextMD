@@ -625,7 +625,7 @@ export class Resolver {
       for (const nm of styleRef.split(/\s+/).filter(Boolean).slice(0, 8)) {
         let found = false;
         for (const [o, t] of src) if (Object.hasOwn(t.styles, nm)) { this.pushDef(layers, `named style (${o})`, t.styles[nm], src); found = true; used = true; }
-        if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.styles)) names.add(k); const m = nearest(nm, names); this.styleDiag('unknown-style', `Unknown style "${nm.slice(0, 30)}"`, m && `Did you mean "${m}"?`); }
+        if (!found) { const names = new Set<string>(); for (const [, t] of src) for (const k of Object.keys(t.styles)) names.add(k); const compStyle = src.some(([, t]) => Object.hasOwn(t.components, nm)); const m = nearest(nm, names); const hint = compStyle ? `"@style(${nm})" styles the @${nm} component automatically (component names are not named styles); rename it (e.g. @style(${nm}Panel)) to apply via style=...` : m ? `Did you mean "${m}"?` : names.size ? `Declared styles: ${[...names].slice(0, 8).join(', ')} (quote style="..." if a variable or parameter shares the name)` : `Declare it with @style(${nm.slice(0, 20)}) { … } inside @theme`; this.styleDiag('unknown-style', `Unknown style "${nm.slice(0, 30)}"`, hint); }
       }
     }
     if (used) this.cx.store.note(this.sheetDeps);
