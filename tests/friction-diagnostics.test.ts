@@ -61,20 +61,57 @@ describe('Task A — bare "#" placeholder in @link', () => {
 });
 
 describe('Task B — common icon suggestion map (suggestion-only)', () => {
+  const FORBIDDEN_ICON_SUGGESTIONS = [
+    'list', 'menu', 'remove', 'account',
+    'arrow-left', 'arrow-up', 'arrow-down',
+    'dashboard', 'analytics', 'security', 'web',
+  ];
+
   it('every target in ICON_SUGGESTIONS exists in ICON_NAMES', () => {
     for (const [alias, target] of Object.entries(ICON_SUGGESTIONS)) {
       expect(ICON_NAMES, `alias "${alias}" -> "${target}"`).toContain(target);
     }
   });
 
-  it('icon="list" on @button and @glyph("list") warn with suggestion and never become errors', () => {
+  it('rejected misleading or approximate icon aliases never return to ICON_SUGGESTIONS', () => {
+    for (const name of FORBIDDEN_ICON_SUGGESTIONS) {
+      expect(Object.hasOwn(ICON_SUGGESTIONS, name), `forbidden alias "${name}"`).toBe(false);
+    }
+  });
+
+  it('icon="list" on @button and @glyph("list") warn without misleading suggestion and never become errors', () => {
     for (const src of ['@button("Orders", icon="list")\n', '@glyph("list")\n']) {
       const { diags } = runDoc(src);
       const d = diags.find((x) => x.code === 'unknown-icon');
       expect(d, src).toBeDefined();
       expect(d!.severity).toBe('warning');
-      expect(d!.message).toContain('did you mean "file"?');
+      expect(d!.message).toBe('Unknown icon "list"');
+      expect(d!.message).not.toContain('did you mean');
       expect(d!.hint).toContain('Built-in icons:');
+      expect(diags.filter((x) => x.severity === 'error')).toEqual([]);
+    }
+  });
+
+  it('icon="menu" on @button and @glyph("menu") do not suggest "settings" (falls back to nearest())', () => {
+    for (const src of ['@button("Menu", icon="menu")\n', '@glyph("menu")\n']) {
+      const { diags } = runDoc(src);
+      const d = diags.find((x) => x.code === 'unknown-icon');
+      expect(d, src).toBeDefined();
+      expect(d!.severity).toBe('warning');
+      expect(d!.message).not.toContain('"settings"');
+      expect(d!.message).toBe('Unknown icon "menu" (did you mean "minus"?)');
+      expect(d!.hint).toContain('Built-in icons:');
+      expect(diags.filter((x) => x.severity === 'error')).toEqual([]);
+    }
+  });
+
+  it('approved direct visual synonyms still suggest their built-in icon as warnings', () => {
+    for (const [alias, target] of [['close', 'x'], ['delete', 'trash'], ['document', 'file'], ['cog', 'settings']] as const) {
+      const { diags } = runDoc(`@glyph("${alias}")\n`);
+      const d = diags.find((x) => x.code === 'unknown-icon');
+      expect(d, alias).toBeDefined();
+      expect(d!.severity).toBe('warning');
+      expect(d!.message).toBe(`Unknown icon "${alias}" (did you mean "${target}"?)`);
       expect(diags.filter((x) => x.severity === 'error')).toEqual([]);
     }
   });
@@ -143,7 +180,8 @@ describe('Task D — v2 repair prompt, core token guard, and pilot classificatio
     const repair = prompts[1]!;
     expect(repair).toContain('bare "#" is not a valid anchor');
     expect(repair).toContain('href="#pricing"');
-    expect(repair).toContain('Unknown icon "list" (did you mean "file"?)');
+    expect(repair).toContain('Unknown icon "list"');
+    expect(repair).not.toContain('did you mean "file"');
     expect(repair).toContain('Several actions go in a list: [a++, b = false]');
   });
 
@@ -172,7 +210,9 @@ describe('Task D — v2 repair prompt, core token guard, and pilot classificatio
 
     expect(warningsOf(b02).join('\n')).toContain('bare "#" is not a valid anchor');
     expect(warningsOf(b10_0).join('\n')).toContain('Several actions go in a list: [a++, b = false]');
-    expect(warningsOf(b10_0).join('\n')).toContain('Unknown icon "list" (did you mean "file"?)');
-    expect(warningsOf(b10_1).join('\n')).toContain('Unknown icon "list" (did you mean "file"?)');
+    expect(warningsOf(b10_0).join('\n')).toContain('Unknown icon "list"');
+    expect(warningsOf(b10_0).join('\n')).not.toContain('did you mean "file"');
+    expect(warningsOf(b10_1).join('\n')).toContain('Unknown icon "list"');
+    expect(warningsOf(b10_1).join('\n')).not.toContain('did you mean "file"');
   }, 30000);
 });

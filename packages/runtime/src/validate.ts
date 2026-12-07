@@ -22,14 +22,13 @@ const FOREIGN: Record<string, string[]> = { w: ['width'], h: ['height'], bg: ['f
 const foreignAlt = (name: string, props: string[]) => { const c = (FOREIGN[name] ?? []).filter((x) => props.includes(x)); return c.length ? c.map((x) => `"${x}"`).join(' or ') : undefined; };
 /** Common icon names (Lucide/Heroicons/Material) mapped to an existing built-in icon — suggestion-only in diagnostics, never resolved at runtime. */
 export const ICON_SUGGESTIONS: Readonly<Record<string, string>> = {
-  list: 'file', menu: 'settings', close: 'x', cancel: 'x', remove: 'trash', delete: 'trash',
-  add: 'plus', pencil: 'edit', pen: 'edit', cog: 'settings', gear: 'settings',
-  email: 'mail', envelope: 'mail', person: 'user', profile: 'user', account: 'user',
-  'check-circle': 'check', done: 'check', 'arrow-right': 'arrow', 'arrow-left': 'chevron-left',
-  'arrow-up': 'chevron-up', 'arrow-down': 'chevron-down', loading: 'loader', spinner: 'loader',
-  lightning: 'bolt', zap: 'bolt', flash: 'bolt', dashboard: 'chart', analytics: 'chart',
+  close: 'x', cancel: 'x', delete: 'trash', add: 'plus',
+  pencil: 'edit', pen: 'edit', cog: 'settings', gear: 'settings',
+  email: 'mail', envelope: 'mail', person: 'user', profile: 'user',
+  'check-circle': 'check', done: 'check', 'arrow-right': 'arrow',
+  loading: 'loader', spinner: 'loader', lightning: 'bolt', zap: 'bolt', flash: 'bolt',
   'bar-chart': 'chart', document: 'file', doc: 'file', find: 'search', house: 'home',
-  security: 'lock', world: 'globe', web: 'globe', favorite: 'heart',
+  world: 'globe', favorite: 'heart',
 };
 const HYPHEN_WORDS = new Set(['space', 'between', 'around', 'evenly', 'start', 'end', 'center', 'flex', 'self', 'justify']);
 

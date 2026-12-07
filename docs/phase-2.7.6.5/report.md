@@ -15,9 +15,9 @@
   - *Cobertura:* `tests/friction-diagnostics.test.ts` (bloco Task A + reparo v2).
 - **Achado B — Ícone `"list"` e nomes comuns** (camadas **D + R**: mapa só de sugestão evita aumentar bundle/API e nota no core explicita conjunto fechado):
   - *Antes:* `icon="list"` / `@glyph("list")` → `nearest("list", ICON_NAMES)` retornava `undefined` (distância > 2), emitindo `Unknown icon "list"` sem sugestão.
-  - *Mudança:* `packages/runtime/src/validate.ts:23-33,376-378` (`ICON_SUGGESTIONS` mapeado apenas para nomes reais em `ICON_NAMES`, ex.: `list → file`) e `docs/ai/src/core-head.txt:19` → `docs/ai/v2/core.txt:19`.
-  - *Mensagem nova:* `Unknown icon "list" (did you mean "file"?)` + `hint` com a lista completa.
-  - *Cobertura:* `tests/friction-diagnostics.test.ts` (bloco Task B + integridade `ICON_SUGGESTIONS ⊆ ICON_NAMES`).
+  - *Mudança:* `packages/runtime/src/validate.ts:23-32,375-378` (`ICON_SUGGESTIONS` restrito a sinônimos visuais diretos em `ICON_NAMES`, ex.: `close → x`, `delete → trash`, `document → file`; sugestões enganosas/aproximadas como `list → file` e `menu → settings` foram removidas na 2.7.6.5.1) e `docs/ai/src/core-head.txt:19` → `docs/ai/v2/core.txt:19`.
+  - *Mensagem nova:* para sinônimos diretos, `Unknown icon "delete" (did you mean "trash"?)`; para `"list"` (sem equivalente visual no conjunto fechado), permanece `Unknown icon "list"` sem `did you mean` + `hint` com a lista completa.
+  - *Cobertura:* `tests/friction-diagnostics.test.ts` (bloco Task B: integridade `ICON_SUGGESTIONS ⊆ ICON_NAMES`, lista explícita de nomes proibidos e ausência de sugestão enganosa para `list`/`menu`).
 - **Achado C — `;` como separador de ações** (camadas **D + R**: lexer sem contexto sintático de `@nome(...)` recebe dica genérica para `;`, e a documentação — que em `reactivity.md` ensinava erroneamente `several with ";"` e no `core.txt` omitia listas de ações — foi corrigida):
   - *Antes:* `@form(submit=a++; b = false)` → `error:unexpected-char: Unexpected character ";"` (linha 3, col 17).
   - *Mudança:* `packages/parser/src/lexer.ts:58`, `docs/ai/src/core-head.txt:12` → `docs/ai/v2/core.txt:12`, `docs/ai/src/modules/reactivity.md:1` → `docs/ai/v2/modules/reactivity.txt:5`.
@@ -31,17 +31,17 @@
   - *Depois:* `warning:link-blocked: @link: bare "#" is not a valid anchor — Use #id pointing to an element with id="..." in the document (e.g. href="#pricing" with @box(id="pricing")), or https://, mailto: or tel:`
 - **B10#0**
   - *Antes:* `error:unexpected-char: Unexpected character ";"` | `warning:unknown-icon: Unknown icon "list" — Built-in icons: ...`
-  - *Depois:* `error:unexpected-char: Unexpected character ";". ';' is not a statement separator. Several actions go in a list: [a++, b = false]` | `warning:unknown-icon: Unknown icon "list" (did you mean "file"?) — Built-in icons: ...` (avisos `interpolation-in-string` inalterados)
+  - *Depois:* `error:unexpected-char: Unexpected character ";". ';' is not a statement separator. Several actions go in a list: [a++, b = false]` | `warning:unknown-icon: Unknown icon "list" — Built-in icons: ...` (sem sugestão para `list`; avisos `interpolation-in-string` inalterados)
 - **B10#1**
   - *Antes:* `warning:unknown-icon: Unknown icon "list" — Built-in icons: ...`
-  - *Depois:* `warning:unknown-icon: Unknown icon "list" (did you mean "file"?) — Built-in icons: ...` (avisos `interpolation-in-string` inalterados)
+  - *Depois:* `warning:unknown-icon: Unknown icon "list" — Built-in icons: ...` (sem sugestão para `list`; avisos `interpolation-in-string` inalterados)
 
 ## 4. Tabela de ícones (`ICON_NAMES` = 33 ícones) e propostas não implementadas
 | Nome comum | Status | Sugestão | Nome comum | Status | Sugestão | Nome comum | Status | Sugestão |
 |---|---|---|---|---|---|---|---|---|
-| `plus`, `trash`, `edit`, `filter`, `lock`, `search`, `file`, `chart` | Presente | — | `list`, `document` | Ausente | `file` | `menu`, `cog`, `gear` | Ausente | `settings` |
+| `plus`, `trash`, `edit`, `filter`, `lock`, `search`, `file`, `chart` | Presente | — | `document`, `doc` | Ausente | `file` | `cog`, `gear` | Ausente | `settings` |
 | `chevron-down` | Presente | — | `pencil`, `pen` | Ausente | `edit` | `close`, `cancel` | Ausente | `x` |
-| `arrow-right` | Ausente | `arrow` | `check-circle` | Ausente | `check` | `dashboard` | Ausente | `chart` |
+| `arrow-right` | Ausente | `arrow` | `check-circle` | Ausente | `check` | `list`, `menu`, `dashboard` | Ausente | (sem equivalente) |
 | `bell`, `calendar`, `clock`, `download`, `upload`, `link`, `eye`, `chat`, `message`, `info`, `warning`, `alert`, `folder`, `image`, `cart`, `credit-card`, `dollar`, `tag` | Ausente | (sem equivalente) | | | | | | |
 
 - **Propostas de novos ícones (não implementadas):** `list`, `menu`, `bell`, `calendar`, `clock`, `download`, `upload`, `eye`, `info`, `alert`, `folder`, `link` (12 ícones prioritários para dashboards/CRUD). Custo medido em `packages/canvas/src/icons.ts`: 1969 B para 33 ícones ≈ **60 B/ícone** (~35 B gzip), ou ~720 B brutos (~420 B gzip) para os 12 ícones.
