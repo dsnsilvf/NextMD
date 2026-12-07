@@ -421,7 +421,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     for (const p of spec.props) if (p.required && !given.has(p.name)) add('error', 'missing-prop', `@${n.name} requires "${p.name}"`, n.span);
     if (n.name === 'form') {
       // @form authoring traps that used to fail silently (2.7.6.2.5): labels of buttons that are never rendered, a nested form, and `required` that marks but never gates
-      for (const [label, action] of [['submitText', 'submit'], ['resetText', 'reset']] as const) if (given.has(label) && !given.has(action)) add('warning', 'form-no-action', `@form "${label}" has no effect: the ${action} button exists only when "${action}" is set`, n.span, `Add ${action}=<action>${action === 'submit' ? ' (e.g. submit=n++)' : ' (e.g. reset=[name = ""])'}`);
+      for (const [label, action] of [['submitText', 'submit'], ['resetText', 'reset']] as const) if (given.has(label) && !given.has(action)) add('warning', 'form-no-action', `@form "${label}" has no effect: the ${action} button exists only when "${action}" is set`, n.span, `${action === 'submit' ? 'Add submit=<action> (e.g. submit=n++)' : 'Add reset=[...] (e.g. reset=[draft = ""])'} or remove ${label}`);
       for (const k of ['valid', 'loading'] as const) if (given.has(k) && !given.has('submit')) add('info', 'form-no-action', `@form "${k}" only gates "submit", which is not set`, n.span);
       let hasRequired = false;
       const scanForm = (ns: Node[]): void => ns.forEach((c) => {
