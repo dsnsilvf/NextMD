@@ -1,0 +1,200 @@
+{
+ "resultFile": "benchmarks/ai-harness/results/run-1796606618539.json",
+ "protocol": "bench-protocol-2",
+ "provider": "claude-cli:claude-sonnet-5-5:isolated",
+ "model": "claude-sonnet-5-5",
+ "samples": 2,
+ "repairs": 2,
+ "reference": [
+  "docs/ai/v2/core.txt"
+ ],
+ "cells": [
+  {
+   "cell": "B02#0",
+   "rounds": 1,
+   "firstPassClean": true,
+   "firstPassSuccess": true,
+   "firstPassVerdict": "verified-success",
+   "finalVerdict": "verified-success",
+   "successRound": 1,
+   "inputTokens": 12391,
+   "outputTokens": 1781,
+   "ms": 15899,
+   "firstRoundIssues": [],
+   "unmetFirst": [],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "mobile-padding"
+   ],
+   "coverage": 0.75
+  },
+  {
+   "cell": "B02#1",
+   "rounds": 2,
+   "firstPassClean": false,
+   "firstPassSuccess": false,
+   "firstPassVerdict": "failed-validation",
+   "finalVerdict": "verified-success",
+   "successRound": 2,
+   "inputTokens": 25656,
+   "outputTokens": 2718,
+   "ms": 24920,
+   "firstRoundIssues": [
+    "warning:link-blocked: @link: an anchor must look like #id (letters, digits, - and _)"
+   ],
+   "unmetFirst": [
+    "interactive"
+   ],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "mobile-padding"
+   ],
+   "coverage": 0.75
+  },
+  {
+   "cell": "B05#0",
+   "rounds": 1,
+   "firstPassClean": true,
+   "firstPassSuccess": true,
+   "firstPassVerdict": "verified-success",
+   "finalVerdict": "verified-success",
+   "successRound": 1,
+   "inputTokens": 13541,
+   "outputTokens": 2719,
+   "ms": 21268,
+   "firstRoundIssues": [],
+   "unmetFirst": [],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "tablet-mobile-panels"
+   ],
+   "coverage": 0.71
+  },
+  {
+   "cell": "B05#1",
+   "rounds": 1,
+   "firstPassClean": true,
+   "firstPassSuccess": true,
+   "firstPassVerdict": "verified-success",
+   "finalVerdict": "verified-success",
+   "successRound": 1,
+   "inputTokens": 13500,
+   "outputTokens": 2896,
+   "ms": 22798,
+   "firstRoundIssues": [],
+   "unmetFirst": [],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "tablet-mobile-panels"
+   ],
+   "coverage": 0.71
+  },
+  {
+   "cell": "B08#0",
+   "rounds": 1,
+   "firstPassClean": true,
+   "firstPassSuccess": true,
+   "firstPassVerdict": "verified-success",
+   "finalVerdict": "verified-success",
+   "successRound": 1,
+   "inputTokens": 13661,
+   "outputTokens": 2810,
+   "ms": 24108,
+   "firstRoundIssues": [],
+   "unmetFirst": [],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "composition-quality",
+    "scales-with-viewport",
+    "hit-testing"
+   ],
+   "coverage": 0.7
+  },
+  {
+   "cell": "B08#1",
+   "rounds": 1,
+   "firstPassClean": true,
+   "firstPassSuccess": true,
+   "firstPassVerdict": "verified-success",
+   "finalVerdict": "verified-success",
+   "successRound": 1,
+   "inputTokens": 13698,
+   "outputTokens": 2372,
+   "ms": 21601,
+   "firstRoundIssues": [],
+   "unmetFirst": [],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "composition-quality",
+    "scales-with-viewport",
+    "hit-testing"
+   ],
+   "coverage": 0.7
+  },
+  {
+   "cell": "B10#0",
+   "rounds": 2,
+   "firstPassClean": false,
+   "firstPassSuccess": false,
+   "firstPassVerdict": "failed-validation",
+   "finalVerdict": "verified-success",
+   "successRound": 2,
+   "inputTokens": 26929,
+   "outputTokens": 6110,
+   "ms": 41899,
+   "firstRoundIssues": [
+    "error:unexpected-char: Unexpected character \";\"",
+    "warning:unknown-icon: Unknown icon \"list\" — Built-in icons: power, power-off, plus, minus, trash, edit, chevro",
+    "warning:interpolation-in-string: \"{{ status }}\" inside a string argument is not interpolated: it renders liter",
+    "warning:interpolation-in-string: \"{{ sel }}\" inside a string argument is not interpolated: it renders literall"
+   ],
+   "unmetFirst": [
+    "hidden-content"
+   ],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "sparkline-geometry",
+    "nested-layouts"
+   ],
+   "coverage": 0.75
+  },
+  {
+   "cell": "B10#1",
+   "rounds": 2,
+   "firstPassClean": false,
+   "firstPassSuccess": false,
+   "firstPassVerdict": "failed-validation",
+   "finalVerdict": "verified-success",
+   "successRound": 2,
+   "inputTokens": 27005,
+   "outputTokens": 6275,
+   "ms": 42878,
+   "firstRoundIssues": [
+    "warning:unknown-icon: Unknown icon \"list\" — Built-in icons: power, power-off, plus, minus, trash, edit, chevro",
+    "warning:interpolation-in-string: \"{{ filter }}\" inside a string argument is not interpolated: it renders liter",
+    "warning:interpolation-in-string: \"{{ sel }}\" inside a string argument is not interpolated: it renders literall"
+   ],
+   "unmetFirst": [
+    "sidebar"
+   ],
+   "unmetFinal": [],
+   "unverifiedMandatory": [
+    "visual-fidelity",
+    "sparkline-geometry",
+    "nested-layouts"
+   ],
+   "coverage": 0.75
+  }
+ ],
+ "totals": {
+  "calls": 11,
+  "inputTokens": 146381,
+  "outputTokens": 27681,
+  "ms": 215371
+ }
+}
