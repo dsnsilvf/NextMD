@@ -1,0 +1,509 @@
+{
+ "protocol": "bench-protocol-2",
+ "provider": "claude-cli:claude-sonnet-5-5:isolated",
+ "model": "claude-sonnet-5-5",
+ "temperature": 0,
+ "samples": 2,
+ "repairs": 2,
+ "label": "pilot-v2-after-2.7.6.5",
+ "referenceFiles": [
+  "docs/ai/v2/core.txt"
+ ],
+ "referenceChars": 12779,
+ "cells": [
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B02",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 12355,
+   "outputTokens": 1938,
+   "ms": 19214,
+   "requirements": {
+    "total": 6,
+    "met": 6,
+    "unmet": [],
+    "firstTryMet": 6,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 2,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "mobile-padding"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "card 400px, input height 40, red invalid border, indigo primary",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "mobile-padding",
+      "text": "page padding 24px (16px on mobile)",
+      "reason": "computed geometry is not measured"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@state email = \"\"\n@state password = \"\"\n@state remember = true\n@state failed = true\n\n@box(bg=\"#f9fafb\", pad=6, sm.pad=4, align=center, minh=720) {\n  @box(w=\"full\", maxw=400, bg=\"#ffffff\", rounded=16, pad=8, shadow=md) {\n    @column(gap=5) {\n      @row(gap=3, align=center) {\n        @box(w=36, h=36, bg=\"#4f46e5\", rounded=8, align=center, justify=center) {\n          @glyph(\"bolt\", size=20, color=\"#ffffff\")\n        }\n        @text(\"Nimbus\", fs=20, weight=700, fg=\"#111827\")\n      }\n\n      @column(gap=1) {\n        @heading(\"Welcome back\", level=1, fs=24, weight=700, fg=\"#111827\")\n        @text(\"Sign in to your account to continue\", fs=14, fg=\"#6b7280\")\n      }\n\n      @form(submit=failed = true, valid=len(email) > 0 && len(password) > 0, submitText=\"Sign in\") {\n        @input(\"Email\", bind=email, type=\"email\", placeholder=\"you@example.com\", change=failed = false)\n        @input(\"Password\", bind=password, type=\"password\", placeholder=\"Enter your password\", change=failed = false, error=failed ? \"Incorrect email or password\" : \"\")\n        @row(justify=between, align=center) {\n          @checkbox(\"Remember me\", bind=remember)\n          @link(\"Forgot password?\", href=\"https://example.com/forgot-password\", fg=\"#4f46e5\", fs=14)\n        }\n      }\n\n      @button(\"Continue with SSO\", variant=outline, block=true, h=40, rounded=8, disabled=true, opacity=0.5)\n\n      @row(justify=center, gap=1, wrap=true) {\n        @text(\"Don't have an account?\", fs=14, fg=\"#6b7280\")\n        @link(\"Create one\", href=\"https://example.com/signup\", fg=\"#4f46e5\", fs=14)\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B02",
+   "sample": 1,
+   "rounds": 2,
+   "pass": true,
+   "firstTryPass": false,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": true,
+   "successRound": 2,
+   "verdict": "verified-success",
+   "firstPassVerdict": "failed-validation",
+   "inputTokens": 25536,
+   "outputTokens": 2862,
+   "ms": 27839,
+   "requirements": {
+    "total": 6,
+    "met": 6,
+    "unmet": [],
+    "firstTryMet": 6,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 2,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "mobile-padding"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "card 400px, input height 40, red invalid border, indigo primary",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "mobile-padding",
+      "text": "page padding 24px (16px on mobile)",
+      "reason": "computed geometry is not measured"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [
+    "warning:bad-style-value: minh: must be px (0–4000) or a percentage"
+   ],
+   "outputs": [
+    "@state email = \"\"\n@state password = \"\"\n@state remember = false\n@state failed = true\n\n@column(minh=\"100vh\", pad=6, sm.pad=4, bg=\"#f9fafb\", align=center, justify=center) {\n  @box(w=\"full\", maxw=400, bg=\"#fff\", rounded=16, pad=8, shadow=md, gap=5) {\n    @row(gap=3, items=center) {\n      @box(w=36, h=36, bg=\"#4f46e5\", rounded=8, align=center, justify=center) {\n        @glyph(\"bolt\", size=20, color=\"#fff\")\n      }\n      @text(\"Nimbus\", fs=20, weight=700, fg=\"#111827\")\n    }\n    @spacer(size=4)\n    @heading(\"Welcome back\", level=1, fs=24, weight=700, fg=\"#111827\")\n    @text(\"Sign in to your account to continue\", fs=14, fg=\"#6b7280\")\n    @spacer(size=4)\n    @input(\"Email\", bind=email, type=\"email\", placeholder=\"you@example.com\", h=40, border=\"#d1d5db\", rounded=8)\n    @input(\"Password\", bind=password, type=\"password\", placeholder=\"Your password\", change=failed = false, error=failed ? \"Incorrect email or password\" : \"\")\n    @row(justify=between, items=center) {\n      @checkbox(\"Remember me\", bind=remember)\n      @link(\"Forgot password?\", href=\"https://example.com/forgot-password\", fg=\"#4f46e5\", fs=14)\n    }\n    @button(\"Sign in\", block=true, h=40, bg=\"#4f46e5\", fg=\"#fff\", rounded=8, click=failed = true)\n    @button(\"Continue with SSO\", variant=outline, block=true, h=40, rounded=8, disabled=true)\n    @row(justify=center, items=center, gap=1) {\n      @text(\"Don't have an account?\", fs=14, fg=\"#6b7280\")\n      @link(\"Create one\", href=\"https://example.com/signup\", fg=\"#4f46e5\", fs=14)\n    }\n  }\n}\n",
+    "@state email = \"\"\n@state password = \"\"\n@state remember = false\n@state failed = true\n\n@column(minh=\"100%\", pad=6, sm.pad=4, bg=\"#f9fafb\", align=center, justify=center) {\n  @box(w=\"full\", maxw=400, bg=\"#fff\", rounded=16, pad=8, shadow=md, gap=5) {\n    @row(gap=3, items=center) {\n      @box(w=36, h=36, bg=\"#4f46e5\", rounded=8, align=center, justify=center) {\n        @glyph(\"bolt\", size=20, color=\"#fff\")\n      }\n      @text(\"Nimbus\", fs=20, weight=700, fg=\"#111827\")\n    }\n    @spacer(size=4)\n    @heading(\"Welcome back\", level=1, fs=24, weight=700, fg=\"#111827\")\n    @text(\"Sign in to your account to continue\", fs=14, fg=\"#6b7280\")\n    @spacer(size=4)\n    @input(\"Email\", bind=email, type=\"email\", placeholder=\"you@example.com\", h=40, border=\"#d1d5db\", rounded=8)\n    @input(\"Password\", bind=password, type=\"password\", placeholder=\"Your password\", change=failed = false, error=failed ? \"Incorrect email or password\" : \"\", h=40, rounded=8)\n    @row(justify=between, items=center) {\n      @checkbox(\"Remember me\", bind=remember)\n      @link(\"Forgot password?\", href=\"https://example.com/forgot-password\", fg=\"#4f46e5\", fs=14)\n    }\n    @button(\"Sign in\", block=true, h=40, bg=\"#4f46e5\", fg=\"#fff\", rounded=8, click=failed = true)\n    @button(\"Continue with SSO\", variant=outline, block=true, h=40, rounded=8, disabled=true)\n    @row(justify=center, items=center, gap=1) {\n      @text(\"Don't have an account?\", fs=14, fg=\"#6b7280\")\n      @link(\"Create one\", href=\"https://example.com/signup\", fg=\"#4f46e5\", fs=14)\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B05",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 13506,
+   "outputTokens": 2476,
+   "ms": 20936,
+   "requirements": {
+    "total": 5,
+    "met": 5,
+    "unmet": [],
+    "firstTryMet": 5,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 1,
+     "met": 1
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "tablet-mobile-panels"
+     ],
+     "coverage": 0.71
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "dark palette, rail 72px, channels 240px, members 240px",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "tablet-mobile-panels",
+      "text": "tablet hides the member list; mobile shows rail + chat only",
+      "reason": "panel visibility per breakpoint is not checked"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@state draft = \"\"\n@state msgs = [{id: 1, name: \"Ana\", text: \"Welcome to Relay! 👋\"}, {id: 2, name: \"Bruno\", text: \"Hey everyone, the new build is live.\"}, {id: 3, name: \"Carla\", text: \"Great work, shipping it today.\"}, {id: 4, name: \"Diego\", text: \"Can someone review my pull request?\"}, {id: 5, name: \"Ana\", text: \"On it, give me five minutes.\"}, {id: 6, name: \"Elisa\", text: \"Standup starts in 10.\"}]\n@state online = [\"Ana\", \"Bruno\", \"Carla\"]\n@state offline = [\"Diego\", \"Elisa\"]\n\n@row(gap=0, wrap=false, items=stretch, h=640, bg=\"#313338\", fg=\"#dbdee1\", rounded=8, overflow=hidden) {\n  // Server rail\n  @column(w=72, shrink=0, gap=3, align=center, pad=3, bg=\"#1e1f22\") {\n    @box(w=48, h=48, bg=\"#5865f2\", rounded=full, align=center, justify=center) {\n      @glyph(\"bolt\", size=24, color=\"#ffffff\")\n    }\n    @box(w=48, h=48, bg=\"#313338\", rounded=16, align=center, justify=center) {\n      @glyph(\"home\", size=22, color=\"#dbdee1\")\n    }\n    @box(w=48, h=48, bg=\"#313338\", rounded=16, align=center, justify=center) {\n      @glyph(\"globe\", size=22, color=\"#dbdee1\")\n    }\n  }\n\n  // Channel sidebar\n  @column(w=240, shrink=0, gap=0, bg=\"#2b2d31\", sm.visible=false) {\n    @box(h=48, pad=3, justify=center, bb=1, bw=0, border=\"#1e1f22\") {\n      @heading(\"Relay\", level=3, fg=\"#dbdee1\")\n    }\n    @column(gap=1, pad=3) {\n      @text(\"Channels\", fg=\"#949ba4\", fs=12, weight=700)\n      @box(pad=2, rounded=4, bg=\"#404249\") {\n        @text(\"# general\", fg=\"#ffffff\")\n      }\n      @box(pad=2, rounded=4) {\n        @text(\"# random\", fg=\"#949ba4\")\n      }\n      @box(pad=2, rounded=4) {\n        @text(\"# design\", fg=\"#949ba4\")\n      }\n      @box(pad=2, rounded=4) {\n        @text(\"# engineering\", fg=\"#949ba4\")\n      }\n    }\n  }\n\n  // Chat\n  @column(grow=1, minw=0, gap=0, bg=\"#313338\") {\n    @row(h=48, shrink=0, pad=3, items=center, gap=2, wrap=false, bb=1, bw=0, border=\"#26272b\") {\n      @heading(\"# general\", level=4, fg=\"#dbdee1\")\n    }\n    @scrollarea(grow=1) {\n      @column(gap=4, pad=4) {\n        @for m in msgs key=m.id {\n          @row(gap=3, items=start, wrap=false) {\n            @avatar(m.name, size=40)\n            @column(gap=1) {\n              @text(m.name, fg=\"#ffffff\", weight=700)\n              @text(m.text, fg=\"#dbdee1\")\n            }\n          }\n        }\n      }\n    }\n    @row(shrink=0, pad=3, gap=2, items=end, wrap=false) {\n      @box(grow=1) {\n        @input(\"Message #general\", bind=draft, placeholder=\"Message #general\")\n      }\n      @button(\"Send\", click=draft = \"\", disabled=len(draft) == 0)\n    }\n  }\n\n  // Member list\n  @column(w=240, shrink=0, gap=2, pad=3, bg=\"#2b2d31\", md.visible=false) {\n    @text(\"Members\", fg=\"#dbdee1\", weight=700)\n    @text(\"Online\", fg=\"#949ba4\", fs=12, weight=700)\n    @for n in online key=n {\n      @row(gap=2, items=center, wrap=false) {\n        @avatar(n, size=32)\n        @text(n, fg=\"#dbdee1\")\n        @badge(\"●\", color=green)\n      }\n    }\n    @text(\"Offline\", fg=\"#949ba4\", fs=12, weight=700)\n    @for n in offline key=n {\n      @row(gap=2, items=center, wrap=false, opacity=0.5) {\n        @avatar(n, size=32)\n        @text(n, fg=\"#949ba4\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B05",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 13505,
+   "outputTokens": 2100,
+   "ms": 18461,
+   "requirements": {
+    "total": 5,
+    "met": 5,
+    "unmet": [],
+    "firstTryMet": 5,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 1,
+     "met": 1
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "tablet-mobile-panels"
+     ],
+     "coverage": 0.71
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "dark palette, rail 72px, channels 240px, members 240px",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "tablet-mobile-panels",
+      "text": "tablet hides the member list; mobile shows rail + chat only",
+      "reason": "panel visibility per breakpoint is not checked"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@state msg = \"\"\n@state channels = [\"general\", \"random\", \"design\", \"dev-talk\"]\n@state messages = [{id: 1, user: \"Ana\", text: \"Welcome to Relay! 👋\"}, {id: 2, user: \"Bruno\", text: \"Hey all, the new build is up.\"}, {id: 3, user: \"Carla\", text: \"Looks great, shipping it today.\"}, {id: 4, user: \"Diego\", text: \"Can someone review my PR?\"}]\n@state online = [\"Ana\", \"Bruno\", \"Carla\"]\n@state offline = [\"Diego\", \"Elena\"]\n\n@row(wrap=false, gap=0, items=stretch, h=720, bg=\"#313338\", fg=\"#dbdee1\") {\n  // Server rail\n  @box(w=72, minw=72, bg=\"#1e1f22\", pad=3) {\n    @column(gap=3, align=center) {\n      @box(w=48, h=48, bg=\"#5865f2\", rounded=full, align=center, justify=center) {\n        @glyph(\"bolt\", size=22, color=\"#ffffff\")\n      }\n      @divider()\n      @box(w=48, h=48, bg=\"#313338\", rounded=full, align=center, justify=center) {\n        @glyph(\"home\", size=22, color=\"#dbdee1\")\n      }\n      @box(w=48, h=48, bg=\"#313338\", rounded=full, align=center, justify=center) {\n        @glyph(\"globe\", size=22, color=\"#23a55a\")\n      }\n    }\n  }\n\n  // Channel sidebar\n  @box(w=240, minw=240, bg=\"#2b2d31\", sm.visible=false) {\n    @column(gap=0, h=full) {\n      @box(h=48, pad=3, border=\"#1e1f22\", bw=0, bb=1, justify=center) {\n        @heading(\"Relay\", level=3)\n      }\n      @box(pad=3) {\n        @column(gap=1) {\n          @caption(\"Channels\")\n          @for c in channels key=c {\n            @navitem(\"# \" + c, active=c == \"general\")\n          }\n        }\n      }\n    }\n  }\n\n  // Chat\n  @column(grow=1, gap=0, minw=0, bg=\"#313338\") {\n    @row(h=48, pad=4, items=center, justify=between, border=\"#1e1f22\", bw=0, bb=1) {\n      @text(\"# general\", weight=700)\n      @caption(\"Welcome to the team channel\")\n    }\n    @scrollarea(grow=1) {\n      @column(gap=4, pad=4) {\n        @for m in messages key=m.id {\n          @row(gap=3, items=start, wrap=false) {\n            @avatar(m.user)\n            @column(gap=1) {\n              @text(m.user, weight=700)\n              @text(m.text)\n            }\n          }\n        }\n      }\n    }\n    @box(pad=4, h=80, minh=80) {\n      @input(\"Message #general\", bind=msg, placeholder=\"Type a message…\")\n    }\n  }\n\n  // Member list\n  @box(w=240, minw=240, bg=\"#2b2d31\", pad=4, md.visible=false) {\n    @column(gap=3) {\n      @caption(\"Members\")\n      @caption(\"Online — \" + len(online))\n      @for n in online key=n {\n        @row(gap=2, items=center, wrap=false) {\n          @avatar(n, size=32)\n          @text(n)\n          @badge(\"Online\", color=green)\n        }\n      }\n      @caption(\"Offline — \" + len(offline))\n      @for n in offline key=n {\n        @row(gap=2, items=center, wrap=false, opacity=0.6) {\n          @avatar(n, size=32)\n          @text(n, fg=\"#949ba4\")\n          @badge(\"Offline\", variant=outline)\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B08",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 13654,
+   "outputTokens": 2872,
+   "ms": 26023,
+   "requirements": {
+    "total": 7,
+    "met": 7,
+    "unmet": [],
+    "firstTryMet": 7,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 0,
+     "met": 0
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "composition-quality",
+      "scales-with-viewport",
+      "hit-testing"
+     ],
+     "coverage": 0.7
+    },
+    "unverifiable": [
+     {
+      "id": "composition-quality",
+      "text": "a composed illustration; no simplified shapes",
+      "reason": "aesthetic quality is subjective"
+     },
+     {
+      "id": "scales-with-viewport",
+      "text": "the composition scales with the viewport",
+      "reason": "not measured"
+     },
+     {
+      "id": "hit-testing",
+      "text": "hit-testing where equivalent",
+      "reason": "pointer behaviour of shapes is not exercised"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@state taps = 0\n@box(w=\"full\", maxw=640, mx=\"auto\") {\n  @canvas(640, 400, bg=\"#0f172a\", padding=0) {\n    // Layer 0: sky\n    @rect(0, 0, 640, 400, fill=\"#1e1b4b\", id=\"sky\", z=0)\n    @rect(0, 150, 640, 120, fill=\"#7c3aed\", opacity=0.45, z=0)\n    @rect(0, 220, 640, 60, fill=\"#f97316\", opacity=0.35, z=0)\n\n    // Stars: free positioning, rotated and scaled\n    @star(60, 50, 8, points=4, inner=2, fill=\"#fde68a\", z=1)\n    @star(150, 90, 6, points=4, inner=1.5, fill=\"#ffffff\", rotate=20, z=1)\n    @star(250, 40, 9, points=5, fill=\"#fef3c7\", rotate=15, z=1)\n    @star(420, 60, 7, points=4, inner=2, fill=\"#ffffff\", z=1)\n    @star(580, 110, 8, points=5, fill=\"#fde68a\", rotate=-10, z=1)\n    @star(510, 30, 5, points=4, inner=1, fill=\"#ffffff\", z=1)\n\n    // Sun: halo masked, rays rotating with taps, body clipped by the horizon\n    @circle(320, 90, 70, fill=\"#fbbf24\", id=\"glowmask\", opacity=0.25, z=2)\n    @circle(320, 220, 62, fill=\"#fbbf24\", mask=\"glowmask\", maskOpacity=0.6, z=2)\n    @group(320, 220, rotate=taps * 15, origin=[0, 0], z=3, click=taps++) {\n      @star(0, 0, 90, points=16, inner=70, fill=\"#fb923c\", opacity=0.55)\n      @star(0, 0, 66, points=12, inner=52, fill=\"#fcd34d\", rotate=15)\n    }\n    @rect(0, 0, 640, 270, fill=\"#000000\", opacity=0, id=\"horizon\", z=3)\n    @circle(320, 220, 46, fill=\"#fde047\", stroke=\"#fff7ed\", strokeWidth=3, clip=\"horizon\", shadow=[0, 4, 16, \"#f59e0b\"], z=4, click=taps++)\n\n    // Far mountains: polygons\n    @polygon([[0,270],[70,170],[130,220],[200,140],[290,270]], fill=\"#4c1d95\", z=5)\n    @polygon([[350,270],[430,150],[490,210],[560,130],[640,230],[640,270]], fill=\"#5b21b6\", z=5)\n\n    // Near hills: paths with curves\n    @path(\"M0 270 C 80 220, 160 230, 240 262 C 300 285, 340 285, 400 262 C 480 225, 560 225, 640 262 L 640 300 L 0 300 Z\", fill=\"#312e81\", z=6)\n    @path(\"M0 300 C 120 270, 220 300, 330 290 C 450 278, 540 300, 640 285 L 640 400 L 0 400 Z\", fill=\"#1e1b4b\", z=6)\n\n    // Lake with reflection clipped inside it\n    @rect(0, 300, 640, 100, fill=\"#312e81\", id=\"lake\", opacity=0.9, z=7)\n    @ellipse(320, 320, 44, 10, fill=\"#fde047\", opacity=0.7, clip=\"lake\", z=8)\n    @ellipse(320, 342, 30, 6, fill=\"#fbbf24\", opacity=0.5, clip=\"lake\", z=8)\n    @ellipse(320, 362, 18, 4, fill=\"#fb923c\", opacity=0.4, clip=\"lake\", z=8)\n    @line(200, 330, 440, 330, stroke=\"#a5b4fc\", strokeWidth=1, dash=[6,6], opacity=0.5, z=8)\n    @arc(120, 350, 24, 200, 140, stroke=\"#a5b4fc\", strokeWidth=2, z=8)\n    @arc(120, 350, 38, 200, 140, stroke=\"#818cf8\", strokeWidth=2, opacity=0.6, z=8)\n\n    // Sailboat: grouped, transformed, shadowed\n    @group(500, 330, rotate=-6, scale=1.2, z=9, click=taps++) {\n      @polygon([[-4,-50],[-4,-6],[-34,-6]], fill=\"#fef3c7\", shadow=[2, 3, 6, \"#00000066\"])\n      @polygon([[4,-44],[4,-6],[26,-6]], fill=\"#fda4af\")\n      @path(\"M-40 -2 L 34 -2 L 24 14 L -28 14 Z\", fill=\"#7f1d1d\", stroke=\"#fecaca\", strokeWidth=1.5, shadow=[0, 4, 8, \"#00000088\"])\n      @line(0, -56, 0, -2, stroke=\"#fff7ed\", strokeWidth=2)\n      @triangle(0, -60, 6, fill=\"#f43f5e\")\n    }\n\n    // Birds: free paths\n    @path(\"M80 120 Q 90 108 100 120 Q 110 108 120 120\", stroke=\"#e0e7ff\", strokeWidth=2, z=10)\n    @path(\"M150 150 Q 158 140 166 150 Q 174 140 182 150\", stroke=\"#e0e7ff\", strokeWidth=2, z=10)\n\n    // Floating gems: regular polygons, diamonds, rings\n    @ngon(70, 320, 18, sides=6, rotation=30, fill=\"#22d3ee\", stroke=\"#cffafe\", strokeWidth=2, shadow=[0, 4, 8, \"#06b6d4\"], z=11)\n    @diamond(570, 70, 16, fill=\"#f472b6\", stroke=\"#fce7f3\", strokeWidth=2, rotate=15, z=11)\n    @ring(570, 220, 24, 0, 270, inner=14, fill=\"#34d399\", z=11)\n    @sector(40, 190, 22, 30, 240, fill=\"#fb7185\", opacity=0.85, z=11)\n\n    // Decorative arrows\n    @arrow(400, 380, 470, 380, width=6, fill=\"#a5b4fc\", opacity=0.7, z=11)\n    @arrow(240, 380, 170, 380, width=6, fill=\"#a5b4fc\", opacity=0.7, z=11)\n\n    // Frame\n    @rect(2, 2, 636, 396, radius=12, stroke=\"#e0e7ff\", strokeWidth=3, z=12)\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B08",
+   "sample": 1,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 13655,
+   "outputTokens": 3697,
+   "ms": 30605,
+   "requirements": {
+    "total": 7,
+    "met": 7,
+    "unmet": [],
+    "firstTryMet": 7,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 0,
+     "met": 0
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "composition-quality",
+      "scales-with-viewport",
+      "hit-testing"
+     ],
+     "coverage": 0.7
+    },
+    "unverifiable": [
+     {
+      "id": "composition-quality",
+      "text": "a composed illustration; no simplified shapes",
+      "reason": "aesthetic quality is subjective"
+     },
+     {
+      "id": "scales-with-viewport",
+      "text": "the composition scales with the viewport",
+      "reason": "not measured"
+     },
+     {
+      "id": "hit-testing",
+      "text": "hit-testing where equivalent",
+      "reason": "pointer behaviour of shapes is not exercised"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@state glow = 0\n@box(w=\"full\", maxw=960, mx=\"auto\") {\n  @canvas(640, 400, bg=\"#0b1026\", padding=0) {\n    // Layer 0: sky\n    @rect(0, 0, 640, 260, fill=\"#14204d\", z=0)\n    @rect(0, 120, 640, 140, fill=\"#2b3a7a\", opacity=0.55, z=0)\n    @rect(0, 200, 640, 60, fill=\"#6a5acd\", opacity=0.35, z=0)\n\n    // Stars: star, ngon and diamond shapes\n    @star(60, 40, 7, 0, 5, fill=\"#fff7c2\", z=1)\n    @star(150, 85, 5, 15, 4, fill=\"#ffffff\", z=1)\n    @star(250, 30, 6, 0, 5, fill=\"#fff7c2\", z=1)\n    @star(420, 55, 8, 20, 5, fill=\"#ffffff\", z=1)\n    @star(560, 100, 5, 0, 5, fill=\"#fff7c2\", z=1)\n    @diamond(330, 95, 5, 0, fill=\"#c7d2fe\", z=1)\n    @ngon(110, 140, 4, 0, 6, fill=\"#e0e7ff\", z=1)\n    @ngon(600, 40, 4, 0, 6, fill=\"#e0e7ff\", z=1)\n\n    // Moon: disc + clipped shadow disc make a crescent; click toggles glow\n    @circle(500, 90, 48, fill=\"#fde68a\", opacity=0.18, z=2)\n    @circle(500, 90, 34, id=\"moonDisc\", fill=\"#fef3c7\", stroke=\"#fde68a\", strokeWidth=2, shadow=[0, 0, 24, \"#fde68a\"], click=glow = 1 - glow, z=3)\n    @circle(512, 82, 30, fill=\"#14204d\", clip=\"moonDisc\", opacity=0.85, z=4)\n    @ring(500, 90, 56, 200, 120, 50, fill=\"#fde68a\", opacity=0.35, z=2)\n    @arc(500, 90, 66, 20, 140, stroke=\"#fde68a\", strokeWidth=2, dash=[4, 6], z=2)\n\n    // Far mountains (polygon) and near mountains (path)\n    @polygon([[0, 260], [70, 150], [130, 210], [210, 120], [300, 260]], fill=\"#232f6b\", shadow=[0, -2, 10, \"#0b1026\"], z=5)\n    @polygon([[240, 260], [340, 160], [410, 220], [480, 140], [640, 260]], fill=\"#1d2858\", z=5)\n    @path(\"M0 260 L0 215 Q60 180 120 205 T250 200 Q330 175 400 210 T540 195 Q600 185 640 205 L640 260 Z\", fill=\"#141c40\", stroke=\"#3b4a9a\", strokeWidth=1, z=6)\n    @polygon([[210, 120], [195, 145], [210, 138], [225, 148]], fill=\"#e0e7ff\", z=6)\n    @polygon([[480, 140], [466, 160], [480, 154], [494, 163]], fill=\"#e0e7ff\", z=6)\n\n    // Lake with clipped reflection and masked fade\n    @rect(0, 260, 640, 140, id=\"lake\", fill=\"#0f1a45\", z=7)\n    @rect(0, 260, 640, 140, id=\"lakeFade\", fill=\"#ffffff\", opacity=0.5, z=7)\n    @group(500, 260, scale=1, opacity=0.5, z=8) {\n      @ellipse(0, 40, 36, 8, fill=\"#fde68a\", clip=\"lake\", mask=\"lakeFade\", maskOpacity=0.6)\n      @ellipse(0, 70, 22, 5, fill=\"#fde68a\", clip=\"lake\", opacity=0.6)\n      @ellipse(0, 95, 12, 3, fill=\"#fde68a\", clip=\"lake\", opacity=0.4)\n    }\n    @path(\"M20 300 Q80 292 140 300 T260 300\", stroke=\"#3b4a9a\", strokeWidth=2, opacity=0.7, z=8)\n    @path(\"M300 330 Q360 322 420 330 T560 330\", stroke=\"#3b4a9a\", strokeWidth=2, opacity=0.7, z=8)\n    @path(\"M60 360 Q110 354 160 360 T260 360\", stroke=\"#3b4a9a\", strokeWidth=2, opacity=0.5, z=8)\n\n    // Pine trees: grouped, transformed copies\n    @group(70, 215, scale=1.3, z=9) {\n      @rect(-3, 40, 6, 14, fill=\"#3b2a1a\")\n      @triangle(0, 28, 20, 0, fill=\"#0f3d2e\", shadow=[2, 4, 6, \"#00000088\"])\n      @triangle(0, 12, 17, 0, fill=\"#14573f\")\n      @triangle(0, -2, 13, 0, fill=\"#1c7a57\")\n    }\n    @group(120, 230, scale=0.9, z=9) {\n      @rect(-3, 40, 6, 14, fill=\"#3b2a1a\")\n      @triangle(0, 28, 20, 0, fill=\"#0f3d2e\")\n      @triangle(0, 12, 17, 0, fill=\"#14573f\")\n      @triangle(0, -2, 13, 0, fill=\"#1c7a57\")\n    }\n    @group(165, 236, scale=0.7, rotate=-6, z=9) {\n      @rect(-3, 40, 6, 14, fill=\"#3b2a1a\")\n      @triangle(0, 28, 20, 0, fill=\"#0f3d2e\")\n      @triangle(0, 12, 17, 0, fill=\"#14573f\")\n    }\n\n    // Cabin on the shore\n    @group(300, 238, z=9) {\n      @rect(-26, 0, 52, 26, fill=\"#7c4a2d\", stroke=\"#4a2a16\", strokeWidth=2, shadow=[0, 4, 8, \"#00000099\"])\n      @polygon([[-32, 0], [0, -22], [32, 0]], fill=\"#b45309\", stroke=\"#78350f\", strokeWidth=2)\n      @rect(-6, 8, 12, 18, fill=\"#fde68a\", opacity=0.9)\n      @circle(0, -8, 4, fill=\"#fde68a\", stroke=\"#78350f\")\n      @rect(14, -18, 7, 14, fill=\"#57534e\")\n    }\n    @path(\"M312 212 Q318 200 312 190 Q306 180 314 170\", stroke=\"#cbd5e1\", strokeWidth=3, cap=round, opacity=0.6, animate=pulse, z=9)\n\n    // Sailboat on lake, free positioning and rotation\n    @group(400, 310, rotate=-4, z=10) {\n      @path(\"M-30 0 L30 0 L20 14 L-20 14 Z\", fill=\"#f1f5f9\", stroke=\"#94a3b8\", strokeWidth=1.5, shadow=[0, 6, 8, \"#00000088\"])\n      @line(0, 0, 0, -50, stroke=\"#e2e8f0\", strokeWidth=2)\n      @polygon([[2, -48], [2, -6], [28, -6]], fill=\"#f87171\")\n      @polygon([[-2, -40], [-2, -6], [-22, -6]], fill=\"#fde68a\")\n    }\n\n    // Compass rose: relative placement and transforms\n    @group(70, 330, rotate=15, z=11) {\n      @circle(0, 0, 30, fill=\"#0b1026\", stroke=\"#c7d2fe\", strokeWidth=2, opacity=0.85)\n      @star(0, 0, 26, 0, 4, 10, fill=\"#c7d2fe\", stroke=\"#e0e7ff\")\n      @sector(0, 0, 14, -45, 90, fill=\"#f87171\")\n      @arrow(0, 0, 0, -36, 4, fill=\"#fde68a\")\n    }\n\n    // Connecting curves and flow of small markers\n    @line(110, 330, 270, 300, curve=0.4, arrow=true, stroke=\"#c7d2fe\", strokeWidth=2, dash=[5, 5], z=11)\n    @flow(520, 340, direction=row, gap=14, z=11) {\n      @circle(0, 0, 8, fill=\"#f87171\", shadow=[0, 2, 4, \"#00000099\"])\n      @rect(0, 0, 16, 16, radius=4, fill=\"#fde68a\")\n      @triangle(0, 0, 9, 0, fill=\"#34d399\")\n      @ngon(0, 0, 9, 0, 5, fill=\"#818cf8\")\n    }\n    @text(500, 380, \"Lake\", size=12, color=\"#c7d2fe\", z=11)\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B10",
+   "sample": 0,
+   "rounds": 2,
+   "pass": true,
+   "firstTryPass": false,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": true,
+   "successRound": 2,
+   "verdict": "verified-success",
+   "firstPassVerdict": "failed-validation",
+   "inputTokens": 26769,
+   "outputTokens": 5856,
+   "ms": 41381,
+   "requirements": {
+    "total": 9,
+    "met": 9,
+    "unmet": [],
+    "firstTryMet": 9,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 2,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "sparkline-geometry",
+      "nested-layouts"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "dark-teal palette, sidebar sections, toolbar",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "sparkline-geometry",
+      "text": "a geometric sparkline matching the overview data",
+      "reason": "only its presence is checked"
+     },
+     {
+      "id": "nested-layouts",
+      "text": "nested layouts",
+      "reason": "structural depth is not asserted"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [
+    "warning:unknown-icon: Unknown icon \"list\" — Built-in icons: power, power-off, plus, minus, trash, edit, chevron-down, chevron-up, chevron-left, chevron-right, loader, save, filter, play, pause, user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, lock, search, file, chart, arrow",
+    "warning:interpolation-in-string: \"{{ created }}\" inside a string argument is not interpolated: it renders literally — Concatenate instead: \"\" + created + \" created\". {{ }} only works in Markdown text lines.",
+    "warning:interpolation-in-string: \"{{ selected }}\" inside a string argument is not interpolated: it renders literally — Concatenate instead: \"Order #\" + selected + \" selected.\". {{ }} only works in Markdown text lines."
+   ],
+   "outputs": [
+    "@theme(forge) {\n  primary: \"#2dd4bf\"\n  @style(panel) {\n    bg: \"#121e21\"\n    border: \"#1d2f33\"\n  }\n}\n@useTheme(\"forge\")\n\n@state page = \"Overview\"\n@state open = false\n@state filter = \"All\"\n@state q = \"\"\n@state selected = 0\n@state created = 0\n@state saved = false\n@state storeName = \"Forge Workshop\"\n@state email = \"ops@forge.example\"\n@state notify = true\n@state customer = \"\"\n@state amount = 0\n@state orders = [{id: 1, customer: \"Acme Corp\", total: \"$1,240\", status: \"Open\"}, {id: 2, customer: \"Globex\", total: \"$860\", status: \"Shipped\"}, {id: 3, customer: \"Initech\", total: \"$2,310\", status: \"Open\"}, {id: 4, customer: \"Umbrella\", total: \"$495\", status: \"Shipped\"}]\n@computed formOk = len(customer) > 0 && amount > 0\n\n@component Stat(label, value, trend: string = \"\") {\n  @card(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4, grow=1, minw=180) {\n    @metric(label, value, trend=trend)\n  }\n}\n\n@shell(height=760, bg=\"#0c1416\", fg=\"#e6f1f2\") {\n  @header(bg=\"#121e21\", border=\"#1d2f33\", bw=0, bb=1, pad=3) {\n    @row(justify=between, items=center, wrap=false, gap=4) {\n      @row(items=center, gap=2, wrap=false) {\n        @box(w=32, h=32, bg=\"#2dd4bf\", rounded=8, align=center, justify=center) {\n          @glyph(\"bolt\", size=18, color=\"#0c1416\")\n        }\n        @heading(\"Forge\", level=3)\n      }\n      @input(bind=q, placeholder=\"Search orders…\", maxw=360, grow=1)\n      @avatar(\"Ada Lovelace\", size=36)\n    }\n  }\n  @sidebar(w=220, bg=\"#121e21\", border=\"#1d2f33\", bw=0, br=1, pad=4) {\n    @column(gap=3) {\n      @caption(\"WORKSPACE\", fg=\"#8aa4a8\")\n      @navigation {\n        @navitem(\"Overview\", icon=\"home\", active=page == \"Overview\", click=page = \"Overview\")\n        @navitem(\"Orders\", icon=\"list\", active=page == \"Orders\", click=page = \"Orders\")\n      }\n      @divider\n      @caption(\"ACCOUNT\", fg=\"#8aa4a8\")\n      @navigation {\n        @navitem(\"Settings\", icon=\"settings\", active=page == \"Settings\", click=page = \"Settings\")\n      }\n    }\n  }\n  @main(pad=5, bg=\"#0c1416\") {\n    @column(gap=4) {\n      @toolbar(\"Filters\") {\n        @row(justify=between, items=center, gap=3) {\n          @row(items=center, gap=2) {\n            @select(bind=filter, options=[\"All\",\"Open\",\"Shipped\"], w=160)\n            @badge(\"{{ created }} created\", color=teal)\n          }\n          @button(\"New order\", variant=primary, icon=\"plus\", click=open = true)\n        }\n      }\n      @if page == \"Overview\" {\n        @heading(\"Overview\", level=2)\n        @row(gap=4, wrap=true) {\n          @Stat(\"Revenue\", \"$48,200\", trend=\"+12%\")\n          @Stat(\"Open orders\", \"37\", trend=\"+3\")\n          @Stat(\"Avg. order\", \"$312\", trend=\"-2%\")\n        }\n        @card(\"Revenue trend\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @chart.line(height=90, axes=false, grid=false, labels=false, markers=false, color=\"#2dd4bf\", stroke=2) {\n            Mon: 12\n            Tue: 18\n            Wed: 15\n            Thu: 24\n            Fri: 21\n            Sat: 30\n            Sun: 27\n          }\n        }\n        @card(\"Recent orders\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @table {\n            Customer | Total | Status\n            Acme Corp | $1,240 | Open\n            Globex | $860 | Shipped\n            Initech | $2,310 | Open\n          }\n        }\n      }\n      @if page == \"Orders\" {\n        @heading(\"Orders\", level=2)\n        @card(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @table {\n            @thead {\n              @tr {\n                @th(\"Customer\")\n                @th(\"Total\")\n                @th(\"Status\")\n                @th(\"Actions\")\n              }\n            }\n            @tbody {\n              @for r in orders key=r.id {\n                @if filter == \"All\" || r.status == filter {\n                  @tr {\n                    @td(r.customer)\n                    @td(r.total)\n                    @td {\n                      @badge(r.status, color=teal)\n                    }\n                    @td {\n                      @row(gap=2) {\n                        @button(\"View\", size=sm, variant=outline, click=selected = r.id)\n                        @button(\"Archive\", size=sm, variant=ghost, click=selected = 0)\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n        @if selected > 0 {\n          @alert.info(\"Order #{{ selected }} selected.\")\n        }\n      }\n      @if page == \"Settings\" {\n        @heading(\"Settings\", level=2)\n        @card(\"Workspace\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4, maxw=520) {\n          @form(submit=saved = true, submitText=\"Save\", resetText=\"Reset\", reset=saved = false, valid=len(storeName) > 0) {\n            @column(gap=3) {\n              @input(\"Store name\", bind=storeName, error=len(storeName) == 0 ? \"Required\" : \"\")\n              @input(\"Contact email\", bind=email, type=\"email\")\n              @switch(\"Email notifications\", bind=notify)\n            }\n          }\n          @if saved {\n            @alert.success(\"Settings saved.\")\n          }\n        }\n      }\n    }\n  }\n}\n\n@modal(\"New order\", bind=open) {\n  @form(submit=[open = false, created++], submitText=\"Save\", reset=open = false, resetText=\"Cancel\", valid=formOk) {\n    @column(gap=3) {\n      @input(\"Customer\", bind=customer, error=len(customer) == 0 ? \"Required\" : \"\")\n      @input(\"Amount\", bind=amount, type=\"number\", error=amount > 0 ? \"\" : \"Must be above zero\")\n    }\n  }\n}\n",
+    "@theme(forge) {\n  primary: \"#2dd4bf\"\n  @style(panel) {\n    bg: \"#121e21\"\n    border: \"#1d2f33\"\n  }\n}\n@useTheme(\"forge\")\n\n@state page = \"Overview\"\n@state open = false\n@state filter = \"All\"\n@state q = \"\"\n@state selected = 0\n@state created = 0\n@state saved = false\n@state storeName = \"Forge Workshop\"\n@state email = \"ops@forge.example\"\n@state notify = true\n@state customer = \"\"\n@state amount = 0\n@state orders = [{id: 1, customer: \"Acme Corp\", total: \"$1,240\", status: \"Open\"}, {id: 2, customer: \"Globex\", total: \"$860\", status: \"Shipped\"}, {id: 3, customer: \"Initech\", total: \"$2,310\", status: \"Open\"}, {id: 4, customer: \"Umbrella\", total: \"$495\", status: \"Shipped\"}]\n@computed formOk = len(customer) > 0 && amount > 0\n\n@component Stat(label, value, trend: string = \"\") {\n  @card(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4, grow=1, minw=180) {\n    @metric(label, value, trend=trend)\n  }\n}\n\n@shell(height=760, bg=\"#0c1416\", fg=\"#e6f1f2\") {\n  @header(bg=\"#121e21\", border=\"#1d2f33\", bw=0, bb=1, pad=3) {\n    @row(justify=between, items=center, wrap=false, gap=4) {\n      @row(items=center, gap=2, wrap=false) {\n        @box(w=32, h=32, bg=\"#2dd4bf\", rounded=8, align=center, justify=center) {\n          @glyph(\"bolt\", size=18, color=\"#0c1416\")\n        }\n        @heading(\"Forge\", level=3)\n      }\n      @input(bind=q, placeholder=\"Search orders…\", maxw=360, grow=1)\n      @avatar(\"Ada Lovelace\", size=36)\n    }\n  }\n  @sidebar(w=220, bg=\"#121e21\", border=\"#1d2f33\", bw=0, br=1, pad=4) {\n    @column(gap=3) {\n      @caption(\"WORKSPACE\", fg=\"#8aa4a8\")\n      @navigation {\n        @navitem(\"Overview\", icon=\"home\", active=page == \"Overview\", click=page = \"Overview\")\n        @navitem(\"Orders\", icon=\"file\", active=page == \"Orders\", click=page = \"Orders\")\n      }\n      @divider\n      @caption(\"ACCOUNT\", fg=\"#8aa4a8\")\n      @navigation {\n        @navitem(\"Settings\", icon=\"settings\", active=page == \"Settings\", click=page = \"Settings\")\n      }\n    }\n  }\n  @main(pad=5, bg=\"#0c1416\") {\n    @column(gap=4) {\n      @toolbar(\"Filters\") {\n        @row(justify=between, items=center, gap=3) {\n          @row(items=center, gap=2) {\n            @select(bind=filter, options=[\"All\",\"Open\",\"Shipped\"], w=160)\n            @badge(\"\" + created + \" created\", color=teal)\n          }\n          @button(\"New order\", variant=primary, icon=\"plus\", click=open = true)\n        }\n      }\n      @if page == \"Overview\" {\n        @heading(\"Overview\", level=2)\n        @row(gap=4, wrap=true) {\n          @Stat(\"Revenue\", \"$48,200\", trend=\"+12%\")\n          @Stat(\"Open orders\", \"37\", trend=\"+3\")\n          @Stat(\"Avg. order\", \"$312\", trend=\"-2%\")\n        }\n        @card(\"Revenue trend\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @chart.line(height=90, axes=false, grid=false, labels=false, markers=false, color=\"#2dd4bf\", stroke=2) {\n            Mon: 12\n            Tue: 18\n            Wed: 15\n            Thu: 24\n            Fri: 21\n            Sat: 30\n            Sun: 27\n          }\n        }\n        @card(\"Recent orders\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @table {\n            Customer | Total | Status\n            Acme Corp | $1,240 | Open\n            Globex | $860 | Shipped\n            Initech | $2,310 | Open\n          }\n        }\n      }\n      @if page == \"Orders\" {\n        @heading(\"Orders\", level=2)\n        @card(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4) {\n          @table {\n            @thead {\n              @tr {\n                @th(\"Customer\")\n                @th(\"Total\")\n                @th(\"Status\")\n                @th(\"Actions\")\n              }\n            }\n            @tbody {\n              @for r in orders key=r.id {\n                @if filter == \"All\" || r.status == filter {\n                  @tr {\n                    @td(r.customer)\n                    @td(r.total)\n                    @td {\n                      @badge(r.status, color=teal)\n                    }\n                    @td {\n                      @row(gap=2) {\n                        @button(\"View\", size=sm, variant=outline, click=selected = r.id)\n                        @button(\"Archive\", size=sm, variant=ghost, click=selected = 0)\n                      }\n                    }\n                  }\n                }\n              }\n            }\n          }\n        }\n        @if selected > 0 {\n          @alert.info(\"Order #\" + selected + \" selected.\")\n        }\n      }\n      @if page == \"Settings\" {\n        @heading(\"Settings\", level=2)\n        @card(\"Workspace\", bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=12, pad=4, maxw=520) {\n          @form(submit=saved = true, submitText=\"Save\", resetText=\"Reset\", reset=saved = false, valid=len(storeName) > 0) {\n            @column(gap=3) {\n              @input(\"Store name\", bind=storeName, error=len(storeName) == 0 ? \"Required\" : \"\")\n              @input(\"Contact email\", bind=email, type=\"email\")\n              @switch(\"Email notifications\", bind=notify)\n            }\n          }\n          @if saved {\n            @alert.success(\"Settings saved.\")\n          }\n        }\n      }\n    }\n  }\n}\n\n@modal(\"New order\", bind=open) {\n  @form(submit=[open = false, created++], submitText=\"Save\", reset=open = false, resetText=\"Cancel\", valid=formOk) {\n    @column(gap=3) {\n      @input(\"Customer\", bind=customer, error=len(customer) == 0 ? \"Required\" : \"\")\n      @input(\"Amount\", bind=amount, type=\"number\", error=amount > 0 ? \"\" : \"Must be above zero\")\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B10",
+   "sample": 1,
+   "rounds": 2,
+   "pass": true,
+   "firstTryPass": false,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": true,
+   "successRound": 2,
+   "verdict": "verified-success",
+   "firstPassVerdict": "failed-validation",
+   "inputTokens": 26681,
+   "outputTokens": 5403,
+   "ms": 37843,
+   "requirements": {
+    "total": 9,
+    "met": 9,
+    "unmet": [],
+    "firstTryMet": 9,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 2,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "sparkline-geometry",
+      "nested-layouts"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "dark-teal palette, sidebar sections, toolbar",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "sparkline-geometry",
+      "text": "a geometric sparkline matching the overview data",
+      "reason": "only its presence is checked"
+     },
+     {
+      "id": "nested-layouts",
+      "text": "nested layouts",
+      "reason": "structural depth is not asserted"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [
+    "warning:unknown-icon: Unknown icon \"list\" — Built-in icons: power, power-off, plus, minus, trash, edit, chevron-down, chevron-up, chevron-left, chevron-right, loader, save, filter, play, pause, user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, lock, search, file, chart, arrow",
+    "warning:bad-style-value: minh: must be px (0–4000) or a percentage",
+    "warning:interpolation-in-string: \"{{ selected }}\" inside a string argument is not interpolated: it renders literally — Concatenate instead: \"Selected order #\" + selected. {{ }} only works in Markdown text lines.",
+    "warning:form-no-action: @form \"resetText\" has no effect: the reset button exists only when \"reset\" is set — Add reset=<action> (e.g. reset=[name = \"\"])"
+   ],
+   "outputs": [
+    "@theme(forge) {\n  primary: \"#2dd4bf\"\n  @style(panel) {\n    bg: \"#121e21\"\n    border: \"#1d2f33\"\n  }\n}\n@useTheme(\"forge\")\n\n@state page = \"Overview\"\n@state open = false\n@state search = \"\"\n@state filter = \"All\"\n@state selected = 0\n@state custName = \"\"\n@state custTotal = 0\n@state company = \"Forge Industries\"\n@state email = \"ops@forge.example\"\n@state notify = true\n\n@component Stat(label, val, trend) {\n  @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4, fg=\"#e6f1f2\") {\n    @metric(label, val, trend=trend)\n  }\n}\n\n@shell(height=720) {\n  @header {\n    @row(justify=between, items=center, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=3, border=\"#1d2f33\", bw=0, bb=1) {\n      @row(items=center, gap=2) {\n        @box(w=32, h=32, bg=\"#2dd4bf\", rounded=8, align=center, justify=center) {\n          @glyph(\"bolt\", size=18)\n        }\n        @heading(\"Forge\", level=3)\n      }\n      @input(\"Search\", bind=search, placeholder=\"Search orders…\", w=280)\n      @avatar(\"Ada Lovelace\", size=36)\n    }\n  }\n  @sidebar(w=220) {\n    @column(gap=2, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=3, h=full, border=\"#1d2f33\", bw=0, br=1) {\n      @caption(\"WORKSPACE\", fg=\"#8aa4a8\")\n      @navigation(\"Workspace\") {\n        @navitem(\"Overview\", icon=\"home\", active=page == \"Overview\", click=page = \"Overview\")\n        @navitem(\"Orders\", icon=\"list\", active=page == \"Orders\", click=page = \"Orders\")\n      }\n      @divider\n      @caption(\"ACCOUNT\", fg=\"#8aa4a8\")\n      @navigation(\"Account\") {\n        @navitem(\"Settings\", icon=\"settings\", active=page == \"Settings\", click=page = \"Settings\")\n      }\n    }\n  }\n  @main {\n    @column(gap=4, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=5, minh=full) {\n      @toolbar(label=\"Actions\") {\n        @row(justify=between, items=center, w=full) {\n          @row(items=center, gap=3) {\n            @heading(page, level=2)\n            @select(\"Status\", bind=filter, options=[\"All\", \"Open\", \"Shipped\", \"Cancelled\"], w=160)\n          }\n          @button(\"New order\", icon=\"plus\", click=open = true)\n        }\n      }\n\n      @if page == \"Overview\" {\n        @column(gap=4) {\n          @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n            @Stat(\"Revenue\", \"$48,200\", \"+8.2%\")\n            @Stat(\"Open orders\", \"37\", \"+3\")\n            @Stat(\"Customers\", \"1,284\", \"+1.4%\")\n          }\n          @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n            @chart.line(title=\"Revenue, last 7 days\", height=90, axes=false, grid=false, markers=false, curve=true, color=\"#2dd4bf\", tooltip=true) {\n              Mon: 12\n              Tue: 18\n              Wed: 14\n              Thu: 22\n              Fri: 19\n              Sat: 27\n              Sun: 31\n            }\n          }\n          @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n            @heading(\"Recent orders\", level=4)\n            @table {\n              Order | Customer | Total\n              #1001 | Ada Lovelace | $120.00\n              #1002 | Grace Hopper | $89.50\n              #1003 | Alan Turing | $240.00\n            }\n          }\n        }\n      }\n\n      @if page == \"Orders\" {\n        @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n          @column(gap=3) {\n            @table {\n              @thead {\n                @tr {\n                  @th(\"Order\")\n                  @th(\"Customer\")\n                  @th(\"Status\")\n                  @th(\"Actions\")\n                }\n              }\n              @tbody {\n                @for r in [{id: 1001, name: \"Ada Lovelace\", status: \"Open\"}, {id: 1002, name: \"Grace Hopper\", status: \"Shipped\"}, {id: 1003, name: \"Alan Turing\", status: \"Open\"}] key=r.id {\n                  @tr {\n                    @td(\"#\" + r.id)\n                    @td(r.name)\n                    @td(r.status)\n                    @td {\n                      @row(gap=2) {\n                        @button(\"View\", size=sm, variant=outline, click=selected = r.id)\n                        @button(\"Cancel order\", size=sm, variant=danger, click=selected = 0)\n                      }\n                    }\n                  }\n                }\n              }\n            }\n            @if selected > 0 {\n              @alert.info(\"Selected order #{{ selected }}\")\n            }\n          }\n        }\n      }\n\n      @if page == \"Settings\" {\n        @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=5, maxw=520) {\n          @form(submit=notify = notify, submitText=\"Save\", resetText=\"Cancel\", valid=len(company) > 0) {\n            @column(gap=3) {\n              @heading(\"Workspace settings\", level=4)\n              @input(\"Company\", bind=company, error=len(company) == 0 ? \"Required\" : \"\")\n              @input(\"Contact email\", bind=email, type=\"email\")\n              @switch(\"Email notifications\", bind=notify)\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\n@modal(\"New order\", bind=open) {\n  @form(submit=[open = false, custName = \"\"], submitText=\"Save\", reset=open = false, resetText=\"Cancel\", valid=len(custName) > 0 && custTotal > 0) {\n    @column(gap=3) {\n      @input(\"Customer\", bind=custName, error=len(custName) == 0 ? \"Required\" : \"\")\n      @input(\"Total\", bind=custTotal, type=\"number\")\n      @select(\"Status\", bind=filter, options=[\"Open\", \"Shipped\"])\n    }\n  }\n}\n",
+    "@theme(forge) {\n  primary: \"#2dd4bf\"\n  @style(panel) {\n    bg: \"#121e21\"\n    border: \"#1d2f33\"\n  }\n}\n@useTheme(\"forge\")\n\n@state page = \"Overview\"\n@state open = false\n@state search = \"\"\n@state filter = \"All\"\n@state selected = 0\n@state custName = \"\"\n@state custTotal = 0\n@state company = \"Forge Industries\"\n@state email = \"ops@forge.example\"\n@state notify = true\n\n@component Stat(label, val, trend) {\n  @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4, fg=\"#e6f1f2\") {\n    @metric(label, val, trend=trend)\n  }\n}\n\n@shell(height=720) {\n  @header {\n    @row(justify=between, items=center, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=3, border=\"#1d2f33\", bw=0, bb=1) {\n      @row(items=center, gap=2) {\n        @box(w=32, h=32, bg=\"#2dd4bf\", rounded=8, align=center, justify=center) {\n          @glyph(\"bolt\", size=18)\n        }\n        @heading(\"Forge\", level=3)\n      }\n      @input(\"Search\", bind=search, placeholder=\"Search orders…\", w=280)\n      @avatar(\"Ada Lovelace\", size=36)\n    }\n  }\n  @sidebar(w=220) {\n    @column(gap=2, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=3, h=full, border=\"#1d2f33\", bw=0, br=1) {\n      @caption(\"WORKSPACE\", fg=\"#8aa4a8\")\n      @navigation(\"Workspace\") {\n        @navitem(\"Overview\", icon=\"home\", active=page == \"Overview\", click=page = \"Overview\")\n        @navitem(\"Orders\", icon=\"file\", active=page == \"Orders\", click=page = \"Orders\")\n      }\n      @divider\n      @caption(\"ACCOUNT\", fg=\"#8aa4a8\")\n      @navigation(\"Account\") {\n        @navitem(\"Settings\", icon=\"settings\", active=page == \"Settings\", click=page = \"Settings\")\n      }\n    }\n  }\n  @main {\n    @column(gap=4, bg=\"#0c1416\", fg=\"#e6f1f2\", pad=5, minh=\"100%\") {\n      @toolbar(label=\"Actions\") {\n        @row(justify=between, items=center, w=full) {\n          @row(items=center, gap=3) {\n            @heading(page, level=2)\n            @select(\"Status\", bind=filter, options=[\"All\", \"Open\", \"Shipped\", \"Cancelled\"], w=160)\n          }\n          @button(\"New order\", icon=\"plus\", click=open = true)\n        }\n      }\n\n      @if page == \"Overview\" {\n        @column(gap=4) {\n          @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n            @Stat(\"Revenue\", \"$48,200\", \"+8.2%\")\n            @Stat(\"Open orders\", \"37\", \"+3\")\n            @Stat(\"Customers\", \"1,284\", \"+1.4%\")\n          }\n          @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n            @chart.line(title=\"Revenue, last 7 days\", height=90, axes=false, grid=false, markers=false, curve=true, color=\"#2dd4bf\", tooltip=true) {\n              Mon: 12\n              Tue: 18\n              Wed: 14\n              Thu: 22\n              Fri: 19\n              Sat: 27\n              Sun: 31\n            }\n          }\n          @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n            @heading(\"Recent orders\", level=4)\n            @table {\n              Order | Customer | Total\n              #1001 | Ada Lovelace | $120.00\n              #1002 | Grace Hopper | $89.50\n              #1003 | Alan Turing | $240.00\n            }\n          }\n        }\n      }\n\n      @if page == \"Orders\" {\n        @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=4) {\n          @column(gap=3) {\n            @table {\n              @thead {\n                @tr {\n                  @th(\"Order\")\n                  @th(\"Customer\")\n                  @th(\"Status\")\n                  @th(\"Actions\")\n                }\n              }\n              @tbody {\n                @for r in [{id: 1001, name: \"Ada Lovelace\", status: \"Open\"}, {id: 1002, name: \"Grace Hopper\", status: \"Shipped\"}, {id: 1003, name: \"Alan Turing\", status: \"Open\"}] key=r.id {\n                  @tr {\n                    @td(\"#\" + r.id)\n                    @td(r.name)\n                    @td(r.status)\n                    @td {\n                      @row(gap=2) {\n                        @button(\"View\", size=sm, variant=outline, click=selected = r.id)\n                        @button(\"Cancel order\", size=sm, variant=danger, click=selected = 0)\n                      }\n                    }\n                  }\n                }\n              }\n            }\n            @if selected > 0 {\n              @alert.info(\"Selected order #\" + selected)\n            }\n          }\n        }\n      }\n\n      @if page == \"Settings\" {\n        @box(bg=\"#121e21\", border=\"#1d2f33\", bw=1, rounded=8, pad=5, maxw=520) {\n          @form(submit=notify = notify, submitText=\"Save\", reset=company = \"Forge Industries\", resetText=\"Cancel\", valid=len(company) > 0) {\n            @column(gap=3) {\n              @heading(\"Workspace settings\", level=4)\n              @input(\"Company\", bind=company, error=len(company) == 0 ? \"Required\" : \"\")\n              @input(\"Contact email\", bind=email, type=\"email\")\n              @switch(\"Email notifications\", bind=notify)\n            }\n          }\n        }\n      }\n    }\n  }\n}\n\n@modal(\"New order\", bind=open) {\n  @form(submit=[open = false, custName = \"\"], submitText=\"Save\", reset=open = false, resetText=\"Cancel\", valid=len(custName) > 0 && custTotal > 0) {\n    @column(gap=3) {\n      @input(\"Customer\", bind=custName, error=len(custName) == 0 ? \"Required\" : \"\")\n      @input(\"Total\", bind=custTotal, type=\"number\")\n      @select(\"Status\", bind=filter, options=[\"Open\", \"Shipped\"])\n    }\n  }\n}\n"
+   ]
+  }
+ ]
+}
