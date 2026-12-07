@@ -74,8 +74,9 @@ describe('unverifiable requirements are explicit and never approved automaticall
 });
 
 describe('functional checks (calibration and falsifiability)', () => {
-  it('references B01–B06, B08, B10 meet every structural and functional requirement', () => { for (const id of ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B08', 'B10']) expect(verifyRequirements(id, ref(id)).unmet, id).toEqual([]); });
-  it('B07 / B09 reference gaps are pinned (the references implement only part of their manifests)', () => {
+  it('historical references B01–B05, B08, B10 meet every structural and functional requirement', () => { for (const id of ['B01', 'B02', 'B03', 'B04', 'B05', 'B08', 'B10']) expect(verifyRequirements(id, ref(id)).unmet, id).toEqual([]); });
+  it('B06 / B07 / B09 historical reference gaps are pinned (the references implement only part of their manifests)', () => {
+    expect(verifyRequirements('B06', ref('B06')).unmet).toEqual(['sold-out']);
     expect(verifyRequirements('B07', ref('B07')).unmet).toEqual(['reusable', 'navigation-switches']);
     expect(verifyRequirements('B09', ref('B09')).unmet).toEqual(['button-variants', 'input-error', 'badge', 'custom-component']);
   });

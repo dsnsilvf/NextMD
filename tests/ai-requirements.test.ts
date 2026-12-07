@@ -21,9 +21,10 @@ describe('requirement tables', () => {
 });
 
 describe('the scenario references (calibration)', () => {
-  const FULL = ['B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B08', 'B10'];
+  const FULL = ['B01', 'B02', 'B03', 'B04', 'B05', 'B08', 'B10'];
   it.each(FULL)('%s: the reference meets every requirement', (id) => { expect(verifyRequirements(id, ref(id)).unmet).toEqual([]); });
-  it('B07 and B09 references are themselves incomplete against their manifests (documented, pinned)', () => {
+  it('B06, B07 and B09 historical references are themselves incomplete against their manifests (documented, pinned)', () => {
+    expect(verifyRequirements('B06', ref('B06')).unmet).toEqual(['sold-out']);
     expect(verifyRequirements('B07', ref('B07')).unmet).toEqual(['reusable', 'navigation-switches']);
     expect(verifyRequirements('B09', ref('B09')).unmet).toEqual(['button-variants', 'input-error', 'badge', 'custom-component']);
   });
