@@ -6,7 +6,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 - Markdown lines are content. `@row(args)` is a component call. Children go in an explicit `{ … }` block that opens on the SAME line; leaf components take no block: `@badge("New")`. Indentation is cosmetic. `//` comment. A Markdown line starting with `@` or `}` is escaped: `\@`, `\}`.
 - Args: positional in the order of the signature below, or `name=value`. Strings in "quotes" (hex colors too: "#4f46e5"); bare words are only enum values and palette names (`color=green`, `justify=between`); any other bare word is a variable reference — an undeclared one in a text prop is accepted as its own name (`@badge(Hello)`), but a state of that name wins and `[a, b]`/`a-b` are errors, so always quote text (`@card("Hello")`). An enum value always means the literal even if a variable has that name (info `enum-collision`): write `v + ""` to read the variable. Numbers, `true/false`, lists `[1,2]`, objects `{a: 1}`. A hyphen is subtraction: write `justify=between`, never `space-between`.
 - A block holds children only. Text next to `{` on the same line is an error: `@box { hi }` ✗ — put prose on its own line.
-- `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
+- `{{ expr }}` interpolates ONLY in Markdown lines, NEVER inside quoted component args (`"Hi {{ name }}"` ✗ → `@text("Hi " + name)`, `@badge("Items: " + n)` ✓).
 
 ## State, events, logic
 - `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`, several in a list: `submit=[a++, b = false]`.
