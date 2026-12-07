@@ -96,7 +96,7 @@ if (process.argv[1]?.endsWith('run.ts') && process.argv.includes('--run')) {
   const { writeFileSync, mkdirSync, readFileSync: rf } = await import('node:fs'); const { anthropicApi, claudeCli, openaiApi } = await import('./providers');
   const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
   const model = arg('model', 'claude-sonnet-5-5'), samples = +arg('samples', '3'), repairs = +arg('repairs', '1'), only = arg('scenarios', 'B01,B02,B03,B04').split(','), techs = arg('techs', 'nextmd').split(',') as ('nextmd' | 'html')[], maxCalls = +arg('max-calls', '40'), protocol = (+arg('protocol', '1') === 2 ? 2 : 1) as ProtocolVersion;
-  const pv = arg('provider', 'api'); const provider = pv === 'cli' ? claudeCli(model) : pv === 'openai' ? openaiApi(model) : anthropicApi(model);
+  const pv = arg('provider', 'api'); const provider = pv === 'cli' ? claudeCli(model) : pv === 'cli-isolated' ? claudeCli(model, { isolate: true }) : pv === 'openai' ? openaiApi(model) : anthropicApi(model);
   const refFiles = arg('reference', 'docs/ai/llms.txt').split(','), label = arg('label', 'unlabelled'); setEnv(arg('env', '') ? rf(join(import.meta.dirname, '../..', arg('env', '')), 'utf8') : '');
   const modAuto = arg('modules', '') === 'auto'; const modMap = JSON.parse(rf(join(import.meta.dirname, 'modules.json'), 'utf8')) as Record<string, string[]>;
   const refFor = (sid: string) => [...refFiles, ...(modAuto ? (modMap[sid] ?? []).map((m) => `docs/ai/v2/modules/${m}.txt`) : [])].map((f) => rf(join(import.meta.dirname, '../..', f), 'utf8')).join('\n\n');

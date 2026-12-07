@@ -25,10 +25,14 @@ export function openaiApi(model: string, maxTokens = 6000): Provider {
 }
 
 /** The user's own Claude Code login (`claude -p`, tools disabled): needs a valid `claude auth login` / CLAUDE_CODE_OAUTH_TOKEN. */
-export function claudeCli(model: string): Provider {
-  return { id: `claude-cli:${model}`, async complete(prompt) {
-    const { spawn } = await import('node:child_process');
-    const out = await new Promise<string>((res, rej) => { const p = spawn('claude', ['-p', '--output-format', 'json', '--model', model, ...(process.env.NEXTMD_EFFORT ? ['--effort', process.env.NEXTMD_EFFORT] : []), '--tools', ''], { stdio: ['pipe', 'pipe', 'pipe'] }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('error', rej); p.on('close', () => res(o)); p.stdin.end(prompt); });
+/** Arguments of the `claude` CLI call. `isolate` (2.7.6.4.2): the benchmark prompt must be the ONLY context the model gets, so the call is hermetic: no tools, no MCP servers, no skills/slash commands,
+ *  no project/local settings, no saved session; the caller also runs it from an empty directory (no project memory, CLAUDE.md or git status). Historical `cli` runs keep the original arguments. */
+export const claudeCliArgs = (model: string, isolate = false, effort = process.env.NEXTMD_EFFORT): string[] => ['-p', '--output-format', 'json', '--model', model, ...(effort ? ['--effort', effort] : []), '--tools', '', ...(isolate ? ['--strict-mcp-config', '--disable-slash-commands', '--setting-sources', 'user', '--no-session-persistence'] : [])];
+export function claudeCli(model: string, opts: { isolate?: boolean; cwd?: string } = {}): Provider {
+  return { id: `claude-cli:${model}${opts.isolate ? ':isolated' : ''}`, async complete(prompt) {
+    const { spawn } = await import('node:child_process'); const { mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+    const cwd = opts.isolate ? opts.cwd ?? process.env.NEXTMD_CLI_CWD ?? mkdtempSync(join(tmpdir(), 'nmd-cli-')) : undefined;
+    const out = await new Promise<string>((res, rej) => { const p = spawn('claude', claudeCliArgs(model, !!opts.isolate), { stdio: ['pipe', 'pipe', 'pipe'], ...(cwd ? { cwd } : {}) }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('error', rej); p.on('close', () => res(o)); p.stdin.end(prompt); });
     const j = JSON.parse(out) as { result: string; is_error: boolean; usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
     if (j.is_error) throw new Error(`claude cli: ${String(j.result).slice(0, 200)}`);
     return { text: j.result, inputTokens: j.usage.input_tokens + (j.usage.cache_read_input_tokens ?? 0) + (j.usage.cache_creation_input_tokens ?? 0), outputTokens: j.usage.output_tokens };
