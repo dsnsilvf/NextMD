@@ -32,4 +32,6 @@ export const ICONS: Readonly<Record<string, string[]>> = {
   file: ['M6 3h8l4 4v14H6z', 'M14 3v4h4'],
   chart: ['M4 20V4', 'M4 20h16', 'M8 16v-5', 'M12 16V8', 'M16 16v-3'],
   arrow: ['M4 12h16', 'M14 6l6 6-6 6'],
+  list: ['M9 6h11', 'M9 12h11', 'M9 18h11', 'M4 6h.01', 'M4 12h.01', 'M4 18h.01'],
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
 };
