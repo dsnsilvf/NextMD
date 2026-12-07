@@ -38,5 +38,18 @@ export function claudeCli(model: string, opts: { isolate?: boolean; cwd?: string
     return { text: j.result, inputTokens: j.usage.input_tokens + (j.usage.cache_read_input_tokens ?? 0) + (j.usage.cache_creation_input_tokens ?? 0), outputTokens: j.usage.output_tokens };
   } };
 }
+/** Arguments of the Antigravity CLI (`agy`) call (2.7.6.8). The wrapper `agy-clean` already runs it with a clean HOME (no global GEMINI.md, no skills) and slash commands disabled; the model name carries the reasoning level
+ *  (`gemini-4-neon-medium`). The prompt is the argument of `-p`; the caller runs it from an empty directory. */
+export const agyCliArgs = (model: string, prompt: string): string[] => ['--model', model, '--output-format', 'json', '-p', prompt];
+export function agyCli(model: string, opts: { bin?: string; cwd?: string } = {}): Provider {
+  return { id: `agy-cli:${model}:isolated`, async complete(prompt) {
+    const { spawn } = await import('node:child_process'); const { mkdtempSync } = await import('node:fs'); const { tmpdir, homedir } = await import('node:os'); const { join } = await import('node:path');
+    const cwd = opts.cwd ?? process.env.NEXTMD_CLI_CWD ?? mkdtempSync(join(tmpdir(), 'nmd-agy-')); const bin = opts.bin ?? process.env.NEXTMD_AGY ?? join(homedir(), '.local/bin/agy-clean');
+    const out = await new Promise<string>((res, rej) => { const p = spawn(bin, agyCliArgs(model, prompt), { stdio: ['ignore', 'pipe', 'pipe'], cwd }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.on('error', rej); p.on('close', () => res(o)); });
+    const j = JSON.parse(out.slice(out.indexOf('{'))) as { status: string; response: string; usage: { input_tokens: number; output_tokens: number; cache_read_tokens?: number } };
+    if (j.status !== 'SUCCESS') throw new Error(`agy cli: ${j.status} ${String(j.response).slice(0, 200)}`);
+    return { text: j.response, inputTokens: j.usage.input_tokens + (j.usage.cache_read_tokens ?? 0), outputTokens: j.usage.output_tokens };
+  } };
+}
 /** Deterministic fake used only to test the runner itself. */
 export const fake = (answer: (prompt: string) => string): Provider => ({ id: 'fake', complete: async (p) => ({ text: answer(p), inputTokens: p.length >> 2, outputTokens: 1 }) });
