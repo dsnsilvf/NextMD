@@ -1,0 +1,56 @@
+@theme(nimbus) {
+  primary: "#4f46e5"
+}
+@useTheme("nimbus")
+
+@state userEmail = "alex@nimbus.io"
+@state userPassword = "pass12"
+@state rememberMe = false
+@state authError = true
+@state signedIn = false
+@state attempts = 1
+
+@computed emailError = len(userEmail) > 0 && str.includes(userEmail, "@") == false ? "Enter a valid email address" : ""
+@computed canSubmit = len(userEmail) > 0 && str.includes(userEmail, "@") && len(userPassword) > 0
+
+@column(w="full", minh="full", bg="#f9fafb", pad=6, sm.pad=4, align=center, justify=center) {
+  @card(w="full", maxw=400, bg="#ffffff", rounded=16, pad=8, border="#e5e7eb", bw=1, shadow=sm) {
+    @column(gap=5) {
+      @row(gap=3, items=center) {
+        @box(w=36, h=36, bg="#4f46e5", rounded=8, align=center, justify=center) {
+          @glyph("bolt", size=20, color="#ffffff")
+        }
+        @text("Nimbus", fs=20, weight="bold", fg="#111827")
+      }
+
+      @column(gap=1) {
+        @heading("Welcome back", level=1, fs=24, weight="bold", fg="#111827")
+        @text("Sign in to your account to continue", fs=14, fg="#6b7280")
+      }
+
+      @if signedIn {
+        @alert.info("Signed in as " + userEmail + ".", title="Authenticated")
+      }
+
+      @form(submit=[attempts++, authError = len(userPassword) < 8, signedIn = len(userPassword) > 7], valid=canSubmit, submitText="Sign in") {
+        @column(gap=4) {
+          @input("Email", bind=userEmail, type="email", placeholder="you@company.com", required=true, error=emailError, change=[authError = false, signedIn = false], w="full")
+          @input("Password", bind=userPassword, type="password", placeholder="Enter your password", required=true, error=authError ? "Incorrect email or password" : "", change=[authError = false, signedIn = false], w="full")
+          @row(justify=between, items=center, gap=2) {
+            @checkbox("Remember me", bind=rememberMe)
+            @link("Forgot password?", href="https://nimbus.example.com/forgot-password", fg="#4f46e5", fs=14)
+          }
+        }
+      }
+
+      @divider("or")
+
+      @button("Continue with SSO", variant=outline, block=true, disabled=true, h=40, rounded=8, opacity=0.5)
+
+      @row(gap=1, items=center, justify=center) {
+        @text("Don't have an account?", fs=14, fg="#6b7280")
+        @link("Create one", href="https://nimbus.example.com/signup", fg="#4f46e5", fs=14)
+      }
+    }
+  }
+}
