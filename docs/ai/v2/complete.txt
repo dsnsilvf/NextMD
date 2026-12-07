@@ -16,7 +16,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 
 ## Layout and style (universal props: every visual component except Drawing shapes)
 - Containers: `@row(gap=2, items=center, justify=between, wrap=true)` (`justify`: start|center|end|between|around|evenly; `items`: start|center|end|stretch|baseline) `@column(gap=3)` `@grid(cols=3, gap=4)` `@box` `@card("Title")`. Responsive (max-width, desktop-first): the unprefixed value is the WIDEST layout; prefix an arg with `lg.` (≤1280) `md.` (≤1024) `sm.` (≤640) to override it on narrower screens: `@grid(cols=4, md.cols=2, sm.cols=1)` = 4 wide, 2 medium, 1 small. Never `cols=1, md.cols=2, lg.cols=4`.
-- Spacing (`pad gap m mt mr mb ml mx my pt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `"full"` and `"50%"` work on `w h minw maxw minh maxh` (no CSS units like `vh`/`vw`/`rem`). Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`. Built-in icons are a closed set; unknown names warn.
+- Spacing (`pad px py pt… gap m mx my mt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `"full"` and `"50%"` work on `w h minw maxw minh maxh` (no CSS units like `vh`/`vw`/`rem`). Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`. Built-in icons are a closed set; unknown names warn.
 - Full-height app: `@column(h=full) { @box(h=48) @scrollarea(grow=1) @box(h=56) }`; sidebar + main: `@row(wrap=false)`.
 - Unknown properties are diagnosed (e.g. `bgcolor`, `color` on a box → use `bg`/`fg`). Drawing shapes use `fill`/`stroke`/`strokeWidth`, not `bg`/`border`.
 
@@ -42,7 +42,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 ```
 
 ## Core component signatures (generated from the registry)
-Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/enum · `(=default)`. Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex …(more: styling module).
+Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/enum · `(=default)`. Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl px py gap …(more: styling module).
 - @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
 - @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
 - @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
@@ -437,7 +437,7 @@ Read first: core.
 - @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=) — Document-level events (not a visual component):
 
 # Every component (generated)
-Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex items justify wrap tracks font fs weight lh ls ta decor truncate textwrap tt clamp fblur backdrop gapx gapy mx my pos top right bottom left cursor style variant skew origin visible tooltip opacity scale rotate dx dy transition delay ease animate
+Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl px py gap overflow flex items justify wrap tracks font fs weight lh ls ta decor truncate textwrap tt clamp fblur backdrop gapx gapy mx my pos top right bottom left cursor style variant skew origin visible tooltip opacity scale rotate dx dy transition delay ease animate
 - @grid(cols=number(=2)?, gap=number(=4)?, id=)
 - @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=)
 - @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=)

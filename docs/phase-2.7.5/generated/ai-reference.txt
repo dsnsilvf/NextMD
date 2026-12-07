@@ -46,6 +46,8 @@ Output ONE .mdx2 document: Markdown + `@components`. Children go in `{ … }` op
 - `pr`: spacing
 - `pb`: spacing
 - `pl`: spacing
+- `px`: spacing
+- `py`: spacing
 - `gap`: spacing
 - `overflow`: enum visible|hidden|clip|auto|scroll
 - `flex`: enum row|column

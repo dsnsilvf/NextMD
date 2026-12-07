@@ -209,6 +209,7 @@ Every declared property of every component is an expression evaluated reactively
 * A disabled/loading/readonly control's actions become no-ops and its bindings stop writing at the **runtime** level, so no interaction path (mouse, keyboard, programmatic) can bypass it.
 * Semantic color tokens `primary success warning danger info muted surface border text` follow the active theme.
 * **Size properties** (`w`, `h`, `minw`, `maxw`, `minh`, `maxh`): accept px (`0–4000`), percentages (`0–100%`), and `"full"` (`100%`); `w`/`h` also accept `"auto"` and `"fit"`, and `maxw`/`maxh` also accept `"fit"`. CSS viewport/root units (`vh`, `vw`, `rem`) are not supported.
+* **Padding properties** (`pad`, `px`, `py`, `pt`, `pr`, `pb`, `pl`): target `self` on the spacing scale (`0–24` × 4 px or explicit `"Npx"`; `"auto"` is not accepted). `px` sets `paddingLeft`/`paddingRight` and `py` sets `paddingTop`/`paddingBottom`; precedence follows declaration and cascade layer order (matching `pad` × `pt`/`pr`/`pb`/`pl` and `m` × `mx`/`my`).
 
 ## 18. Buttons
 

@@ -274,3 +274,8 @@ The validator reports each of these as the info diagnostic `enum-collision` (sam
 **Compatibility:** strict superset — only accepts `"full"` on `minw`/`minh`, which previously emitted `bad-style-value` and produced no declaration; no existing valid document changes behavior.
 **CSS nuance:** `minh="full"` compiles to `min-height: 100%` on the outer `data-nmd-deco` box (`data-nmd-fill`), which only resolves to a non-zero height when an ancestor has a definite height (e.g., an `application` surface where `html[data-nmd-surface-fill] .nmd-root { height: 100% }`, or a parent with explicit `h=`). For a full-height root container, `h="full"` remains the standard pattern.
 
+## ADR-2.7-03 addendum (Phase 2.7.6.8) — `px`/`py` horizontal and vertical padding
+**Decision:** `px` (`paddingLeft`, `paddingRight`) and `py` (`paddingTop`, `paddingBottom`) are added to `STYLE_PROP_LIST` (target `self`, spacing scale `0–24` × 4 px or explicit `"Npx"`, no `"auto"`), symmetric to `mx`/`my` and `pt`/`pr`/`pb`/`pl`.
+**Why:** measured on Gemini 4 Neon (B06#0 and B06#1 both wrote `@box(..., px=6, py=4)` and received a misleading `Did you mean "pt"?` warning) and symmetry with `mx`/`my`.
+**Precedence & compatibility:** strict superset; follows the existing `compileProps` order-based cascade shared by `pad` × `pt`/`pr`/`pb`/`pl` and `m` × `mx`/`my` × `mt`/`mr`/`mb`/`ml` (declarations are emitted in property/layer order into `sx.self`, so later props or higher cascade layers override earlier ones, e.g., `pad=4, px=6` overrides horizontal sides while `px=6, pl=2` overrides only `paddingLeft`).
+

@@ -4,16 +4,16 @@
  "withoutExample": 1,
  "ownPropertyDeclarations": 1246,
  "ownPropertiesWithDoc": 1246,
- "styleProperties": 67,
+ "styleProperties": 69,
  "styleAliases": 9,
  "methods": 14,
  "breakpoints": 3,
  "fixtureExamples": 5,
  "tokens": {
-  "chars": 18765,
-  "bytes": 18779,
-  "o200k": 6374,
-  "cl100k": 6353,
-  "claudeLegacy": 6739
+  "chars": 18797,
+  "bytes": 18811,
+  "o200k": 6386,
+  "cl100k": 6365,
+  "claudeLegacy": 6751
  }
 }

@@ -59,6 +59,8 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 | `pr` | any | Right padding. |
 | `pb` | any | Bottom padding. |
 | `pl` | any | Left padding. |
+| `px` | any | Horizontal padding (spacing scale, 0–24). |
+| `py` | any | Vertical padding (spacing scale, 0–24). |
 | `gap` | any | Gap between children (flex/grid), spacing scale. |
 | `overflow` | any | visible | hidden | clip | auto | scroll. |
 | `flex` | any | Lays children out with flexbox: row | column. |

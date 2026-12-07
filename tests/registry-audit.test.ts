@@ -13,7 +13,7 @@ const inv = JSON.parse(readFileSync(new URL('../docs/phase-2.7.5/data/component-
 
 describe('registry inventory (Phase 2.7.5 audit data is in sync with the live registry)', () => {
   it('counts match', () => {
-    expect(reg.all().length).toBe(154); expect(reg.names().length).toBe(153); expect(reg.categories().length).toBe(18); expect(UNIVERSAL_PROPS.length).toBe(82);
+    expect(reg.all().length).toBe(154); expect(reg.names().length).toBe(153); expect(reg.categories().length).toBe(18); expect(UNIVERSAL_PROPS.length).toBe(84);
     expect(inv.components.length).toBe(reg.all().length);
     expect(inv.summary.ownPropertyDeclarations).toBe(reg.all().reduce((n, s) => n + propIndex(s).own.length, 0));
     expect(inv.summary.distinctOwnPropertyNames).toBe(new Set(reg.all().flatMap((s) => propIndex(s).own.map((p) => p.name))).size);

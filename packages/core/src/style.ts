@@ -196,6 +196,8 @@ export const STYLE_PROP_LIST: StylePropDef[] = [
   def('pr', 'self', 'spacing', 'Right padding.', (v, c) => { const s = space(v, 0, 24, c); return s ? [['paddingRight', s]] : 'must be a spacing number'; }),
   def('pb', 'self', 'spacing', 'Bottom padding.', (v, c) => { const s = space(v, 0, 24, c); return s ? [['paddingBottom', s]] : 'must be a spacing number'; }),
   def('pl', 'self', 'spacing', 'Left padding.', (v, c) => { const s = space(v, 0, 24, c); return s ? [['paddingLeft', s]] : 'must be a spacing number'; }),
+  def('px', 'self', 'spacing', 'Horizontal padding (spacing scale, 0–24).', (v, c) => { const s = space(v, 0, 24, c); return s ? [['paddingLeft', s], ['paddingRight', s]] : 'must be a spacing number'; }),
+  def('py', 'self', 'spacing', 'Vertical padding (spacing scale, 0–24).', (v, c) => { const s = space(v, 0, 24, c); return s ? [['paddingTop', s], ['paddingBottom', s]] : 'must be a spacing number'; }),
   def('gap', 'self', 'spacing', 'Gap between children (flex/grid), spacing scale.', (v, c) => { const s = space(v, 0, 16, c); return s ? [['gap', s]] : 'must be a spacing number (0–16)'; }),
   def('overflow', 'self', 'enum', 'visible | hidden | clip | auto | scroll.', same('overflow', 'visible', 'hidden', 'clip', 'auto', 'scroll'), { values: ['visible', 'hidden', 'clip', 'auto', 'scroll'] }),
 

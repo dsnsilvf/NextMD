@@ -7,7 +7,7 @@ export const SAMPLES: Record<string, unknown> = {
   w: 200, h: 100, minw: 10, maxw: '50%', minh: 10, maxh: 300, ratio: '16/9', m: 4, mt: 1, mr: 1, mb: 1, ml: 1, mx: 2, my: 2,
   grow: 1, shrink: 0, basis: 120, place: 'center', order: 2, z: 3, colspan: 2, rowspan: 2,
   bg: '#ff0000', fg: '#00ff00', border: '#0000ff', bw: 2, bstyle: 'dashed', bt: 1, br: 1, bb: 1, bl: 1, rounded: 8, shadow: 'md', outline: '#123456',
-  pad: 4, pt: 1, pr: 1, pb: 1, pl: 1, gap: 2, gapx: 2, gapy: 2, overflow: 'hidden', flex: 'row', items: 'center', justify: 'between', wrap: true, tracks: [1, 2],
+  pad: 4, pt: 1, pr: 1, pb: 1, pl: 1, px: 2, py: 2, gap: 2, gapx: 2, gapy: 2, overflow: 'hidden', flex: 'row', items: 'center', justify: 'between', wrap: true, tracks: [1, 2],
   font: 'sans', fs: 14, weight: 'bold', lh: 1.5, ls: 1, ta: 'center', decor: 'underline', truncate: true, textwrap: 'balance', tt: 'uppercase', clamp: 2,
   fblur: 4, backdrop: 6, pos: 'absolute', top: 4, right: 4, bottom: 4, left: 4, cursor: 'pointer',
 };
