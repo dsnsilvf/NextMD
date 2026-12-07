@@ -1,0 +1,74 @@
+@theme(prefs) {
+  primary: "#2563eb"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 10
+}
+@useTheme("prefs")
+
+@state section = "profile"
+@state name = "Ana Lima"
+@state email = "ana@nimbus"
+@state lang = "English"
+@state bio = ""
+@state workspaceId = "ws_0192"
+@state emailAlerts = true
+@state pushAlerts = false
+@state betaAlerts = false
+@state compactMode = false
+@state density = "Comfortable"
+@state highContrast = false
+@state saved = false
+
+@component SettingSection(title, subtitle = "") {
+  @card(title, subtitle=subtitle, gap=3) {
+    @slot
+  }
+}
+
+@shell {
+  @sidebar(w=220) {
+    @navigation {
+      @navitem("Profile", icon="user", active=section == "profile", click=section = "profile")
+      @navitem("Notifications", icon="mail", active=section == "notifications", click=section = "notifications")
+      @navitem("Appearance", icon="settings", active=section == "appearance", click=section = "appearance")
+      @navitem("Security", icon="lock", disabled=true)
+    }
+  }
+  @main(pad=6, gap=4) {
+    @heading("Settings", level=1)
+    @if section == "profile" {
+      @SettingSection("Profile", subtitle="Your public information") {
+        @input("Full name", bind=name, required=true)
+        @input("Email", bind=email, error=!str.includes(email, ".") ? "Enter a valid email address" : "", helperText="We never share it")
+        @select("Language", bind=lang, options=["English", "Português", "Español"])
+        @textarea("Bio", bind=bio, rows=3, placeholder="Tell us about you")
+        @input("Workspace ID", bind=workspaceId, disabled=true)
+      }
+    } @else {
+      @if section == "notifications" {
+        @SettingSection("Notifications", subtitle="Choose what updates you receive") {
+          @switch("Email notifications", bind=emailAlerts)
+          @switch("Push notifications", bind=pushAlerts)
+          @switch("Beta digests (unavailable)", bind=betaAlerts, disabled=true)
+        }
+      } @else {
+        @SettingSection("Appearance", subtitle="Visual preferences for your workspace") {
+          @select("Density", bind=density, options=["Compact", "Comfortable", "Spacious"])
+          @checkbox("Compact sidebar", bind=compactMode)
+          @checkbox("High contrast borders", bind=highContrast)
+        }
+      }
+    }
+    @row(gap=2, justify=end) {
+      @button("Cancel", variant=outline, click=[name = "Ana Lima", email = "ana@nimbus", saved = false])
+      @button("Save", variant=primary, click=saved = true)
+    }
+    @if saved {
+      @alert.success("Preferences saved.")
+    }
+  }
+}
