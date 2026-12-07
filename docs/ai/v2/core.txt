@@ -9,7 +9,7 @@ Output ONE document. Everything not listed here: see the module index at the end
 - `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
 
 ## State, events, logic
-- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`.
+- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`, several in a list: `submit=[a++, b = false]`.
 - `@if cond { @badge("a") } @else { @badge("b") }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { @badge(x.name) }` (two names = index, item; one name = item).
 - Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/startsWith/endsWith/lower/upper/len` (also `s.includes(x) s.startsWith(x) s.endsWith(x) s.trim() s.toLowerCase() s.toUpperCase() s.slice(a,b) s.split(x) s.replace(a,b) s.replaceAll(a,b) list.includes(x) list.at(i) list.join(x)`; no other methods), `list.*`, global functions `idle busy round floor ceil abs sqrt pow min max clamp sum avg len range upper lower join sort reverse number string gradient linear radial`. Anything else (`x.repeat`, `contains()`) does not exist; no lambdas, no JavaScript.
 - Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { @badge("a") }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { @badge("a") }`. Parameter types: `v: binding` (writable ref), `act: action`.

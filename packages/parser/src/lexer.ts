@@ -55,6 +55,7 @@ export class Lexer {
         return { kind: 'op', value: op, start, end: this.pos };
       }
     }
+    if (c === ';') throw new ParseError(`Unexpected character ";". ';' is not a statement separator. Several actions go in a list: [a++, b = false]`, start, start + 1, 'unexpected-char');
     throw new ParseError(`Unexpected character "${c}"`, start, start + 1, 'unexpected-char');
   }
 
