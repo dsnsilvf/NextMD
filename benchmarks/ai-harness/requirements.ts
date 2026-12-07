@@ -58,6 +58,19 @@ const responsive = (c: Ctx) => c.argPrefixed('sm') + c.argPrefixed('md') + c.arg
 const interactive = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b|<a\s[^>]*href/g);
 const disabledCtl = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b[^>]*\sdisabled(?:=""|(?=\s|>))/g) >= 1;
 const gridCols = (html: string): number[] => [...html.matchAll(/--cols:\s*(\d+)/g)].map((m) => Number(m[1]));
+/** True when ≥ 3 buttons/navitems (or custom nav component calls) assign the same state variable to ≥ 3 distinct literal section values. */
+function buttonSectionNav(c: Ctx): boolean {
+  const byVar = new Map<string, Set<string>>();
+  const collect = (x: any): void => {
+    if (!x || typeof x !== 'object') return;
+    if (x.type === 'Assign' && x.op === '=' && x.target?.type === 'Identifier' && x.value?.type === 'Literal' && (typeof x.value.value === 'string' || typeof x.value.value === 'number')) {
+      (byVar.get(x.target.name) ?? byVar.set(x.target.name, new Set()).get(x.target.name)!).add(String(x.value.value));
+    } else if (x.type === 'Array' && Array.isArray(x.items)) x.items.forEach(collect);
+    else if (x.type === 'Conditional') { collect(x.then); collect(x.else); }
+  };
+  for (const e of c.els) if (e.name === 'button' || e.name === 'navitem' || c.defs.includes(e.name)) for (const a of e.args) collect(a.value);
+  return [...byVar.values()].some((vals) => vals.size >= 3);
+}
 const SHAPES = ['rect', 'circle', 'ellipse', 'line', 'polygon', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'];
 
 export const REQUIREMENTS: Record<string, Requirement[]> = {
@@ -99,7 +112,7 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
     { id: 'badges', text: 'badges (Sale, Sold out)', check: (c) => c.count('badge') >= 2 },
   ],
   B07: [
-    { id: 'navigation', text: 'side navigation with sections', check: (c) => c.count('navigation', 'sidebar', 'tabs') >= 1 },
+    { id: 'navigation', text: 'side navigation with sections (navigation/sidebar/tabs, or ≥ 3 buttons switching a section state)', check: (c) => c.count('navigation', 'sidebar', 'tabs') >= 1 || buttonSectionNav(c) },
     { id: 'text-inputs', text: 'text inputs', check: (c) => c.count('input', 'textarea') >= 2 },
     { id: 'selects', text: 'selects', check: (c) => c.count('select', 'combobox') >= 1 },
     { id: 'checkboxes', text: 'checkboxes', check: (c) => c.count('checkbox') >= 1 },
