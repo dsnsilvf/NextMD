@@ -1,0 +1,225 @@
+You write documents in NextMD (.mdx2). Use ONLY the reference below.
+
+# NextMD core reference (.mdx2) — Markdown + components
+Output ONE document. Everything not listed here: see the module index at the end (ask for a module by name).
+
+## Syntax
+- Notation: a backticked snippet is real syntax (it assumes the state/components it names) unless it is a SHAPE — a lone `@name`, a header without its block, `args`/`…` placeholders, or a parameter list like `@slider(min,max)`; adapt shapes, never copy them. Runnable code is in the fenced mdx2 blocks.
+- Markdown lines are content. `@row(args)` is a component call. Children go in an explicit `{ … }` block that opens on the SAME line; leaf components take no block: `@badge("New")`. Indentation is cosmetic. `//` comment. A Markdown line starting with `@` or `}` is escaped: `\@`, `\}`.
+- Args: positional in the order of the signature below, or `name=value`. Strings in "quotes" (hex colors too: "#4f46e5"); bare words are only enum values and palette names (`color=green`, `justify=between`); any other bare word is a variable reference — an undeclared one in a text prop is accepted as its own name (`@badge(Hello)`), but a state of that name wins and `[a, b]`/`a-b` are errors, so always quote text (`@card("Hello")`). An enum value always means the literal even if a variable has that name (info `enum-collision`): write `v + ""` to read the variable. Numbers, `true/false`, lists `[1,2]`, objects `{a: 1}`. A hyphen is subtraction: write `justify=between`, never `space-between`.
+- A block holds children only. Text next to `{` on the same line is an error: `@box { hi }` ✗ — put prose on its own line.
+- `{{ expr }}` interpolates in Markdown lines. String ARGS are not interpolated: `@text("Hi " + name)`.
+
+## State, events, logic
+- `@state n = 0` · `@computed total = a + b` (top level). Two-way: `bind=n` on inputs. Actions: `click=n++`, `click=n = n + 1`, `click=name = ""`, several in a list: `submit=[a++, b = false]`.
+- `@if cond { @badge("a") } @else { @badge("b") }` (the `@else` goes on the closing brace line) · `@for i, x in list key=x.id { @badge(x.name) }` (two names = index, item; one name = item).
+- Expressions: `+ - * / % ** == != < > && || ?? ?:`, `a.b`, `a[i]`, built-ins `format.currency/number/percent`, `math.*`, `str.slice/includes/startsWith/endsWith/lower/upper/len` (also `s.includes(x) s.startsWith(x) s.endsWith(x) s.trim() s.toLowerCase() s.toUpperCase() s.slice(a,b) s.split(x) s.replace(a,b) s.replaceAll(a,b) list.includes(x) list.at(i) list.join(x)`; no other methods), `list.*`, global functions `idle busy round floor ceil abs sqrt pow min max clamp sum avg len range upper lower join sort reverse number string gradient linear radial`. Anything else (`x.repeat`, `contains()`) does not exist; no lambdas, no JavaScript.
+- Reusable: `@component Card2(title, n: number = 1) { @card(title) { @slot } }` then call it directly `@Card2("A") { @badge("a") }` (never `@use`; `@use` imports modules). Named slots `@slot(footer)` + `@fill(footer) { @badge("a") }`. Parameter types: `v: binding` (writable ref), `act: action`.
+
+## Layout and style (universal props: every visual component except Drawing shapes)
+- Containers: `@row(gap=2, items=center, justify=between, wrap=true)` (`justify`: start|center|end|between|around|evenly; `items`: start|center|end|stretch|baseline) `@column(gap=3)` `@grid(cols=3, gap=4)` `@box` `@card("Title")`. Responsive (max-width, desktop-first): the unprefixed value is the WIDEST layout; prefix an arg with `lg.` (≤1280) `md.` (≤1024) `sm.` (≤640) to override it on narrower screens: `@grid(cols=4, md.cols=2, sm.cols=1)` = 4 wide, 2 medium, 1 small. Never `cols=1, md.cols=2, lg.cols=4`.
+- Spacing (`pad gap m mt mr mb ml mx my pt…`) uses a 4 px scale (pad=6 → 24 px). Sizes (`w h minw maxw minh maxh fs rounded`) are px; `w="full"`, `"50%"` ok. Appearance: `bg fg border bw rounded shadow(sm|md|lg) opacity font fs weight ta`. One element = one box: a coloured circle with an icon is `@box(w=40, h=40, bg="#6366f1", rounded=full, align=center, justify=center) { @glyph("user", size=20) }`. Built-in icons are a closed set; unknown names warn.
+- Full-height app: `@column(h=full) { @box(h=48) @scrollarea(grow=1) @box(h=56) }`; sidebar + main: `@row(wrap=false)`.
+- Unknown properties are diagnosed (e.g. `bgcolor`, `color` on a box → use `bg`/`fg`). Drawing shapes use `fill`/`stroke`/`strokeWidth`, not `bg`/`border`.
+
+## Forms, tables, data
+- `@input("Label", bind=v, error=len(v) == 0 ? "Required" : "")`, `@select("Plan", bind=p, options=["Free","Pro"])`, `@checkbox`, `@switch`, `@slider(min,max)`, `@button("Save", click=n++, variant=primary, disabled=cond)` (`variant`: primary|secondary|ghost|danger|outline). Controls need `bind` to be editable. Never nest buttons/links/inputs. Links: `href` is `#id` (pointing to an element `id="..."`), `https://…`, `mailto:` or `tel:`; never bare `#`. `@form(submit=n++, valid=ok, submitText="Save")` is the ONLY way to get a submit button (Enter in a field submits too); its labels default to Portuguese, so always set `submitText`/`resetText`. `required=true` only marks a field: gate with `valid=`.
+- Text table: `@table` block whose lines are `Name | Qty`, `Pen | 3` (first row = header; rows on their own lines). Rich cells: `@table { @thead { @tr { @th("Name") } } @tbody { @for r in rows key=r.id { @tr { @td(r.name) } } } }`.
+- Numbers: `@metric("Revenue", "$1,200", trend="+4%")`; charts: `@chart.bar(height=200)` + lines `Jan: 18`. A chart option is drawn only by some kinds (others ignore it with an info `inapplicable-prop`): curve markers: line area · stroke: line area donut radar · legend: donut pie · radius: bar · grid axes height aspect: bar line area scatter radar · ymin ymax ticks gradient labels: bar line area (of bar line area donut pie scatter radar).
+- Theme: `@theme(brand)` block with `primary: "#0ea5e9"` and a nested `@style(panel)` block — declarations ONE PER LINE (`bg: "#fff"`), theme names are one word; activate with `@useTheme("brand")`, use with `style=panel`.
+- No raw HTML/CSS/JS. Documents start locked until the host unlocks them (controls look dimmed).
+
+## Example
+```mdx2
+@state qty = 1
+@card("Order", w=360, pad=6) {
+  @row(justify=between, items=center) {
+    @heading("Pen", level=3)
+    @badge("In stock", color=green)
+  }
+  @input("Quantity", bind=qty, type="number")
+  @metric("Total", format.currency(qty * 2.5, "USD"))
+  @button("Buy", block=true, disabled=qty < 1, click=qty = 1)
+}
+```
+
+## Core component signatures (generated from the registry)
+Format: `name` positional (`?` optional, `*` required) · `name=type|a|b` named/enum · `(=default)`. Universal props (all visual components except Drawing shapes): w h minw maxw minh maxh ratio m mt mr mb ml grow shrink basis place order z colspan rowspan bg fg border bw bstyle bt br bb bl rounded shadow outline pad pt pr pb pl gap overflow flex …(more: styling module).
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)
+- @spacer(size=number(=4)?, id=) — Flexible or fixed blank space
+- @divider(label?, id=) — Horizontal rule with optional label
+- @card(title?, subtitle?, id=) — Surface container with optional title
+- @heading(text*, level=number(=2)?, id=) — Heading (level 1–6) that follows the theme
+- @text(text*, id=) — Styled inline text. Inside @canvas it is the drawing text
+- @caption(text*, id=) — Small muted text
+- @badge(text?, variant=default|secondary|outline|destructive(="default"), color=color, id=) — Small status label: text, or a block body (icon + text…)
+- @button(text?, click=action, variant=primary|secondary|ghost|danger|outline(="primary"), icon=, iconPosition=left|right(="left"), color=color, size=sm|md|lg(="md"), disabled=boolean(=false), loading=boolean(=false), pressed=boolean, block=boolean(=false), id=) — Button. Every property accepts a reactive expression:
+- @link(text?, href=url*, id=) — Link: text (or any content in a block) that points to a destination
+- @glyph(name*, size=number(=20)?, color=color, id=) — Built-in UI icon (user, database, server, cloud, check, x, star, heart, home, mail, settings, bolt, globe, loc
+- @avatar(name?, src=url, size=number(=40)?, id=) — Circular avatar with initials or image
+- @input(label?, bind=bind, change=action, placeholder=, type=text|number|email|password(="text"), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Single-line text/number input
+- @select(label?, bind=bind, change=action, options=array(=[]), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Dropdown select
+- @checkbox(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Boolean checkbox
+- @switch(label?, bind=bind, change=action, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — On/off toggle
+- @slider(label?, bind=bind, change=action, min=number(=0), max=number(=100), step=number(=1), disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Numeric slider
+- @textarea(label?, bind=bind, change=action, rows=number(=3), placeholder=, disabled=boolean(=false), readonly=boolean(=false), required=boolean(=false), error=any, helperText=, id=) — Multi-line text input
+- @form(submit=action, submitText=, reset=action, resetText=, valid=boolean(=true), disabled=boolean(=false), loading=boolean(=false), id=) — Groups fields. Submit (button or Enter) runs `submit` only when the form is not disabled/loading
+- @table(data=array, striped=boolean(=true), hover=boolean(=true), id=) ⏎a | b… — Table. Body rows are `a | b | c` (first row = header), or pass data=[{...}]
+- @metric(label*, value=any*, trend=, id=) — KPI value with optional trend
+- @list(items=array, ordered=boolean(=false), id=) ⏎lines… — Bulleted list. Body lines, or items=[...]
+- @alert.info(text*, title?, id=) — info message box
+- @progress(value=number*, max=number(=100)?, label?, id=) — Progress bar
+- @chart.bar(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, grid=boolean(=true), axes=boolean(=true), labels=boolean, tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, gradient=boolean, radius=number, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Bar chart. Body lines:
+- @chart.line(title?, height=number(=220)?, data=array, format=number|currency|percent(="number"), aspect=number, color=color, colors=array, stroke=number, grid=boolean(=true), axes=boolean(=true), labels=boolean, markers=boolean(=true), tooltip=boolean(=true), ymin=number, ymax=number, ticks=number, curve=boolean, gradient=boolean, xlabel=, ylabel=, yscale=linear|log(="linear"), id=) ⏎label: value… — Line chart. Body lines:
+- @image(src=url*, alt?, width=number, height=number, ratio=, fit=cover|contain|fill(="cover"), caption=, lazy=boolean(=true), id=) — Image from https://, attachment://, asset:// or data:
+- @scrollarea(height=number?, direction=y|x|both(="y"), id=) — Scrolls its content (keyboard focusable)
+
+## Modules (ask for one when the task needs it)
+- layout: Page structure, shells, responsive layout, scrolling regions.
+- components: Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media. (needs: core)
+- forms: Every input control, validation and submit. (needs: core, reactivity)
+- reactivity: State, computed values, events, actions, patches and host events. (needs: core, expressions)
+- expressions: Operators, built-in functions, string/list/format helpers, limits. (needs: core)
+- charts: Charts and data visualisation. (needs: core)
+- canvas: Vector drawing, diagrams, flows and animation. (needs: core)
+- themes: Design tokens, @style, @variant, states, dark mode, custom aesthetics. (needs: core)
+- composition: Reusable components, slots, fills, modules, patches. (needs: core, reactivity)
+- accessibility: Names, roles, keyboard, contrast, motion — what the renderer provides and what authors must supply. (needs: core)
+- host: Permissions, capabilities, locked documents, host events, i18n — decisions that belong to the host. (needs: core)
+
+
+# Module: layout
+Page structure, shells, responsive layout, scrolling regions.
+
+- Page shell: `@shell(height=640) { @header @sidebar(w=220) @main @footer }` — header/footer span the shell; sidebar and main sit side by side.
+- Fixed header/footer with ONE scrolling list: `@column(h=full) { @box(h=48) @scrollarea(grow=1) @box(h=56) }`.
+- Centre vertically: parent `grow=1` + `justify=center`. Centre a child with `maxw=`: `mx=auto`. Panes as tall as the surface: `@row(grow=1, items=stretch, gap=0, wrap=false)`.
+- Hide on narrow surfaces: `md.visible=false`. Theme breakpoints: `breakpoint.tablet: 800` in `@theme`, then `tablet.cols=2`.
+- Per-side borders: `border="#ccc", bw=0, bb=1`. Position: `pos=sticky, top=0`.
+```mdx2
+@grid(cols=3, md.cols=2, sm.cols=1, gap=4) {
+  @card("A") {
+    One
+  }
+  @card("B") {
+    Two
+  }
+  @card("C") {
+    Three
+  }
+}
+```
+
+## Signatures (generated)
+- @container(maxWidth=number(=960)?, padding=number(=0)?, id=) — Centered max-width wrapper
+- @overlay(height=number?, id=) — Layers its children on top of each other (first = bottom)
+- @shell(collapseBelow=number(=480), height=number, id=) — Application frame: an optional @sidebar next to the rest (@header, @main, @footer)
+- @sidebar(w=number(=200), open=boolean(=true), side=left|right(="left"), id=) — Side region of a @shell
+- @main(id=) — Main region of a @shell (fills the remaining space, scrolls when taller than the shell)
+- @header(id=) — Header region (top of a @shell, @main or @card)
+- @footer(id=) — Footer region
+- @navigation(label?, direction=column|row(="column"), id=) — Navigation list (landmark `nav`)
+- @navitem(text?, active=boolean(=false), icon=, disabled=boolean(=false), click=action, id=) — Navigation entry. `active` marks the current one (aria-current)
+- @toolbar(label(="Ferramentas")?, id=) — Horizontal group of controls (role toolbar)
+- @breadcrumb(id=) ⏎lines… — Path of the current page;
+- @splitpane(size=number(=50)?, min=number(=15), max=number(=85), direction=row|column(="row"), height=number(=240), bind=bind, change=action, id=) — Two panes (the first two children) separated by a draggable, keyboard-operable divider
+- @scrollarea(height=number?, direction=y|x|both(="y"), id=) — Scrolls its content (keyboard focusable)
+- @layer(w=number, height=number(=160)?, id=) — Stacks its children on top of each other inside its own box (like @overlay, with a fixed size)
+- @anchor(left=any, top=any, right=any, bottom=any, id=) — Places its content at an exact position inside the nearest @layer (left/top/right/bottom in px or %)
+- @grid(cols=number(=2)?, gap=number(=4)?, id=) — Responsive grid with N equal columns
+- @row(gap=number(=3)?, align=start|center|end|stretch(="center"), wrap=boolean(=true), id=) — Horizontal flex row
+- @column(gap=number(=3)?, align=start|center|end|stretch(="stretch"), id=) — Vertical flex column
+- @box(gap=number(=0)?, align=start|center|end|stretch(="stretch"), id=) — Generic container: ONE visible box
+- @stack(gap=number(=4)?, id=) — Vertical stack with spacing (alias of column with larger gap)
+
+
+# Module: components
+Content and interface components beyond the core: tabs, accordion, modal, drawer, popover, tooltip, stepper, pagination, carousel, empty states, media.
+Read first: core.
+
+- Tabs: `@tabs(bind=tab) { @tab("One") @tab("Two") }`. Accordion: `@accordion("Title")` with its content as a block. Modal/drawer/popover open with `bind=open` (a `@state open = false`) and close by setting it back.
+- Compose labels with a block (children on their own lines, never `@badge { … Ok }` on one line):
+```mdx2
+@state n = 0
+@badge {
+  @glyph("check")
+  Ok
+}
+@button(click=n++) {
+  @glyph("save")
+  Save
+}
+```
+- Never nest buttons, links or inputs inside each other.
+```mdx2
+@state open = false
+@button("Details", click=open = true)
+@modal("Details", bind=open) {
+  Body text.
+  @button("Close", click=open = false)
+}
+```
+
+## Signatures (generated)
+- @tabs(bind=bind, change=action, id=) — Tab container; children must be @tab
+- @tab(title?, id=) — A panel inside @tabs
+- @label(id=) — Rich header of a @tab or @accordion (icon, badge, text…):
+- @accordion(title?, open=boolean(=false)?, bind=bind, change=action, id=) — Collapsible section. Header:
+- @accordions(multiple=boolean(=false), bind=bind, change=action, id=) — Group of @accordion items:
+- @modal(title*, trigger=, bind=bind, change=action, id=) — Dialog. Uncontrolled:
+- @chip(text?, color=color, icon=, selected=boolean, bind=bind, removable=boolean(=false), remove=action, click=action, change=action, disabled=boolean(=false), id=) — Compact tag. Becomes interactive with `click`, `bind` (selected) or `remove`:
+- @drawer(title*, trigger=, bind=bind, change=action, side=left|right(="right"), id=) — Side panel. Uncontrolled:
+- @trigger(id=) — Child of @modal, @drawer or @popover:
+- @popover(trigger=, bind=bind, change=action, id=) — Small floating panel next to its trigger
+- @tooltip(text*, id=) — Shows text when hovering the children
+- @stepper(bind=bind, id=) — Multi-step flow; children must be @step
+- @step(title*, id=) — A step inside @stepper
+- @pagination(total=number*, pageSize=number(=10)?, bind=bind, id=) — Page selector
+- @carousel(bind=bind, height=number, dots=boolean(=true), id=) — Slides through ANY children (cards, charts, forms, images…)
+- @skeleton(lines=number(=3)?, id=) — Loading placeholder
+- @spinner(size=number(=20)?, label?, id=) — Loading indicator
+- @empty(title(="Nada por aqui")?, text?, id=) — Empty state
+- @alert.success(text*, title?, id=) — success message box
+- @alert.warning(text*, title?, id=) — warning message box
+- @alert.error(text*, title?, id=) — error message box
+- @video(src=url*, controls=boolean(=true)?, id=) — Video player
+- @audio(src=url*, id=) — Audio player
+- @gallery(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Grid of images (children @image, or images=[urls])
+- @image.group(images=array, cols=number(=3)?, gap=number(=2)?, id=) — Alias of @gallery
+- @timeline(name?, play=boolean(=true), repeat=number(=1), done=action, id=) ⏎label: value… — Vertical timeline (body lines `when:
+- @tree(id=) ⏎lines… — Tree view. Body: indented lines
+- @listitem(text?, description=, icon=, id=) — Rich @list entry: icon, title, description;
+
+
+# Module: reactivity
+State, computed values, events, actions, patches and host events.
+Read first: core, expressions.
+
+- `@state x = v` (top level) · `@computed y = expr` · read with `{{ x }}` in Markdown or as an expression in args. Actions: `click=n++`, `n = expr`, several in a list: `[a++, b = false]`.
+- Host events: `click=emit("name", {data}, "intoVar")` or a child `@emit(...)`; the target var holds `{status: idle|pending|success|error}`.
+- Incremental updates to a running document: give components `id="x"`, then `@patch("x", prop=v)`.
+- `@if cond { @badge("a") } @else { @badge("b") }`; `@for i, x in list key=x.id { @badge(x.name) }`.
+```mdx2
+@state n = 0
+@computed double = n * 2
+@button("Add", click=n++)
+Count {{ n }} → {{ double }}
+```
+
+## Signatures (generated)
+- @emit(name*, payload=any?, into=, id=) — Child of a @button/@form:
+- @timer(fps=number(=30), after=number, tick=action, timeout=action, enabled=boolean(=true), id=) — Scheduled events from the host's shared scheduler (never the document's own clock)
+- @events(mount=action, unmount=action, suspend=action, resume=action, granted=action, revoked=action, keyDown=action, keyUp=action, id=) — Document-level events (not a visual component):
+
+
+TASK: Complex application shell (Forge) (application).
+Design:
+- theme: custom dark-teal: bg #0c1416, panel #121e21, border #1d2f33, text #e6f1f2, muted #8aa4a8, accent #2dd4bf, warn #f59e0b
+- layout: header (brand, search, avatar); sidebar with sections and internal navigation (Overview, Orders, Settings); toolbar above content (filters + New order action); Overview: 3 reusable stat cards + geometric sparkline + table; Orders: table with row actions; Settings: form; New order opens a modal overlay with a form; nested layouts
+The rendered page must contain these texts: ["Forge","Overview","Orders","Settings","New order","Revenue","Open orders","Save","Cancel"].
+Some of these texts ("Save", "Cancel") live in an element that starts hidden (for example a modal) and must be visible once the user opens it.
+Answer with ONE fenced code block containing the complete document and nothing else.
