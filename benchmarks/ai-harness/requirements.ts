@@ -18,7 +18,7 @@ export interface Unverifiable { id: string; text: string; reason: string }
 export interface RequirementReport { scenario: string; total: number; met: number; unmet: string[]; results: RequirementResult[]; unverifiable: Unverifiable[]; functional: { total: number; met: number } }
 /** Scripted interaction on a fresh instance (what a user would do). */
 export interface Act {
-  text(): string; width(w: number): void;
+  text(): string; html(): string; width(w: number): void;
   /** a control with a live binding whose label, text or placeholder matches */ bound(re: RegExp): { set(v: unknown): void } | undefined;
   /** presses a button/navitem/tab/link whose text or label matches; false when there is none or it has no action */ press(re: RegExp): boolean; state(): Record<string, unknown>;
 }
@@ -49,14 +49,15 @@ function makeAct(source: string): Act {
   const flat = (ns: any[], o: any[] = []): any[] => { for (const n of ns) if (n?.type === 'element') { o.push(n); flat(n.children ?? [], o); } return o; };
   const nodes = () => flat(inst.runtime.render().nodes); const lab = (n: any) => [n.props?.label, n.props?.text, n.props?.placeholder].filter((x) => typeof x === 'string').join(' ');
   const html = () => renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime }));
-  return { text: () => html().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), width: (w) => inst.runtime.setSurface({ width: w }), state: () => inst.runtime.snapshot().state,
+  return { text: () => html().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), html, width: (w) => inst.runtime.setSurface({ width: w }), state: () => inst.runtime.snapshot().state,
     bound: (re) => { const n = nodes().find((x) => x.props?.bind && typeof x.props.bind.set === 'function' && re.test(lab(x))); return n ? { set: (v) => n.props.bind.set(v) } : undefined; },
     press: (re) => { const n = nodes().find((x) => ['button', 'navitem', 'tab', 'link', 'iconbutton'].includes(x.name) && re.test(lab(x)) && typeof x.props?.click === 'function'); if (!n) return false; n.props.click(); return true; } };
 }
 const custom = (c: Ctx, min: number) => c.defs.some((d) => c.els.filter((e) => e.name === d).length >= min);
 const responsive = (c: Ctx) => c.argPrefixed('sm') + c.argPrefixed('md') + c.argPrefixed('lg') >= 1 || /\bsurface\.width\b/.test(c.src);   // breakpoint arguments or an expression on the surface width
 const interactive = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b|<a\s[^>]*href/g);
-const disabledCtl = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b[^>]*\bdisabled\b/g) >= 1;
+const disabledCtl = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b[^>]*\sdisabled(?:=""|(?=\s|>))/g) >= 1;
+const gridCols = (html: string): number[] => [...html.matchAll(/--cols:\s*(\d+)/g)].map((m) => Number(m[1]));
 const SHAPES = ['rect', 'circle', 'ellipse', 'line', 'polygon', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'];
 
 export const REQUIREMENTS: Record<string, Requirement[]> = {
@@ -91,7 +92,7 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
   ],
   B06: [
     { id: 'grid-4321', text: 'a product grid with columns changing at three breakpoints (4/3/2/1)', check: (c) => c.all('grid').some((g) => g.args.some((a) => a.name === 'cols')) && c.argPrefixed('lg') + c.argPrefixed('md') + c.argPrefixed('sm') >= 3 },
-    { id: 'sold-out', text: 'a disabled button for the sold-out product', check: disabledCtl },
+    { id: 'sold-out', text: 'a disabled button for the sold-out product', check: (c) => /<button\b[^>]*\sdisabled(?:=""|(?=\s|>))[^>]*>(?!\s*[‹›]\s*<\/button>)/s.test(c.html) },
     { id: 'in-stock', text: 'an in-stock toggle', check: (c) => c.count('switch', 'checkbox', 'toggle') >= 1 },
     { id: 'pagination', text: 'pagination', check: (c) => c.count('pagination') >= 1 },
     { id: 'search', text: 'a search input', check: (c) => c.count('input') >= 1 },
@@ -150,6 +151,7 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
   B06: [
     F('in-stock-toggles', 'the "In stock only" toggle changes state', (_c, a) => { const x = a(); const f = x.bound(/in stock/i); if (!f) return false; const before = JSON.stringify(x.state()); f.set(true); return JSON.stringify(x.state()) !== before; }),
     F('search-types', 'the search box is bound and accepts text', (_c, a) => { const x = a(); const f = x.bound(/search/i); if (!f) return false; f.set('lamp'); return Object.values(x.state()).includes('lamp'); }),
+    F('grid-reflows', 'product grid adapts columns across desktop/lg/md/sm widths (4 → 3 → 2 → 1)', (_c, a) => { const x = a(); x.width(1400); const d = gridCols(x.html()); x.width(1200); const l = gridCols(x.html()); x.width(800); const m = gridCols(x.html()); x.width(480); const s = gridCols(x.html()); return d.includes(4) && l.includes(3) && m.includes(2) && s.includes(1); }),
   ],
   B07: [
     F('inputs-bound', 'at least two inputs are bound (editable)', (_c, a) => { const x = a(); const f = ['name', 'email', 'display', 'bio', 'phone', 'username'].filter((k) => x.bound(new RegExp(k, 'i'))); return f.length >= 2; }),
@@ -169,7 +171,7 @@ export const UNVERIFIABLE: Record<string, Unverifiable[]> = {
   B03: [VIS('dark theme palette, 220px sidebar, 56px header'), { id: 'sidebar-hidden-below-900', text: 'sidebar hidden below 900px', reason: 'the hiding is done by CSS in the renderer shell; a static render keeps the text, so it needs a browser' }, { id: 'grid-4-2-1', text: 'metric grid 4/2/1 columns at >=1100 / >=600 / <600', reason: 'only the sidebar behaviour is checked; column counts need layout measurement' }, { id: 'chart-data', text: 'area chart plots the same 12 monthly values', reason: 'data fidelity of the chart is not checked' }],
   B04: [VIS('light theme, section backgrounds, highlighted Pro plan'), { id: 'columns-3-2-1', text: 'desktop 3 columns, tablet 2, mobile 1', reason: 'column counts need layout measurement' }, { id: 'pro-highlight', text: 'the Pro plan is highlighted', reason: 'subjective/visual' }],
   B05: [VIS('dark palette, rail 72px, channels 240px, members 240px'), { id: 'tablet-mobile-panels', text: 'tablet hides the member list; mobile shows rail + chat only', reason: 'panel visibility per breakpoint is not checked' }],
-  B06: [VIS('light theme, teal accent, product cards'), { id: 'grid-4-3-2-1', text: 'product grid 4/3/2/1 columns by width', reason: 'only the presence of responsive arguments is checked, not the resulting column counts' }, { id: 'page-label', text: 'pagination labelled "Page"', reason: 'the built-in label is Portuguese (known gap B06)' }],
+  B06: [VIS('light theme, teal accent, product cards'), { id: 'price-filter', text: 'price filter in the sidebar', reason: 'price filters can use varied controls (slider, select, inputs, chips) whose behaviour is not asserted structurally' }],
   B07: [VIS('neutral light application, accent #2563eb'), { id: 'sidebar-collapse', text: 'the sidebar collapses above the content on narrow surfaces', reason: 'responsive reflow is not measured' }, { id: 'validation-behaviour', text: 'validation messages appear for invalid values', reason: 'only the presence of an error expression is checked' }],
   B08: [{ id: 'composition-quality', text: 'a composed illustration; no simplified shapes', reason: 'aesthetic quality is subjective' }, { id: 'scales-with-viewport', text: 'the composition scales with the viewport', reason: 'not measured' }, { id: 'hit-testing', text: 'hit-testing where equivalent', reason: 'pointer behaviour of shapes is not exercised' }],
   B09: [{ id: 'distinct-identity', text: 'an identity clearly different from the default look', reason: 'subjective; needs visual comparison' }, { id: 'hover-states', text: 'hover/disabled visual states of buttons', reason: 'visual states are not rendered in the loop' }],
