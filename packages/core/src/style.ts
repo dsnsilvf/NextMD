@@ -55,10 +55,10 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 const px = (n: number) => `${Math.round(n * 100) / 100}px`;
 
 /** `12`, `"12px"`, `"50%"`, `"full"`, `"auto"`: a dimension. Numbers are pixels. */
-function dim(v: unknown, lo: number, hi: number, allow: { full?: boolean; auto?: boolean; pct?: boolean } = {}): string | undefined {
+function dim(v: unknown, lo: number, hi: number, allow: { full?: boolean; auto?: boolean; fit?: boolean; pct?: boolean } = {}): string | undefined {
   if (v === 'full' && allow.full) return '100%';
   if (v === 'auto' && allow.auto) return 'auto';
-  if (v === 'fit' && allow.full) return 'fit-content';
+  if (v === 'fit' && (allow.fit ?? allow.full)) return 'fit-content';
   const n = num(v);
   if (n !== undefined) return px(clamp(n, lo, hi));
   if (typeof v === 'string') {
@@ -124,14 +124,15 @@ const WEIGHTS: Record<string, number> = { thin: 100, light: 300, normal: 400, me
 
 const def = (name: string, target: 'box' | 'self', type: string, doc: string, parse: Parse, extra: Partial<StylePropDef> = {}): StylePropDef => ({ name, target, type, doc, parse, ...extra });
 
+const NO_CSS_UNITS = ' (CSS units like vh/vw/rem are not supported; use "full", "100%" or px)';
 export const STYLE_PROP_LIST: StylePropDef[] = [
   // ---- size / box participation (outer box)
-  def('w', 'box', 'length', 'Width: px, "50%", "full", "auto" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true, auto: true }); return d ? [['width', d]] : 'must be px (0–4000), a percentage, "full", "auto" or "fit"'; }, { animatable: true }),
-  def('h', 'box', 'length', 'Height: px, "50%", "full", "auto" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true, auto: true }); return d ? [['height', d]] : 'must be px (0–4000), a percentage, "full", "auto" or "fit"'; }, { animatable: true }),
-  def('minw', 'box', 'length', 'Minimum width.', (v) => { const d = dim(v, 0, 4000); return d ? [['minWidth', d]] : 'must be px (0–4000) or a percentage'; }),
-  def('maxw', 'box', 'length', 'Maximum width.', (v) => { const d = dim(v, 0, 4000, { full: true }); return d ? [['maxWidth', d]] : 'must be px (0–4000), a percentage or "full"'; }),
-  def('minh', 'box', 'length', 'Minimum height.', (v) => { const d = dim(v, 0, 4000); return d ? [['minHeight', d]] : 'must be px (0–4000) or a percentage'; }),
-  def('maxh', 'box', 'length', 'Maximum height.', (v) => { const d = dim(v, 0, 4000, { full: true }); return d ? [['maxHeight', d]] : 'must be px (0–4000), a percentage or "full"'; }),
+  def('w', 'box', 'length', 'Width: px, "50%", "full", "auto" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true, auto: true }); return d ? [['width', d]] : `must be px (0–4000), a percentage, "full", "auto" or "fit"${NO_CSS_UNITS}`; }, { animatable: true }),
+  def('h', 'box', 'length', 'Height: px, "50%", "full", "auto" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true, auto: true }); return d ? [['height', d]] : `must be px (0–4000), a percentage, "full", "auto" or "fit"${NO_CSS_UNITS}`; }, { animatable: true }),
+  def('minw', 'box', 'length', 'Minimum width: px, "50%" or "full".', (v) => { const d = dim(v, 0, 4000, { full: true, fit: false }); return d ? [['minWidth', d]] : `must be px (0–4000), a percentage or "full"${NO_CSS_UNITS}`; }),
+  def('maxw', 'box', 'length', 'Maximum width: px, "50%", "full" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true }); return d ? [['maxWidth', d]] : `must be px (0–4000), a percentage, "full" or "fit"${NO_CSS_UNITS}`; }),
+  def('minh', 'box', 'length', 'Minimum height: px, "50%" or "full".', (v) => { const d = dim(v, 0, 4000, { full: true, fit: false }); return d ? [['minHeight', d]] : `must be px (0–4000), a percentage or "full"${NO_CSS_UNITS}`; }),
+  def('maxh', 'box', 'length', 'Maximum height: px, "50%", "full" or "fit".', (v) => { const d = dim(v, 0, 4000, { full: true }); return d ? [['maxHeight', d]] : `must be px (0–4000), a percentage, "full" or "fit"${NO_CSS_UNITS}`; }),
   def('ratio', 'box', 'ratio', 'Aspect ratio: 1.5 or "16/9".', (v) => { if (typeof v === 'string' && /^\d{1,3}(\.\d+)?\s*\/\s*\d{1,3}(\.\d+)?$/.test(v.trim())) return [['aspectRatio', v.replace(/\s+/g, '')]]; const n = num(v); return n !== undefined && n > 0.05 && n < 20 ? [['aspectRatio', String(n)]] : 'must be a number (0.05–20) or "w/h"'; }),
   def('m', 'box', 'spacing', 'Margin on the spacing scale: one value, [vertical, horizontal] or [top, right, bottom, left].', (v, c) => { const e = edges(v, -12, 24, c); return e ? [['margin', e]] : 'must be 1–4 numbers on the spacing scale'; }, { aliases: ['margin'] }),
   def('mt', 'box', 'spacing', 'Top margin.', (v, c) => { const s = space(v, -12, 24, c); return s ? [['marginTop', s]] : 'must be a spacing number'; }),

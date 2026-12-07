@@ -268,3 +268,9 @@ The validator reports each of these as the info diagnostic `enum-collision` (sam
 
 **Bare vs quoted `id` and node identity.** The renderer's node key uses the NAMED `id` argument only when it is a quoted string literal of 1-64 chars `[\w.-]` (`id="client"` → key `r.1#client`). A bare `id=client` is a valid string at resolution time but does not take part in the key: identity falls back to position (`r.1.0`), so reordering siblings does not preserve their DOM/state/focus. Quote `id` when identity matters. Not changed here (it would alter keys of existing documents).
 
+## ADR-2.7-03 addendum (Phase 2.7.6.6) — `minw`/`minh` accept `"full"`
+**Decision:** `minw` and `minh` now accept `"full"` (`100%`), matching `maxw`/`maxh` and `w`/`h`. They do **not** inherit `"fit"` (`fit-content`) or `"auto"`, and CSS units (`vh`, `vw`, `rem`) remain rejected with an explicit diagnostic across all six size props (`w`, `h`, `minw`, `maxw`, `minh`, `maxh`).
+**Why:** cross-model evidence (3 generations across 2 models: Sonnet B10#1 and Gemini B02 wrote `minh="full"`, Sonnet B02#1 wrote `minh="100vh"`) plus symmetry with `maxw`/`maxh`.
+**Compatibility:** strict superset — only accepts `"full"` on `minw`/`minh`, which previously emitted `bad-style-value` and produced no declaration; no existing valid document changes behavior.
+**CSS nuance:** `minh="full"` compiles to `min-height: 100%` on the outer `data-nmd-deco` box (`data-nmd-fill`), which only resolves to a non-zero height when an ancestor has a definite height (e.g., an `application` surface where `html[data-nmd-surface-fill] .nmd-root { height: 100% }`, or a parent with explicit `h=`). For a full-height root container, `h="full"` remains the standard pattern.
+

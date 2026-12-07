@@ -208,6 +208,7 @@ Every declared property of every component is an expression evaluated reactively
 * **Interaction flags fail closed.** `disabled`, `loading`, `readonly` and `valid` use truthiness (like `@if`); if their expression errors, the control is disabled / the form blocked (and `visible` hides). A typo such as `disable=true` is an error diagnostic **and** disables the control, even in tolerant mode.
 * A disabled/loading/readonly control's actions become no-ops and its bindings stop writing at the **runtime** level, so no interaction path (mouse, keyboard, programmatic) can bypass it.
 * Semantic color tokens `primary success warning danger info muted surface border text` follow the active theme.
+* **Size properties** (`w`, `h`, `minw`, `maxw`, `minh`, `maxh`): accept px (`0–4000`), percentages (`0–100%`), and `"full"` (`100%`); `w`/`h` also accept `"auto"` and `"fit"`, and `maxw`/`maxh` also accept `"fit"`. CSS viewport/root units (`vh`, `vw`, `rem`) are not supported.
 
 ## 18. Buttons
 

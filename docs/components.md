@@ -24,10 +24,10 @@ Accepted by every component except the Drawing shapes, `@theme`, `@emit`, `@tab`
 |---|---|---|
 | `w` | any | Width: px, "50%", "full", "auto" or "fit". |
 | `h` | any | Height: px, "50%", "full", "auto" or "fit". |
-| `minw` | any | Minimum width. |
-| `maxw` | any | Maximum width. |
-| `minh` | any | Minimum height. |
-| `maxh` | any | Maximum height. |
+| `minw` | any | Minimum width: px, "50%" or "full". |
+| `maxw` | any | Maximum width: px, "50%", "full" or "fit". |
+| `minh` | any | Minimum height: px, "50%" or "full". |
+| `maxh` | any | Maximum height: px, "50%", "full" or "fit". |
 | `ratio` | any | Aspect ratio: 1.5 or "16/9". |
 | `m` | any | Margin on the spacing scale: one value, [vertical, horizontal] or [top, right, bottom, left]. |
 | `mt` | any | Top margin. |
