@@ -1,0 +1,276 @@
+{
+ "protocol": "bench-protocol-2",
+ "provider": "agy-cli:gemini-4-neon-high:isolated",
+ "model": "gemini-4-neon-high",
+ "temperature": 0,
+ "samples": 1,
+ "repairs": 0,
+ "label": "heldout-gemini-4-neon-high-first-pass",
+ "referenceFiles": [
+  "docs/ai/v2/core.txt"
+ ],
+ "referenceChars": 13224,
+ "cells": [
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B11",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": false,
+   "successRound": 0,
+   "verdict": "failed-requirements",
+   "firstPassVerdict": "failed-requirements",
+   "inputTokens": 15824,
+   "outputTokens": 23913,
+   "ms": 185068,
+   "requirements": {
+    "total": 6,
+    "met": 4,
+    "unmet": [
+     "add-task",
+     "column-counts"
+    ],
+    "firstTryMet": 4,
+    "firstTryUnmet": [
+     "add-task",
+     "column-counts"
+    ],
+    "silentFailure": true,
+    "firstTrySilentFailure": true,
+    "functional": {
+     "total": 4,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [
+      "add-task",
+      "column-counts"
+     ],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "card-labels"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "light workspace palette, horizontal 3-column layout, card spacing",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "card-labels",
+      "text": "every task card displays a semantic label/tag distinct from its title",
+      "reason": "tag styling and vocabulary vary freely across valid implementations and cannot be reliably separated from card prose without nominal checks"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(flowboard) {\n  primary: \"#2563eb\"\n  background: \"#f8fafc\"\n\n  @style(lane) {\n    bg: \"#f1f5f9\"\n    border: \"#e2e8f0\"\n  }\n\n  @style(taskCard) {\n    bg: \"#ffffff\"\n    border: \"#e2e8f0\"\n  }\n}\n\n@useTheme(\"flowboard\")\n\n@state nextId = 7\n@state newTitle = \"\"\n@state todo = [{id: 1, title: \"Design onboarding checklist\", tag: \"Design\", color: \"#2563eb\"}, {id: 2, title: \"Draft Q3 release notes\", tag: \"Docs\", color: \"#0891b2\"}]\n@state inProgress = [{id: 3, title: \"Build billing webhook handler\", tag: \"Backend\", color: \"#7c3aed\"}, {id: 4, title: \"Refine mobile header spacing\", tag: \"Frontend\", color: \"#2563eb\"}]\n@state done = [{id: 5, title: \"Set up CI preview builds\", tag: \"DevOps\", color: \"#059669\"}, {id: 6, title: \"Audit keyboard focus rings\", tag: \"QA\", color: \"#d97706\"}]\n@computed totalTasks = len(todo) + len(inProgress) + len(done)\n\n@component TaskCard(title, tag, tagColor) {\n  @column(style=taskCard, bw=1, rounded=10, shadow=sm, pad=4, gap=3) {\n    @row(justify=between, items=center, gap=2, wrap=false) {\n      @badge(tag, color=tagColor)\n    }\n    @heading(title, level=3, fs=14, fg=\"#0f172a\")\n    @slot\n  }\n}\n\n@component EmptyLane(message) {\n  @column(bg=\"#f8fafc\", border=\"#e2e8f0\", bw=1, rounded=10, pad=6, align=center, justify=center, minh=140) {\n    @caption(message, fg=\"#64748b\")\n  }\n}\n\n@column(bg=\"#f8fafc\", fg=\"#0f172a\", w=\"full\", minh=680, gap=0) {\n  @box(bg=\"#ffffff\", border=\"#e2e8f0\", bw=0, bb=1, px=6, py=4) {\n    @container(maxWidth=1280) {\n      @row(justify=between, items=center, gap=4, wrap=true) {\n        @row(items=center, gap=3, wrap=false) {\n          @box(w=36, h=36, bg=\"#2563eb\", rounded=8, align=center, justify=center) {\n            @glyph(\"bolt\", size=18, color=\"#ffffff\")\n          }\n          @column(gap=0) {\n            @heading(\"Flowboard\", level=1, fs=20, fg=\"#0f172a\")\n            @caption(totalTasks == 1 ? \"1 task across 3 columns\" : string(totalTasks) + \" tasks across 3 columns\", fg=\"#64748b\")\n          }\n        }\n        @row(items=center, gap=2, wrap=true) {\n          @box(w=280, sm.w=\"full\") {\n            @input(bind=newTitle, placeholder=\"Add a new task...\")\n          }\n          @button(\"New task\", variant=primary, disabled=len(newTitle.trim()) == 0, click=[todo = todo + [{id: nextId, title: newTitle.trim(), tag: \"Task\", color: \"#2563eb\"}], nextId++, newTitle = \"\"])\n        }\n      }\n    }\n  }\n\n  @box(px=6, py=6) {\n    @container(maxWidth=1280) {\n      @grid(cols=3, sm.cols=1, gap=4) {\n        @column(style=lane, bw=1, rounded=12, pad=4, gap=3, minh=460) {\n          @row(justify=between, items=center, gap=2, wrap=false) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=10, h=10, bg=\"#64748b\", rounded=full)\n              @heading(\"To do\", level=2, fs=15, fg=\"#0f172a\")\n            }\n            @badge(string(len(todo)), variant=secondary)\n          }\n          @if len(todo) == 0 {\n            @EmptyLane(\"No tasks in To do. Add a task above to get started.\")\n          } @else {\n            @column(gap=3) {\n              @for task in todo key=task.id {\n                @TaskCard(task.title, task.tag, task.color) {\n                  @row(justify=end, items=center) {\n                    @button(\"Move to In progress\", variant=outline, size=sm, click=[inProgress = inProgress + [task], todo = list.removeBy(todo, \"id\", task.id)])\n                  }\n                }\n              }\n            }\n          }\n        }\n\n        @column(style=lane, bw=1, rounded=12, pad=4, gap=3, minh=460) {\n          @row(justify=between, items=center, gap=2, wrap=false) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=10, h=10, bg=\"#2563eb\", rounded=full)\n              @heading(\"In progress\", level=2, fs=15, fg=\"#0f172a\")\n            }\n            @badge(string(len(inProgress)), variant=secondary)\n          }\n          @if len(inProgress) == 0 {\n            @EmptyLane(\"No tasks in progress right now.\")\n          } @else {\n            @column(gap=3) {\n              @for task in inProgress key=task.id {\n                @TaskCard(task.title, task.tag, task.color) {\n                  @row(justify=end, items=center) {\n                    @button(\"Move to Done\", variant=outline, size=sm, click=[done = done + [task], inProgress = list.removeBy(inProgress, \"id\", task.id)])\n                  }\n                }\n              }\n            }\n          }\n        }\n\n        @column(style=lane, bw=1, rounded=12, pad=4, gap=3, minh=460) {\n          @row(justify=between, items=center, gap=2, wrap=false) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=10, h=10, bg=\"#059669\", rounded=full)\n              @heading(\"Done\", level=2, fs=15, fg=\"#0f172a\")\n            }\n            @badge(string(len(done)), variant=secondary)\n          }\n          @if len(done) == 0 {\n            @EmptyLane(\"No completed tasks yet.\")\n          } @else {\n            @column(gap=3) {\n              @for task in done key=task.id {\n                @TaskCard(task.title, task.tag, task.color) {\n                  @row(items=center, gap=1, wrap=false) {\n                    @glyph(\"check\", size=14, color=\"#059669\")\n                    @caption(\"Completed\", fg=\"#64748b\")\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B12",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": false,
+   "successRound": 0,
+   "verdict": "failed-requirements",
+   "firstPassVerdict": "failed-requirements",
+   "inputTokens": 16872,
+   "outputTokens": 24367,
+   "ms": 162472,
+   "requirements": {
+    "total": 6,
+    "met": 5,
+    "unmet": [
+     "guests-stepper"
+    ],
+    "firstTryMet": 5,
+    "firstTryUnmet": [
+     "guests-stepper"
+    ],
+    "silentFailure": true,
+    "firstTrySilentFailure": true,
+    "functional": {
+     "total": 5,
+     "met": 4
+    },
+    "status": {
+     "failedRequirements": [
+      "guests-stepper"
+     ],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "cross-month-dates"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "warm light hospitality palette, centered card, spacing",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "cross-month-dates",
+      "text": "calendar date arithmetic across arbitrary month boundaries and leap years",
+      "reason": "functional verification tests same-month 3-night vs 5-night calculation; full calendar edge cases are not exhaustively checked"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(harbor) {\n  primary: \"#0f766e\"\n  background: \"#fafaf9\"\n}\n@useTheme(\"harbor\")\n\n@state step = 1\n@state checkIn = \"\"\n@state checkOut = \"\"\n@state guests = 2\n@state selectedRoomIndex = 0\n@state triedStep1 = false\n@state confirmed = false\n\n@state rooms = [\n  { id: \"harbor-standard\", name: \"Harbor View Room\", desc: \"Queen bed, private balcony overlooking the marina, and morning coffee service.\", price: 185, tag: \"Cozy\" },\n  { id: \"coastal-deluxe\", name: \"Coastal Deluxe Suite\", desc: \"King bed, sunlit lounge area, soaking tub, and panoramic bay windows.\", price: 270, tag: \"Most popular\" },\n  { id: \"lighthouse-loft\", name: \"Lighthouse Family Loft\", desc: \"Two bedrooms, wraparound terrace, dining nook, and harbor sunset views.\", price: 390, tag: \"Spacious\" }\n]\n\n@computed inParts = checkIn.split(\"-\")\n@computed inHasFormat = len(checkIn) == 10 && len(inParts) == 3 && len(inParts[0]) == 4 && len(inParts[1]) == 2 && len(inParts[2]) == 2\n@computed inY = inHasFormat ? number(inParts[0]) : 0\n@computed inM = inHasFormat ? number(inParts[1]) : 0\n@computed inD = inHasFormat ? number(inParts[2]) : 0\n@computed inLeap = (inY % 4 == 0 && inY % 100 != 0) || inY % 400 == 0\n@computed inMaxD = inM == 2 ? (inLeap ? 29 : 28) : (inM == 4 || inM == 6 || inM == 9 || inM == 11 ? 30 : 31)\n@computed checkInValid = inHasFormat && floor(inY) == inY && floor(inM) == inM && floor(inD) == inD && inY > 1899 && inY < 2101 && inM > 0 && inM < 13 && inD > 0 && inD < inMaxD + 1\n@computed inYAdj = inM < 3 ? inY - 1 : inY\n@computed inMAdj = inM < 3 ? inM + 9 : inM - 3\n@computed checkInSerial = checkInValid ? 365 * inYAdj + floor(inYAdj / 4) - floor(inYAdj / 100) + floor(inYAdj / 400) + floor((153 * inMAdj + 2) / 5) + inD : 0\n\n@computed outParts = checkOut.split(\"-\")\n@computed outHasFormat = len(checkOut) == 10 && len(outParts) == 3 && len(outParts[0]) == 4 && len(outParts[1]) == 2 && len(outParts[2]) == 2\n@computed outY = outHasFormat ? number(outParts[0]) : 0\n@computed outM = outHasFormat ? number(outParts[1]) : 0\n@computed outD = outHasFormat ? number(outParts[2]) : 0\n@computed outLeap = (outY % 4 == 0 && outY % 100 != 0) || outY % 400 == 0\n@computed outMaxD = outM == 2 ? (outLeap ? 29 : 28) : (outM == 4 || outM == 6 || outM == 9 || outM == 11 ? 30 : 31)\n@computed checkOutValid = outHasFormat && floor(outY) == outY && floor(outM) == outM && floor(outD) == outD && outY > 1899 && outY < 2101 && outM > 0 && outM < 13 && outD > 0 && outD < outMaxD + 1\n@computed outYAdj = outM < 3 ? outY - 1 : outY\n@computed outMAdj = outM < 3 ? outM + 9 : outM - 3\n@computed checkOutSerial = checkOutValid ? 365 * outYAdj + floor(outYAdj / 4) - floor(outYAdj / 100) + floor(outYAdj / 400) + floor((153 * outMAdj + 2) / 5) + outD : 0\n\n@computed nights = checkInValid && checkOutValid && checkOutSerial > checkInSerial ? checkOutSerial - checkInSerial : 0\n@computed datesValid = checkInValid && checkOutValid && nights > 0\n@computed guestsValid = guests > 0 && guests < 7\n@computed step1Valid = datesValid && guestsValid\n\n@computed checkInError = len(checkIn) > 0 && !checkInValid ? \"Enter a valid check-in date (YYYY-MM-DD).\" : (triedStep1 && len(checkIn) == 0 ? \"Check-in date is required.\" : \"\")\n@computed checkOutError = len(checkOut) > 0 && !checkOutValid ? \"Enter a valid check-out date (YYYY-MM-DD).\" : (checkInValid && checkOutValid && nights < 1 ? \"Check-out must be after check-in.\" : (triedStep1 && len(checkOut) == 0 ? \"Check-out date is required.\" : \"\"))\n\n@computed selectedRoom = rooms[selectedRoomIndex]\n@computed totalPrice = nights * selectedRoom.price\n\n@column(w=\"full\", minh=\"full\", bg=\"#fafaf9\", fg=\"#1c1917\", align=center, pad=6, sm.pad=3) {\n  @card(w=\"full\", maxw=680, bg=\"#ffffff\", border=\"#e7e5e4\", bw=1, rounded=16, shadow=md, pad=6, sm.pad=4) {\n    @column(gap=5) {\n      @row(justify=between, items=center, gap=3) {\n        @row(items=center, gap=3) {\n          @box(w=42, h=42, bg=\"#0f766e\", rounded=12, align=center, justify=center) {\n            @glyph(\"home\", size=20, color=\"#ffffff\")\n          }\n          @column(gap=0) {\n            @heading(\"Harbor Stay\", level=1, fs=24, fg=\"#1c1917\")\n            @caption(\"Waterfront Boutique Hotel · Direct Reservation\", fg=\"#78716c\")\n          }\n        }\n        @badge(confirmed ? \"Confirmed\" : \"Step \" + step + \" of 3\", variant=confirmed ? \"default\" : \"outline\", bg=confirmed ? \"#15803d\" : \"#f0fdfa\", fg=confirmed ? \"#ffffff\" : \"#0f766e\")\n      }\n\n      @column(gap=3) {\n        @grid(cols=3, gap=3) {\n          @box(pad=3, rounded=10, bw=1, bg=step == 1 ? \"#f0fdfa\" : (step > 1 ? \"#f0fdf4\" : \"#fafaf9\"), border=step == 1 ? \"#0f766e\" : (step > 1 ? \"#15803d\" : \"#e7e5e4\")) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=26, h=26, rounded=full, align=center, justify=center, bg=step > 1 ? \"#15803d\" : (step == 1 ? \"#0f766e\" : \"#e7e5e4\")) {\n                @if step > 1 {\n                  @glyph(\"check\", size=14, color=\"#ffffff\")\n                } @else {\n                  @text(\"1\", fs=12, fg=step == 1 ? \"#ffffff\" : \"#78716c\")\n                }\n              }\n              @column(gap=0) {\n                @caption(\"Step 1\", fg=step > 1 ? \"#15803d\" : (step == 1 ? \"#0f766e\" : \"#78716c\"))\n                @text(\"Dates\", fs=14, fg=\"#1c1917\")\n              }\n            }\n          }\n\n          @box(pad=3, rounded=10, bw=1, bg=step == 2 ? \"#f0fdfa\" : (step > 2 ? \"#f0fdf4\" : \"#fafaf9\"), border=step == 2 ? \"#0f766e\" : (step > 2 ? \"#15803d\" : \"#e7e5e4\")) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=26, h=26, rounded=full, align=center, justify=center, bg=step > 2 ? \"#15803d\" : (step == 2 ? \"#0f766e\" : \"#e7e5e4\")) {\n                @if step > 2 {\n                  @glyph(\"check\", size=14, color=\"#ffffff\")\n                } @else {\n                  @text(\"2\", fs=12, fg=step == 2 ? \"#ffffff\" : \"#78716c\")\n                }\n              }\n              @column(gap=0) {\n                @caption(\"Step 2\", fg=step > 2 ? \"#15803d\" : (step == 2 ? \"#0f766e\" : \"#78716c\"))\n                @text(\"Room\", fs=14, fg=step > 1 ? \"#1c1917\" : \"#78716c\")\n              }\n            }\n          }\n\n          @box(pad=3, rounded=10, bw=1, bg=confirmed ? \"#f0fdf4\" : (step == 3 ? \"#f0fdfa\" : \"#fafaf9\"), border=confirmed ? \"#15803d\" : (step == 3 ? \"#0f766e\" : \"#e7e5e4\")) {\n            @row(items=center, gap=2, wrap=false) {\n              @box(w=26, h=26, rounded=full, align=center, justify=center, bg=confirmed ? \"#15803d\" : (step == 3 ? \"#0f766e\" : \"#e7e5e4\")) {\n                @if confirmed {\n                  @glyph(\"check\", size=14, color=\"#ffffff\")\n                } @else {\n                  @text(\"3\", fs=12, fg=step == 3 ? \"#ffffff\" : \"#78716c\")\n                }\n              }\n              @column(gap=0) {\n                @caption(\"Step 3\", fg=confirmed ? \"#15803d\" : (step == 3 ? \"#0f766e\" : \"#78716c\"))\n                @text(\"Summary\", fs=14, fg=step == 3 ? \"#1c1917\" : \"#78716c\")\n              }\n            }\n          }\n        }\n        @progress(value=step, max=3)\n      }\n\n      @divider\n\n      @if step == 1 {\n        @column(gap=4) {\n          @column(gap=1) {\n            @heading(\"Plan Your Stay\", level=2, fs=18, fg=\"#1c1917\")\n            @caption(\"Select your check-in and check-out dates and number of guests.\", fg=\"#78716c\")\n          }\n\n          @grid(cols=2, sm.cols=1, gap=4) {\n            @datepicker(\"Check-in\", bind=checkIn, required=true, change=triedStep1 = false, error=checkInError, helperText=\"Arrival date\")\n            @datepicker(\"Check-out\", bind=checkOut, required=true, change=triedStep1 = false, error=checkOutError, helperText=\"Must be after check-in\")\n          }\n\n          @if triedStep1 && !step1Valid {\n            @box(bg=\"#fef2f2\", border=\"#dc2626\", bw=1, rounded=10, pad=3) {\n              @text(\"Please enter valid check-in and check-out dates (with check-out after check-in) to continue.\", fs=14, fg=\"#dc2626\")\n            }\n          }\n\n          @if datesValid {\n            @box(bg=\"#f0fdfa\", border=\"#0f766e\", bw=1, rounded=10, pad=3) {\n              @row(justify=between, items=center) {\n                @text(\"Selected stay: \" + checkIn + \" to \" + checkOut, fs=14, fg=\"#1c1917\")\n                @badge(nights == 1 ? \"1 night\" : nights + \" nights\", bg=\"#0f766e\", fg=\"#ffffff\")\n              }\n            }\n          }\n\n          @box(bg=\"#fafaf9\", border=\"#e7e5e4\", bw=1, rounded=12, pad=4) {\n            @counter(\"Guests\", bind=guests, min=1, max=6, step=1, helperText=\"1 to 6 guests per reservation\")\n          }\n        }\n      } @else {\n        @if step == 2 {\n          @column(gap=4) {\n            @row(justify=between, items=center, gap=2) {\n              @column(gap=1) {\n                @heading(\"Choose Your Room\", level=2, fs=18, fg=\"#1c1917\")\n                @caption(\"Select one of our coastal accommodations for your stay.\", fg=\"#78716c\")\n              }\n              @badge((nights == 1 ? \"1 night\" : nights + \" nights\") + \" · \" + (guests == 1 ? \"1 guest\" : guests + \" guests\"), variant=outline, fg=\"#0f766e\")\n            }\n\n            @column(gap=3) {\n              @for i, room in rooms key=room.id {\n                @box(pad=4, rounded=12, bg=selectedRoomIndex == i ? \"#f0fdfa\" : \"#ffffff\", border=selectedRoomIndex == i ? \"#0f766e\" : \"#e7e5e4\", bw=selectedRoomIndex == i ? 2 : 1) {\n                  @row(justify=between, items=center, gap=4) {\n                    @column(gap=1, grow=1) {\n                      @row(items=center, gap=2) {\n                        @heading(room.name, level=3, fs=16, fg=\"#1c1917\")\n                        @badge(room.tag, variant=secondary)\n                      }\n                      @caption(room.desc, fg=\"#78716c\")\n                      @caption(\"Estimated stay total: \" + format.currency(room.price * nights, \"USD\"), fg=\"#0f766e\")\n                    }\n                    @column(gap=2, align=end) {\n                      @column(gap=0, align=end) {\n                        @heading(format.currency(room.price, \"USD\"), level=3, fs=18, fg=\"#1c1917\")\n                        @caption(\"per night\", fg=\"#78716c\")\n                      }\n                      @button(selectedRoomIndex == i ? \"Selected\" : \"Select Room\", variant=selectedRoomIndex == i ? \"primary\" : \"outline\", size=sm, click=selectedRoomIndex = i)\n                    }\n                  }\n                }\n              }\n            }\n          }\n        } @else {\n          @column(gap=4) {\n            @column(gap=1) {\n              @heading(\"Booking Summary\", level=2, fs=18, fg=\"#1c1917\")\n              @caption(\"Review your dates, guests, room, and total before confirming.\", fg=\"#78716c\")\n            }\n\n            @if confirmed {\n              @box(bg=\"#f0fdf4\", border=\"#15803d\", bw=1, rounded=12, pad=4) {\n                @row(items=center, gap=3, wrap=false) {\n                  @box(w=36, h=36, bg=\"#15803d\", rounded=full, align=center, justify=center) {\n                    @glyph(\"check\", size=18, color=\"#ffffff\")\n                  }\n                  @column(gap=1, grow=1) {\n                    @heading(\"Booking Confirmed\", level=3, fs=16, fg=\"#15803d\")\n                    @text(\"Your stay at Harbor Stay in the \" + selectedRoom.name + \" from \" + checkIn + \" to \" + checkOut + \" is confirmed.\", fs=14, fg=\"#1c1917\")\n                  }\n                }\n              }\n            }\n\n            @box(bg=\"#fafaf9\", border=\"#e7e5e4\", bw=1, rounded=12, pad=5) {\n              @column(gap=3) {\n                @row(justify=between, items=center) {\n                  @caption(\"Room\", fg=\"#78716c\")\n                  @text(selectedRoom.name, fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @caption(\"Nightly Rate\", fg=\"#78716c\")\n                  @text(format.currency(selectedRoom.price, \"USD\") + \" / night\", fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @caption(\"Check-in\", fg=\"#78716c\")\n                  @text(checkIn, fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @caption(\"Check-out\", fg=\"#78716c\")\n                  @text(checkOut, fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @caption(\"Nights\", fg=\"#78716c\")\n                  @text(nights == 1 ? \"1 night\" : nights + \" nights\", fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @caption(\"Guests\", fg=\"#78716c\")\n                  @text(guests == 1 ? \"1 guest\" : guests + \" guests\", fs=15, fg=\"#1c1917\")\n                }\n\n                @divider\n\n                @row(justify=between, items=center) {\n                  @caption(format.currency(selectedRoom.price, \"USD\") + \" x \" + nights + (nights == 1 ? \" night\" : \" nights\"), fg=\"#78716c\")\n                  @text(format.currency(totalPrice, \"USD\"), fs=15, fg=\"#1c1917\")\n                }\n                @row(justify=between, items=center) {\n                  @heading(\"Total\", level=3, fs=18, fg=\"#1c1917\")\n                  @heading(format.currency(totalPrice, \"USD\"), level=2, fs=22, fg=\"#0f766e\")\n                }\n              }\n            }\n          }\n        }\n      }\n\n      @divider\n\n      @row(justify=between, items=center, gap=3) {\n        @button(\"Back\", variant=outline, disabled=step == 1 || confirmed, click=step = step > 1 ? step - 1 : 1)\n        @row(items=center, gap=2) {\n          @if step == 1 {\n            @button(\"Next\", variant=primary, click=[triedStep1 = !step1Valid, step = step1Valid ? 2 : 1])\n          } @else {\n            @if step == 2 {\n              @button(\"Next\", variant=primary, click=step = 3)\n            } @else {\n              @button(\"Confirm\", variant=primary, disabled=confirmed, click=confirmed = true)\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B13",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": false,
+   "successRound": 0,
+   "verdict": "failed-requirements",
+   "firstPassVerdict": "failed-requirements",
+   "inputTokens": 17619,
+   "outputTokens": 24023,
+   "ms": 162748,
+   "requirements": {
+    "total": 7,
+    "met": 4,
+    "unmet": [
+     "eight-rows",
+     "sort-salary",
+     "dynamic-total"
+    ],
+    "firstTryMet": 4,
+    "firstTryUnmet": [
+     "eight-rows",
+     "sort-salary",
+     "dynamic-total"
+    ],
+    "silentFailure": true,
+    "firstTrySilentFailure": true,
+    "functional": {
+     "total": 6,
+     "met": 4
+    },
+    "status": {
+     "failedRequirements": [
+      "eight-rows",
+      "sort-salary",
+      "dynamic-total"
+     ],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "column-alignment"
+     ],
+     "coverage": 0.78
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "light and dark palette colours, table alignment, typography and spacing",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "column-alignment",
+      "text": "tabular visual alignment of name, department, salary and status columns",
+      "reason": "layout geometry is not measured without a browser"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(ledgerLight, scheme=light, mode=light) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#64748b\"\n  border: \"#e2e8f0\"\n  radius: 10\n  font: sans\n  @style(pageShell) {\n    bg: \"#ffffff\"\n    fg: \"#0f172a\"\n  }\n  @style(surfacePanel) {\n    bg: \"#f8fafc\"\n    border: \"#e2e8f0\"\n    bw: 1\n    rounded: 12\n  }\n  @style(emptyPanel) {\n    bg: \"#ffffff\"\n    border: \"#e2e8f0\"\n    bw: 1\n    rounded: 10\n  }\n}\n\n@theme(ledgerDark, scheme=dark, mode=dark) {\n  primary: \"#818cf8\"\n  background: \"#0f172a\"\n  surface: \"#1e293b\"\n  text: \"#f1f5f9\"\n  muted: \"#94a3b8\"\n  border: \"#334155\"\n  radius: 10\n  font: sans\n  @style(pageShell) {\n    bg: \"#0f172a\"\n    fg: \"#f1f5f9\"\n  }\n  @style(surfacePanel) {\n    bg: \"#1e293b\"\n    border: \"#334155\"\n    bw: 1\n    rounded: 12\n  }\n  @style(emptyPanel) {\n    bg: \"#0f172a\"\n    border: \"#334155\"\n    bw: 1\n    rounded: 10\n  }\n}\n\n@state darkMode = false\n@state searchQuery = \"\"\n@state selectedDept = \"All\"\n@state sortAsc = true\n@state employees = [\n  {id: 1, name: \"Elena Vance\", department: \"Engineering\", salary: 148000, status: \"Active\"},\n  {id: 2, name: \"Marcus Chen\", department: \"Engineering\", salary: 162000, status: \"Active\"},\n  {id: 3, name: \"Priya Patel\", department: \"Design\", salary: 124000, status: \"Active\"},\n  {id: 4, name: \"David Kim\", department: \"Product\", salary: 138000, status: \"Inactive\"},\n  {id: 5, name: \"Sofia Morales\", department: \"Finance\", salary: 118000, status: \"Active\"},\n  {id: 6, name: \"Liam Carter\", department: \"Operations\", salary: 96000, status: \"Active\"},\n  {id: 7, name: \"Hannah Brooks\", department: \"Design\", salary: 115000, status: \"Inactive\"},\n  {id: 8, name: \"Noah Takahashi\", department: \"Engineering\", salary: 134000, status: \"Active\"},\n  {id: 9, name: \"Amara Okafor\", department: \"Product\", salary: 152000, status: \"Active\"},\n  {id: 10, name: \"Lucas Weber\", department: \"Finance\", salary: 109000, status: \"Inactive\"}\n]\n\n@useTheme(darkMode ? \"ledgerDark\" : \"ledgerLight\")\n\n@computed query = str.lower(searchQuery.trim())\n@computed sortedEmployees = sortAsc ? list.sortBy(employees, \"salary\") : reverse(list.sortBy(employees, \"salary\"))\n\n@computed m0 = (selectedDept == \"All\" || employees[0].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[0].name), query))\n@computed m1 = (selectedDept == \"All\" || employees[1].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[1].name), query))\n@computed m2 = (selectedDept == \"All\" || employees[2].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[2].name), query))\n@computed m3 = (selectedDept == \"All\" || employees[3].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[3].name), query))\n@computed m4 = (selectedDept == \"All\" || employees[4].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[4].name), query))\n@computed m5 = (selectedDept == \"All\" || employees[5].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[5].name), query))\n@computed m6 = (selectedDept == \"All\" || employees[6].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[6].name), query))\n@computed m7 = (selectedDept == \"All\" || employees[7].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[7].name), query))\n@computed m8 = (selectedDept == \"All\" || employees[8].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[8].name), query))\n@computed m9 = (selectedDept == \"All\" || employees[9].department == selectedDept) && (len(query) == 0 || str.includes(str.lower(employees[9].name), query))\n\n@computed visibleCount = (m0 ? 1 : 0) + (m1 ? 1 : 0) + (m2 ? 1 : 0) + (m3 ? 1 : 0) + (m4 ? 1 : 0) + (m5 ? 1 : 0) + (m6 ? 1 : 0) + (m7 ? 1 : 0) + (m8 ? 1 : 0) + (m9 ? 1 : 0)\n@computed totalSalary = (m0 ? employees[0].salary : 0) + (m1 ? employees[1].salary : 0) + (m2 ? employees[2].salary : 0) + (m3 ? employees[3].salary : 0) + (m4 ? employees[4].salary : 0) + (m5 ? employees[5].salary : 0) + (m6 ? employees[6].salary : 0) + (m7 ? employees[7].salary : 0) + (m8 ? employees[8].salary : 0) + (m9 ? employees[9].salary : 0)\n@computed hasFilters = len(query) > 0 || selectedDept != \"All\"\n\n@column(style=pageShell, align=center, px=6, py=8, w=\"full\") {\n  @column(w=\"full\", maxw=1040, gap=6) {\n    @row(justify=between, items=center, gap=4) {\n      @row(items=center, gap=3) {\n        @box(w=40, h=40, bg=darkMode ? \"#818cf8\" : \"#4f46e5\", fg=\"#ffffff\", rounded=10, align=center, justify=center) {\n          @glyph(\"user\", size=20)\n        }\n        @column(gap=0) {\n          @heading(\"Ledger\", level=1)\n          @caption(\"Employee directory and compensation summary\")\n        }\n      }\n      @row(items=center, gap=3) {\n        @badge(darkMode ? \"Dark\" : \"Light\", variant=outline)\n        @switch(\"Dark mode\", bind=darkMode)\n      }\n    }\n\n    @box(style=surfacePanel, pad=5) {\n      @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n        @input(\"Search\", bind=searchQuery, placeholder=\"Filter by employee name...\")\n        @select(\"Department\", bind=selectedDept, options=[\"All\", \"Engineering\", \"Design\", \"Product\", \"Operations\", \"Finance\"])\n        @column(gap=2, justify=end) {\n          @caption(\"Sort by salary\")\n          @row(gap=2, items=center) {\n            @button(sortAsc ? \"Salary: Low to High\" : \"Salary: High to Low\", click=sortAsc = sortAsc ? false : true, variant=outline)\n            @if hasFilters {\n              @button(\"Clear\", click=[searchQuery = \"\", selectedDept = \"All\"], variant=ghost)\n            }\n          }\n        }\n      }\n    }\n\n    @box(style=surfacePanel, pad=5) {\n      @column(gap=4) {\n        @row(justify=between, items=center, gap=2) {\n          @heading(\"Employees\", level=2)\n          @caption(\"Showing \" + visibleCount + \" of \" + len(employees) + \" employees\")\n        }\n\n        @table(striped=true, hover=true) {\n          @thead {\n            @tr {\n              @th(\"Name\")\n              @th(\"Department\")\n              @th(\"Salary\")\n              @th(\"Status\")\n            }\n          }\n          @tbody {\n            @for emp in sortedEmployees key=emp.id {\n              @if (selectedDept == \"All\" || emp.department == selectedDept) && (len(query) == 0 || str.includes(str.lower(emp.name), query)) {\n                @tr {\n                  @td(emp.name)\n                  @td(emp.department)\n                  @td(format.currency(emp.salary, \"USD\"))\n                  @td {\n                    @if emp.status == \"Active\" {\n                      @badge(\"Active\", color=green)\n                    } @else {\n                      @badge(\"Inactive\", variant=secondary)\n                    }\n                  }\n                }\n              }\n            }\n            @if visibleCount > 0 {\n              @tr {\n                @td {\n                  @text(\"Total\", weight=\"bold\")\n                }\n                @td {\n                  @caption(visibleCount + (visibleCount == 1 ? \" employee\" : \" employees\"))\n                }\n                @td {\n                  @text(format.currency(totalSalary, \"USD\"), weight=\"bold\")\n                }\n                @td {\n                  @caption(\"Visible rows\")\n                }\n              }\n            }\n          }\n        }\n\n        @if visibleCount == 0 {\n          @box(style=emptyPanel, pad=8, align=center, gap=3) {\n            @heading(\"No matching employees\", level=3)\n            @caption(\"No employees match your current name search and department filter.\")\n            @text(\"Total: \" + format.currency(totalSalary, \"USD\"), weight=\"bold\")\n            @button(\"Reset filters\", click=[searchQuery = \"\", selectedDept = \"All\"], variant=primary)\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B14",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 17402,
+   "outputTokens": 29871,
+   "ms": 203293,
+   "requirements": {
+    "total": 9,
+    "met": 9,
+    "unmet": [],
+    "firstTryMet": 9,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 7,
+     "met": 7
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "best-habit-name",
+      "single-definition-reuse"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "fresh light green palette, card spacing, day toggle styling",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "best-habit-name",
+      "text": "the summary names the habit with the highest count",
+      "reason": "the best-habit wording and placement vary freely, and attributing a name to a count without nominal checks is not reliable in a static render"
+     },
+     {
+      "id": "single-definition-reuse",
+      "text": "habit rows come from one reusable definition",
+      "reason": "rows are verified by repeated rendering (four calculated counts), not by how the source factors them"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(streakly) {\n  primary: \"#16a34a\"\n  background: \"#f0fdf4\"\n  breakpoint.narrow: 600\n  @style(surface) {\n    bg: \"#ffffff\"\n    border: \"#bbf7d0\"\n    bw: 1\n    rounded: 12\n  }\n}\n@useTheme(\"streakly\")\n\n@state habitNames = \"Read|||Run|||Water|||Sleep early\"\n@state days = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\n@state marks = \"|0:0||0:1||0:2||0:3||0:4||1:0||1:2||1:4||2:0||2:1||2:3||2:5|\"\n@state newHabit = \"\"\n\n@computed habits = habitNames.split(\"|||\")\n@computed totalMarks = len(marks.split(\":\")) - 1\n@computed totalSlots = len(habits) * 7\n\n@computed c0 = len(marks.split(\"|0:\")) - 1\n@computed c1 = len(marks.split(\"|1:\")) - 1\n@computed c2 = len(marks.split(\"|2:\")) - 1\n@computed c3 = len(marks.split(\"|3:\")) - 1\n@computed c4 = len(marks.split(\"|4:\")) - 1\n@computed c5 = len(marks.split(\"|5:\")) - 1\n@computed c6 = len(marks.split(\"|6:\")) - 1\n@computed c7 = len(marks.split(\"|7:\")) - 1\n@computed c8 = len(marks.split(\"|8:\")) - 1\n@computed c9 = len(marks.split(\"|9:\")) - 1\n@computed c10 = len(marks.split(\"|10:\")) - 1\n@computed c11 = len(marks.split(\"|11:\")) - 1\n\n@computed b0 = 0\n@computed m0 = c0\n@computed b1 = c1 > m0 ? 1 : b0\n@computed m1 = c1 > m0 ? c1 : m0\n@computed b2 = c2 > m1 ? 2 : b1\n@computed m2 = c2 > m1 ? c2 : m1\n@computed b3 = c3 > m2 ? 3 : b2\n@computed m3 = c3 > m2 ? c3 : m2\n@computed b4 = c4 > m3 ? 4 : b3\n@computed m4 = c4 > m3 ? c4 : m3\n@computed b5 = c5 > m4 ? 5 : b4\n@computed m5 = c5 > m4 ? c5 : m4\n@computed b6 = c6 > m5 ? 6 : b5\n@computed m6 = c6 > m5 ? c6 : m5\n@computed b7 = c7 > m6 ? 7 : b6\n@computed m7 = c7 > m6 ? c7 : m6\n@computed b8 = c8 > m7 ? 8 : b7\n@computed m8 = c8 > m7 ? c8 : m7\n@computed b9 = c9 > m8 ? 9 : b8\n@computed m9 = c9 > m8 ? c9 : m8\n@computed b10 = c10 > m9 ? 10 : b9\n@computed m10 = c10 > m9 ? c10 : m9\n@computed b11 = c11 > m10 ? 11 : b10\n@computed m11 = c11 > m10 ? c11 : m10\n\n@computed bestIndex = b11\n@computed bestCount = m11\n@computed bestHabit = totalMarks == 0 ? \"No activity yet\" : habits[bestIndex] + \" (\" + string(bestCount) + \"/7)\"\n\n@box(bg=\"#f0fdf4\", fg=\"#14532d\", minh=\"full\", py=6, px=4) {\n  @container(maxWidth=960) {\n    @column(gap=5) {\n      @card(style=surface, pad=5) {\n        @column(gap=4) {\n          @row(justify=between, items=center, gap=4, wrap=true) {\n            @row(gap=3, items=center, wrap=false) {\n              @box(w=40, h=40, bg=\"#16a34a\", rounded=full, align=center, justify=center) {\n                @glyph(\"check\", size=20, color=\"#ffffff\")\n              }\n              @column(gap=0) {\n                @heading(\"Streakly\", level=1, fg=\"#14532d\")\n                @caption(\"Weekly habit tracker · Goal: 5 days per habit\", fg=\"#4d7c5f\")\n              }\n            }\n            @grid(cols=2, narrow.cols=1, gap=3) {\n              @box(bg=\"#f0fdf4\", border=\"#bbf7d0\", bw=1, rounded=10, px=4, py=3) {\n                @metric(\"Weekly marks\", string(totalMarks) + \" of \" + string(totalSlots))\n              }\n              @box(bg=\"#f0fdf4\", border=\"#bbf7d0\", bw=1, rounded=10, px=4, py=3) {\n                @metric(\"Best habit\", bestHabit)\n              }\n            }\n          }\n        }\n      }\n\n      @card(style=surface, pad=4) {\n        @row(gap=3, items=end, wrap=true) {\n          @box(grow=1, minw=220) {\n            @input(\"New habit\", bind=newHabit, placeholder=\"e.g. Meditate\")\n          }\n          @button(\"Add habit\", variant=primary, bg=\"#16a34a\", fg=\"#ffffff\", disabled=len(newHabit.trim()) == 0, click=[habitNames = len(newHabit.trim()) > 0 ? habitNames + \"|||\" + newHabit.trim().replaceAll(\"|||\", \"-\") : habitNames, newHabit = \"\"])\n          @button(\"Reset week\", variant=outline, bg=\"#ffffff\", fg=\"#14532d\", border=\"#bbf7d0\", click=marks = \"\")\n        }\n      }\n\n      @grid(cols=2, narrow.cols=1, gap=4) {\n        @for i, name in habits key=i {\n          @card(style=surface, pad=5) {\n            @column(gap=3) {\n              @row(justify=between, items=center, gap=2, wrap=true) {\n                @row(gap=2, items=center, wrap=true) {\n                  @heading(name, level=3, fg=\"#14532d\")\n                  @if len(marks.split(\"|\" + string(i) + \":\")) - 1 > 4 {\n                    @badge(\"Goal met\", color=green)\n                  }\n                }\n                @text(string(len(marks.split(\"|\" + string(i) + \":\")) - 1) + \"/7 days\", fg=\"#4d7c5f\", fs=14)\n              }\n              @progress(value=len(marks.split(\"|\" + string(i) + \":\")) - 1, max=7)\n              @row(gap=1, wrap=true) {\n                @for d, day in days key=d {\n                  @button(day, size=sm, variant=marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\") ? \"primary\" : \"outline\", pressed=marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\"), bg=marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\") ? \"#16a34a\" : \"#ffffff\", fg=marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\") ? \"#ffffff\" : \"#14532d\", border=marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\") ? \"#16a34a\" : \"#bbf7d0\", click=marks = marks.includes(\"|\" + string(i) + \":\" + string(d) + \"|\") ? marks.replace(\"|\" + string(i) + \":\" + string(d) + \"|\", \"\") : marks + \"|\" + string(i) + \":\" + string(d) + \"|\")\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  }
+ ]
+}

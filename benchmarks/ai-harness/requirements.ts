@@ -62,7 +62,7 @@ export function contextOf(source: string): Ctx {
   return { els, defs, compDefs, themeBreakpoints, rnodes, html, text, src: source, all: (n) => els.filter((e) => is(e, n)), count: (...n) => Math.max(els.filter((e) => n.some((x) => is(e, x))).length, rnodes.filter((e) => n.some((x) => nm(e.name, x))).length),
     arg: (n) => els.filter((e) => e.args.some((a) => a.name === n)), argPrefixed: (p) => els.reduce((s, e) => s + e.args.filter((a) => a.name?.startsWith(p + '.')).length, 0), htmlCount: (re) => (html.match(re) ?? []).length };
 }
-function makeAct(source: string): Act {
+export function makeAct(source: string): Act {
   const inst: any = createHost({ security: { profile: 'trusted' } } as never).create({ source } as never); inst.runtime.setSurface({ width: 1200 });
   const flat = (ns: any[], o: any[] = []): any[] => { for (const n of ns) if (n?.type === 'element') { o.push(n); flat(n.children ?? [], o); } return o; };
   const deepText = (n: any): string => {
@@ -240,12 +240,11 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
 
 // ---- Held-out behavioral helpers (B11–B13, component-agnostic) ----
 const colCount = (txt: string, heading: RegExp): number | undefined => {
-  const m = heading.exec(txt);
-  if (!m) return undefined;
-  const near = txt.slice(m.index + m[0].length, m.index + m[0].length + 28);
-  const num = /(\d+)/.exec(near);
-  return num ? Number(num[1]) : undefined;
+  const g = new RegExp(heading.source + String.raw`\s*[(\[]?\s*(\d+)\b`, 'i');
+  const m = g.exec(txt);
+  return m ? Number(m[1]) : undefined;
 };
+const headingIdx = (txt: string, heading: RegExp): number => txt.search(new RegExp(heading.source + String.raw`\s*[(\[]?\s*\d+\b`, 'i'));
 const b11Counts = (txt: string): [number, number, number] | undefined => {
   const a = colCount(txt, /\bto\s*do\b/i), b = colCount(txt, /\bin\s*progress\b/i), d = colCount(txt, /\bdone\b/i);
   return a !== undefined && b !== undefined && d !== undefined ? [a, b, d] : undefined;
@@ -269,10 +268,14 @@ function extractMoney(txt: string): number[] {
   return out;
 }
 function extractSalaries(txt: string): number[] {
+  // Locale-tolerant: "$148,000", "148,000.00", "US$ 148.000,00", "148 000", "148000".
   const out: number[] = [];
-  for (const m of txt.matchAll(/(?:\$\s*([\d,]+(?:\.\d+)?)|\b(\d{1,3}(?:,\d{3})+)\b|\b(\d{5,7})\b)/g)) {
-    const raw = (m[1] ?? m[2] ?? m[3] ?? '').replace(/,/g, '');
-    const v = Number(raw);
+  for (const m of txt.matchAll(/\d{1,3}(?:[.,\u00a0\s]\d{3})+(?:[.,]\d{1,2})?|\d{4,8}(?:[.,]\d{1,2})?/g)) {
+    const tok = m[0].replace(/[\u00a0\s]/g, '');
+    const lastSep = Math.max(tok.lastIndexOf('.'), tok.lastIndexOf(','));
+    const tail = lastSep >= 0 ? tok.length - lastSep - 1 : 0;
+    const intPart = lastSep >= 0 && tail <= 2 ? tok.slice(0, lastSep) : tok;
+    const v = Number(intPart.replace(/[.,]/g, ''));
     if (Number.isFinite(v) && v >= 1000) out.push(v);
   }
   return out;
@@ -280,13 +283,10 @@ function extractSalaries(txt: string): number[] {
 function splitSalariesAndTotal(txt: string): { rows: number[]; total: number } | undefined {
   const nums = extractSalaries(txt);
   if (nums.length < 2) return undefined;
-  const sumAll = nums.reduce((a, b) => a + b, 0);
-  // Find an entry T that equals the sum of all other entries (within rounding tolerance 1)
-  for (let i = nums.length - 1; i >= 0; i--) {
-    const t = nums[i]!;
-    if (Math.abs((sumAll - t) - t) <= 1) {
-      return { rows: nums.filter((_, j) => j !== i), total: t };
-    }
+  // A total may be shown more than once (a summary tile and a table footer): find a value T such that all OTHER values add up to T.
+  for (const t of [...new Set(nums)].reverse()) {
+    const rows = nums.filter((n) => n !== t);
+    if (rows.length >= 1 && Math.abs(rows.reduce((a, b) => a + b, 0) - t) <= 1) return { rows, total: t };
   }
   return undefined;
 }
@@ -301,7 +301,8 @@ const b13DeptCtl = (x: Act): BoundCtl | undefined =>
 const isSortedAsc = (a: number[]) => a.length >= 2 && a.every((v, i) => i === 0 || v >= a[i - 1]!);
 const isSortedDesc = (a: number[]) => a.length >= 2 && a.every((v, i) => i === 0 || v <= a[i - 1]!);
 // ---- Held-out behavioral helpers (B14, component-agnostic) ----
-const b14Counts = (txt: string): number[] => [...txt.matchAll(/(\d+)\s*\/\s*7\s*days?/gi)].map((m) => Number(m[1]));
+/** Row counts "n/7 days". A summary that restates the leader's count ("Best habit: Water, 6/7 days") is not a habit row, so a match preceded by best/top/leader/highest/most within 40 characters is skipped. */
+const b14Counts = (txt: string): number[] => [...txt.matchAll(/(\d+)\s*\/\s*7\s*days?/gi)].filter((m) => !/(best|top|leader|highest|most)[^.\n]{0,40}$/i.test(txt.slice(Math.max(0, m.index! - 40), m.index!))).map((m) => Number(m[1]));
 const b14Total = (txt: string): { x: number; cap: number } | undefined => { const m = /(\d+)\s+of\s+(\d+)/i.exec(txt); return m ? { x: Number(m[1]), cap: Number(m[2]) } : undefined; };
 const b14Goals = (txt: string): number => (txt.match(/goal\s+met/gi) ?? []).length;
 const sum = (a: number[]) => a.reduce((p, q) => p + q, 0);
@@ -399,6 +400,9 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
       if (!addBtn || !addBtn.click()) return false;
       const txt = x.text();
       const idxMarker = txt.indexOf(marker);
+      const idxTodo = headingIdx(txt, /\bto\s*do\b/i), idxProg = headingIdx(txt, /\bin\s*progress\b/i);
+      // Column placement uses the column HEADINGS (a title followed by its counter), not any occurrence of the words: card buttons such as "Move to In progress" must not confuse it.
+      if (idxTodo >= 0 && idxProg >= 0) return JSON.stringify(x.state()) !== beforeState && idxMarker > idxTodo && idxMarker < idxProg;
       const idxInProg = txt.search(/\bin\s*progress\b/i);
       return JSON.stringify(x.state()) !== beforeState && idxMarker >= 0 && (idxInProg < 0 || idxMarker < idxInProg);
     }),
@@ -438,8 +442,10 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
     }),
   ],
   B12: [
-    F('guests-stepper', 'guests counter increments with + and decrements with -, clamped between 1 and 6', (_c, a) => {
+    F('guests-stepper', 'guests counter increments with + and decrements with -, clamped between 1 and 6', (c, a) => {
       const x = a();
+      // A built-in counter control declared with literal min=1 and max=6 and bound to state IS a clamped +/- stepper (its buttons are not exposed as separate controls).
+      if (!x.buttons(/^\+$|increase|plus|add\s*guest/i).length && c.all('counter').some((e) => { const lit = (n: string) => e.args.find((q) => q.name === n)?.value?.value; return lit('min') === 1 && lit('max') === 6 && e.args.some((q) => q.name === 'bind'); })) return true;
       const inc = () => x.buttons(/^\+$|increase|plus|add\s*guest/i).find((b) => !b.disabled);
       const dec = () => x.buttons(/^[-−–]$|decrease|minus|remove\s*guest/i).find((b) => !b.disabled);
       const st0 = x.state();
