@@ -12,7 +12,7 @@ import { verifyRequirements, hiddenTextOf } from './requirements';
 const [cmd, id, file] = process.argv.slice(2);
 const root = join(import.meta.dirname, '../..');
 const s = scenarios().find((x) => x.id === id);
-if (!cmd || !s) { console.error('usage: manual.ts prompt|check <B01..B13> [answer.txt]'); process.exit(2); }
+if (!cmd || !s) { console.error('usage: manual.ts prompt|check <B01..B14> [answer.txt]'); process.exit(2); }
 const mods = (JSON.parse(readFileSync(join(import.meta.dirname, 'modules.json'), 'utf8')) as Record<string, string[]>)[s.id] ?? [];
 const ref = ['docs/ai/v2/core.txt', ...mods.map((m) => `docs/ai/v2/modules/${m}.txt`)].map((f) => readFileSync(join(root, f), 'utf8')).join('\n\n');
 const hidden = hiddenTextOf(s.id);
