@@ -176,6 +176,8 @@ const list = ns({
     const a = arr(l, 'list.search');
     if (!needle) return cap([...a], lim, 'list.search');
     const names = fields === undefined || fields === null ? null : (Array.isArray(fields) ? fields : [fields]).map(str);
+    // Arguments are (list, QUERY, fields?). Passing the field name first (`list.search(rows, "name", q)`) used to return an empty list silently; a field that no item has is a mistake, so say so.
+    if (names && a.length > 0 && a.every((it) => it !== null && typeof it === 'object') && !names.some((k) => a.some((it) => Object.hasOwn(it as object, k) || (getPath(it, k) ?? undefined) !== undefined))) throw new FnError(`list.search: no item has the field ${names.map((k) => JSON.stringify(k)).join(', ')}. Arguments are list.search(list, query, ["field"]): the text to look for comes second, the optional field names third`);
     const texts = (it: unknown): string[] => (it !== null && typeof it === 'object' ? (names ?? Object.keys(it)).map((k) => getPath(it, k)).filter((v) => v !== null && typeof v !== 'object').map(str) : [str(it)]);
     return cap(a.filter((it) => texts(it).some((t) => t.toLowerCase().includes(needle))), lim, 'list.search');
   }),
