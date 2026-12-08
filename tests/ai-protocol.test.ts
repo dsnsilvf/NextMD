@@ -1,11 +1,14 @@
 /** Phase 2.7.6.4 — benchmark protocol v2 (offline, fake provider; no model is ever called). v1 is frozen; v2 adds First-Pass Success, requirements in the repair prompt, explicit unverifiable list. */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PROTOCOL_NAMES, briefFor, checkNextMD, runCell, scenarios, warningsOf } from '../benchmarks/ai-harness/run';
 import { UNVERIFIABLE, REQUIREMENTS, verifyRequirements } from '../benchmarks/ai-harness/requirements';
 import { fake } from '../benchmarks/ai-harness/providers';
 
-const ref = (id: string) => readFileSync(`benchmarks/expressiveness/implementations/nextmd/${id}/main.mdx2`, 'utf8');
+const ref = (id: string) => {
+  const hist = `benchmarks/expressiveness/implementations/nextmd/${id}/main.mdx2`;
+  return readFileSync(existsSync(hist) ? hist : `benchmarks/ai-harness/calibration/heldout/${id}.mdx2`, 'utf8');
+};
 const run = JSON.parse(readFileSync('benchmarks/ai-harness/results/run-1796474812829.json', 'utf8')) as { cells: { tech: string; scenario: string; sample: number; outputs: string[] }[] };
 const gen = (s: string, n: number) => run.cells.find((c) => c.tech === 'nextmd' && c.scenario === s && c.sample === n)!.outputs[0]!;
 const SC = scenarios(); const sc = (id: string) => { const s = SC.find((x) => x.id === id)!; return { id, title: s.title, brief: 'BRIEF', requiredText: s.requiredText }; };
