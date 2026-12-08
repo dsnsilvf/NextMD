@@ -396,10 +396,10 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
       const c0 = b11Counts(x.text());
       if (!c0 || c0[0] + c0[1] + c0[2] < 6) return false;
       const inp = x.boundAll().find((c) => typeof c.value === 'string' && /task|title|new|add|todo/i.test(c.label)) ?? x.boundAll().find((c) => typeof c.value === 'string');
-      const addBtn = x.buttons(/new\s*task|add\s*task|^add$/i).find((b) => !b.disabled);
-      if (!inp || !addBtn) return false;
+      if (!inp) return false;
       inp.set('Write release notes');
-      if (!addBtn.click()) return false;
+      const addBtn = x.buttons(/new\s*task|add\s*task|^add$/i).find((b) => !b.disabled);
+      if (!addBtn || !addBtn.click()) return false;
       const c1 = b11Counts(x.text());
       return !!c1 && c1[0] === c0[0] + 1 && c1[1] === c0[1] && c1[2] === c0[2];
     }),

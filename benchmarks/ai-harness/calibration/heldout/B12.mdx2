@@ -1,0 +1,166 @@
+@theme(harbor) {
+  mode: light
+  primary: "#0f766e"
+  background: "#fafaf9"
+  surface: "#ffffff"
+  text: "#1c1917"
+  muted: "#78716c"
+  border: "#e7e5e4"
+  success: "#15803d"
+  danger: "#dc2626"
+  radius: 12
+  @style(stepPill) {
+    px: 3
+    py: 1
+    rounded: 999
+    border: "#e7e5e4"
+    bw: 1
+  }
+  @style(stepActive) {
+    px: 3
+    py: 1
+    rounded: 999
+    bg: "#0f766e"
+    fg: "#ffffff"
+  }
+  @style(roomCard) {
+    bg: "#ffffff"
+    border: "#e7e5e4"
+    bw: 1
+    rounded: 10
+    pad: 4
+  }
+  @style(roomSelected) {
+    bg: "#f0fdfa"
+    border: "#0f766e"
+    bw: 2
+    rounded: 10
+    pad: 4
+  }
+}
+@useTheme("harbor")
+
+@state step = 1
+@state checkIn = ""
+@state checkOut = ""
+@state guests = 2
+@state selectedRoom = "Harbor Queen"
+@state confirmed = false
+@state validationMsg = ""
+
+@state rooms = [
+  { name: "Harbor Queen", price: 140, desc: "Queen bed, courtyard view, breakfast included." },
+  { name: "Bayfront King", price: 210, desc: "King bed, private balcony overlooking the harbor." },
+  { name: "Lighthouse Suite", price: 320, desc: "Two-room suite with lounge and panoramic ocean deck." }
+]
+
+@computed inDay = len(checkIn) == 10 ? number(str.slice(checkIn, 0, 4)) * 365 + number(str.slice(checkIn, 5, 7)) * 30 + number(str.slice(checkIn, 8, 10)) : 0
+@computed outDay = len(checkOut) == 10 ? number(str.slice(checkOut, 0, 4)) * 365 + number(str.slice(checkOut, 5, 7)) * 30 + number(str.slice(checkOut, 8, 10)) : 0
+@computed nights = inDay > 0 && outDay > inDay ? outDay - inDay : 0
+@computed datesValid = len(checkIn) == 10 && len(checkOut) == 10 && nights >= 1
+@computed chosenRoom = list.find(rooms, "name", selectedRoom) ?? rooms[0]
+@computed totalCost = nights * chosenRoom.price
+
+@column(maxw=680, mx=auto, pad=6, gap=5) {
+  @card(pad=6) {
+    @column(gap=5) {
+      @column(gap=1) {
+        @heading("Harbor Stay", level=1)
+        @caption("Reserve your coastal stay in three quick steps.")
+      }
+
+      @row(gap=3, items=center) {
+        @box(style=step == 1 ? "stepActive" : "stepPill") {
+          @text("1. Dates", fs=13, weight=600)
+        }
+        @box(style=step == 2 ? "stepActive" : "stepPill") {
+          @text("2. Room", fs=13, weight=600)
+        }
+        @box(style=step == 3 ? "stepActive" : "stepPill") {
+          @text("3. Summary", fs=13, weight=600)
+        }
+      }
+
+      @if step == 1 {
+        @column(gap=4) {
+          @heading("Select dates and guests", level=3)
+          @grid(cols=2, sm.cols=1, gap=4) {
+            @input("Check-in", placeholder="YYYY-MM-DD", bind=checkIn, change=validationMsg = "", error=validationMsg != "" && len(checkIn) < 10 ? "Check-in date is required" : "")
+            @input("Check-out", placeholder="YYYY-MM-DD", bind=checkOut, change=validationMsg = "", error=validationMsg != "" && !datesValid ? "Check-out must be after check-in" : "")
+          }
+          @row(justify=between, items=center, pad=3, bg="#fafaf9", rounded=8, border="#e7e5e4", bw=1) {
+            @column(gap=0) {
+              @text("Guests", weight=600)
+              @caption("1 to 6 guests per room")
+            }
+            @row(gap=3, items=center) {
+              @button("-", size=sm, variant=outline, disabled=guests <= 1, click=guests = max(1, guests - 1))
+              @text(string(guests), weight=700, fs=16)
+              @button("+", size=sm, variant=outline, disabled=guests >= 6, click=guests = min(6, guests + 1))
+            }
+          }
+          @if validationMsg != "" {
+            @alert.error(validationMsg)
+          }
+        }
+      }
+
+      @if step == 2 {
+        @column(gap=3) {
+          @heading("Choose a room", level=3)
+          @for r in rooms key=r.name {
+            @box(style=selectedRoom == r.name ? "roomSelected" : "roomCard") {
+              @row(justify=between, items=center, gap=4) {
+                @column(gap=1) {
+                  @text(r.name, weight=600, fs=16)
+                  @caption(r.desc)
+                }
+                @row(gap=3, items=center) {
+                  @text("$" + string(r.price) + "/night", weight=700)
+                  @button(selectedRoom == r.name ? "Selected" : "Select", size=sm, variant=selectedRoom == r.name ? "primary" : "outline", click=selectedRoom = r.name)
+                }
+              }
+            }
+          }
+        }
+      }
+
+      @if step == 3 {
+        @column(gap=4) {
+          @heading("Booking summary", level=3)
+          @column(gap=2, pad=4, bg="#fafaf9", rounded=8, border="#e7e5e4", bw=1) {
+            @row(justify=between) {
+              @text("Dates", fg="#78716c")
+              @text(checkIn + " to " + checkOut + " (" + string(nights) + " nights)", weight=600)
+            }
+            @row(justify=between) {
+              @text("Guests", fg="#78716c")
+              @text(string(guests), weight=600)
+            }
+            @row(justify=between) {
+              @text("Room", fg="#78716c")
+              @text(chosenRoom.name + " ($" + string(chosenRoom.price) + "/night)", weight=600)
+            }
+            @divider
+            @row(justify=between, items=center) {
+              @text("Total", weight=700, fs=16)
+              @text("$" + string(totalCost), weight=700, fs=20, fg="#0f766e")
+            }
+          }
+          @if confirmed {
+            @alert.success("Booking confirmed! Your reservation at Harbor Stay is complete.")
+          }
+        }
+      }
+
+      @row(justify=between, items=center) {
+        @button("Back", variant=outline, disabled=step == 1 || confirmed, click=step = max(1, step - 1))
+        @if step < 3 {
+          @button("Next", variant=primary, click=step == 1 ? (datesValid ? [validationMsg = "", step = 2] : validationMsg = "Please enter valid check-in and check-out dates.") : step = 3)
+        } @else {
+          @button("Confirm", variant=primary, disabled=confirmed, click=confirmed = true)
+        }
+      }
+    }
+  }
+}

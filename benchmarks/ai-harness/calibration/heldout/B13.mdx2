@@ -1,0 +1,98 @@
+@theme(ledgerLight) {
+  mode: light
+  primary: "#4f46e5"
+  background: "#ffffff"
+  surface: "#f8fafc"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 8
+}
+@theme(ledgerDark) {
+  mode: dark
+  primary: "#818cf8"
+  background: "#0f172a"
+  surface: "#1e293b"
+  text: "#f1f5f9"
+  muted: "#94a3b8"
+  border: "#334155"
+  radius: 8
+}
+@useTheme(darkMode ? "ledgerDark" : "ledgerLight")
+
+@state darkMode = false
+@state query = ""
+@state dept = "All"
+@state sortDir = "asc"
+
+@state employees = [
+  { id: 1, name: "Clara Mendes", department: "Engineering", salary: 128000, status: "Active" },
+  { id: 2, name: "David Okafor", department: "Design", salary: 96000, status: "Active" },
+  { id: 3, name: "Elena Novak", department: "Engineering", salary: 142000, status: "Active" },
+  { id: 4, name: "Farid Hassan", department: "Finance", salary: 105000, status: "Inactive" },
+  { id: 5, name: "Grace Park", department: "Product", salary: 118000, status: "Active" },
+  { id: 6, name: "Henrik Lind", department: "Design", salary: 91000, status: "Inactive" },
+  { id: 7, name: "Isabel Torres", department: "Finance", salary: 112000, status: "Active" },
+  { id: 8, name: "Jonas Weber", department: "Product", salary: 124000, status: "Active" }
+]
+
+@computed byDept = dept == "All" ? employees : list.where(employees, "department", dept)
+@computed byName = len(str.trim(query)) == 0 ? byDept : list.search(byDept, query, ["name"])
+@computed visibleRows = list.sortBy(byName, "salary", sortDir)
+@computed totalSalary = list.sumBy(visibleRows, "salary")
+
+@column(maxw=1080, mx=auto, pad=6, gap=5) {
+  @row(justify=between, items=center, gap=4) {
+    @column(gap=1) {
+      @heading("Ledger", level=1)
+      @caption("Employee compensation and status directory")
+    }
+    @switch("Dark theme", bind=darkMode)
+  }
+
+  @row(gap=3, items=end, wrap=true) {
+    @input("Search by name", placeholder="Type a name...", bind=query)
+    @select("Department", bind=dept, options=["All", "Engineering", "Design", "Finance", "Product"])
+    @button(sortDir == "asc" ? "Sort salary: Low-High" : "Sort salary: High-Low", variant=outline, click=sortDir = sortDir == "asc" ? "desc" : "asc")
+  }
+
+  @if len(visibleRows) == 0 {
+    @card(pad=6) {
+      @column(align=center, gap=2) {
+        @text("No employees match the current filters.", weight=600)
+        @caption("Try clearing the search term or choosing All departments.")
+      }
+    }
+  } @else {
+    @card(pad=4) {
+      @table {
+        @thead {
+          @tr {
+            @th("Name")
+            @th("Department")
+            @th("Salary")
+            @th("Status")
+          }
+        }
+        @tbody {
+          @for emp in visibleRows key=emp.id {
+            @tr {
+              @td(emp.name)
+              @td(emp.department)
+              @td("$" + string(emp.salary))
+              @td {
+                @badge(emp.status, color=emp.status == "Active" ? "green" : "gray")
+              }
+            }
+          }
+          @tr {
+            @td("Total (" + string(len(visibleRows)) + " shown)")
+            @td("")
+            @td("$" + string(totalSalary))
+            @td("")
+          }
+        }
+      }
+    }
+  }
+}

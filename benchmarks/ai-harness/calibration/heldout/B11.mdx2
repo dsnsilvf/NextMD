@@ -1,0 +1,118 @@
+@theme(flowboard) {
+  mode: light
+  primary: "#2563eb"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  muted: "#64748b"
+  border: "#e2e8f0"
+  radius: 10
+  @style(colSurface) {
+    bg: "#f1f5f9"
+    border: "#e2e8f0"
+    bw: 1
+    rounded: 12
+    pad: 4
+  }
+}
+@useTheme("flowboard")
+
+@state draft = ""
+@state nextId = 7
+@state tasks = [
+  { id: 1, title: "Design API contract", tag: "Backend", col: "todo" },
+  { id: 2, title: "Draft onboarding copy", tag: "Content", col: "todo" },
+  { id: 3, title: "Set up CI pipeline", tag: "DevOps", col: "todo" },
+  { id: 4, title: "Implement OAuth callback", tag: "Security", col: "progress" },
+  { id: 5, title: "Refine mobile header", tag: "UI", col: "progress" },
+  { id: 6, title: "Publish Q2 roadmap", tag: "Planning", col: "done" }
+]
+
+@computed todoTasks = list.where(tasks, "col", "todo")
+@computed progressTasks = list.where(tasks, "col", "progress")
+@computed doneTasks = list.where(tasks, "col", "done")
+
+@column(maxw=1160, mx=auto, pad=6, gap=6) {
+  @row(justify=between, items=center, gap=4) {
+    @column(gap=1) {
+      @heading("Flowboard", level=1)
+      @caption("Track work across stages from backlog to completion.")
+    }
+    @row(gap=2, items=end) {
+      @input("Task title", placeholder="Add a new task...", bind=draft)
+      @button("New task", variant=primary, disabled=len(str.trim(draft)) == 0, click=[
+        tasks = list.push(tasks, { id: nextId, title: str.trim(draft), tag: "General", col: "todo" }),
+        nextId = nextId + 1,
+        draft = ""
+      ])
+    }
+  }
+
+  @grid(cols=3, md.cols=1, gap=5) {
+    @column(style="colSurface", gap=3) {
+      @row(justify=between, items=center) {
+        @heading("To do", level=3)
+        @badge(string(len(todoTasks)), color=blue)
+      }
+      @if len(todoTasks) == 0 {
+        @text("No tasks in this column.", fg="#64748b", fs=13)
+      } @else {
+        @for t in todoTasks key=t.id {
+          @card(pad=4) {
+            @column(gap=2) {
+              @text(t.title, weight=600)
+              @row(justify=between, items=center) {
+                @badge(t.tag, variant=outline)
+                @button("Move ->", size=sm, variant=ghost, click=tasks = list.update(tasks, "id", t.id, { col: "progress" }))
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @column(style="colSurface", gap=3) {
+      @row(justify=between, items=center) {
+        @heading("In progress", level=3)
+        @badge(string(len(progressTasks)), color=amber)
+      }
+      @if len(progressTasks) == 0 {
+        @text("No tasks in this column.", fg="#64748b", fs=13)
+      } @else {
+        @for t in progressTasks key=t.id {
+          @card(pad=4) {
+            @column(gap=2) {
+              @text(t.title, weight=600)
+              @row(justify=between, items=center) {
+                @badge(t.tag, variant=outline)
+                @button("Move ->", size=sm, variant=ghost, click=tasks = list.update(tasks, "id", t.id, { col: "done" }))
+              }
+            }
+          }
+        }
+      }
+    }
+
+    @column(style="colSurface", gap=3) {
+      @row(justify=between, items=center) {
+        @heading("Done", level=3)
+        @badge(string(len(doneTasks)), color=green)
+      }
+      @if len(doneTasks) == 0 {
+        @text("No tasks in this column.", fg="#64748b", fs=13)
+      } @else {
+        @for t in doneTasks key=t.id {
+          @card(pad=4) {
+            @column(gap=2) {
+              @text(t.title, weight=600)
+              @row(justify=between, items=center) {
+                @badge(t.tag, variant=outline)
+                @badge("Complete", color=green)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
