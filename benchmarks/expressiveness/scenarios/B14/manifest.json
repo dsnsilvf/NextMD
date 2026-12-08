@@ -1,0 +1,20 @@
+{
+ "id": "B14",
+ "title": "Weekly habit tracker (Streakly)",
+ "category": "application",
+ "requirements": [
+  "four initial habits named Read, Run, Water and Sleep early, each shown as a row with seven day toggles (Mon to Sun) that flip between done and not done when pressed",
+  "initial state has some days already marked, at least one habit already meeting its goal and at least one habit with zero days marked",
+  "each habit row shows a calculated count in the form \"n/7 days\" and a progress bar proportional to n/7",
+  "every habit has a weekly goal of 5 days and shows a \"Goal met\" badge only while its count is 5 or more",
+  "a summary at the top showing the total marks of the week in the form \"x of 28\" and the best habit by count; when every habit is at zero it shows \"No activity yet\"",
+  "a text input and an \"Add habit\" button that appends a fifth habit with zero days (the summary then reads \"x of 35\"), and a \"Reset week\" button that clears every mark",
+  "responsive layout: habit rows are laid out in 2 columns on wide screens and in 1 column on narrow screens (below 600 px)"
+ ],
+ "design": {
+  "theme": "fresh light palette: bg #f0fdf4, card #ffffff, border #bbf7d0, text #14532d, muted #4d7c5f, accent #16a34a",
+  "layout": "header with the title (Streakly) and the summary; an add-habit text field with an \"Add habit\" button and a \"Reset week\" button; a responsive grid of habit cards, each with the habit name, its \"n/7 days\" count, a progress bar, the \"Goal met\" badge when applicable and a row of seven day toggles labelled Mon, Tue, Wed, Thu, Fri, Sat, Sun"
+ },
+ "requiredText": ["Streakly", "Read", "Run", "Water", "Sleep early", "Add habit", "Reset week"],
+ "status": "Held-out benchmark scenario (Phase 2.7.6.11). Pre-registered before any model evaluation."
+}
