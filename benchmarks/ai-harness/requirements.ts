@@ -232,6 +232,10 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
   B13: [
     { id: 'eight-rows', text: 'at least 8 initial employee rows with status (Active/Inactive) and salaries', check: (c) => ((c.text.match(/\b(Active|Inactive)\b/g) ?? []).length >= 8) && extractSalaries(c.text).length >= 8 },
   ],
+  B14: [
+    { id: 'habit-rows', text: 'four initial habits named Read, Run, Water and Sleep early, each row showing a calculated "n/7 days" count', check: (c) => ['read', 'run', 'water', 'sleep early'].every((n) => c.text.toLowerCase().includes(n)) && b14Counts(c.text).length >= 4 },
+    { id: 'day-labels', text: 'seven day toggles labelled Mon to Sun', check: (c) => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].every((d) => new RegExp(`\\b${d}\\b`, 'i').test(c.text)) },
+  ],
 };
 
 // ---- Held-out behavioral helpers (B11–B13, component-agnostic) ----
@@ -296,6 +300,22 @@ const b13DeptCtl = (x: Act): BoundCtl | undefined =>
   x.boundAll().find((c) => (c.options?.length ?? 0) >= 2 && (/dept|department|team|all/i.test(c.label) || c.options!.some((o) => /^all\b/i.test(o))));
 const isSortedAsc = (a: number[]) => a.length >= 2 && a.every((v, i) => i === 0 || v >= a[i - 1]!);
 const isSortedDesc = (a: number[]) => a.length >= 2 && a.every((v, i) => i === 0 || v <= a[i - 1]!);
+// ---- Held-out behavioral helpers (B14, component-agnostic) ----
+const b14Counts = (txt: string): number[] => [...txt.matchAll(/(\d+)\s*\/\s*7\s*days?/gi)].map((m) => Number(m[1]));
+const b14Total = (txt: string): { x: number; cap: number } | undefined => { const m = /(\d+)\s+of\s+(\d+)/i.exec(txt); return m ? { x: Number(m[1]), cap: Number(m[2]) } : undefined; };
+const b14Goals = (txt: string): number => (txt.match(/goal\s+met/gi) ?? []).length;
+const sum = (a: number[]) => a.reduce((p, q) => p + q, 0);
+const B14_ADMIN = /add\s*habit|reset|new\s*habit/i;
+/** Day toggles: clickable controls that are not the admin buttons, or boolean-bound controls as a fallback. Re-queried after each press. */
+const b14Toggles = (x: Act): { n: number; flip(i: number): boolean } => {
+  const btns = () => x.buttons().filter((b) => !B14_ADMIN.test(b.label));
+  if (btns().length >= 28) return { n: btns().length, flip: (i) => btns()[i]?.click() ?? false };
+  const bools = () => x.boundAll().filter((c) => typeof c.value === 'boolean');
+  return { n: bools().length, flip: (i) => { const c = bools()[i]; if (!c) return false; c.set(!c.value); return true; } };
+};
+const B14_PROGRESS = /aria-valuenow="([\d.]+)"|<progress[^>]*\bvalue="([\d.]+)"|width:\s*([\d.]+)%/g;
+const b14Progress = (html: string): number[] => [...html.matchAll(B14_PROGRESS)].map((m) => Number(m[1] ?? m[2] ?? m[3]));
+const b14ConsistentGoals = (txt: string): boolean => b14Goals(txt) === b14Counts(txt).filter((n) => n >= 5).length;
 const B13_STOPWORDS = new Set(['ledger', 'name', 'department', 'salary', 'status', 'active', 'inactive', 'total', 'all', 'sort', 'dark', 'light', 'theme', 'mode', 'search', 'filter', 'employee', 'employees', 'directory', 'showing', 'clear', 'reset', 'engineering', 'design', 'sales', 'marketing', 'finance', 'operations', 'product', 'legal', 'support', 'people', 'human', 'resources']);
 function b13CandidateTerms(txt: string): string[] {
   const seen = new Set<string>();
@@ -590,6 +610,49 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
       return JSON.stringify(x.state()) !== st0 && b13VisualSig(x) !== sig0;
     }),
   ],
+  B14: [
+    F('day-toggle-updates-totals', 'pressing a day toggle changes the state and moves both the row counts and the weekly total by exactly one', (_c, a) => {
+      const x = a(); const t = b14Toggles(x); if (t.n < 28) return false;
+      const s0 = JSON.stringify(x.state()); const c0 = sum(b14Counts(x.text())); const tot0 = b14Total(x.text());
+      if (!tot0 || tot0.x !== c0 || !t.flip(0)) return false;
+      const c1 = sum(b14Counts(x.text())); const tot1 = b14Total(x.text());
+      return JSON.stringify(x.state()) !== s0 && !!tot1 && Math.abs(c1 - c0) === 1 && tot1.x === c1 && tot1.cap === tot0.cap;
+    }),
+    F('initial-state-and-goal-badge', 'initially some days are marked, one habit meets its goal and one has zero days; "Goal met" shows exactly for habits with 5 or more days', (_c, a) => {
+      const x = a(); const n = b14Counts(x.text());
+      return n.length >= 4 && n.some((v) => v >= 5) && n.some((v) => v === 0) && n.some((v) => v > 0 && v < 5) && b14ConsistentGoals(x.text()) && b14Goals(x.text()) >= 1;
+    }),
+    F('goal-badge-follows-count', 'while toggling every day in turn, "Goal met" always matches the rows with 5+ days and appears/disappears at least once', (_c, a) => {
+      const x = a(); const t = b14Toggles(x); if (t.n < 28) return false;
+      const seen = new Set<number>([b14Goals(x.text())]);
+      for (let i = 0; i < t.n; i++) { if (!t.flip(i)) return false; if (!b14ConsistentGoals(x.text())) return false; seen.add(b14Goals(x.text())); }
+      return seen.size >= 2;
+    }),
+    F('progress-bars-proportional', 'each habit has a progress bar whose value follows n/7', (_c, a) => {
+      const x = a(); const p0 = b14Progress(x.html()); if (p0.length < 4) return false;
+      if (!x.press(/reset/i)) return false;
+      const t = b14Toggles(x); if (!t.flip(0)) return false;
+      const p1 = b14Progress(x.html());
+      return JSON.stringify(p0) !== JSON.stringify(p1) && p1.some((v) => Math.abs(v - 1) < 0.01 || Math.abs(v - 100 / 7) < 0.5 || Math.abs(v - 1 / 7) < 0.01);
+    }),
+    F('reset-and-empty-summary', 'Reset week clears every mark: all counts 0, total "0 of 28", "No activity yet" shown and no "Goal met"; one mark then removes the empty message', (_c, a) => {
+      const x = a(); if (!x.press(/reset/i)) return false;
+      const txt = x.text(); const tot = b14Total(txt);
+      if (!tot || tot.x !== 0 || tot.cap !== 28 || !/no\s+activity\s+yet/i.test(txt) || b14Goals(txt) !== 0 || b14Counts(txt).some((v) => v !== 0)) return false;
+      const t = b14Toggles(x); if (!t.flip(0)) return false;
+      const after = x.text();
+      return !/no\s+activity\s+yet/i.test(after) && b14Total(after)?.x === 1;
+    }),
+    F('add-habit', 'typing a name and pressing "Add habit" appends a fifth habit with zero days and the summary becomes "x of 35"', (_c, a) => {
+      const x = a(); const inp = x.boundAll().find((c) => typeof c.value === 'string' && /habit|name|new|add/i.test(c.label)) ?? x.boundAll().find((c) => typeof c.value === 'string');
+      if (!inp) return false;
+      const n0 = b14Counts(x.text()).length; inp.set('Stretch');
+      const btn = x.buttons(/add\s*habit/i).find((b) => !b.disabled); if (!btn || !btn.click()) return false;
+      const txt = x.text(); const n1 = b14Counts(txt);
+      return txt.includes('Stretch') && n1.length === n0 + 1 && n1[n1.length - 1] === 0 && b14Total(txt)?.cap === 35;
+    }),
+    F('two-column-reflow', 'habit rows lay out in 2 columns on wide screens and 1 column on narrow screens (below 600)', (_c, a) => { const x = a(); x.width(1200); const d = gridCols(x.html()); x.width(480); const m = gridCols(x.html()); return d.includes(2) && m.includes(1); }),
+  ],
 };
 for (const [k, v] of Object.entries(FUNCTIONAL)) REQUIREMENTS[k] = [...(REQUIREMENTS[k] ?? []), ...v];
 
@@ -608,6 +671,7 @@ export const UNVERIFIABLE: Record<string, Unverifiable[]> = {
   B10: [VIS('dark-teal palette, sidebar sections, toolbar'), { id: 'sparkline-geometry', text: 'a geometric sparkline matching the overview data', reason: 'only its presence is checked' }, { id: 'nested-layouts', text: 'nested layouts', reason: 'structural depth is not asserted' }],
   B11: [VIS('light workspace palette, horizontal 3-column layout, card spacing'), { id: 'card-labels', text: 'every task card displays a semantic label/tag distinct from its title', reason: 'tag styling and vocabulary vary freely across valid implementations and cannot be reliably separated from card prose without nominal checks' }],
   B12: [VIS('warm light hospitality palette, centered card, spacing'), { id: 'cross-month-dates', text: 'calendar date arithmetic across arbitrary month boundaries and leap years', reason: 'functional verification tests same-month 3-night vs 5-night calculation; full calendar edge cases are not exhaustively checked' }],
+  B14: [VIS('fresh light green palette, card spacing, day toggle styling'), { id: 'best-habit-name', text: 'the summary names the habit with the highest count', reason: 'the best-habit wording and placement vary freely, and attributing a name to a count without nominal checks is not reliable in a static render' }, { id: 'single-definition-reuse', text: 'habit rows come from one reusable definition', reason: 'rows are verified by repeated rendering (four calculated counts), not by how the source factors them' }],
   B13: [VIS('light and dark palette colours, table alignment, typography and spacing'), { id: 'column-alignment', text: 'tabular visual alignment of name, department, salary and status columns', reason: 'layout geometry is not measured without a browser' }],
 };
 /** Mandatory texts that live inside an element that STARTS hidden (a closed modal, a section behind a tab). A static render can never contain them, so v2 does not require them in the static
