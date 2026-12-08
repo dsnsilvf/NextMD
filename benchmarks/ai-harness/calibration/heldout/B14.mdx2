@@ -1,0 +1,83 @@
+@theme(streakly) {
+  mode: light
+  primary: "#16a34a"
+  background: "#f0fdf4"
+  surface: "#ffffff"
+  text: "#14532d"
+  muted: "#4d7c5f"
+  border: "#bbf7d0"
+  radius: 12
+}
+@useTheme("streakly")
+
+@state draft = ""
+@state nextId = 5
+@state habits = [
+  { id: 1, name: "Read" },
+  { id: 2, name: "Run" },
+  { id: 3, name: "Water" },
+  { id: 4, name: "Sleep early" }
+]
+@state marks = [
+  { k: "1-0", h: 1 }, { k: "1-1", h: 1 }, { k: "1-2", h: 1 }, { k: "1-3", h: 1 }, { k: "1-4", h: 1 },
+  { k: "2-1", h: 2 }, { k: "2-3", h: 2 }, { k: "2-5", h: 2 },
+  { k: "3-0", h: 3 }, { k: "3-1", h: 3 }, { k: "3-2", h: 3 }, { k: "3-4", h: 3 }
+]
+@state dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+@computed total = len(marks)
+@computed capacity = len(habits) * 7
+@computed perHabit = list.pairs(list.countBy(marks, "h"))
+@computed topN = list.maxBy(perHabit, "value")
+@computed bestName = total == 0 ? "" : list.first(list.where(habits, "id", number(list.first(list.where(perHabit, "value", topN)).label))).name
+
+@component HabitCard(h, all: binding, names) {
+  @card(pad=4) {
+    @column(gap=3) {
+      @row(justify=between, items=center) {
+        @heading(h.name, level=3)
+        @if list.count(all, "h", h.id) >= 5 {
+          @badge("Goal met", color=green)
+        }
+      }
+      @row(justify=between, items=center) {
+        @text(string(list.count(all, "h", h.id)) + "/7 days", fg="#4d7c5f", fs=13)
+        @text("goal 5", fg="#4d7c5f", fs=13)
+      }
+      @progress(list.count(all, "h", h.id), max=7)
+      @row(gap=1) {
+        @for d in list.range(0, 7) key=d {
+          @button(names[d], size=sm, variant=list.some(all, "k", string(h.id) + "-" + string(d)) ? "primary" : "outline", click=all = list.some(all, "k", string(h.id) + "-" + string(d)) ? list.removeBy(all, "k", string(h.id) + "-" + string(d)) : list.push(all, { k: string(h.id) + "-" + string(d), h: h.id }))
+        }
+      }
+    }
+  }
+}
+
+@column(maxw=1000, mx=auto, pad=6, gap=5) {
+  @row(justify=between, items=center, gap=4) {
+    @column(gap=1) {
+      @heading("Streakly", level=1)
+      @text(string(total) + " of " + string(capacity))
+      @if total == 0 {
+        @text("No activity yet", fg="#4d7c5f")
+      } @else {
+        @text("Best habit: " + bestName, fg="#4d7c5f")
+      }
+    }
+    @row(gap=2, items=end) {
+      @input("New habit", placeholder="Habit name", bind=draft)
+      @button("Add habit", variant=primary, disabled=len(str.trim(draft)) == 0, click=[
+        habits = list.push(habits, { id: nextId, name: str.trim(draft) }),
+        nextId = nextId + 1,
+        draft = ""
+      ])
+      @button("Reset week", variant=outline, click=marks = [])
+    }
+  }
+  @grid(cols=2, sm.cols=1, gap=4) {
+    @for h in habits key=h.id {
+      @HabitCard(h, marks, dayNames)
+    }
+  }
+}
