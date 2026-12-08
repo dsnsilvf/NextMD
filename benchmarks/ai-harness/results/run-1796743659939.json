@@ -1,0 +1,385 @@
+{
+ "protocol": "bench-protocol-2",
+ "provider": "agy-cli:claude-sonnet-5-5-medium:isolated",
+ "model": "claude-sonnet-5-5-medium",
+ "temperature": 0,
+ "samples": 1,
+ "repairs": 0,
+ "label": "matrix-claude-sonnet-5-5-medium-first-pass",
+ "referenceFiles": [
+  "docs/ai/v2/core.txt"
+ ],
+ "referenceChars": 12894,
+ "cells": [
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B01",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 22011,
+   "outputTokens": 472,
+   "ms": 7466,
+   "requirements": {
+    "total": 1,
+    "met": 1,
+    "unmet": [],
+    "firstTryMet": 1,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 0,
+     "met": 0
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "centering"
+     ],
+     "coverage": 0.33
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "card width 360, colours, 32px bold value, icon chip, pill growth",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "centering",
+      "text": "card centered horizontally at every viewport",
+      "reason": "layout geometry is not measured without a browser"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(finance) {\n  background: \"#f3f4f6\"\n  surface: \"#ffffff\"\n  border: \"#e5e7eb\"\n  text: \"#111827\"\n  muted: \"#6b7280\"\n  primary: \"#4f46e5\"\n  radius: 16\n  font: system\n  @style(panel) {\n    bg: \"#ffffff\"\n    border: \"#e5e7eb\"\n    rounded: 16\n    shadow: sm\n  }\n}\n@useTheme(\"finance\")\n\n@box(w=full, px=6, py=6, align=center) {\n  @box(w=360, maxw=\"full\", style=panel, pad=6, gap=4) {\n    @row(justify=between, items=center, wrap=false) {\n      @text(\"Total revenue\", fs=14, fg=\"#6b7280\")\n      @box(w=40, h=40, bg=\"#eef2ff\", rounded=full, align=center, justify=center) {\n        @glyph(\"bolt\", size=20, color=\"#4f46e5\")\n      }\n    }\n    @text(\"$48,250\", fs=32, weight=bold, fg=\"#111827\")\n    @row(gap=2, items=center) {\n      @box(bg=\"#dcfce7\", rounded=full, px=3, py=1) {\n        @text(\"+12.8%\", fs=12, fg=\"#15803d\", weight=bold)\n      }\n      @text(\"vs last month\", fs=13, fg=\"#6b7280\")\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B03",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": false,
+   "successRound": 0,
+   "verdict": "failed-requirements",
+   "firstPassVerdict": "failed-requirements",
+   "inputTokens": 24235,
+   "outputTokens": 2139,
+   "ms": 18005,
+   "requirements": {
+    "total": 8,
+    "met": 7,
+    "unmet": [
+     "responsive"
+    ],
+    "firstTryMet": 7,
+    "firstTryUnmet": [
+     "responsive"
+    ],
+    "silentFailure": true,
+    "firstTrySilentFailure": true,
+    "functional": {
+     "total": 1,
+     "met": 1
+    },
+    "status": {
+     "failedRequirements": [
+      "responsive"
+     ],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "sidebar-hidden-below-900",
+      "chart-data"
+     ],
+     "coverage": 0.73
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "dark theme palette, 220px sidebar, 56px header",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "sidebar-hidden-below-900",
+      "text": "sidebar hidden below 900px",
+      "reason": "the hiding is done by CSS in the renderer shell; a static render keeps the text, so it needs a browser"
+     },
+     {
+      "id": "chart-data",
+      "text": "area chart plots the same 12 monthly values",
+      "reason": "data fidelity of the chart is not checked"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(nexus) {\n  primary: \"#6366f1\"\n  breakpoint.narrow: 899\n  breakpoint.wide: 1099\n  breakpoint.phone: 599\n  @style(panel) {\n    bg: \"#121a2f\"\n    fg: \"#e5e7eb\"\n  }\n}\n@useTheme(\"nexus\")\n\n@row(wrap=false, gap=0, items=stretch, minh=700, bg=\"#0b1020\", fg=\"#e5e7eb\") {\n  @column(w=220, gap=2, pad=4, bg=\"#121a2f\", border=\"#1f2a44\", bw=0, br=1, narrow.visible=false) {\n    @heading(\"Nexus Analytics\", level=4)\n    @navigation(\"Main\") {\n      @navitem(\"Overview\", active=true, icon=\"home\")\n      @navitem(\"Customers\", icon=\"user\")\n      @navitem(\"Reports\", icon=\"globe\")\n      @navitem(\"Settings\", icon=\"settings\")\n    }\n  }\n  @column(grow=1, gap=0, minw=0) {\n    @row(h=56, px=4, justify=between, items=center, wrap=false, bg=\"#121a2f\", border=\"#1f2a44\", bw=0, bb=1) {\n      @heading(\"Dashboard\", level=3)\n      @row(gap=2, items=center, wrap=false) {\n        @avatar(\"AL\")\n        @text(\"Alex Lima\")\n      }\n    }\n    @column(gap=4, pad=4) {\n      @grid(cols=4, wide.cols=2, phone.cols=1, gap=4) {\n        @card(pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n          @metric(\"Total revenue\", \"$48,250\", trend=\"+12.8%\")\n        }\n        @card(pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n          @metric(\"Customers\", \"2,845\", trend=\"+8.2%\")\n        }\n        @card(pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n          @metric(\"Conversion\", \"4.82%\", trend=\"+1.4%\")\n        }\n        @card(pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n          @metric(\"Active sessions\", \"1,024\", trend=\"+18.6%\")\n        }\n      }\n      @card(\"Monthly revenue (k$)\", pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n        @chart.area(height=240, color=\"#6366f1\", curve=true, gradient=true) {\n          Jan: 32\n          Feb: 35\n          Mar: 33\n          Apr: 38\n          May: 41\n          Jun: 39\n          Jul: 44\n          Aug: 46\n          Sep: 43\n          Oct: 49\n          Nov: 52\n          Dec: 56\n        }\n      }\n      @card(\"Recent transactions\", pad=4, bg=\"#121a2f\", border=\"#1f2a44\", rounded=3) {\n        @scrollarea(direction=x) {\n          @table {\n            @thead {\n              @tr {\n                @th(\"ID\")\n                @th(\"Customer\")\n                @th(\"Amount\")\n                @th(\"Status\")\n              }\n            }\n            @tbody {\n              @tr {\n                @td(\"#1001\")\n                @td(\"Olivia Martin\")\n                @td(\"$1,999.00\")\n                @td { @badge(\"Paid\", color=green) }\n              }\n              @tr {\n                @td(\"#1002\")\n                @td(\"Noah Patel\")\n                @td(\"$39.00\")\n                @td { @badge(\"Pending\", color=amber) }\n              }\n              @tr {\n                @td(\"#1003\")\n                @td(\"Emma Wilson\")\n                @td(\"$299.00\")\n                @td { @badge(\"Paid\", color=green) }\n              }\n              @tr {\n                @td(\"#1004\")\n                @td(\"Liam Chen\")\n                @td(\"$99.00\")\n                @td { @badge(\"Failed\", color=red) }\n              }\n              @tr {\n                @td(\"#1005\")\n                @td(\"Sofia Rossi\")\n                @td(\"$450.00\")\n                @td { @badge(\"Pending\", color=amber) }\n              }\n              @tr {\n                @td(\"#1006\")\n                @td(\"Lucas Silva\")\n                @td(\"$129.00\")\n                @td { @badge(\"Paid\", color=green) }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B04",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 23362,
+   "outputTokens": 2030,
+   "ms": 16480,
+   "requirements": {
+    "total": 6,
+    "met": 6,
+    "unmet": [],
+    "firstTryMet": 6,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 1,
+     "met": 1
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "pro-highlight"
+     ],
+     "coverage": 0.75
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "light theme, section backgrounds, highlighted Pro plan",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "pro-highlight",
+      "text": "the Pro plan is highlighted",
+      "reason": "subjective/visual"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(orbit) {\n  primary: \"#4f46e5\"\n  background: \"#ffffff\"\n  surface: \"#f8fafc\"\n  text: \"#0f172a\"\n  muted: \"#475569\"\n  border: \"#e2e8f0\"\n  success: \"#16a34a\"\n  radius: 12\n  font: system\n  @style(alt) {\n    bg: \"#f8fafc\"\n  }\n  @style(plan) {\n    bg: \"#ffffff\"\n    border: \"#e2e8f0\"\n    rounded: 12\n  }\n  @style(planhot) {\n    bg: \"#eef2ff\"\n    border: \"#4f46e5\"\n    rounded: 12\n  }\n}\n@useTheme(\"orbit\")\n\n@column(gap=0) {\n\n  // Navbar\n  @box(px=6, py=4, border=\"#e2e8f0\", bw=0, bb=1) {\n    @row(justify=between, items=center) {\n      @row(gap=2, items=center) {\n        @box(w=32, h=32, bg=\"#4f46e5\", rounded=full, align=center, justify=center) {\n          @glyph(\"bolt\", size=18, color=\"#ffffff\")\n        }\n        @heading(\"Orbit\", level=3)\n      }\n      @row(gap=4, items=center) {\n        @link(\"Features\", href=\"#features\")\n        @link(\"Pricing\", href=\"#pricing\")\n        @link(\"FAQ\", href=\"#faq\")\n        @button(\"Get started\", variant=primary, size=sm)\n      }\n    }\n  }\n\n  // Hero\n  @box(px=6, py=16, align=center) {\n    @column(gap=5, align=center, maxw=720, mx=auto) {\n      @badge(\"New: Orbit 2.0\", color=indigo)\n      @heading(\"Ship faster with Orbit\", level=1, ta=center)\n      @text(\"The all-in-one platform to plan, build and launch your product. Less busywork, more shipping.\", fg=\"#475569\", ta=center)\n      @row(gap=3, justify=center) {\n        @button(\"Get started\", variant=primary, size=lg)\n        @button(\"Watch demo\", variant=outline, size=lg)\n      }\n    }\n  }\n\n  // Features\n  @box(id=\"features\", px=6, py=12, style=alt) {\n    @column(gap=6) {\n      @heading(\"Features\", level=2, ta=center)\n      @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n        @card(\"Lightning builds\") {\n          @box(w=40, h=40, bg=\"#4f46e5\", rounded=full, align=center, justify=center) {\n            @glyph(\"bolt\", size=20, color=\"#ffffff\")\n          }\n          @text(\"Deploy in seconds with automated pipelines and instant previews.\", fg=\"#475569\")\n        }\n        @card(\"Global scale\") {\n          @box(w=40, h=40, bg=\"#4f46e5\", rounded=full, align=center, justify=center) {\n            @glyph(\"globe\", size=20, color=\"#ffffff\")\n          }\n          @text(\"Serve your users worldwide from a fast, reliable edge network.\", fg=\"#475569\")\n        }\n        @card(\"Team ready\") {\n          @box(w=40, h=40, bg=\"#4f46e5\", rounded=full, align=center, justify=center) {\n            @glyph(\"user\", size=20, color=\"#ffffff\")\n          }\n          @text(\"Roles, reviews and shared workspaces keep everyone aligned.\", fg=\"#475569\")\n        }\n      }\n    }\n  }\n\n  // Pricing\n  @box(id=\"pricing\", px=6, py=12) {\n    @column(gap=6) {\n      @heading(\"Pricing\", level=2, ta=center)\n      @grid(cols=3, md.cols=2, sm.cols=1, gap=4) {\n        @card(\"Starter\", style=plan) {\n          @heading(\"$0\", level=2)\n          @caption(\"per month\")\n          @list {\n            1 project\n            Community support\n            Basic analytics\n          }\n          @button(\"Get started\", variant=outline, block=true)\n        }\n        @card(\"Pro\", subtitle=\"Most popular\", style=planhot) {\n          @heading(\"$29\", level=2)\n          @caption(\"per month\")\n          @list {\n            Unlimited projects\n            Priority support\n            Advanced analytics\n          }\n          @button(\"Get started\", variant=primary, block=true)\n        }\n        @card(\"Team\", style=plan) {\n          @heading(\"$79\", level=2)\n          @caption(\"per month\")\n          @list {\n            Everything in Pro\n            SSO and audit logs\n            Dedicated manager\n          }\n          @button(\"Get started\", variant=outline, block=true)\n        }\n      }\n      @heading(\"Compare plans\", level=3)\n      @table {\n        Feature | Starter | Pro | Team\n        Projects | 1 | Unlimited | Unlimited\n        Support | Community | Priority | Dedicated\n        Analytics | Basic | Advanced | Advanced\n        SSO | No | No | Yes\n      }\n    }\n  }\n\n  // FAQ\n  @box(id=\"faq\", px=6, py=12, style=alt) {\n    @column(gap=4, maxw=720, mx=auto) {\n      @heading(\"FAQ\", level=2, ta=center)\n      @card(\"Can I cancel anytime?\") {\n        Yes. Cancel from your account settings at any time, with no fees.\n      }\n      @card(\"Is there a free plan?\") {\n        Yes. Starter is free forever for small projects.\n      }\n      @card(\"Can I switch plans later?\") {\n        You can upgrade or downgrade whenever you like.\n      }\n      @card(\"Do you offer support?\") {\n        Every plan includes support; Pro and Team get priority responses.\n      }\n    }\n  }\n\n  // Footer\n  @box(px=6, py=8, border=\"#e2e8f0\", bw=0, bt=1) {\n    @row(justify=between, items=center) {\n      @text(\"© 2026 Orbit. All rights reserved.\", fg=\"#475569\")\n      @row(gap=4) {\n        @link(\"Features\", href=\"#features\")\n        @link(\"Pricing\", href=\"#pricing\")\n        @link(\"FAQ\", href=\"#faq\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B06",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 25676,
+   "outputTokens": 1991,
+   "ms": 17848,
+   "requirements": {
+    "total": 9,
+    "met": 9,
+    "unmet": [],
+    "firstTryMet": 9,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 3,
+     "met": 3
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "price-filter"
+     ],
+     "coverage": 0.82
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "light theme, teal accent, product cards",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "price-filter",
+      "text": "price filter in the sidebar",
+      "reason": "price filters can use varied controls (slider, select, inputs, chips) whose behaviour is not asserted structurally"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(shelf) {\n  primary: \"#0f766e\"\n  @style(panel) {\n    bg: \"#f8fafc\"\n    border: \"#e2e8f0\"\n  }\n}\n@useTheme(\"shelf\")\n\n@state q = \"\"\n@state cat = \"All\"\n@state maxPrice = 200\n@state inStock = false\n@state page = 1\n@state cart = 0\n@state products = [{id: 1, name: \"Ceramic Mug\", cat: \"Home\", price: 18, sale: true, stock: true}, {id: 2, name: \"Desk Lamp\", cat: \"Home\", price: 54, sale: false, stock: true}, {id: 3, name: \"Canvas Tote\", cat: \"Fashion\", price: 32, sale: false, stock: true}, {id: 4, name: \"Wool Scarf\", cat: \"Fashion\", price: 45, sale: true, stock: true}, {id: 5, name: \"Wireless Earbuds\", cat: \"Tech\", price: 120, sale: false, stock: false}, {id: 6, name: \"USB-C Hub\", cat: \"Tech\", price: 39, sale: false, stock: true}, {id: 7, name: \"Notebook Set\", cat: \"Office\", price: 14, sale: false, stock: true}, {id: 8, name: \"Standing Mat\", cat: \"Office\", price: 76, sale: true, stock: true}]\n\n@column(gap=0, bg=\"#ffffff\", fg=\"#0f172a\") {\n  @row(justify=between, items=center, pad=4, bb=1, border=\"#e2e8f0\", gap=4) {\n    @heading(\"Shelf\", level=2)\n    @box(grow=1, maxw=480) {\n      @input(\"\", placeholder=\"Search products\", bind=q)\n    }\n    @badge(\"Cart: \" + cart, color=green)\n  }\n\n  @row(wrap=false, gap=0, items=start) {\n    @box(w=240, pad=5, bg=\"#f8fafc\", br=1, border=\"#e2e8f0\", minh=600) {\n      @column(gap=5) {\n        @radio(\"Categories\", bind=cat, options=[\"All\", \"Home\", \"Fashion\", \"Tech\", \"Office\"])\n        @slider(\"Max price: $\" + maxPrice, bind=maxPrice, min=0, max=200, step=5)\n        @switch(\"In stock only\", bind=inStock)\n      }\n    }\n\n    @column(gap=4, pad=5, grow=1) {\n      @grid(cols=4, lg.cols=3, md.cols=2, sm.cols=1, gap=4) {\n        @for p in products key=p.id {\n          @if (cat == \"All\" || p.cat == cat) && p.price <= maxPrice && (inStock == false || p.stock) && str.includes(lower(p.name), lower(q)) {\n            @card(p.name, subtitle=p.cat, border=\"#e2e8f0\") {\n              @column(gap=3) {\n                @row(gap=2) {\n                  @text(format.currency(p.price, \"USD\"), weight=700)\n                  @if p.sale {\n                    @badge(\"Sale\", color=red)\n                  }\n                  @if p.stock == false {\n                    @badge(\"Sold out\", variant=outline)\n                  }\n                }\n                @button(\"Add to cart\", click=cart++, disabled=p.stock == false, block=true)\n              }\n            }\n          }\n        }\n      }\n      @row(justify=between, items=center) {\n        @caption(\"Page \" + page)\n        @pagination(total=48, pageSize=8, bind=page)\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 4,
+   "cleanPass": false,
+   "scenario": "B07",
+   "sample": 0,
+   "rounds": 1,
+   "pass": false,
+   "firstTryPass": false,
+   "protocol": 2,
+   "firstPassSuccess": false,
+   "success": false,
+   "successRound": 0,
+   "verdict": "failed-validation",
+   "firstPassVerdict": "failed-validation",
+   "inputTokens": 25290,
+   "outputTokens": 1556,
+   "ms": 14574,
+   "requirements": {
+    "total": 11,
+    "met": 10,
+    "unmet": [
+     "navigation"
+    ],
+    "firstTryMet": 10,
+    "firstTryUnmet": [
+     "navigation"
+    ],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 2,
+     "met": 2
+    },
+    "status": {
+     "failedRequirements": [
+      "navigation"
+     ],
+     "unverifiedMandatory": [
+      "visual-fidelity",
+      "sidebar-collapse",
+      "validation-behaviour"
+     ],
+     "coverage": 0.79
+    },
+    "unverifiable": [
+     {
+      "id": "visual-fidelity",
+      "text": "neutral light application, accent #2563eb",
+      "reason": "exact colours, sizes, radii and spacing are not checked in the generation loop (pixel comparison is a separate offline step)"
+     },
+     {
+      "id": "sidebar-collapse",
+      "text": "the sidebar collapses above the content on narrow surfaces",
+      "reason": "responsive reflow is not measured"
+     },
+     {
+      "id": "validation-behaviour",
+      "text": "validation messages appear for invalid values",
+      "reason": "only the presence of an error expression is checked"
+     }
+    ]
+   },
+   "errors": [
+    "error:undefined-variable: Undefined variable \"ghost\""
+   ],
+   "firstErrors": [
+    "error:undefined-variable: Undefined variable \"ghost\""
+   ],
+   "outputs": [
+    "@theme(neutral) {\n  primary: \"#2563eb\"\n  background: \"#f8fafc\"\n  surface: \"#ffffff\"\n  text: \"#0f172a\"\n  muted: \"#64748b\"\n  border: \"#e2e8f0\"\n  radius: 8\n  font: system\n  mode: light\n  @style(nav) {\n    bg: \"#ffffff\"\n    border: \"#e2e8f0\"\n    rounded: 12\n  }\n}\n@useTheme(\"neutral\")\n\n@state section = \"Profile\"\n@state name = \"Ada Lovelace\"\n@state email = \"ada@example.com\"\n@state bio = \"\"\n@state country = \"Brazil\"\n@state emailNotif = true\n@state pushNotif = false\n@state weekly = true\n@state mentions = [\"Comments\", \"Replies\"]\n@state marketing = false\n@state themeChoice = \"Light\"\n@state density = \"Comfortable\"\n@state fontSize = 14\n@state animations = true\n@state saved = 0\n\n@computed nameError = len(name) < 2 ? \"Name must be at least 2 characters\" : \"\"\n@computed emailError = str.includes(email, \"@\") ? \"\" : \"Enter a valid email address\"\n@computed ok = len(name) >= 2 && str.includes(email, \"@\")\n\n@component NavItem(label, target) {\n  @button(label, variant=section == target ? primary : ghost, block=true, click=section = target)\n}\n\n@component Pref(title, desc) {\n  @row(justify=between, items=center, gap=4) {\n    @column(gap=0) {\n      @text(title, weight=600)\n      @caption(desc)\n    }\n    @slot\n  }\n}\n\n@column(gap=4, pad=6) {\n  @heading(\"Settings\", level=1)\n  @row(wrap=true, gap=6, items=start) {\n    @card(style=nav, w=240, pad=3, md.w=\"full\", grow=0) {\n      @column(gap=1) {\n        @NavItem(\"Profile\", \"Profile\")\n        @NavItem(\"Notifications\", \"Notifications\")\n        @NavItem(\"Appearance\", \"Appearance\")\n      }\n    }\n    @box(grow=1, minw=280) {\n      @form(submit=[saved++], valid=ok, submitText=\"Save\", reset=[name = \"Ada Lovelace\", email = \"ada@example.com\", bio = \"\"], resetText=\"Cancel\") {\n        @if section == \"Profile\" {\n          @card(\"Profile\", subtitle=\"Manage your personal information\") {\n            @column(gap=3) {\n              @input(\"Name\", bind=name, required=true, error=nameError)\n              @input(\"Email\", bind=email, type=\"email\", required=true, error=emailError)\n              @textarea(\"Bio\", bind=bio, rows=3, placeholder=\"Tell us about yourself\", helperText=\"Optional\")\n              @select(\"Country\", bind=country, options=[\"Brazil\", \"Portugal\", \"United States\"])\n              @input(\"Account ID\", bind=name, disabled=true, helperText=\"Managed by your organization\")\n            }\n          }\n        }\n        @if section == \"Notifications\" {\n          @card(\"Notifications\", subtitle=\"Choose how we reach you\") {\n            @column(gap=3) {\n              @Pref(\"Email notifications\", \"Receive updates by email\") {\n                @switch(bind=emailNotif)\n              }\n              @Pref(\"Push notifications\", \"Only available when email is on\") {\n                @switch(bind=pushNotif, disabled=!emailNotif)\n              }\n              @Pref(\"Weekly digest\", \"A summary every Monday\") {\n                @switch(bind=weekly)\n              }\n              @checkboxgroup(\"Notify me about\", bind=mentions, options=[\"Comments\", \"Replies\", \"Mentions\"], inline=true)\n              @checkbox(\"Receive marketing emails\", bind=marketing)\n              @checkbox(\"Security alerts (always on)\", bind=emailNotif, disabled=true)\n            }\n          }\n        }\n        @if section == \"Appearance\" {\n          @card(\"Appearance\", subtitle=\"Personalize the interface\") {\n            @column(gap=3) {\n              @segmented(\"Theme\", bind=themeChoice, options=[\"Light\", \"Dark\", \"Auto\"])\n              @select(\"Density\", bind=density, options=[\"Compact\", \"Comfortable\", \"Spacious\"])\n              @slider(\"Font size\", bind=fontSize, min=12, max=20)\n              @caption(\"Current size: \" + fontSize + \" px\")\n              @Pref(\"Animations\", \"Enable interface motion\") {\n                @switch(bind=animations)\n              }\n            }\n          }\n        }\n      }\n      @if saved > 0 {\n        @alert.info(\"Changes saved (\" + saved + \")\", title=\"Success\")\n      }\n    }\n  }\n}\n"
+   ]
+  },
+  {
+   "tech": "nextmd",
+   "warnings": 0,
+   "cleanPass": true,
+   "scenario": "B09",
+   "sample": 0,
+   "rounds": 1,
+   "pass": true,
+   "firstTryPass": true,
+   "protocol": 2,
+   "firstPassSuccess": true,
+   "success": true,
+   "successRound": 1,
+   "verdict": "verified-success",
+   "firstPassVerdict": "verified-success",
+   "inputTokens": 22499,
+   "outputTokens": 1772,
+   "ms": 15722,
+   "requirements": {
+    "total": 9,
+    "met": 9,
+    "unmet": [],
+    "firstTryMet": 9,
+    "firstTryUnmet": [],
+    "silentFailure": false,
+    "firstTrySilentFailure": false,
+    "functional": {
+     "total": 0,
+     "met": 0
+    },
+    "status": {
+     "failedRequirements": [],
+     "unverifiedMandatory": [
+      "distinct-identity",
+      "hover-states"
+     ],
+     "coverage": 0.82
+    },
+    "unverifiable": [
+     {
+      "id": "distinct-identity",
+      "text": "an identity clearly different from the default look",
+      "reason": "subjective; needs visual comparison"
+     },
+     {
+      "id": "hover-states",
+      "text": "hover/disabled visual states of buttons",
+      "reason": "visual states are not rendered in the loop"
+     }
+    ]
+   },
+   "errors": [],
+   "firstErrors": [],
+   "outputs": [
+    "@theme(atelier) {\n  primary: \"#c2410c\"\n  background: \"#faf5ec\"\n  surface: \"#fffdf8\"\n  text: \"#2b1d14\"\n  muted: \"#8a7466\"\n  border: \"#2b1d14\"\n  radius: 2\n  font: Georgia\n  fontSize: 15\n  density: spacious\n  @style(panel) {\n    bg: \"#fffdf8\"\n    border: \"#2b1d14\"\n    bw: 2\n    rounded: 2\n    shadow: lg\n    pad: 6\n  }\n  @style(tag) {\n    bg: \"#f3d9a4\"\n    fg: \"#2b1d14\"\n    border: \"#2b1d14\"\n    bw: 1\n    rounded: 0\n  }\n  @variant(button.danger) {\n    bg: \"#7f1d1d\"\n    fg: \"#fffdf8\"\n    rounded: 0\n    @hover {\n      bg: \"#450a0a\"\n    }\n  }\n}\n\n@theme(nocturne) {\n  mode: dark\n  primary: \"#f5b942\"\n  background: \"#14110f\"\n  surface: \"#1f1a16\"\n  text: \"#f3e9d8\"\n  muted: \"#a8977f\"\n  border: \"#f5b942\"\n  radius: 2\n  font: Georgia\n  fontSize: 15\n  density: spacious\n  @style(panel) {\n    bg: \"#1f1a16\"\n    border: \"#f5b942\"\n    bw: 2\n    rounded: 2\n    shadow: lg\n    pad: 6\n  }\n  @style(tag) {\n    bg: \"#3a2e1c\"\n    fg: \"#f5b942\"\n    border: \"#f5b942\"\n    bw: 1\n    rounded: 0\n  }\n  @variant(button.danger) {\n    bg: \"#b91c1c\"\n    fg: \"#fff\"\n    rounded: 0\n    @hover {\n      bg: \"#ef4444\"\n    }\n  }\n}\n\n@state dark = false\n@state email = \"not-an-email\"\n@state pressed = 0\n@computed themeName = dark ? \"nocturne\" : \"atelier\"\n@computed emailError = email.includes(\"@\") ? \"\" : \"Enter a valid email address\"\n\n@useTheme(themeName)\n\n@component Swatch(label, color) {\n  @column(gap=1, items=center) {\n    @box(w=56, h=56, bg=color, border=\"#2b1d14\", bw=2)\n    @caption(label)\n  }\n}\n\n@component Showcase(title, note) {\n  @card(style=panel) {\n    @column(gap=4) {\n      @row(justify=between, items=center) {\n        @heading(title, level=3)\n        @badge(note, style=tag)\n      }\n      @slot\n    }\n  }\n}\n\n@column(gap=6, pad=8, maxw=960, mx=auto) {\n  @row(justify=between, items=center) {\n    @column(gap=1) {\n      @heading(\"Atelier Design System\", level=1)\n      @caption(\"Warm paper, ink borders, hard shadows, serif type.\")\n    }\n    @switch(\"Dark mode\", bind=dark)\n  }\n\n  @divider(\"Palette\")\n  @row(gap=4) {\n    @Swatch(\"Ember\", \"#c2410c\")\n    @Swatch(\"Paper\", \"#faf5ec\")\n    @Swatch(\"Ink\", \"#2b1d14\")\n    @Swatch(\"Honey\", \"#f5b942\")\n    @Swatch(\"Wine\", \"#7f1d1d\")\n  }\n\n  @divider(\"Typography\")\n  @column(gap=1) {\n    @heading(\"Display heading\", level=1)\n    @heading(\"Section heading\", level=2)\n    @text(\"Body text set in Georgia with generous spacing.\")\n    @caption(\"Caption in a muted tone\")\n  }\n\n  @divider(\"Components\")\n  @grid(cols=2, md.cols=1, gap=6) {\n    @Showcase(\"Buttons\", \"Variants\") {\n      @row(gap=3) {\n        @button(\"Solid\", variant=primary, click=pressed++)\n        @button(\"Ghost\", variant=ghost, click=pressed++)\n        @button(\"Danger\", variant=danger, click=pressed++)\n      }\n      @row(gap=3) {\n        @button(\"Disabled\", variant=primary, disabled=true)\n        @button(\"Disabled ghost\", variant=ghost, disabled=true)\n        @button(\"Outline\", variant=outline)\n      }\n      @caption(\"Clicks: \" + pressed)\n    }\n\n    @Showcase(\"Input\", \"Error state\") {\n      @input(\"Email\", bind=email, error=emailError, helperText=\"We never share it\")\n      @row(gap=2) {\n        @badge(\"Active\", style=tag)\n        @badge(\"Draft\", variant=outline)\n        @badge(\"Failed\", color=red)\n      }\n    }\n  }\n\n  @card(\"Plain card\", subtitle=\"Uses the active theme tokens\", style=panel) {\n    @text(\"Switch the toggle above to compare light and dark.\")\n  }\n\n  @divider(\"Dark scope preview\")\n  @scope(theme=\"nocturne\") {\n    @box(bg=\"#14110f\", pad=6, border=\"#f5b942\", bw=2) {\n      @row(gap=3, items=center) {\n        @button(\"Solid\", variant=primary)\n        @button(\"Danger\", variant=danger)\n        @badge(\"Dark\", style=tag)\n      }\n    }\n  }\n}\n"
+   ]
+  }
+ ]
+}
