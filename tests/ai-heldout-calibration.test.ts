@@ -7,7 +7,7 @@ import { briefFor, checkNextMD, runCell, scenarios, warningsOf } from '../benchm
 import { REQUIREMENTS, UNVERIFIABLE, verifyRequirements } from '../benchmarks/ai-harness/requirements';
 import { fake } from '../benchmarks/ai-harness/providers';
 
-const HELDOUT = ['B11', 'B12', 'B13'] as const;
+const HELDOUT = ['B11', 'B12', 'B13', 'B14'] as const;
 const SC = scenarios();
 const sc = (id: string) => {
   const s = SC.find((x) => x.id === id)!;
@@ -290,6 +290,75 @@ const ALTERNATIVES: Record<(typeof HELDOUT)[number], string> = {
   }
 }
 `,
+
+  // B14 alternative: no @component, @box surfaces, hand-drawn proportional bar (box width in %), different state shape (flat done keys), no @progress
+  B14: `@theme(altHabits) {
+  mode: light
+  primary: "#16a34a"
+  background: "#f0fdf4"
+  surface: "#ffffff"
+  text: "#14532d"
+  border: "#bbf7d0"
+}
+@useTheme("altHabits")
+
+@state newName = ""
+@state seq = 5
+@state rows = [
+  { id: 1, label: "Read" },
+  { id: 2, label: "Run" },
+  { id: 3, label: "Water" },
+  { id: 4, label: "Sleep early" }
+]
+@state done = [
+  { key: "1-0", habit: 1 }, { key: "1-1", habit: 1 }, { key: "1-2", habit: 1 }, { key: "1-3", habit: 1 }, { key: "1-4", habit: 1 },
+  { key: "2-0", habit: 2 }, { key: "2-2", habit: 2 }, { key: "2-6", habit: 2 },
+  { key: "3-1", habit: 3 }, { key: "3-2", habit: 3 }, { key: "3-3", habit: 3 }, { key: "3-5", habit: 3 }
+]
+@state week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+@computed everyone = list.pairs(list.countBy(done, "habit"))
+@computed highest = list.maxBy(everyone, "value")
+
+@column(maxw=980, mx=auto, pad=5, gap=4) {
+  @heading("Streakly", level=1)
+  @text(string(len(done)) + " of " + string(len(rows) * 7))
+  @if len(done) == 0 {
+    @text("No activity yet")
+  } @else {
+    @for r in rows key=r.id {
+      @if list.count(done, "habit", r.id) == highest {
+        @text("Best habit: " + r.label)
+      }
+    }
+  }
+  @row(gap=2, items=end) {
+    @input("Habit name", bind=newName)
+    @button("Add habit", disabled=len(str.trim(newName)) == 0, click=[rows = list.push(rows, { id: seq, label: str.trim(newName) }), seq = seq + 1, newName = ""])
+    @button("Reset week", variant=outline, click=done = [])
+  }
+  @grid(cols=2, sm.cols=1, gap=3) {
+    @for r in rows key=r.id {
+      @box(bg="#ffffff", border="#bbf7d0", bw=1, rounded=12, pad=4) {
+        @column(gap=2) {
+          @heading(r.label, level=3)
+          @text(string(list.count(done, "habit", r.id)) + "/7 days")
+          @if list.count(done, "habit", r.id) >= 5 {
+            @badge("Goal met", color=green)
+          }
+          @box(bg="#dcfce7", h=8, rounded=4) {
+            @box(bg="#16a34a", h=8, rounded=4, w=string(list.count(done, "habit", r.id) * 100 / 7) + "%")
+          }
+          @row(gap=1) {
+            @for i in list.range(0, 7) key=i {
+              @button(week[i], size=sm, variant=list.some(done, "key", string(r.id) + "-" + string(i)) ? "primary" : "outline", click=done = list.some(done, "key", string(r.id) + "-" + string(i)) ? list.removeBy(done, "key", string(r.id) + "-" + string(i)) : list.push(done, { key: string(r.id) + "-" + string(i), habit: r.id }))
+            }
+          }
+        }
+      }
+    }
+  }
+}
+`,
 };
 
 /** 3 targeted requirement-breaking mutations per scenario (each compiles cleanly with 0 diagnostics and breaks a real requirement). */
@@ -345,9 +414,26 @@ const MUTATIONS: Record<(typeof HELDOUT)[number], { name: string; doc: string; u
       unmet: ['theme-toggle'],
     },
   ],
+  B14: [
+    {
+      name: 'progress bar shows a fixed value instead of following the habit count',
+      doc: rm(ref('B14'), '@progress(list.count(all, "h", h.id), max=7)', '@progress(3, max=7)'),
+      unmet: ['progress-bars-proportional'],
+    },
+    {
+      name: 'habit grid keeps 2 columns on narrow screens',
+      doc: rm(ref('B14'), '@grid(cols=2, sm.cols=1, gap=4)', '@grid(cols=2, gap=4)'),
+      unmet: ['two-column-reflow'],
+    },
+    {
+      name: 'Reset week button does nothing',
+      doc: rm(ref('B14'), 'click=marks = [])', 'click=marks = marks)'),
+      unmet: ['reset-and-empty-summary'],
+    },
+  ],
 };
 
-describe('held-out scenarios B11–B13: references, non-nominal alternatives, and mutations', () => {
+describe('held-out scenarios B11–B14: references, non-nominal alternatives, and mutations', () => {
   it.each(HELDOUT)('%s: reference compiles clean (0 warnings/errors) and achieves verified-success in protocol 2', async (id) => {
     const doc = ref(id);
     expect(warningsOf(doc), id).toEqual([]);
@@ -406,7 +492,7 @@ describe('held-out scenarios B11–B13: references, non-nominal alternatives, an
   }, 60000);
 });
 
-describe('Etapa 5 — manual.ts and run.ts offline integration for B11–B13', () => {
+describe('Etapa 5 — manual.ts and run.ts offline integration for B11–B14', () => {
   const modMap = JSON.parse(readFileSync('benchmarks/ai-harness/modules.json', 'utf8')) as Record<string, string[]>;
   const coreText = readFileSync('docs/ai/v2/core.txt', 'utf8');
 
@@ -435,7 +521,7 @@ describe('Etapa 5 — manual.ts and run.ts offline integration for B11–B13', (
     expect(out).not.toContain('REPAIR PROMPT');
   });
 
-  it('run.ts --dry-run and runCell accept B11–B13 without altering B01–B10', async () => {
+  it('run.ts --dry-run and runCell accept B11–B14 without altering B01–B10', async () => {
     const ids = scenarios().map((s) => s.id);
     for (const id of HELDOUT) expect(ids).toContain(id);
     // Verify real protocol-2 round-1 prompt via runCell (offline fake provider) matches manual.ts

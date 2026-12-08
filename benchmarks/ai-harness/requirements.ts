@@ -628,12 +628,11 @@ const FUNCTIONAL: Record<string, Requirement[]> = {
       for (let i = 0; i < t.n; i++) { if (!t.flip(i)) return false; if (!b14ConsistentGoals(x.text())) return false; seen.add(b14Goals(x.text())); }
       return seen.size >= 2;
     }),
-    F('progress-bars-proportional', 'each habit has a progress bar whose value follows n/7', (_c, a) => {
-      const x = a(); const p0 = b14Progress(x.html()); if (p0.length < 4) return false;
-      if (!x.press(/reset/i)) return false;
-      const t = b14Toggles(x); if (!t.flip(0)) return false;
-      const p1 = b14Progress(x.html());
-      return JSON.stringify(p0) !== JSON.stringify(p1) && p1.some((v) => Math.abs(v - 1) < 0.01 || Math.abs(v - 100 / 7) < 0.5 || Math.abs(v - 1 / 7) < 0.01);
+    F('progress-bars-proportional', 'each habit has a progress bar whose value follows its n/7 count, before and after a toggle', (_c, a) => {
+      const x = a(); const fits = (): boolean => { const p = b14Progress(x.html()); const n = b14Counts(x.text()); return p.length >= n.length && n.length >= 4 && n.every((k) => p.some((v) => Math.abs(v - k) < 0.01 || Math.abs(v - (k * 100) / 7) < 0.5 || Math.abs(v - k / 7) < 0.01)); };
+      if (!fits()) return false;
+      const p0 = JSON.stringify(b14Progress(x.html())); const t = b14Toggles(x); if (!t.flip(0)) return false;
+      return fits() && JSON.stringify(b14Progress(x.html())) !== p0;
     }),
     F('reset-and-empty-summary', 'Reset week clears every mark: all counts 0, total "0 of 28", "No activity yet" shown and no "Goal met"; one mark then removes the empty message', (_c, a) => {
       const x = a(); if (!x.press(/reset/i)) return false;
