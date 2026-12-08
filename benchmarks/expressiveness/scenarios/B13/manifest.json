@@ -1,0 +1,20 @@
+{
+ "id": "B13",
+ "title": "Filterable and sortable employee directory (Ledger)",
+ "category": "application",
+ "requirements": [
+  "a data table with at least 8 initial employee rows showing name, department, salary, and status (Active or Inactive)",
+  "a search field that filters visible rows by employee name",
+  "a department filter that restricts visible rows to a chosen department (with an All option)",
+  "a sort-by-salary button that toggles visible row order between ascending and descending salary",
+  "a summary/total row displaying the sum of salaries of the currently visible rows (recalculated when filters change)",
+  "an empty-state message displayed when active filters match zero rows",
+  "a light/dark theme toggle switch that switches the page appearance between light and dark themes"
+ ],
+ "design": {
+  "theme": "dual light and dark theme switched by a toggle: light bg #ffffff, surface #f8fafc, text #0f172a, border #e2e8f0, accent #4f46e5; dark bg #0f172a, surface #1e293b, text #f1f5f9, border #334155, accent #818cf8",
+  "layout": "header with title (Ledger) and light/dark theme switch; filter toolbar with name search input, department selector, and sort-by-salary toggle button; data table listing employees (Name, Department, Salary, Status Active/Inactive) with a dynamic total salary row for visible rows and an empty-state message when no rows match"
+ },
+ "requiredText": ["Ledger", "Department", "Salary", "Status", "Active", "Inactive", "Total"],
+ "status": "Held-out benchmark scenario (Phase 2.7.6.10). Pre-registered before any model evaluation."
+}

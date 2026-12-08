@@ -1,0 +1,19 @@
+{
+ "id": "B11",
+ "title": "Kanban task board (Flowboard)",
+ "category": "application",
+ "requirements": [
+  "three columns: To do, In progress, and Done",
+  "at least 6 initial task cards, each showing a title and a label/tag",
+  "a visible task counter for each column that reflects its current card count",
+  "an action button on cards in To do and In progress that moves the card to the next column (To do -> In progress -> Done)",
+  "a text input and a \"New task\" button that adds a new task card to the To do column",
+  "an empty-state message shown inside any column that currently has zero tasks"
+ ],
+ "design": {
+  "theme": "light workspace: bg #f8fafc, column surface #f1f5f9, card #ffffff, border #e2e8f0, text #0f172a, muted #64748b, accent #2563eb",
+  "layout": "header with board title (Flowboard), new-task text field and \"New task\" button; horizontal 3-column board (To do, In progress, Done) where each column header shows its title and live task count, lists its task cards (title, tag, and a move-to-next-column button when not in Done), and displays an empty-column message whenever the column has no cards"
+ },
+ "requiredText": ["Flowboard", "To do", "In progress", "Done", "New task"],
+ "status": "Held-out benchmark scenario (Phase 2.7.6.10). Pre-registered before any model evaluation."
+}

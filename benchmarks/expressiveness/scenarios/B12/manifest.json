@@ -1,0 +1,19 @@
+{
+ "id": "B12",
+ "title": "Three-step booking wizard (Harbor Stay)",
+ "category": "application",
+ "requirements": [
+  "a visible 3-step progress indicator (Step 1 Dates, Step 2 Room, Step 3 Summary)",
+  "step 1: check-in and check-out date inputs, plus a guests counter with decrement (-) and increment (+) buttons clamped between 1 and 6",
+  "step 2: selection of 1 among 3 rooms, each displaying its nightly price",
+  "step 3: booking summary displaying the calculated total (nights x nightly price) and a \"Confirm\" button",
+  "Back and Next navigation controls with validation: Next does not advance from step 1 when check-in or check-out date is missing or invalid",
+  "pressing Confirm displays a confirmation message and disables the Confirm button"
+ ],
+ "design": {
+  "theme": "warm light hospitality: bg #fafaf9, card #ffffff, border #e7e5e4, text #1c1917, muted #78716c, accent #0f766e, success #15803d, error #dc2626",
+  "layout": "centered booking card with title (Harbor Stay), 3-step progress indicator at top, active step body (step 1: check-in/check-out date fields and guests stepper 1..6; step 2: 3 selectable room options with per-night rates; step 3: summary with selected dates, nights, guests, room, calculated total = nights * price, and confirmation feedback), and footer with Back, Next, and Confirm actions"
+ },
+ "requiredText": ["Harbor Stay", "Check-in", "Check-out", "Guests", "Next"],
+ "status": "Held-out benchmark scenario (Phase 2.7.6.10). Pre-registered before any model evaluation."
+}
