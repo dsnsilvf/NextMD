@@ -1,5 +1,5 @@
 // (breakpoints come from @nextmd/core)
-import type { Capabilities, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
+import type { Capabilities, ComponentSpec, Diagnostic, Document, Expr, Node, Registry, Span } from '@nextmd/core';
 import { bindMismatch } from './resolve';
 import { CHART_INAPPLICABLE } from './chart-options';
 const STYLE_ONLY = new Set(['style', 'variant', 'useTheme', 'theme']);
@@ -31,6 +31,14 @@ export const ICON_SUGGESTIONS: Readonly<Record<string, string>> = {
   world: 'globe', favorite: 'heart',
 };
 const HYPHEN_WORDS = new Set(['space', 'between', 'around', 'evenly', 'start', 'end', 'center', 'flex', 'self', 'justify']);
+const altEnumProp = (spec: ComponentSpec, propName: string, val: string): string | undefined => {
+  for (const o of spec.props) {
+    if (o.name === propName) continue;
+    const vals = o.type === 'enum' ? o.values : o.universal && styleProp(o.name)?.target === 'self' ? styleProp(o.name)?.values : undefined;
+    if (vals?.includes(val)) return `Use ${o.name}=${val} on @${spec.name}`;
+  }
+  return undefined;
+};
 
 export function validate(doc: Document, registry: Registry, caps: Capabilities = resolveCapabilities('full')): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -160,10 +168,10 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
     };
     w(e);
   };
-  const undefinedVar = (name: string, span: Span, scope: Set<string>) => {
+  const undefinedVar = (name: string, span: Span, scope: Set<string>, inExpr = false) => {
     if (isColorWord(name)) return;
     const s = nearest(name, [...scope, ...globals]);
-    add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : HYPHEN_WORDS.has(name) ? 'A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it.' : /^[A-Z]/.test(name) ? `Not a variable. A component declared with @component is called directly: @${name}(…).` : undefined);
+    add('error', 'undefined-variable', `Undefined variable "${name}"`, span, s ? `Did you mean "${s}"?` : HYPHEN_WORDS.has(name) ? 'A hyphen is subtraction, so a value like space-between is read as two variables. Use the documented value without the prefix (justify=between) or quote it.' : /^[A-Z]/.test(name) ? `Not a variable. A component declared with @component is called directly: @${name}(…).` : inExpr ? `Inside expressions, quote literal text ("${name}"); bare words are read as variables.` : undefined);
   };
   // Parameters passed by reference inside the component currently being walked.
   let refKinds = new Map<string, 'binding' | 'action'>();
@@ -190,7 +198,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
   const checkExpr = (e: Expr, scope: Set<string>, opts: { bareOk?: boolean; action?: boolean } = {}) => {
     checkRefs(e, !!opts.action);
     if (opts.bareOk && e.type === 'Identifier' && !scope.has(e.name) && !GLOBAL_NAMES.has(e.name)) return;
-    freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit', 'event'] : [])]), (n, sp) => undefinedVar(n, sp, scope));
+    freeVars(e, new Set([...scope, ...GLOBAL_NAMES, ...(opts.action ? ['emit', 'event'] : [])]), (n, sp) => undefinedVar(n, sp, scope, e.type !== 'Identifier'));
     checkCalls(e, opts.action);
     typeCheck(e);
     // Silent trap (2.7.4.1): `{{ x }}` inside a string ARGUMENT is not interpolated and renders literally. Say so, with the equivalent expression.
@@ -414,7 +422,7 @@ export function validate(doc: Document, registry: Registry, caps: Capabilities =
         const quoted = v.type === 'Literal' && typeof lit === 'string';
         if (prop.type === 'number' && typeof lit !== 'number') { if (quoted && /^-?(\d+\.?\d*|\.\d+)$/.test(lit.trim())) add('warning', 'quoted-scalar', `"${prop.name}" is a number: it is read as ${Number(lit)}, but write ${Number(lit)} without quotes`, v.span, `${prop.name}=${Number(lit)}`); else add('error', 'type-mismatch', `${a.name && a.name !== prop.name ? `"${a.name}" (alias of "${prop.name}")` : `"${prop.name}"`} expects a number`, v.span, typeof lit === 'string' ? `Give a number of pixels, e.g. ${prop.name}=${prop.default ?? 100}; "${lit.slice(0, 20)}" is not a number${prop.name === 'width' || prop.name === 'height' ? ' (a canvas has a fixed numeric size: it cannot be "full")' : ''}` : `Write a plain number, e.g. ${prop.name}=${prop.default ?? 100}`); }
         if (prop.type === 'boolean' && typeof lit !== 'boolean') { if (quoted && (lit === 'true' || lit === 'false')) add('warning', 'quoted-scalar', `"${prop.name}" is true/false: it is read as ${lit}, but write ${lit} without quotes`, v.span, `${prop.name}=${lit}`); else add('error', 'type-mismatch', `"${prop.name}" expects true or false`, v.span); }
-        if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span, dym(String(lit), prop.values!));
+        if (prop.type === 'enum' && prop.name !== 'variant' && !prop.values!.includes(String(lit))) add('error', 'invalid-value', `"${prop.name}" must be one of: ${prop.values!.join(', ')}`, v.span, dym(String(lit), prop.values!) ?? altEnumProp(spec, prop.name, String(lit)));
         if (prop.type === 'color' && sanitizeColor(lit) === null) add('error', 'invalid-color', `"${String(lit)}" is not a valid color`, v.span);
       }
     }

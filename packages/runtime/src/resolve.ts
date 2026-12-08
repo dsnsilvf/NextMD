@@ -1,5 +1,5 @@
-import type { AnimationDef, Binding, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
-import { BREAKPOINTS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, supportedStates, tokenVarName, type DocSheet, type Arg, type VisualState, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
+import type { AnimationDef, Binding, ComponentSpec, Deco, EventHandler, Capabilities, Gate, Origin, DataBody, Diagnostic, Document, ElementNode, Expr, Node, PairRow, PropSpec, Registry, ResourcePolicy, RNode, Span, ThemeSet } from '@nextmd/core';
+import { BREAKPOINTS, TOKEN_DEFS, TOKEN_NAME_RE, BUILTIN_TOKEN_VARS, STATE_ORDER, cascade, emptyThemeDef, isStyleProp, isVisualState, mergeThemes, resolveTokenRefs, styleProp, supportedStates, tokenVarName, type DocSheet, type Arg, type VisualState, type Layer, type StyleCtx, type StyleDef, type StylingConfig, type Sx, type ThemeDef, EVENT_CATALOG, isMotionTimeline, makeSafeEvent, checkToken, checkUrl, componentAllowed, emptyTheme, findProp, has, isTokenName, nearest, propIndex, propAlias, sanitizeColor } from '@nextmd/core';
 import { parseExpression } from '@nextmd/parser';
 import { assignPath, Budget, evaluate, EvalError, execute, lookup, Scope, show, truthy, type Env, type Limits } from './evaluate';
 import { GLOBAL_NAMES } from './functions';
@@ -25,6 +25,24 @@ export interface ResolveResult { nodes: RNode[]; theme: ThemeSet; sheet: DocShee
 /** String conversion that cannot throw (objects with a hostile `toString` such as `{ toString: false }` made `String()` throw during render). */
 const sstr = (x: unknown): string => { try { return typeof x === 'object' && x !== null ? show(x) : String(x); } catch { return ''; } };
 const MAX_STYLE_LAYERS = 64, MAX_STYLE_DEFS = 600, MAX_THEME_TOKENS = 500;
+/** Style-prop names often mistaken for @theme tokens, mapped strictly to canonical tokens in TOKEN_DEFS (hint-only). */
+const THEME_TOKEN_ALIASES: Record<string, string> = { bg: 'background', fg: 'text', rounded: 'radius', fs: 'fontSize' };
+const unknownTokenHint = (k: string): string => {
+  const alias = Object.hasOwn(THEME_TOKEN_ALIASES, k) ? THEME_TOKEN_ALIASES[k] : undefined;
+  if (alias && TOKEN_DEFS.some((d) => d.name === alias)) return `Use "${alias}" in @theme ("${k}" is for @style blocks and component props)`;
+  const names = TOKEN_DEFS.map((d) => d.name);
+  const m = nearest(k, names);
+  return m ? `Did you mean "${m}"?` : `Tokens: ${names.join(', ')}`;
+};
+const altEnumProp = (spec: ComponentSpec | undefined, propName: string, val: string): string | undefined => {
+  if (!spec) return undefined;
+  for (const o of spec.props) {
+    if (o.name === propName) continue;
+    const vals = o.type === 'enum' ? o.values : o.universal && styleProp(o.name)?.target === 'self' ? styleProp(o.name)?.values : undefined;
+    if (vals?.includes(val)) return `Use ${o.name}=${val} on @${spec.name}`;
+  }
+  return undefined;
+};
 const containsEl = (ns: Node[], name: string): boolean => ns.some((n) => (n.type === 'Element' && n.name === name) || (n.type === 'Element' || n.type === 'For' || n.type === 'Component' ? containsEl(n.children, name) : n.type === 'If' ? n.branches.some((b) => containsEl(b.children, name)) : false));
 const clampN = (v: unknown, lo: number, hi: number): number | undefined => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : undefined; };
 const staticId = (n: Node): string | undefined => {
@@ -762,7 +780,7 @@ export class Resolver {
     for (const e of errors) warn('token-cycle', `@theme: ${e.message}`);
     for (const [k, v] of Object.entries(values)) {
       if (prot?.has(k)) { warn('protected-token', `Token "${k}" is protected by the host and was ignored`); continue; }
-      if (!isTokenName(k)) { warn('unknown-token', `Unknown theme token "${k}"`); continue; }
+      if (!isTokenName(k)) { warn('unknown-token', `Unknown theme token "${k}"`, unknownTokenHint(k)); continue; }
       const r = checkToken(k, v);
       if (!r.ok) { warn('bad-token', `@theme: ${r.error}`, k === 'font' ? 'Write ONE family name, without commas or quotes: font: Georgia (or sans | serif | mono | system)' : `Check the value of "${k}": see the token list in the theme reference`); continue; }
       if (k === 'mode') t.mode = r.value as ThemeSet['mode']; else t[scheme][k] = r.value;
@@ -942,7 +960,7 @@ export class Resolver {
         if (comp === 'polygon' && p.name === 'points') return this.polygonPoints(raw, bad, span);
         return Array.isArray(raw) ? raw : bad(`"${p.name}" expects a list${p.doc ? ` (${p.doc})` : ''}, not ${typeof raw === 'string' ? 'a string' : typeof raw}`, `Write a list in brackets, e.g. ${p.name}=[a, b]`);
       }
-      case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`, ((m) => (m ? `Did you mean "${m}"?` : undefined))(nearest(sstr(raw), p.values!)));
+      case 'enum': return p.values!.includes(sstr(raw)) ? sstr(raw) : bad(`"${p.name}" must be one of ${p.values!.join(', ')}`, ((m) => (m ? `Did you mean "${m}"?` : altEnumProp(this.cx.registry.get(comp), p.name, sstr(raw))))(nearest(sstr(raw), p.values!)));
       case 'color': {
         if (typeof raw === 'object' && (raw as { type?: string }).type === 'gradient') return raw;
         return sanitizeColor(raw) ?? bad(`"${sstr(raw)}" is not a valid color`, 'Use a palette name (green), a quoted hex ("#4f46e5") or a gradient');
