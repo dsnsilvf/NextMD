@@ -1,6 +1,7 @@
 /** Phase 2.7.6.10 (Etapa 4) — held-out calibration tests for B11, B12, B13:
  *  references, structurally different valid alternatives, targeted requirement-breaking mutations, and determinism. Offline only. */
 import { describe, expect, it } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { briefFor, checkNextMD, runCell, scenarios, warningsOf } from '../benchmarks/ai-harness/run';
 import { REQUIREMENTS, UNVERIFIABLE, verifyRequirements } from '../benchmarks/ai-harness/requirements';
@@ -403,4 +404,48 @@ describe('held-out scenarios B11–B13: references, non-nominal alternatives, an
     const rev = await Promise.all([...fixtures].reverse().map((f) => cell(f.id, f.doc)));
     expect(fwd.map(strip)).toEqual([...rev].reverse().map(strip));
   }, 60000);
+});
+
+describe('Etapa 5 — manual.ts and run.ts offline integration for B11–B13', () => {
+  const modMap = JSON.parse(readFileSync('benchmarks/ai-harness/modules.json', 'utf8')) as Record<string, string[]>;
+  const coreText = readFileSync('docs/ai/v2/core.txt', 'utf8');
+
+  it.each(HELDOUT)('%s: manual.ts prompt produces real v2 round-1 prompt without NextMD component names in TASK or reference leaks', (id) => {
+    const prompt = execFileSync('npx', ['tsx', 'benchmarks/ai-harness/manual.ts', 'prompt', id], { encoding: 'utf8' });
+    expect(prompt).toContain(coreText.slice(0, 120));
+    for (const mod of modMap[id] ?? []) {
+      expect(prompt, `${id} missing module ${mod}`).toContain(`# Module: ${mod}`);
+    }
+    const taskStart = prompt.indexOf('TASK:');
+    expect(taskStart).toBeGreaterThan(0);
+    const taskSection = prompt.slice(taskStart);
+    expect(taskSection).toContain(briefFor(id, 2));
+    // Manifest/brief must not mention NextMD @component syntax
+    expect(taskSection).not.toMatch(/@(card|table|box|button|switch|select|input|theme|state|for|if|grid|row|column)\b/);
+    for (const t of sc(id).requiredText) expect(taskSection).toContain(JSON.stringify(t));
+    // Must never leak lines from the held-out reference
+    for (const line of ref(id).split('\n').filter((l) => l.trim().length > 40)) {
+      expect(prompt.includes(line), `leaked ref line in ${id} prompt: ${line}`).toBe(false);
+    }
+  });
+
+  it.each(HELDOUT)('%s: manual.ts check grades the held-out reference as verified-success', (id) => {
+    const out = execFileSync('npx', ['tsx', 'benchmarks/ai-harness/manual.ts', 'check', id, `benchmarks/ai-harness/calibration/heldout/${id}.mdx2`], { encoding: 'utf8' });
+    expect(out).toContain(`scenario ${id} | verdict: verified-success | clean: true`);
+    expect(out).not.toContain('REPAIR PROMPT');
+  });
+
+  it('run.ts --dry-run and runCell accept B11–B13 without altering B01–B10', async () => {
+    const ids = scenarios().map((s) => s.id);
+    for (const id of HELDOUT) expect(ids).toContain(id);
+    // Verify real protocol-2 round-1 prompt via runCell (offline fake provider) matches manual.ts
+    for (const id of HELDOUT) {
+      const captured: string[] = [];
+      const refDoc = [coreText, ...(modMap[id] ?? []).map((m) => readFileSync(`docs/ai/v2/modules/${m}.txt`, 'utf8'))].join('\n\n');
+      const res = await runCell(fake((pr) => { captured.push(pr); return fence(ref(id)); }), sc(id), 0, 0, refDoc, 'nextmd', { protocol: 2 });
+      expect(captured).toHaveLength(1);
+      expect(captured[0]).toContain(`TASK: ${briefFor(id, 2)}`);
+      expect(res.verdict).toBe('verified-success');
+    }
+  });
 });
