@@ -1,0 +1,671 @@
+{
+  "generatedBy": "docs/phase-2.7.6.9/regrade.mts",
+  "summaries": [
+    {
+      "file": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "group": "neon-medium",
+      "provider": "agy-cli:gemini-4-neon-medium:isolated",
+      "totalCells": 12,
+      "noDiagFirstRoundStored": 10,
+      "noDiagFirstRoundNow": 10,
+      "firstPassBefore": 6,
+      "firstPassAfter": 10,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796740551332.json",
+          "label": "Gemini 4 Neon (medium)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive"
+        },
+        {
+          "run": "run-1796740551332.json",
+          "label": "Gemini 4 Neon (medium)",
+          "scenario": "B03",
+          "sample": 1,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796740551332.json",
+          "label": "Gemini 4 Neon (medium)",
+          "scenario": "B04",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "cards"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: cards; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796740551332.json",
+          "label": "Gemini 4 Neon (medium)",
+          "scenario": "B04",
+          "sample": 1,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "cards"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: cards; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796740551332.json",
+          "label": "Gemini 4 Neon (medium)",
+          "scenario": "B09",
+          "sample": 1,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "card"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: card; strict FPS: false -> true"
+        }
+      ]
+    },
+    {
+      "file": "run-1796741391174.json",
+      "label": "Gemini 4 Neon (low)",
+      "group": "matrix",
+      "provider": "agy-cli:gemini-4-neon-low:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 3,
+      "noDiagFirstRoundNow": 3,
+      "firstPassBefore": 2,
+      "firstPassAfter": 3,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796741391174.json",
+          "label": "Gemini 4 Neon (low)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive"
+        },
+        {
+          "run": "run-1796741391174.json",
+          "label": "Gemini 4 Neon (low)",
+          "scenario": "B09",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "card"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: card; strict FPS: false -> true"
+        }
+      ]
+    },
+    {
+      "file": "run-1796742217460.json",
+      "label": "Gemini 4 Neon (high)",
+      "group": "matrix",
+      "provider": "agy-cli:gemini-4-neon-high:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 6,
+      "noDiagFirstRoundNow": 6,
+      "firstPassBefore": 4,
+      "firstPassAfter": 6,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796742217460.json",
+          "label": "Gemini 4 Neon (high)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796742217460.json",
+          "label": "Gemini 4 Neon (high)",
+          "scenario": "B04",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "cards"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: cards; strict FPS: false -> true"
+        }
+      ]
+    },
+    {
+      "file": "run-1796743372618.json",
+      "label": "Gemini 4 Carbon (medium)",
+      "group": "matrix",
+      "provider": "agy-cli:gemini-4-carbon-medium:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 6,
+      "noDiagFirstRoundNow": 6,
+      "firstPassBefore": 4,
+      "firstPassAfter": 6,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796743372618.json",
+          "label": "Gemini 4 Carbon (medium)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796743372618.json",
+          "label": "Gemini 4 Carbon (medium)",
+          "scenario": "B04",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "cards"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: cards; strict FPS: false -> true"
+        }
+      ]
+    },
+    {
+      "file": "run-1796743568797.json",
+      "label": "Gemini 4 Hydrogen (medium)",
+      "group": "matrix",
+      "provider": "agy-cli:gemini-4-hydrogen-medium:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 2,
+      "noDiagFirstRoundNow": 2,
+      "firstPassBefore": 2,
+      "firstPassAfter": 2,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796743568797.json",
+          "label": "Gemini 4 Hydrogen (medium)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive"
+        }
+      ]
+    },
+    {
+      "file": "run-1796743659939.json",
+      "label": "Sonnet 5.5 (agy, medium)",
+      "group": "matrix",
+      "provider": "agy-cli:claude-sonnet-5-5-medium:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 5,
+      "noDiagFirstRoundNow": 5,
+      "firstPassBefore": 4,
+      "firstPassAfter": 5,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796743659939.json",
+          "label": "Sonnet 5.5 (agy, medium)",
+          "scenario": "B03",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "responsive"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: responsive; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796743659939.json",
+          "label": "Sonnet 5.5 (agy, medium)",
+          "scenario": "B07",
+          "sample": 0,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "navigation"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: navigation"
+        }
+      ]
+    },
+    {
+      "file": "run-1796606618539.json",
+      "label": "Sonnet 5.5 (pilot r1)",
+      "group": "sonnet-pilot",
+      "provider": "claude-cli:claude-sonnet-5-5:isolated",
+      "totalCells": 8,
+      "noDiagFirstRoundStored": 5,
+      "noDiagFirstRoundNow": 5,
+      "firstPassBefore": 5,
+      "firstPassAfter": 5,
+      "pilotUnchanged": true,
+      "changedCells": []
+    },
+    {
+      "file": "run-1796668941171.json",
+      "label": "Sonnet 5.5 (pilot r2)",
+      "group": "sonnet-pilot",
+      "provider": "claude-cli:claude-sonnet-5-5:isolated",
+      "totalCells": 8,
+      "noDiagFirstRoundStored": 5,
+      "noDiagFirstRoundNow": 5,
+      "firstPassBefore": 5,
+      "firstPassAfter": 5,
+      "pilotUnchanged": true,
+      "changedCells": []
+    },
+    {
+      "file": "run-1796674613604.json",
+      "label": "Gemini 4 Neon (prev B06/07/09)",
+      "group": "neon-prev",
+      "provider": "agy-cli:gemini-4-neon-medium:isolated",
+      "totalCells": 6,
+      "noDiagFirstRoundStored": 1,
+      "noDiagFirstRoundNow": 3,
+      "firstPassBefore": 0,
+      "firstPassAfter": 1,
+      "pilotUnchanged": true,
+      "changedCells": [
+        {
+          "run": "run-1796674613604.json",
+          "label": "Gemini 4 Neon (prev B06/07/09)",
+          "scenario": "B07",
+          "sample": 0,
+          "firstCleanStored": true,
+          "firstCleanNow": true,
+          "firstPassBefore": false,
+          "firstPassAfter": true,
+          "unmetBefore": [
+            "navigation"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: navigation; strict FPS: false -> true"
+        },
+        {
+          "run": "run-1796674613604.json",
+          "label": "Gemini 4 Neon (prev B06/07/09)",
+          "scenario": "B07",
+          "sample": 1,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "navigation"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: navigation"
+        },
+        {
+          "run": "run-1796674613604.json",
+          "label": "Gemini 4 Neon (prev B06/07/09)",
+          "scenario": "B09",
+          "sample": 0,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "card"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: card"
+        },
+        {
+          "run": "run-1796674613604.json",
+          "label": "Gemini 4 Neon (prev B06/07/09)",
+          "scenario": "B09",
+          "sample": 1,
+          "firstCleanStored": false,
+          "firstCleanNow": false,
+          "firstPassBefore": false,
+          "firstPassAfter": false,
+          "unmetBefore": [
+            "card"
+          ],
+          "unmetAfter": [],
+          "reason": "resolved unmet: card"
+        }
+      ]
+    }
+  ],
+  "allChanges": [
+    {
+      "run": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive"
+    },
+    {
+      "run": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "scenario": "B03",
+      "sample": 1,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "scenario": "B04",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "cards"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: cards; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "scenario": "B04",
+      "sample": 1,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "cards"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: cards; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796740551332.json",
+      "label": "Gemini 4 Neon (medium)",
+      "scenario": "B09",
+      "sample": 1,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "card"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: card; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796741391174.json",
+      "label": "Gemini 4 Neon (low)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive"
+    },
+    {
+      "run": "run-1796741391174.json",
+      "label": "Gemini 4 Neon (low)",
+      "scenario": "B09",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "card"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: card; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796742217460.json",
+      "label": "Gemini 4 Neon (high)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796742217460.json",
+      "label": "Gemini 4 Neon (high)",
+      "scenario": "B04",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "cards"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: cards; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796743372618.json",
+      "label": "Gemini 4 Carbon (medium)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796743372618.json",
+      "label": "Gemini 4 Carbon (medium)",
+      "scenario": "B04",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "cards"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: cards; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796743568797.json",
+      "label": "Gemini 4 Hydrogen (medium)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive"
+    },
+    {
+      "run": "run-1796743659939.json",
+      "label": "Sonnet 5.5 (agy, medium)",
+      "scenario": "B03",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "responsive"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: responsive; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796743659939.json",
+      "label": "Sonnet 5.5 (agy, medium)",
+      "scenario": "B07",
+      "sample": 0,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "navigation"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: navigation"
+    },
+    {
+      "run": "run-1796674613604.json",
+      "label": "Gemini 4 Neon (prev B06/07/09)",
+      "scenario": "B07",
+      "sample": 0,
+      "firstCleanStored": true,
+      "firstCleanNow": true,
+      "firstPassBefore": false,
+      "firstPassAfter": true,
+      "unmetBefore": [
+        "navigation"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: navigation; strict FPS: false -> true"
+    },
+    {
+      "run": "run-1796674613604.json",
+      "label": "Gemini 4 Neon (prev B06/07/09)",
+      "scenario": "B07",
+      "sample": 1,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "navigation"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: navigation"
+    },
+    {
+      "run": "run-1796674613604.json",
+      "label": "Gemini 4 Neon (prev B06/07/09)",
+      "scenario": "B09",
+      "sample": 0,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "card"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: card"
+    },
+    {
+      "run": "run-1796674613604.json",
+      "label": "Gemini 4 Neon (prev B06/07/09)",
+      "scenario": "B09",
+      "sample": 1,
+      "firstCleanStored": false,
+      "firstCleanNow": false,
+      "firstPassBefore": false,
+      "firstPassAfter": false,
+      "unmetBefore": [
+        "card"
+      ],
+      "unmetAfter": [],
+      "reason": "resolved unmet: card"
+    }
+  ]
+}

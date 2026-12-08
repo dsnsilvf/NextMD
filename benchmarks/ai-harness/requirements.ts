@@ -23,25 +23,38 @@ export interface Act {
   /** presses a button/navitem/tab/link whose text or label matches; false when there is none or it has no action */ press(re: RegExp): boolean; state(): Record<string, unknown>;
 }
 interface El { name: string; args: { name?: string; value: any }[]; line: number }
+interface CompDef { name: string; params: string[]; els: El[] }
 export interface Ctx {
-  els: El[]; defs: string[]; html: string; text: string; src: string;
+  els: El[]; defs: string[]; compDefs: CompDef[]; themeBreakpoints: string[]; rnodes: any[]; html: string; text: string; src: string;
   /** elements whose name equals `n` (or starts with `n.` for a family such as `chart`) */
   all(n: string): El[]; count(...n: string[]): number; arg(n: string): El[]; argPrefixed(prefix: string): number; htmlCount(re: RegExp): number;
 }
 const reg = createDefaultRegistry();
-const walk = (nodes: any[], out: El[], defs: string[]) => { for (const n of nodes) {
-  if (n.type === 'Element') { out.push({ name: n.name, args: n.args, line: n.span?.start?.line ?? 0 }); walk(n.children ?? [], out, defs); }
-  else if (n.type === 'Component') { defs.push(n.name); walk(n.children, out, defs); }
-  else if (n.type === 'For') walk(n.children, out, defs);
-  else if (n.type === 'If') for (const b of n.branches) walk(b.children, out, defs); } };
+const walk = (nodes: any[], out: El[], defs: string[], compDefs: CompDef[]) => { for (const n of nodes) {
+  if (n.type === 'Element') { out.push({ name: n.name, args: n.args, line: n.span?.start?.line ?? 0 }); walk(n.children ?? [], out, defs, compDefs); }
+  else if (n.type === 'Component') { defs.push(n.name); const body: El[] = []; walk(n.children, body, defs, compDefs); compDefs.push({ name: n.name, params: (n.params ?? []).map((p: any) => p.name), els: body }); out.push(...body); }
+  else if (n.type === 'For') walk(n.children, out, defs, compDefs);
+  else if (n.type === 'If') for (const b of n.branches) walk(b.children, out, defs, compDefs); } };
+function themeBreakpointsOf(nodes: any[]): string[] {
+  const out = new Set<string>();
+  for (const n of nodes) {
+    if (n.type !== 'Element' || n.name !== 'theme') continue;
+    for (const a of n.args ?? []) { const m = a.name ? /^breakpoint\.([A-Za-z][A-Za-z0-9]*)$/.exec(a.name) : null; if (m) out.add(m[1]!); }
+    for (const c of n.children ?? []) if (c.type === 'Markdown' && typeof c.raw === 'string') {
+      for (const m of c.raw.matchAll(/^\s*breakpoint\.([A-Za-z][A-Za-z0-9]*)\s*:/gm)) out.add(m[1]!);
+    }
+  }
+  return [...out];
+}
 export function contextOf(source: string): Ctx {
-  const doc = parse(source).document; const els: El[] = [], defs: string[] = []; walk(doc.children, els, defs);
+  const doc = parse(source).document; const els: El[] = [], defs: string[] = [], compDefs: CompDef[] = []; walk(doc.children, els, defs, compDefs);
+  const themeBreakpoints = themeBreakpointsOf(doc.children);
   let html = '', text = ''; let rnodes: any[] = [];
   try { const inst = createHost({ security: { profile: 'trusted' } } as never).create({ source } as never); inst.runtime.setSurface({ width: 1200 }); const flat = (ns: any[], o: any[] = []): any[] => { for (const n of ns) if (n?.type === 'element') { o.push(n); flat(n.children ?? [], o); } return o; }; rnodes = flat(inst.runtime.render().nodes); html = renderToStaticMarkup(createElement(NextMDView, { runtime: inst.runtime })); text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); inst.runtime.destroy?.(); } catch { /* a document that cannot render meets no rendered requirement */ }
   const is = (e: El, n: string) => e.name === n || e.name.startsWith(n + '.');
   const nm = (x: string, n: string) => x === n || x.startsWith(n + '.');
   /** `count` = uses in the source or elements actually rendered, whichever is larger (a `@for` that renders three cards is three cards). */
-  return { els, defs, html, text, src: source, all: (n) => els.filter((e) => is(e, n)), count: (...n) => Math.max(els.filter((e) => n.some((x) => is(e, x))).length, rnodes.filter((e) => n.some((x) => nm(e.name, x))).length),
+  return { els, defs, compDefs, themeBreakpoints, rnodes, html, text, src: source, all: (n) => els.filter((e) => is(e, n)), count: (...n) => Math.max(els.filter((e) => n.some((x) => is(e, x))).length, rnodes.filter((e) => n.some((x) => nm(e.name, x))).length),
     arg: (n) => els.filter((e) => e.args.some((a) => a.name === n)), argPrefixed: (p) => els.reduce((s, e) => s + e.args.filter((a) => a.name?.startsWith(p + '.')).length, 0), htmlCount: (re) => (html.match(re) ?? []).length };
 }
 function makeAct(source: string): Act {
@@ -54,21 +67,63 @@ function makeAct(source: string): Act {
     press: (re) => { const n = nodes().find((x) => ['button', 'navitem', 'tab', 'link', 'iconbutton'].includes(x.name) && re.test(lab(x)) && typeof x.props?.click === 'function'); if (!n) return false; n.props.click(); return true; } };
 }
 const custom = (c: Ctx, min: number) => c.defs.some((d) => c.els.filter((e) => e.name === d).length >= min);
-const responsive = (c: Ctx) => c.argPrefixed('sm') + c.argPrefixed('md') + c.argPrefixed('lg') >= 1 || /\bsurface\.width\b/.test(c.src);   // breakpoint arguments or an expression on the surface width
+/** Responsive breakpoint arguments (built-in sm/md/lg or custom `breakpoint.<name>` declared in `@theme`) or an expression on `surface.width`. */
+const responsive = (c: Ctx) => c.argPrefixed('sm') + c.argPrefixed('md') + c.argPrefixed('lg') >= 1 || c.themeBreakpoints.some((bp) => c.argPrefixed(bp) >= 1) || /\bsurface\.width\b/.test(c.src);
 const interactive = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b|<a\s[^>]*href/g);
 const disabledCtl = (c: Ctx) => c.htmlCount(/<(input|button|select|textarea)\b[^>]*\sdisabled(?:=""|(?=\s|>))/g) >= 1;
 const gridCols = (html: string): number[] => [...html.matchAll(/--cols:\s*(\d+)/g)].map((m) => Number(m[1]));
-/** True when ≥ 3 buttons/navitems (or custom nav component calls) assign the same state variable to ≥ 3 distinct literal section values. */
+const pxNum = (v: unknown): number | undefined => { const m = typeof v === 'string' ? /^(\d+(?:\.\d+)?)px$/.exec(v.trim()) : null; return m ? Number(m[1]) : undefined; };
+/** Behavioural card surface predicate (shared by B04 `cards` and B09 `card`): counts rendered `@card` elements and generic containers (`@box`/`@column`/`@row`/`@container`) rendered as padded card surfaces (bg or border + both-axis padding + radius/shadow/full border, excluding tiny icon chips/swatches). */
+export function cardLike(c: Ctx): number {
+  let n = 0;
+  for (const r of c.rnodes) {
+    if (r.name === 'card') { n++; continue; }
+    if (!['box', 'column', 'row', 'container'].includes(r.name)) continue;
+    if (!Array.isArray(r.children) || r.children.length === 0) continue;
+    const self = r.sx?.self, box = r.sx?.box;
+    if (!self) continue;
+    const w = pxNum(box?.width), h = pxNum(box?.height);
+    if ((w !== undefined && w <= 80) || (h !== undefined && h <= 80)) continue;
+    const hasSurface = Boolean(self.background || self.backgroundColor || self.borderColor || self.borderStyle || (self.borderWidth && self.borderWidth !== '0px'));
+    const hasPad = Boolean(self.padding || ((self.paddingLeft || self.paddingRight) && (self.paddingTop || self.paddingBottom)));
+    const hasFinish = Boolean((self.borderRadius && self.borderRadius !== '0px') || (self.boxShadow && self.boxShadow !== 'none') || (self.borderWidth && self.borderWidth !== '0px'));
+    if (hasSurface && hasPad && hasFinish) n++;
+  }
+  return n;
+}
+/** True when ≥ 3 buttons/navitems (or custom nav component calls, direct or parameter-forwarded) assign the same state variable to ≥ 3 distinct literal section values. */
 function buttonSectionNav(c: Ctx): boolean {
   const byVar = new Map<string, Set<string>>();
+  const record = (v: string, lit: string) => (byVar.get(v) ?? byVar.set(v, new Set()).get(v)!).add(lit);
   const collect = (x: any): void => {
     if (!x || typeof x !== 'object') return;
     if (x.type === 'Assign' && x.op === '=' && x.target?.type === 'Identifier' && x.value?.type === 'Literal' && (typeof x.value.value === 'string' || typeof x.value.value === 'number')) {
-      (byVar.get(x.target.name) ?? byVar.set(x.target.name, new Set()).get(x.target.name)!).add(String(x.value.value));
+      record(x.target.name, String(x.value.value));
     } else if (x.type === 'Array' && Array.isArray(x.items)) x.items.forEach(collect);
     else if (x.type === 'Conditional') { collect(x.then); collect(x.else); }
   };
   for (const e of c.els) if (e.name === 'button' || e.name === 'navitem' || c.defs.includes(e.name)) for (const a of e.args) collect(a.value);
+  // Also resolve `@component NavItem(label, target) { @button(..., click=section = target) }` called with ≥ 3 distinct literal target values.
+  for (const d of c.compDefs) {
+    const paramAssigns: { varName: string; paramName: string; idx: number }[] = [];
+    const scanParam = (x: any): void => {
+      if (!x || typeof x !== 'object') return;
+      if (x.type === 'Assign' && x.op === '=' && x.target?.type === 'Identifier' && x.value?.type === 'Identifier') {
+        const idx = d.params.indexOf(x.value.name);
+        if (idx >= 0) paramAssigns.push({ varName: x.target.name, paramName: x.value.name, idx });
+      } else if (x.type === 'Array' && Array.isArray(x.items)) x.items.forEach(scanParam);
+      else if (x.type === 'Conditional') { scanParam(x.then); scanParam(x.else); }
+    };
+    for (const be of d.els) if (be.name === 'button' || be.name === 'navitem') for (const a of be.args) scanParam(a.value);
+    if (!paramAssigns.length) continue;
+    for (const call of c.els) if (call.name === d.name) {
+      const pos = call.args.filter((a) => !a.name);
+      for (const pa of paramAssigns) {
+        const arg = call.args.find((a) => a.name === pa.paramName) ?? pos[pa.idx];
+        if (arg?.value?.type === 'Literal' && (typeof arg.value.value === 'string' || typeof arg.value.value === 'number')) record(pa.varName, String(arg.value.value));
+      }
+    }
+  }
   return [...byVar.values()].some((vals) => vals.size >= 3);
 }
 const SHAPES = ['rect', 'circle', 'ellipse', 'line', 'polygon', 'star', 'ngon', 'triangle', 'diamond', 'arc', 'sector', 'ring', 'arrow'];
@@ -95,7 +150,7 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
     { id: 'faq', text: 'four FAQ questions', check: (c) => (c.text.match(/\?/g) ?? []).length >= 4 },
     { id: 'icons', text: 'icons on the three feature cards', check: (c) => c.htmlCount(/<svg\b/g) >= 3 },
     { id: 'responsive', text: '3 / 2 / 1 column layout by breakpoint', check: responsive },
-    { id: 'cards', text: 'three feature cards and three plans', check: (c) => c.count('card') >= 6 },
+    { id: 'cards', text: 'three feature cards and three plans', check: (c) => cardLike(c) >= 6 },
   ],
   B05: [
     { id: 'composer', text: 'a message composer (input)', check: (c) => c.count('input', 'textarea') >= 1 },
@@ -138,7 +193,7 @@ export const REQUIREMENTS: Record<string, Requirement[]> = {
     { id: 'disabled', text: 'a disabled button', check: disabledCtl },
     { id: 'input-error', text: 'an input with an error', check: (c) => c.all('input').some((e) => e.args.some((a) => a.name === 'error')) },
     { id: 'badge', text: 'a badge', check: (c) => c.count('badge') >= 1 },
-    { id: 'card', text: 'a card', check: (c) => c.count('card') >= 1 },
+    { id: 'card', text: 'a card', check: (c) => cardLike(c) >= 1 },
     { id: 'custom-component', text: 'a custom component', check: (c) => custom(c, 1) },
     { id: 'light-dark', text: 'light and dark presentations', check: (c) => /\b(dark|light)\b/i.test(c.text + ' ') && (c.count('theme') >= 2 || c.arg('mode').length + (/dark/i.test(c.text) ? 1 : 0) >= 1 || /\bmode\b/.test(c.html)) },
   ],
